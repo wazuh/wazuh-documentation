@@ -6,8 +6,6 @@
 Configuration
 =============
 
-Configure active response to define when and how Wazuh automatically executes actions in response to specific events.
-
 Wazuh dashboard
 ----------------
 
@@ -38,7 +36,7 @@ Follow these steps to create an active response:
 
       -  **Local**: Executes the active response on the agent that generates the finding.
 
-      -  **Defined agent**: Executes the active response on a specific agent, regardless of where the event occurs. Enter the target Wazuh agent ID in the **Agent ID** field.
+      -  **Defined agent**: Executes the active response on a specific agent, regardless of which agent generates the finding. Enter the target Wazuh agent ID in the **Agent ID** field.
 
    -  **Type**: Specifies the type of active response:
 
@@ -59,7 +57,7 @@ Follow these steps to create an active response:
 Creating a monitor
 ^^^^^^^^^^^^^^^^^^
 
-An Active Response monitor is an Alerting monitor that runs an active response when a finding matches your conditions. The monitor checks new findings in a findings index at a fixed interval. When a finding matches the trigger condition, the monitor runs the active response attached to the trigger. The monitor evaluates each finding separately, so it can't run an active response based on a count of findings, such as several failed logins from the same IP address. It also doesn't evaluate findings indexed before its first run.
+An Active Response monitor is an Alerting monitor that runs an active response when a finding matches your conditions. The monitor checks new findings in a findings index at a fixed interval. When a finding matches the trigger condition, the monitor runs the active response attached to the trigger. The monitor evaluates each finding on its own, starting with the findings indexed after its first run.
 
 Active Response monitors have the following requirements:
 
@@ -97,59 +95,59 @@ Follow these steps to create an Active Response monitor with the **Visual editor
 
 #. Fill in the monitor details:
 
-   +-------------------------+----------------------------------------------------------------------------+
-   | **Field**               | **Description**                                                            |
-   +=========================+============================================================================+
-   | Monitor name            | A name for the monitor.                                                    |
-   +-------------------------+----------------------------------------------------------------------------+
-   | Monitor type            | Select Active Response monitor.                                            |
-   +-------------------------+----------------------------------------------------------------------------+
-   | Monitor defining method | Select Visual editor.                                                      |
-   +-------------------------+----------------------------------------------------------------------------+
-   | Frequency               | Select By interval.                                                        |
-   +-------------------------+----------------------------------------------------------------------------+
-   | Run every               | The interval between monitor runs. The maximum is 1 minute.                |
-   +-------------------------+----------------------------------------------------------------------------+
-   | Index                   | The findings index to monitor, such as ``wazuh-findings-v5-applications``. |
-   +-------------------------+----------------------------------------------------------------------------+
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Field**                    | **Description**                                                              |
+   +==============================+==============================================================================+
+   | **Monitor name**             | A name for the monitor.                                                      |
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Monitor type**             | Select Active Response monitor.                                              |
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Monitor defining method**  | Select Visual editor.                                                        |
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Frequency**                | Select By interval.                                                          |
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Run every**                | The interval between monitor runs. The maximum is 1 minute.                  |
+   +------------------------------+------------------------------------------------------------------------------+
+   | **Index**                    | The findings index to monitor, such as ``wazuh-findings-v5-applications``.   |
+   +------------------------------+------------------------------------------------------------------------------+
 
 #. In the **Query** section, define one or more queries with the following parameters. Click **Add another query** to add more queries:
 
-   +------------+-----------------------------------------------------------------------------+
-   | **Field**  | **Description**                                                             |
-   +============+=============================================================================+
-   | Query name | A name for the query. The trigger uses this name to select the query.       |
-   +------------+-----------------------------------------------------------------------------+
-   | Field      | The finding field, an operator, and a value. For example, ``wazuh.rule.id`` |
-   |            | ``is`` ``<RULE_ID>``.                                                       |
-   +------------+-----------------------------------------------------------------------------+
-   | Tags       | Optional tags. The trigger can select all queries that share a tag.         |
-   +------------+-----------------------------------------------------------------------------+
+   +----------------+------------------------------------------------------------------------------+
+   | **Field**      | **Description**                                                              |
+   +================+==============================================================================+
+   | **Query name** | A name for the query. The trigger uses this name to select the query.        |
+   +----------------+------------------------------------------------------------------------------+
+   | **Field**      | The finding field, an operator, and a value. For example, ``wazuh.rule.id``  |
+   |                | ``is`` ``<RULE_ID>``.                                                        |
+   +----------------+------------------------------------------------------------------------------+
+   | **Tags**       | Optional tags. The trigger can select all queries that share a tag.          |
+   +----------------+------------------------------------------------------------------------------+
 
 #. In the **Triggers** section, click **Add trigger** and fill in the following parameters:
 
-   +-------------------------+----------------------------------------------------------------------------------+
-   | **Field**               | **Description**                                                                  |
-   +=========================+==================================================================================+
-   | Trigger name            | A name for the trigger.                                                          |
-   +-------------------------+----------------------------------------------------------------------------------+
-   | Severity level          | The severity of the alerts that the trigger generates, from 1 (Highest) to 5     |
-   |                         | (Lowest).                                                                        |
-   +-------------------------+----------------------------------------------------------------------------------+
-   | Specify queries or tags | The queries or tags that the trigger evaluates. Click + Add condition to combine |
-   |                         | several queries or tags.                                                         |
-   +-------------------------+----------------------------------------------------------------------------------+
+   +-----------------------------+----------------------------------------------------------------------------------+
+   | **Field**                   | **Description**                                                                  |
+   +=============================+==================================================================================+
+   | **Trigger name**            | A name for the trigger.                                                          |
+   +-----------------------------+----------------------------------------------------------------------------------+
+   | **Severity level**          | The severity of the alerts that the trigger generates, from **1 (Highest)** to   |
+   |                             | **5 (Lowest)**.                                                                  |
+   +-----------------------------+----------------------------------------------------------------------------------+
+   | **Specify queries or tags** | The queries or tags that the trigger evaluates. Click **+ Add** condition to     |
+   |                             | combine several queries or tags.                                                 |
+   +-----------------------------+----------------------------------------------------------------------------------+
 
 #. In the **Actions** subsection, click **Add active response** and fill in the following parameters:
 
-   +-----------------+--------------------------------------------------------------------------------+
-   | **Field**       | **Description**                                                                |
-   +=================+================================================================================+
-   | Action name     | A name for the action.                                                         |
-   +-----------------+--------------------------------------------------------------------------------+
-   | Active response | The active response to run, such as one that you created in Creating an active |
-   |                 | response.                                                                      |
-   +-----------------+--------------------------------------------------------------------------------+
+   +---------------------+--------------------------------------------------------------------------------+
+   | **Field**           | **Description**                                                                |
+   +=====================+================================================================================+
+   | **Action name**     | A name for the action.                                                         |
+   +---------------------+--------------------------------------------------------------------------------+
+   | **Active response** | The active response to run, such as one that you created in :ref:`Creating an  |
+   |                     | active response <active_response_creating>`.                                   |
+   +---------------------+--------------------------------------------------------------------------------+
 
 #. Click **Create** to save the monitor.
 
@@ -178,21 +176,6 @@ Follow these steps to create an Active Response monitor with the **Extraction qu
               }
           ]
       }
-
-   +-----------------+---------------------------------------------------------------------------------+
-   | **Field**       | **Description**                                                                 |
-   +=================+=================================================================================+
-   | ``description`` | A description of the monitor queries.                                           |
-   +-----------------+---------------------------------------------------------------------------------+
-   | ``queries``     | The list of queries. Add one object for each query.                             |
-   +-----------------+---------------------------------------------------------------------------------+
-   | ``name``        | A name for the query. The trigger condition uses this name to select the query. |
-   +-----------------+---------------------------------------------------------------------------------+
-   | ``query``       | The query, in query string syntax. See :ref:`Query syntax                       |
-   |                 | <active_response_query_syntax>`.                                                |
-   +-----------------+---------------------------------------------------------------------------------+
-   | ``tags``        | Optional tags. The trigger condition can select all queries that share a tag.   |
-   +-----------------+---------------------------------------------------------------------------------+
 
 #. In the **Triggers** section, click **Add trigger** and fill in the following parameters:
 
@@ -239,8 +222,6 @@ The extraction query is a JSON object with the following fields:
 |                 |              | select all queries that share a tag, such as                |
 |                 |              | ``query[tag=<TAG>]``.                                       |
 +-----------------+--------------+-------------------------------------------------------------+
-
-The ``name`` and ``query`` fields are required. The Wazuh indexer adds an ``id`` field to each query when you save the monitor, so you don't need to set it.
 
 The following example defines two queries. The first query matches cross-site scripting findings, and the second matches SQL injection findings. Both queries share the ``web`` tag:
 
@@ -358,13 +339,7 @@ You can also generate a starting query with the **Visual editor**. Create and sa
 Monitored endpoint
 --------------------
 
-Wazuh provides out-of-the-box active response scripts for performing common response actions on monitored endpoints. These scripts are included with the Wazuh agent and do not require additional scripts to be deployed on the endpoint.
-
-For example, the ``block-ip`` script blocks or unblocks network access from a specified IP address using supported firewall mechanisms available on the endpoint. On Linux and macOS endpoints, Wazuh also provides the ``disable-account`` script to disable or re-enable user accounts.
-
-See the :doc:`Default active response scripts <default-active-response-scripts>` section for a complete list of the available scripts, the actions they perform, and the operating systems they support.
-
-When a required response action is not available through the default scripts, you can create a custom active response script. Wazuh supports custom scripts written in any programming language. Before the Wazuh agent can execute a custom script, place it in the agent's active response directory for that platform and configure the required permissions.
+The default scripts are already on the endpoint. To add a custom script, place it in the active response directory of the Wazuh agent with the permissions below.
 
 A custom active response script must also implement the JSON message format that Wazuh uses to communicate with active response scripts. See :ref:`Developing active response scripts <developing_active_response_scripts>` for the required message format, and the subsections below for the script location and permissions on Linux/Unix, macOS, and Windows endpoints.
 
@@ -422,3 +397,10 @@ When the Wazuh agent skips an active response because of an excluded address, it
    :class: output
 
    wazuh-execd: WARNING: Active response 'block-ip' not executed: source.ip '192.168.56.10' is the manager or in the allowlist.
+
+.. _changing_active_response_retention:
+
+Changing the active response retention
+--------------------------------------
+
+The default ``stream-active-responses-policy`` Index State Management (ISM) policy deletes each rolled-over active response index 3 days after the rollover. Wazuh restores this policy on every restart, so make your change in its setup files. Edit ``/etc/wazuh-indexer/wazuh-indexer-setup/stream-active-responses-policy.json``, and set ``policies.stream-active-responses-policy.custom`` to ``true`` in ``setup.yml`` in the same directory. Then restart the Wazuh indexer. In a cluster, make the same change on every cluster-manager-eligible node.

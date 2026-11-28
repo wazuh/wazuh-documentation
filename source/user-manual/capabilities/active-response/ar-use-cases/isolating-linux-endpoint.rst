@@ -6,7 +6,7 @@
 Isolating a Linux endpoint with active response
 =================================================
 
-In this use case, a custom ``quarantine`` active response isolates an Ubuntu endpoint from the network when a finding matches the monitor conditions. The script blocks all inbound, outbound, and forwarded traffic, except the connection to the Wazuh manager and the addresses that you add in the **Extra arguments** field, such as an administration workstation. The active response is stateful, so Wazuh lifts the quarantine when the stateful timeout expires.
+In this use case, a custom ``quarantine`` active response isolates an Ubuntu endpoint from the network when a finding matches the monitor conditions. The script blocks all inbound, outbound, and forwarded traffic. It keeps the connection to the Wazuh manager and to the addresses you add in the **Extra arguments** field. The active response is stateful, so Wazuh lifts the quarantine when the stateful timeout expires.
 
 Infrastructure
 -----------------
@@ -217,7 +217,7 @@ Perform the following steps to configure the active response and the monitor.
       :align: center
       :width: 80%
 
-   Replace ``<ADMIN_WORKSTATION_IP>`` with the IP address of a host that must keep access to the endpoint during the quarantine, such as the workstation that you use to investigate it. Leave the field empty to allow only the Wazuh manager. The timeout of 120 seconds suits this test. Set a longer timeout for real incidents.
+   Replace ``<ADMIN_WORKSTATION_IP>`` with the IP address of a host that must keep access to the endpoint during the quarantine. Leave the field empty to allow only the Wazuh manager. The timeout of 120 seconds suits this test. Set a longer timeout for real incidents.
 
 #. Navigate to **Explore** > **Alerting**, switch to the **Monitors** tab, then click **Create monitor**. Fill in the following parameters:
 
@@ -243,7 +243,7 @@ Perform the following steps to configure the active response and the monitor.
       :align: center
       :width: 80%
 
-#. Replace the content of the **Define extraction query** field with the following query. It matches the authentication failure findings of the ``qtest-quarantine`` test user, so you can trigger the quarantine safely. For real incidents, use a query that matches only the findings that must isolate the endpoint:
+#. Replace the content of the **Define extraction query** field with the following query. It matches the authentication failure findings of the qtest-quarantine test user, so you can trigger the quarantine safely. For real incidents, use a query that matches only the findings that must isolate the endpoint:
 
    .. code-block:: json
 
@@ -295,7 +295,7 @@ Perform the following steps to configure the active response and the monitor.
 Attack emulation
 -------------------
 
-Wait at least one minute after you create the monitor, so that it runs once. Then run the following command on the Ubuntu endpoint. It writes an SSH authentication failure for the ``qtest-quarantine`` user to the system log:
+Wait at least one minute after you create the monitor, so that it runs once. Then run the following command on the Ubuntu endpoint. It writes an SSH authentication failure for the qtest-quarantine user to the system log:
 
 .. code-block:: console
 

@@ -6,19 +6,11 @@
 Default active response scripts
 ================================
 
-Wazuh agents ship with active response scripts for Linux, Unix, macOS, and Windows endpoints.
+Each Wazuh agent includes the scripts for its operating system: ``block-ip`` on every platform, and ``disable-account`` on Linux, Unix, and macOS.
 
--  :ref:`Linux and Unix-based endpoints <active_response_default_scripts_linux_unix>`
+The ``block-ip`` executable attempts to use the available firewall mechanisms in a predefined order. If a firewall method is unavailable or unsupported on the endpoint, the executable automatically proceeds to the next available method.
 
--  :ref:`macOS endpoints <active_response_default_scripts_macos>`
-
--  :ref:`Windows endpoints <active_response_default_scripts_windows>`
-
-In Wazuh 5.x, Wazuh consolidates the firewall-specific active response scripts used in Wazuh 4.x into a single ``block-ip`` executable for each supported platform.
-
-The ``block-ip`` executable attempts to use the available firewall mechanisms in a predefined order. If a firewall method is unavailable or unsupported on the endpoint, the executable automatically proceeds to the next available method. This approach removes the need to select or configure a firewall-specific script for each endpoint.
-
-Active responses act on finding fields, such as ``source.ip`` and ``user.name``, that can come from logs that local users or remote clients write. For example, any local user can run the ``logger`` command to write an authentication failure log for any user name, and the resulting finding carries that name in ``user.name``, which ``disable-account`` acts on. Keep monitor queries as narrow as possible, exclude trusted addresses with the ``allowlist`` option described in :ref:`Excluding IP addresses from active responses <active_response_allowlist>`, and prefer stateful active responses for ``block-ip`` and ``disable-account``, so that Wazuh reverts the action after the timeout.
+Active responses act on finding fields, such as ``source.ip`` and ``user.name``, that can come from logs that local users or remote clients write. For example, any local user can run ``logger`` to write an authentication failure for any user name, and ``disable-account`` then acts on that name. Keep monitor queries as narrow as possible. Exclude trusted addresses with the ``allowlist`` option described in :ref:`Excluding IP addresses from active responses <active_response_allowlist>`. Prefer stateful active responses for ``block-ip`` and ``disable-account``, so that Wazuh reverts the action after the timeout.
 
 .. _active_response_default_scripts_linux_unix:
 
