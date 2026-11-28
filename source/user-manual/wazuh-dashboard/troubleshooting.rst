@@ -140,7 +140,7 @@ In Wazuh 5.0, alerts are called findings. The first step is to check if there ar
 
    # curl https://<WAZUH_INDEXER_IP>:9200/_cat/indices/wazuh* -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> -k
 
-The command output looks similar to this:
+The output includes the following findings indices:
 
 .. code-block:: none
    :class: output

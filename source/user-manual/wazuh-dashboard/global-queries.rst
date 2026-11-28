@@ -6,7 +6,7 @@
 Querying security information on the Wazuh dashboard
 ====================================================
 
-The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities.
+The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities. For how the Wazuh indexer stores this data, see :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>` in the Wazuh indexer user manual.
 
 .. _wazuh_dashboard_global_queries_searching_findings_and_events_with_dql:
 
