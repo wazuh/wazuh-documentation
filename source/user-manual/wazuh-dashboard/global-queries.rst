@@ -6,56 +6,7 @@
 Querying security information on the Wazuh dashboard
 ====================================================
 
-The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities. For how the Wazuh indexer stores this data, see :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>` in the Wazuh indexer user manual.
-
-Wazuh global state data
------------------------
-
-Wazuh global state data is stored in the ``wazuh-states-*`` indices of the Wazuh indexer. For details about these indices and the Wazuh capabilities that populate them, see :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>` in the Wazuh indexer user manual. The following sections show where to view each type of global state data on the Wazuh dashboard.
-
-System inventory (IT Hygiene)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Security operations** > **IT Hygiene** on the Wazuh dashboard to view system inventory information, including hardware, operating system, software, network, user, and service data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/system-inventory.png
-   :align: center
-   :width: 80%
-   :title: System inventory on the Wazuh dashboard
-   :alt: System inventory on the Wazuh dashboard
-
-Vulnerability detection
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Threat intelligence** > **Vulnerability Detection** on the Wazuh dashboard to view and query vulnerability information collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/vulnerability-detection.png
-   :align: center
-   :width: 80%
-   :title: Vulnerability detection on the Wazuh dashboard
-   :alt: Vulnerability detection on the Wazuh dashboard
-
-File integrity monitoring
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Endpoint security** > **File Integrity Monitoring** on the Wazuh dashboard to view and query file integrity monitoring data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/file-integrity-monitoring.png
-   :align: center
-   :width: 80%
-   :title: File integrity monitoring on the Wazuh dashboard
-   :alt: File integrity monitoring on the Wazuh dashboard
-
-Security configuration assessment (SCA)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Endpoint security** > **Configuration Assessment** on the Wazuh dashboard to view and query security configuration assessment (SCA) data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/security-configuration-assessment.png
-   :align: center
-   :width: 80%
-   :title: Security Configuration Assessment on the Wazuh dashboard
-   :alt: Security Configuration Assessment on the Wazuh dashboard
+The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities.
 
 .. _wazuh_dashboard_global_queries_searching_findings_and_events_with_dql:
 
