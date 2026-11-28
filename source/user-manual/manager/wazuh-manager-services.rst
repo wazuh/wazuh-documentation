@@ -179,7 +179,7 @@ Where:
 
 **Agents options**
 
--  ``<allow_higher_versions>`` allows the Wazuh manager to accept connections from Wazuh agents running a Wazuh version higher than the manager. The default value is ``no``. Enable it only while you upgrade Wazuh agents to a new minor or major version before the Wazuh manager. To let these Wazuh agents also enroll, set ``<allow_higher_versions>`` in the :ref:`<agents> block of <auth> <auth_agents_allow_higher_versions>` too.
+-  ``<allow_higher_versions>`` allows the Wazuh manager to accept connections from Wazuh agents running a Wazuh version higher than the manager. The default value is ``no``. Enable it only while you upgrade Wazuh agents to a new minor or major version before the Wazuh manager. To let these Wazuh agents also enroll, set ``<allow_higher_versions>`` in the :ref:`<agents> block of \<auth> <auth_agents_allow_higher_versions>` too.
 
 For the ``<legacy>`` options, see :ref:`Wazuh 4.x agents <manager_services_wazuh_4_x_agents>`. You can find more configuration options in the :doc:`remote </user-manual/reference/wazuh-manager-conf/remote>` section of the reference guide.
 
