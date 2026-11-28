@@ -112,16 +112,16 @@ Run these steps as root on one host of your deployment, for example, your first 
    .. code-block:: yaml
 
       # Optional. Only for a proxy that TERMINATES the agents' TLS session: it issues the
-       # certificate that proxy serves, from the same root-ca the agents pin. A layer 4
-       # passthrough load balancer terminates nothing and needs --agent-san with its
-       # address instead, so that address reaches the listener certificate of every
-       # manager node.
-       #load_balancer:
-       #  - name: lb
-       #    dns:
-       #      - "<load-balancer-name>"
-       #    ip:
-       #      - "<load-balancer-ip>"
+      # certificate that proxy serves, from the same root-ca the agents pin. A layer 4
+      # passthrough load balancer terminates nothing and needs --agent-san with its
+      # address instead, so that address reaches the listener certificate of every
+      # manager node.
+      #load_balancer:
+      #  - name: lb
+      #    dns:
+      #      - "<load-balancer-name>"
+      #    ip:
+      #      - "<load-balancer-ip>"
 
    .. raw:: html
 
