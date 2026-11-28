@@ -1,6 +1,19 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## [v4.14.11]
+
+### Added
+
+- Added a note on the launchd resource limits that can make the Wazuh agent miss macOS ULS events under high CPU load, and how to remove them, to the *Log data collection* documentation. ([#10717](https://github.com/wazuh/wazuh-documentation/pull/10717))
+- Added the `rootcheck.max_pid` internal option, updated the `rootcheck.sleep` description, and added a note to the `check_pids` setting, in the *Reference* documentation. ([#10805](https://github.com/wazuh/wazuh-documentation/pull/10805))
+
+### Fixed
+
+- Corrected the description of the files that the Wazuh manager pushes to the agents in a group, noting that the manager skips files whose names start with a dot and binary files, in the *Centralized configuration* reference documentation. ([#10780](https://github.com/wazuh/wazuh-documentation/pull/10780))
+- Updated the *Rootkits behavior detection* documentation to state that rootcheck checks process IDs up to `rootcheck.max_pid` on Linux, and added a note on checking higher process IDs to the *Detecting hidden processes* proof of concept. ([#10888](https://github.com/wazuh/wazuh-documentation/pull/10888))
+- **Post-release**: Fixed the commands that failed when pasted after copying them with the copy button in the Google Cloud *Use cases* and *Authorization Context* documentation, and left-aligned the hardware table in the *Quickstart*. ([#10968](https://github.com/wazuh/wazuh-documentation/pull/10968))
+
 ## [v4.14.10]
 
 ### Added
@@ -55,6 +68,9 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Removed the `<options>` line, which has no effect on PagerDuty incidents, from the PagerDuty example in the *integration* reference documentation. ([#10803](https://github.com/wazuh/wazuh-documentation/pull/10803))
 - **Post-release**: Corrected the synchronization description in the *File integrity monitoring* documentation, which now says that the Wazuh server inventory updates by default rather than always in the *How it works*, *Advanced settings*, and *Windows Registry monitoring* pages, and refers to the "registry inventory" instead of the "file inventory" in the *Windows Registry monitoring* page. ([#10135](https://github.com/wazuh/wazuh-documentation/pull/10135)) ([#10815](https://github.com/wazuh/wazuh-documentation/pull/10815))
 - **Post-release**: Added `--ignore-installed` to the Python 3.8–3.10 pip command of the *Microsoft Azure* documentation, so it installs next to the packages the system manages, such as the RPM `chardet` on Amazon Linux 2023. ([#10846](https://github.com/wazuh/wazuh-documentation/pull/10846))
+- **Post-release**: Corrected the RHEL-compatible system versions for the `protect=1` and `priority=1` repository commands in the Yum steps of the *Installing the Wazuh indexer step by step*, *Installing the Wazuh server step by step*, *Installing the Wazuh dashboard step by step*, *Deploying Wazuh agents on Linux endpoints* and *Wazuh central components* documentation. ([#10879](https://github.com/wazuh/wazuh-documentation/pull/10879))
+- **Post-release**: Added a note on writing `>`, `&` and `<` in a command, and on XML entities not being decoded, to the `command` option of the *localfile* reference documentation. ([#10880](https://github.com/wazuh/wazuh-documentation/pull/10880))
+- **Post-release**: Added a note that `curl` must be installed to the *Wazuh indexer installation assistant* and *Quickstart* documentation, and a note about synchronizing the clocks of all Wazuh hosts to the *Installation guide* documentation. ([#10881](https://github.com/wazuh/wazuh-documentation/pull/10881))
 
 ## [v4.14.9]
 
