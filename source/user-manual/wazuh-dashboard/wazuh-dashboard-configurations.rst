@@ -15,6 +15,7 @@ The following sections cover these configuration and management capabilities:
 -  :ref:`Notifications and alerts <dashboard_configurations_notifications>`: Send alerts to Slack, PagerDuty, Jira, Shuffle, and email through notification channels and alerting monitors.
 -  :ref:`AI Assistant <dashboard_configurations_ai_assistant>`: Explore security data with natural language questions in a conversational interface.
 -  :ref:`Multi-tenancy <dashboard_configurations_multitenancy>`: Create tenants to save and share index patterns, visualizations, and dashboards with other users.
+-  :ref:`Installing OpenSearch Dashboards plugins <dashboard_configurations_plugins>`
 -  :ref:`Creating custom dashboards <creating_custom_dashboards>`: Build visualizations from Wazuh indices and combine them into custom dashboards.
 
 .. _dashboard_configurations_ruleset_management:
