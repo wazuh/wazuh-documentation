@@ -244,13 +244,15 @@ The Wazuh dashboard initializes saved objects with their index definitions when 
 
    .. note:: If the index contains data but has missing objects, the Wazuh dashboard will migrate the data to a new index with the missing objects added.
 
-If the restart does not solve the problem, rebuild the index manually. This process deletes the dashboards, visualizations, and index patterns saved in that index. Export them first, while the Wazuh dashboard is running. Replace ``<WAZUH_INDEXER_ADMIN_PASSWORD>`` with the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env``:
+If the restart does not solve the problem, rebuild the index manually. This process deletes the dashboards, visualizations, and index patterns saved in that index.
 
-.. code-block:: console
+#. Export the saved objects while the Wazuh dashboard is running. Replace ``<WAZUH_INDEXER_ADMIN_PASSWORD>`` with the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env``:
 
-   # curl --cacert /etc/wazuh-dashboard/export/ca.pem -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> -X POST "https://localhost/api/saved_objects/_export" -H "osd-xsrf: true" -H "Content-Type: application/json" -d '{"type": ["config", "index-pattern", "visualization", "dashboard", "search", "query"]}' -o /root/saved-objects-backup.ndjson
+   .. code-block:: console
 
-The command saves the objects in ``/root/saved-objects-backup.ndjson``. After step 5, import any object that the Wazuh dashboard does not recreate with the following command:
+      # curl --cacert /etc/wazuh-dashboard/export/ca.pem -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> -X POST "https://localhost/api/saved_objects/_export" -H "osd-xsrf: true" -H "Content-Type: application/json" -d '{"type": ["config", "index-pattern", "visualization", "dashboard", "search", "query"]}' -o /root/saved-objects-backup.ndjson
+
+   The command saves the objects in ``/root/saved-objects-backup.ndjson``.
 
 #. Stop the Wazuh dashboard service.
 
@@ -258,9 +260,7 @@ The command saves the objects in ``/root/saved-objects-backup.ndjson``. After st
 
       # systemctl stop wazuh-dashboard
 
-#. Identify the index or indices that have the wrong field mappings, this depends on the logged user who experiences the problem or the selected tenant.
-
-#. Get the field mapping for the ``type`` field for the indices that store the saved objects.
+#. Find the indices with the wrong field mapping. Get the field mapping for the ``type`` field for the indices that store the saved objects.
 
    .. code-block:: console
 
@@ -300,6 +300,8 @@ The command saves the objects in ``/root/saved-objects-backup.ndjson``. After st
 #. Restart the Wazuh dashboard service.
 
    .. include:: /_templates/common/restart_dashboard.rst
+
+#. Import the saved objects that the Wazuh dashboard does not recreate:
 
    .. code-block:: console
 
