@@ -284,6 +284,8 @@ Minimum time since an agent was last registered before a forced re-enrollment is
 | **Allowed values**   | Time value with optional suffix - s, m, h, d   |
 +----------------------+------------------------------------------------+
 
+.. _auth_agents_allow_higher_versions:
+
 agents/allow_higher_versions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

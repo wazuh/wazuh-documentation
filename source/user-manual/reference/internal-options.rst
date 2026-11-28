@@ -38,6 +38,8 @@ In Wazuh 5.0, the default values for manager internal options are compiled into 
 
 You can add any of the following settings to ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``. Edit the file and restart the Wazuh manager service for changes to take effect.
 
+.. _internal_options_manager_analysisd:
+
 Analysisd
 ^^^^^^^^^^
 

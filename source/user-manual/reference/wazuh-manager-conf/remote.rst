@@ -307,6 +307,8 @@ Path to a CA bundle (PEM) used to verify client (agent) certificates.
 |                    | characters                                                                                  |
 +--------------------+---------------------------------------------------------------------------------------------+
 
+.. _remote_ca_certificate:
+
 ca_certificate
 ^^^^^^^^^^^^^^
 

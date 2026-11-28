@@ -6,11 +6,11 @@
 Enrollment token command-line options and API equivalents
 =========================================================
 
-Enrollment tokens let new Wazuh agents enroll without the shared enrollment password. You create, list, revoke, purge, and decode them with the token options of ``/var/wazuh-manager/bin/wazuh-manager-authd`` or with the Wazuh manager API. For what an enrollment token is and how an agent uses it, see :ref:`Agent enrollment service <agent_enrollment_service>`.
+Enrollment tokens let new Wazuh agents enroll without the shared enrollment password. You create, list, revoke, purge, and decode them with the token options of ``/var/wazuh-manager/bin/wazuh-manager-authd`` or with the :ref:`Wazuh manager API <enrollment_tokens_wazuh_manager_api_equivalents>`. For what an enrollment token is and how an agent uses it, see :ref:`Agent enrollment service <agent_enrollment_service>`.
 
 Keep these rules in mind:
 
--  Only the master node mints, revokes, and purges tokens. A worker node answers these requests with error ``9015``.
+-  Only the master node mints, revokes, and purges tokens. A worker node answers these requests with :ref:`error 9015 <enrollment_tokens_other_errors>`.
 -  Every command except ``--show-token`` connects to the local socket of the running ``wazuh-manager-authd`` daemon, so the daemon must be running.
 -  Run the commands as root or as a member of the ``wazuh-manager`` group, the users that can open that socket.
 -  Each invocation performs one action.
@@ -39,7 +39,7 @@ The token has these parts:
 -  **Trust anchor**: Either a pin or the CA itself. The pin is the SHA-256 digest of the CA certificate's public key. With ``--embed-ca``, the token carries the CA certificates instead.
 -  **Credential**: The token ID followed by the token secret. The agent uses it to prove it holds the token.
 
-A token minted with ``--no-credential`` has no credential. It only tells the agent where to connect and which CA to trust. The token text carries no token ID, so it cannot authenticate an enrollment. Instead, the Wazuh agent presents the enrollment password from its own ``authd.pass`` file, ``/var/ossec/etc/authd.pass`` on Linux, when it has one. It verifies the Wazuh manager against the CA in the token before it sends the password. Without that file, the agent enrolls only if the Wazuh manager doesn't require the enrollment password.
+A token minted with ``--no-credential`` has no credential. It only tells the agent where to connect and which CA to trust. The token text carries no token ID, so it cannot authenticate an enrollment. Instead, the Wazuh agent presents the :doc:`enrollment password </user-manual/agent/agent-enrollment/security-options/using-password-authentication>` from its own ``authd.pass`` file, ``/var/ossec/etc/authd.pass`` on Linux, when it has one. It verifies the Wazuh manager against the CA in the token before it sends the password. Without that file, the agent enrolls only if the Wazuh manager doesn't require the enrollment password.
 
 The token itself isn't signed, and it reveals the credential to anyone who reads it. Distribute it through a trusted channel.
 
@@ -56,41 +56,43 @@ Run ``--create-enrollment-token`` on the master node:
 
 Where:
 
--  ``<MASTER_NODE_ADDRESS>`` is the DNS name or IP address the agents connect to. It must be a subject alternative name (SAN) of the master node's agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem`` by default.
+-  ``<MASTER_NODE_ADDRESS>`` is the DNS name or IP address the agents connect to. It must be a :ref:`subject alternative name (SAN) <manager_credentials_sans>` of the master node's agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem`` by default.
 
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| Option                   | Description                                                            | Default                                                                |
-+==========================+========================================================================+========================================================================+
-| ``--address <HOST>``     | Required. The name or IP address the agents connect to. It must be a   | None.                                                                  |
-|                          | SAN of the master node's listener certificate. At most 253 characters, |                                                                        |
-|                          | with no control characters.                                            |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--port <PORT>``        | Listener port to write into the token when it differs from the         | The running ``remote.https.port`` value, ``1517`` by default.          |
-|                          | configured one. Accepts ``1`` to ``65535``.                            |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--prefix <PREFIX>``    | URL prefix to write into the token. Use it only when it differs from   | The running ``remote.https.global_prefix`` value, ``wazuh-manager`` by |
-|                          | the configured one. At most 256 characters, with no control            | default.                                                               |
-|                          | characters.                                                            |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--ttl <DURATION>``     | Token lifetime, as a positive number with an optional unit: ``d``,     | 30 days.                                                               |
-|                          | ``h``, ``m``, or ``s``. For example, ``30d``, ``12h``, ``45m``, or     |                                                                        |
-|                          | ``90s``. At most 3650 days (315360000 seconds). ``0`` isn't accepted;  |                                                                        |
-|                          | leave the option out to get the default.                               |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--max-uses <N>``       | Number of enrollments the token allows. Accepts ``0`` to               | Unlimited.                                                             |
-|                          | ``1000000000``. ``0`` means unlimited.                                 |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--description <TEXT>`` | Free text that ``--list-enrollment-tokens`` shows. At most 256         | None.                                                                  |
-|                          | characters, with no control characters such as newlines or tabs.       |                                                                        |
-|                          | Spaces and ordinary punctuation are allowed.                           |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--embed-ca``           | Carry the CA certificates of ``remote.https.ca_certificate`` in the    | Off. The token carries a pin.                                          |
-|                          | token instead of a pin. The agent then doesn't need to fetch the CA.   |                                                                        |
-|                          | The bundle can't exceed 64 KiB. A private key in the same file is      |                                                                        |
-|                          | never included.                                                        |                                                                        |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
-| ``--no-credential``      | Mint a token with no credential: address and trust anchor only.        | Off. The token carries a credential.                                   |
-+--------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------+
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| **Option**               | **Description**                                              | **Default**                                          |
++==========================+==============================================================+======================================================+
+| ``--address <HOST>``     | Required. The name or IP address the agents connect to. It   | None.                                                |
+|                          | must be a SAN of the master node's listener certificate. At  |                                                      |
+|                          | most 253 characters, with no control characters.             |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--port <PORT>``        | Listener port to write into the token when it differs from   | The running ``remote.https.port`` value, ``1517`` by |
+|                          | the configured one. Accepts ``1`` to ``65535``.              | default.                                             |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--prefix <PREFIX>``    | URL prefix to write into the token. Use it only when it      | The running ``remote.https.global_prefix`` value,    |
+|                          | differs from the configured one. At most 256 characters,     | ``wazuh-manager`` by default.                        |
+|                          | with no control characters.                                  |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--ttl <DURATION>``     | Token lifetime, as a positive number with an optional unit:  | 30 days.                                             |
+|                          | ``d``, ``h``, ``m``, or ``s``. For example, ``30d``,         |                                                      |
+|                          | ``12h``, ``45m``, or ``90s``. At most 3650 days (315360000   |                                                      |
+|                          | seconds). ``0`` isn't accepted; leave the option out to get  |                                                      |
+|                          | the default.                                                 |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--max-uses <N>``       | Number of enrollments the token allows. Accepts ``0`` to     | Unlimited.                                           |
+|                          | ``1000000000``. ``0`` means unlimited.                       |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--description <TEXT>`` | Free text that ``--list-enrollment-tokens`` shows. At most   | None.                                                |
+|                          | 256 characters, with no control characters such as newlines  |                                                      |
+|                          | or tabs. Spaces and ordinary punctuation are allowed.        |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--embed-ca``           | Carry the CA certificates of ``remote.https.ca_certificate`` | Off. The token carries a pin.                        |
+|                          | in the token instead of a pin. The agent then doesn't need   |                                                      |
+|                          | to fetch the CA. The bundle can't exceed 64 KiB. A private   |                                                      |
+|                          | key in the same file is never included.                      |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
+| ``--no-credential``      | Mint a token with no credential: address and trust anchor    | Off. The token carries a credential.                 |
+|                          | only.                                                        |                                                      |
++--------------------------+--------------------------------------------------------------+------------------------------------------------------+
 
 Output
 ^^^^^^
@@ -99,7 +101,7 @@ The command prints the token alone on standard output, so you can capture it in 
 
 It prints these details on standard error:
 
--  ``id``: The token ID. Use it with ``--revoke-enrollment-token``.
+-  ``id``: The token ID. Use it with :ref:`--revoke-enrollment-token <enrollment_tokens_revoking_a_token>`.
 -  ``endpoint``: The address written into the token.
 -  ``expires``: The expiry time in UTC, followed by the same time in seconds since the epoch.
 -  ``pin``: The pin in hexadecimal. It appears only when the token pins the CA instead of embedding it.
@@ -110,7 +112,7 @@ The Wazuh manager shows the token text only once. No command lists or retrieves 
 Address checks
 ^^^^^^^^^^^^^^
 
-The Wazuh manager checks each request against the certificate files of the master node's agent listener, as they are on disk. A request that fails a check gets error ``9025``.
+The Wazuh manager checks each request against the certificate files of the master node's agent listener, as they are on disk. A request that fails a check gets :ref:`error 9025 <enrollment_tokens_error_9025>`.
 
 The request must pass these checks:
 
@@ -140,21 +142,22 @@ The list shows the state and use count of every token in the token store.
 
 The command prints one row per token with these columns.
 
-+-----------------+--------------------------------------------------------------------+
-| Column          | Content                                                            |
-+=================+====================================================================+
-| ``ID``          | The token ID.                                                      |
-+-----------------+--------------------------------------------------------------------+
-| ``ENDPOINT``    | The address in the token.                                          |
-+-----------------+--------------------------------------------------------------------+
-| ``EXPIRES``     | The expiry time in UTC.                                            |
-+-----------------+--------------------------------------------------------------------+
-| ``USES``        | Uses so far and the limit, for example ``1/5`` or ``1/unlimited``. |
-+-----------------+--------------------------------------------------------------------+
-| ``REVOKED``     | ``yes`` or ``no``.                                                 |
-+-----------------+--------------------------------------------------------------------+
-| ``DESCRIPTION`` | The description, or ``-``.                                         |
-+-----------------+--------------------------------------------------------------------+
++-----------------+---------------------------------------------------+
+| **Column**      | **Content**                                       |
++=================+===================================================+
+| ``ID``          | The token ID.                                     |
++-----------------+---------------------------------------------------+
+| ``ENDPOINT``    | The address in the token.                         |
++-----------------+---------------------------------------------------+
+| ``EXPIRES``     | The expiry time in UTC.                           |
++-----------------+---------------------------------------------------+
+| ``USES``        | Uses so far and the limit, for example ``1/5`` or |
+|                 | ``1/unlimited``.                                  |
++-----------------+---------------------------------------------------+
+| ``REVOKED``     | ``yes`` or ``no``.                                |
++-----------------+---------------------------------------------------+
+| ``DESCRIPTION`` | The description, or ``-``.                        |
++-----------------+---------------------------------------------------+
 
 With no tokens, it prints ``no enrollment tokens``. The list never shows a token's credential or text. A worker node answers from its synchronized copy of the token store.
 
@@ -165,7 +168,7 @@ The ``--show-token`` option decodes a token locally, so you can check what a tok
 
 Pass the token in one of these ways:
 
--  Add it to the option, as ``--show-token=<TOKEN>``. The ``=`` is required, because the command ignores a token given as a separate argument.
+-  Add it to the option, as ``--show-token=<TOKEN>``. The ``=`` is required, because a token given as a separate argument returns ``ERROR: no token given``.
 -  Name the file that holds it with ``--token-file <PATH>``.
 -  Send it on standard input.
 
@@ -187,6 +190,8 @@ The command prints these fields:
 
 It never prints the credential itself.
 
+.. _enrollment_tokens_revoking_a_token:
+
 Revoking a token
 ----------------
 
@@ -202,6 +207,8 @@ Where:
 
 On success, the command prints ``Enrollment token <TOKEN_ID> revoked.`` The revocation takes effect at once on every node, because the master node checks the token on every enrollment. A second revoke of the same token is harmless. A revoked token stays in the list with ``REVOKED`` set to ``yes`` until you purge it.
 
+.. _enrollment_tokens_purging_tokens:
+
 Purging tokens
 --------------
 
@@ -213,18 +220,18 @@ A purge removes tokens from the store, while a revoke only marks them as revoked
 
 By default, the command removes only tokens that can no longer authorize an enrollment: revoked, expired, or out of uses. It never removes a usable token, even an unused one.
 
-+-------------+---------------------------------------------------------------------+
-| Option      | Effect                                                              |
-+=============+=====================================================================+
-| ``--all``   | Removes every token, including usable ones. The command asks for    |
-|             | confirmation with a prompt that ends in ``Continue? [y/N]``. Any    |
-|             | answer other than ``y`` or ``Y`` prints ``Aborted.`` and exits with |
-|             | status ``1``.                                                       |
-+-------------+---------------------------------------------------------------------+
-| ``--force`` | Skips the confirmation. Without a terminal, ``--all`` requires      |
-|             | ``--force``; otherwise the command refuses and exits with status    |
-|             | ``1``.                                                              |
-+-------------+---------------------------------------------------------------------+
++-------------+--------------------------------------------------------------+
+| **Option**  | **Effect**                                                   |
++=============+==============================================================+
+| ``--all``   | Removes every token, including usable ones. The command asks |
+|             | for confirmation with a prompt that ends in                  |
+|             | ``Continue? [y/N]``. Any answer other than ``y`` or ``Y``    |
+|             | prints ``Aborted.`` and exits with status ``1``.             |
++-------------+--------------------------------------------------------------+
+| ``--force`` | Skips the confirmation. Without a terminal, ``--all``        |
+|             | requires ``--force``; otherwise the command refuses and      |
+|             | exits with status ``1``.                                     |
++-------------+--------------------------------------------------------------+
 
 The command prints ``Removed <N> enrollment token(s); <M> left.`` A purge that finds nothing to remove doesn't rewrite the store. Worker nodes receive the purged store through cluster synchronization.
 
@@ -234,7 +241,9 @@ Limits and refusals
 Token store limits
 ^^^^^^^^^^^^^^^^^^
 
-The token store, ``/etc/wazuh-manager/enrollment_tokens.json``, holds at most 5000 usable tokens and at most 7 MiB. When the store is full, a mint first removes the tokens that can no longer be used. It refuses only when 5000 tokens are still usable. The Wazuh manager logs a warning once the store holds 80% of the token limit. Tokens with an embedded CA are larger, so the size limit can apply before the count limit. Run ``--purge-enrollment-tokens`` to make room.
+The token store, ``/etc/wazuh-manager/enrollment_tokens.json``, holds at most 5000 usable tokens and at most 7 MiB. When the store is full, a mint first removes the tokens that can no longer be used. It refuses only when 5000 tokens are still usable. The Wazuh manager logs a warning once the store holds 80% of the token limit. Tokens with an embedded CA are larger, so the size limit can apply before the count limit. Run :ref:`--purge-enrollment-tokens <enrollment_tokens_purging_tokens>` to make room.
+
+.. _enrollment_tokens_error_9025:
 
 Error 9025
 ^^^^^^^^^^
@@ -243,99 +252,105 @@ The Wazuh manager refuses a mint it can't honor with error ``9025``. The command
 
 The command line can return these reasons.
 
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| Reason                                                              | What to do                                                           |
-+=====================================================================+======================================================================+
-| ``address not in certificate SAN``                                  | Use an address that the master node's listener certificate names. To |
-|                                                                     | change the SANs, see the Wazuh manager cluster documentation.        |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``certificate only names loopback``                                 | Issue a listener certificate that names a reachable address.         |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``cannot read the listener certificate '<PATH>'``                   | Check the file that ``remote.https.certificate`` names.              |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``no ca_certificate: cannot read '<PATH>'``                         | Check the file that ``remote.https.ca_certificate`` names.           |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``ca does not sign the listener certificate``                       | Make ``remote.https.ca_certificate`` contain the CA that signed the  |
-|                                                                     | listener certificate.                                                |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``the ca_certificate '<PATH>' is too large to embed``               | The CA bundle exceeds 64 KiB. Mint without ``--embed-ca``, or reduce |
-|                                                                     | the bundle.                                                          |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``address is longer than the 253 characters accepted``              | Shorten ``--address``.                                               |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``description is longer than the 256 characters accepted``          | Shorten ``--description``.                                           |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``prefix is longer than the 256 characters accepted``               | Shorten ``--prefix``.                                                |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``address contains a control character``, and the same for          | Remove newlines, tabs, and other control characters.                 |
-| ``description`` or ``prefix``                                       |                                                                      |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``address does not follow the endpoint grammar``                    | Check the ``--address`` and ``--prefix`` values.                     |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``the enrollment token store is full (5000 tokens in use); purge it | Revoke tokens you no longer need, then run                           |
-| before minting again``                                              | ``--purge-enrollment-tokens``.                                       |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
-| ``the enrollment token store would grow past the size the manager   | Run ``--purge-enrollment-tokens``.                                   |
-| replicates; purge it before minting again``                         |                                                                      |
-+---------------------------------------------------------------------+----------------------------------------------------------------------+
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| **Reason**                                                                                                    | **What to do**                                                                                                                                         |
++===============================================================================================================+========================================================================================================================================================+
+| ``address not in certificate SAN``                                                                            | Use an address that the master node's listener certificate                                                                                             |
+|                                                                                                               | names. To change the SANs, see                                                                                                                         |
+|                                                                                                               | :ref:`Certificate SANs <manager_credentials_sans>`.                                                                                                    |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``certificate only names loopback``                                                                           | Issue a listener certificate that names a reachable address.                                                                                           |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``cannot read the listener certificate '<PATH>'``                                                             | Check the file that ``remote.https.certificate`` names.                                                                                                |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``no ca_certificate: cannot read '<PATH>'``                                                                   | Check the file that ``remote.https.ca_certificate`` names.                                                                                             |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``ca does not sign the listener certificate``                                                                 | Make ``remote.https.ca_certificate`` contain the CA that                                                                                               |
+|                                                                                                               | signed the listener certificate.                                                                                                                       |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``the ca_certificate '<PATH>' is too large to embed``                                                         | The CA bundle exceeds 64 KiB. Mint without ``--embed-ca``,                                                                                             |
+|                                                                                                               | or reduce the bundle.                                                                                                                                  |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``address is longer than the 253 characters accepted``                                                        | Shorten ``--address``.                                                                                                                                 |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``description is longer than the 256 characters accepted``                                                    | Shorten ``--description``.                                                                                                                             |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``prefix is longer than the 256 characters accepted``                                                         | Shorten ``--prefix``.                                                                                                                                  |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``address contains a control character``, and the same for                                                    | Remove newlines, tabs, and other control characters.                                                                                                   |
+| ``description`` or ``prefix``                                                                                 |                                                                                                                                                        |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``address does not follow the endpoint grammar``                                                              | Check the ``--address`` and ``--prefix`` values.                                                                                                       |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``the enrollment token store is full (5000 tokens in use); purge it before minting again``                    | Revoke tokens you no longer need, then run                                                                                                             |
+|                                                                                                               | ``--purge-enrollment-tokens``.                                                                                                                         |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``the enrollment token store would grow past the size the manager replicates; purge it before minting again`` | Run ``--purge-enrollment-tokens``.                                                                                                                     |
++---------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 The command itself checks ``--ttl``, ``--port``, and ``--max-uses`` before it contacts the daemon. It reports an out-of-range value with its own ``ERROR:`` message instead of ``9025``.
+
+.. _enrollment_tokens_other_errors:
 
 Other errors
 ^^^^^^^^^^^^
 
 The command prints these errors as ``ERROR <CODE>: <MESSAGE>``.
 
-+----------+------------------------------------------------------------------------+
-| Error    | Meaning                                                                |
-+==========+========================================================================+
-| ``9015`` | You ran a mint, revoke, or purge on a worker node. Run it on the       |
-|          | master node.                                                           |
-+----------+------------------------------------------------------------------------+
-| ``9022`` | The token ID is unknown or has the wrong format.                       |
-+----------+------------------------------------------------------------------------+
-| ``9029`` | The Wazuh manager failed to write a revocation to the token store. The |
-|          | token is already refused on this node. Run the command again.          |
-+----------+------------------------------------------------------------------------+
++-----------+--------------------------------------------------------------+
+| **Error** | **Meaning**                                                  |
++===========+==============================================================+
+| ``9015``  | You ran a mint, revoke, or purge on a worker node. Run it on |
+|           | the master node.                                             |
++-----------+--------------------------------------------------------------+
+| ``9022``  | The token ID is unknown or has the wrong format.             |
++-----------+--------------------------------------------------------------+
+| ``9029``  | The Wazuh manager failed to write a revocation to the token  |
+|           | store. The token is already refused on this node. Run the    |
+|           | command again.                                               |
++-----------+--------------------------------------------------------------+
+
+.. _enrollment_tokens_wazuh_manager_api_equivalents:
 
 Wazuh manager API equivalents
 -----------------------------
 
 The Wazuh manager API offers the same operations as the command line.
 
-+----------------+---------------------------------------------------------------------+
-| Operation      | Request                                                             |
-+================+=====================================================================+
-| Create a token | ``POST /agents/enrollment-tokens``                                  |
-+----------------+---------------------------------------------------------------------+
-| List tokens    | ``GET /agents/enrollment-tokens``                                   |
-+----------------+---------------------------------------------------------------------+
-| Get one token  | ``GET /agents/enrollment-tokens?q=id=<TOKEN_ID>``                   |
-+----------------+---------------------------------------------------------------------+
-| Revoke a token | ``DELETE /agents/enrollment-tokens/<TOKEN_ID>``                     |
-+----------------+---------------------------------------------------------------------+
-| Purge tokens   | ``DELETE /agents/enrollment-tokens?status=dead`` or ``?status=all`` |
-+----------------+---------------------------------------------------------------------+
++----------------+-----------------------------------------------------+
+| **Operation**  | **Request**                                         |
++================+=====================================================+
+| Create a token | ``POST /agents/enrollment-tokens``                  |
++----------------+-----------------------------------------------------+
+| List tokens    | ``GET /agents/enrollment-tokens``                   |
++----------------+-----------------------------------------------------+
+| Get one token  | ``GET /agents/enrollment-tokens?q=id=<TOKEN_ID>``   |
++----------------+-----------------------------------------------------+
+| Revoke a token | ``DELETE /agents/enrollment-tokens/<TOKEN_ID>``     |
++----------------+-----------------------------------------------------+
+| Purge tokens   | ``DELETE /agents/enrollment-tokens?status=dead`` or |
+|                | ``?status=all``                                     |
++----------------+-----------------------------------------------------+
 
-The role-based access control (RBAC) actions are ``enrollment_token:create``, ``enrollment_token:read``, and ``enrollment_token:delete``. The API returns the token text once and never lists it again. The API has no ``GET /agents/enrollment-tokens/<TOKEN_ID>`` endpoint. An unknown ID in the ``q`` filter returns an empty list.
+The :ref:`role-based access control (RBAC) actions <api_rbac_reference_enrollment_token>` are ``enrollment_token:create``, ``enrollment_token:read``, and ``enrollment_token:delete``. The API returns the token text once and never lists it again. The API has no ``GET /agents/enrollment-tokens/<TOKEN_ID>`` endpoint. An unknown ID in the ``q`` filter returns an empty list.
 
 The API applies the same limits as the command line, except that ``max_uses`` accepts up to ``4294967295``. A request over the ``address``, ``prefix``, ``description``, or ``max_uses`` limit gets HTTP ``400`` naming the field. A ``ttl`` that isn't a positive duration of at most 3650 days gets error ``1411``. The API reports Wazuh manager errors with its own codes.
 
-+----------------------------------+--------------------------------------------------------------------+
-| Wazuh manager error              | API error                                                          |
-+==================================+====================================================================+
-| ``9022``                         | ``1767``                                                           |
-+----------------------------------+--------------------------------------------------------------------+
-| ``9025``, ``9004``               | ``1768``                                                           |
-+----------------------------------+--------------------------------------------------------------------+
-| ``9015``                         | ``1769``                                                           |
-+----------------------------------+--------------------------------------------------------------------+
-| ``9029``                         | ``1771``                                                           |
-+----------------------------------+--------------------------------------------------------------------+
-| Any other refusal of the request | ``1773``, with the Wazuh manager code and message. Internal errors |
-|                                  | ``9001``, ``9002``, ``9003``, and ``9016`` return HTTP ``500``     |
-|                                  | instead.                                                           |
-+----------------------------------+--------------------------------------------------------------------+
++----------------------------------+-------------------------------------------------------------+
+| **Wazuh manager error**          | **API error**                                               |
++==================================+=============================================================+
+| ``9022``                         | ``1767``                                                    |
++----------------------------------+-------------------------------------------------------------+
+| ``9025``, ``9004``               | ``1768``                                                    |
++----------------------------------+-------------------------------------------------------------+
+| ``9015``                         | ``1769``                                                    |
++----------------------------------+-------------------------------------------------------------+
+| ``9029``                         | ``1771``                                                    |
++----------------------------------+-------------------------------------------------------------+
+| Any other refusal of the request | ``1773``, with the Wazuh manager code and message. Internal |
+|                                  | errors ``9001``, ``9002``, ``9003``, and ``9016`` return    |
+|                                  | HTTP ``500`` instead.                                       |
++----------------------------------+-------------------------------------------------------------+
 
 Examples
 --------
@@ -377,4 +392,3 @@ Remove every token without a confirmation prompt, for example from a script:
 .. code-block:: console
 
    # /var/wazuh-manager/bin/wazuh-manager-authd --purge-enrollment-tokens --all --force
-
