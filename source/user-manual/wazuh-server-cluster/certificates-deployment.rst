@@ -27,6 +27,8 @@ Every node keeps its TLS files in ``/etc/wazuh-manager/certs/``. The following t
 | ``indexer-ca.pem``                                          | CA that the node trusts for the Wazuh indexer.                                               | The Wazuh indexer.                |
 +-------------------------------------------------------------+----------------------------------------------------------------------------------------------+-----------------------------------+
 
+.. _certificates_deployment_shared_root_ca:
+
 Shared root CA
 --------------
 
