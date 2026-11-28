@@ -6,16 +6,14 @@
 Installing the Wazuh manager from sources
 =========================================
 
-The Wazuh manager is the core component of Wazuh that processes and analyzes security data from Wazuh agents and other sources. It normalizes and enriches this data and forwards it to the Wazuh indexer, which evaluates it against detection rules and generates findings. It also includes the services for the Wazuh agent enrollment and connection.
-
-This section covers installing dependencies, downloading and compiling the source code, running the installation wizard, and uninstalling the manager if needed.
+You build one Wazuh manager node on a Linux host, connect it to your Wazuh indexer, and start it.
 
 .. _installing_manager_from_sources_dependencies:
 
 Installing dependencies
 -----------------------
 
-Before compiling Wazuh from sources, install the build tools for your operating system. The build requires GCC 13 or later and CMake 3.22.1 or later. These commands are tested with the Wazuh 5.0.0 RC2 sources on Ubuntu 26.04, Ubuntu 24.04, CentOS Stream 10, and Amazon Linux 2023. Other systems and versions are likely to work, but we can't guarantee it.
+Before compiling Wazuh from sources, install the build tools for your operating system. The build requires GCC 13 or later and CMake 3.22.1 or later. We tested these commands on Ubuntu 26.04, Ubuntu 24.04, CentOS Stream 10, and Amazon Linux 2023. Other systems and versions are likely to work, but we can't guarantee it.
 
 .. tabs::
 
@@ -54,9 +52,7 @@ Before compiling Wazuh from sources, install the build tools for your operating 
 Installing the Wazuh manager
 ----------------------------
 
-This section covers downloading the Wazuh source code, compiling it, and running the installation wizard.
-
-Install the Wazuh indexer from packages first with the :doc:`step-by-step method </installation-guide/wazuh-indexer/step-by-step>`. Its first node keeps the root CA key and publishes a client certificate for the Wazuh manager, ``manager-client.pem``, in ``/etc/wazuh-indexer/export``. A Wazuh indexer installed with the installation assistant doesn't publish it. In that case, use the certificates of ``wazuh-install-files.tar``, as a later step describes. The Wazuh manager needs its password and certificates to start.
+Install the Wazuh indexer from packages first, with the installation assistant or the :doc:`step-by-step method </installation-guide/wazuh-indexer/step-by-step>`. The Wazuh manager needs its password and the Wazuh indexer CA certificate to start.
 
 #. Download and extract the Wazuh source code:
 
@@ -104,7 +100,7 @@ Install the Wazuh indexer from packages first with the :doc:`step-by-step method
 
       # echo "WAZUH_MANAGER_REMOTED_CERT_SANS=DNS:<LOAD_BALANCER_NAME>,IP:<NODE_IP>" >> /etc/wazuh-manager/local.env
 
-#. Run the ``install.sh`` script. The script starts a wizard that guides you through the installation:
+#. Run the ``install.sh`` script. If the Wazuh indexer runs on another host, the script prints a MISSING line for indexer-ca.pem and Credential resolution is incomplete. This is expected: a later step places the certificate. The script starts a wizard that guides you through the installation:
 
    .. code-block:: console
 
@@ -119,22 +115,17 @@ Install the Wazuh indexer from packages first with the :doc:`step-by-step method
          2) agent
          Select an option [1-2]: 1
 
-#. If the Wazuh indexer runs on another host, copy ``ca.pem``, ``manager-client.pem``, and ``manager-client-key.pem`` from ``/etc/wazuh-indexer/export`` on the first Wazuh indexer node, the one that holds ``root-ca.key`` in ``/etc/wazuh-indexer/ca``, to the current directory on this host. Then place them in ``/etc/wazuh-manager/certs``:
+#. If the Wazuh indexer runs on another host, copy ``ca.pem`` from ``/etc/wazuh-indexer/export`` on a Wazuh indexer node to the current directory on this host. Then place it in ``/etc/wazuh-manager/certs``:
 
    .. code-block:: console
 
       # install -m 0640 -o root -g wazuh-manager ca.pem /etc/wazuh-manager/certs/indexer-ca.pem
-      # install -m 0640 -o root -g wazuh-manager manager-client.pem /etc/wazuh-manager/certs/indexer-connector.pem
-      # install -m 0640 -o root -g wazuh-manager manager-client-key.pem /etc/wazuh-manager/certs/indexer-connector-key.pem
 
-#. If you installed the Wazuh indexer with the installation assistant, on this host or on another one, place the certificates of this Wazuh manager node from the ``wazuh-install-files`` directory that you extracted to add the API passwords instead. Replace ``<MANAGER_NODE_NAME>`` with the name of this Wazuh manager node in ``config.yml``:
+#. If you installed the Wazuh indexer with the installation assistant, place its root CA certificate from the ``wazuh-install-files`` directory instead:
 
    .. code-block:: console
-      :emphasize-lines: 2,3
 
       # install -m 0640 -o root -g wazuh-manager wazuh-install-files/root-ca.pem /etc/wazuh-manager/certs/indexer-ca.pem
-      # install -m 0640 -o root -g wazuh-manager wazuh-install-files/<MANAGER_NODE_NAME>.pem /etc/wazuh-manager/certs/indexer-connector.pem
-      # install -m 0640 -o root -g wazuh-manager wazuh-install-files/<MANAGER_NODE_NAME>-key.pem /etc/wazuh-manager/certs/indexer-connector-key.pem
 
 #. Edit the ``<indexer>`` block in ``/etc/wazuh-manager/wazuh-manager.conf``. Replace ``127.0.0.1`` with the address of the Wazuh indexer node. This address is the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml`` on that node, or its IP address if the value is ``0.0.0.0``. Keep ``127.0.0.1`` only if the Wazuh indexer runs on this host and its ``network.host`` value is ``0.0.0.0``:
 
@@ -175,7 +166,7 @@ Install the Wazuh indexer from packages first with the :doc:`step-by-step method
 
       # grep -E 'indexer is reachable|no longer available' /var/wazuh-manager/logs/wazuh-manager.log
 
-   The last line of the output must be ``The indexer is reachable; inventory documents can be delivered.``
+   The last line of the output must end with ``The indexer is reachable; inventory documents can be delivered.``
 
    If the Wazuh manager doesn't start, run ``journalctl -u wazuh-manager``. The start-up check lists each missing or invalid password and certificate. To check the files without starting the Wazuh manager, run ``/var/wazuh-manager/bin/wazuh-manager-resolve-credentials --check``. It prints ``check: no problem found`` when there is none, but it doesn't check the indexer password.
 
@@ -184,7 +175,7 @@ Install the Wazuh indexer from packages first with the :doc:`step-by-step method
 Installing other Wazuh components
 ---------------------------------
 
-After you install the Wazuh manager, install the Wazuh dashboard from packages, as the :doc:`Installation guide </installation-guide/index>` describes. The Wazuh dashboard isn't available for installation from sources.
+After you install the Wazuh manager, install the Wazuh dashboard from packages, as the :doc:`Installation guide </installation-guide/index>` describes.
 
 The Wazuh manager built from sources issues its API certificate from its own CA, ``/etc/wazuh-manager/export/ca.pem``. A Wazuh dashboard installed with the installation assistant trusts the root CA of ``wazuh-install-files.tar`` instead, so it can't connect to the Wazuh manager API. In that case, run these commands on the Wazuh dashboard host. If the Wazuh manager runs on another host, first copy its ``/etc/wazuh-manager/export/ca.pem`` file to the Wazuh dashboard host, and use that copy in the first command:
 
@@ -197,8 +188,6 @@ Then check that **Dashboard management** > **Server API** shows the API as onlin
 
 Uninstall
 ---------
-
-This section provides instructions for completely removing the Wazuh manager installation from your system.
 
 #. To uninstall the Wazuh manager, set ``WAZUH_HOME`` to the installation path, ``/var/wazuh-manager`` by default. The configuration is in ``/etc/wazuh-manager``, which the last step removes:
 
