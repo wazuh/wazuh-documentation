@@ -6,11 +6,6 @@
 Uninstalling the Wazuh Docker deployment
 ========================================
 
-Follow these steps to uninstall your Wazuh Docker deployment from your Docker host:
-
-Uninstalling single-node and multi-node deployment
---------------------------------------------------
-
 Follow these steps to remove a single-node or multi-node deployment.
 
 You need root user privileges to run the commands below. If you use Docker as a non-root user, run them with ``sudo``.
@@ -42,6 +37,8 @@ You need root user privileges to run the commands below. If you use Docker as a 
    .. code-block:: console
 
       # rm -rf wazuh-certificates/ wazuh-certificates-tool.log config.yml wazuh-certs-tool.sh config/*/certs config/credentials
+
+   In the multi-node stack, if you created a ``.env`` file for the cluster key, also remove it with ``rm -f .env``.
 
    If you kept the volumes in step 2, keep ``config/credentials/``. The volumes hold the passwords from these files, and the files are the only record of them.
 

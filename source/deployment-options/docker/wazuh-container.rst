@@ -13,24 +13,17 @@ Deployment options
 
 Wazuh supports deploying its central components and agent on Docker.
 
--  :ref:`Single-node stack <deploying-central-components>`: This stack deploys one of each Wazuh central component as a separate container. It includes:
-
-   -  Wazuh indexer container: Stores and indexes security data collected by the Wazuh manager. It also provides near real-time search and security analytics.
-   -  Wazuh manager container: Transforms data received from Wazuh agents into standardized schema documents using the :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>`.
-   -  Wazuh dashboard container: Centralized web interface for monitoring and searching security data, and managing Wazuh.
-
-   It provides persistent storage and certificates for secure communication.
-
+-  :ref:`Single-node stack <deploying-central-components>`: one Wazuh manager, one Wazuh indexer, and one Wazuh dashboard, each in its own container.
 -  :ref:`Multi-node stack <deploying-central-components>`: This stack deploys each Wazuh component as a separate container. It includes:
 
-   -  Three Wazuh indexer containers: Work together in a cluster to store and replicate indexed data, ensuring scalability and fault tolerance.
+   -  Three Wazuh indexer containers: they form one cluster that stores and replicates the indexed data.
    -  Two Wazuh manager containers: one master node and one worker node. The master node runs the Wazuh manager API and keeps the Wazuh agent registry, enrollment tokens, and agent group configuration, which it syncs to the worker. Both nodes receive Wazuh agent connections, so the worker adds redundancy and load distribution.
    -  One Wazuh dashboard container.
-   -  One Nginx container: the entry point for Wazuh agents. It passes each agent connection on ports 1517 and 1514 to the Wazuh manager master or worker node, chosen by the agent's IP address. Nginx hashes the source address it sees, so agents spread across the two nodes only when they connect from different addresses. Wazuh agent containers on the Docker host reach Nginx from the Docker network gateway, and agents behind one NAT share its address, so each of these groups goes to one Wazuh manager node. To see which node processes an agent's data, check the ``wazuh.cluster.node`` field of its events. Nginx doesn't decrypt this traffic. Each Wazuh manager node presents its own certificate, and both certificates carry the address that agents connect to (see :ref:`Prepare the certificates <multi-node-certificates>`). The Wazuh manager master node publishes the other Wazuh manager ports itself, as listed in :ref:`Exposed ports <docker-exposed-ports>`.
+   -  One Nginx container: the entry point for Wazuh agents. It passes each agent connection on ports 1517 and 1514 to the Wazuh manager master or worker node, chosen by the agent's IP address. Agents that reach Nginx from one address, such as Wazuh agent containers on the Docker host or agents behind one NAT, go to one node. To see which node processes an agent's data, check the ``wazuh.cluster.node`` field of its events.
 
    This deployment stack provides persistent storage and secure communication. All its containers run on one Docker host. If one Wazuh manager node stops, Nginx passes new agent connections to the other node. While the Wazuh manager master node is stopped, the Wazuh manager API on port 55000 and the Wazuh dashboard pages that use it are unavailable.
 
--  `Wazuh agent`_: This deploys the Wazuh agent as a container on a Docker host.
+-  `Wazuh agent`_: a Wazuh agent that runs as a container on any Docker host.
 
 Prerequisites
 -------------
@@ -76,50 +69,50 @@ Software requirements
 
       -  **Docker Engine**:
 
-         -  `Install Docker Engine <https://docs.docker.com/engine/install/>`__ (requires version 20.10.0 or newer)
+         -  Install `Docker Engine <https://docs.docker.com/engine/install/>`__ (requires version 20.10.10 or newer)
 
       -  **Docker Compose plugin**: provides the ``docker compose`` command that this guide uses. The Docker Engine installation installs it as the ``docker-compose-plugin`` package. To install it separately, see `Install the Docker Compose plugin <https://docs.docker.com/compose/install/linux/>`__. Run ``docker compose version`` to check that it's installed.
 
       -  **Git**: Required for cloning the Wazuh Docker repository
 
-         -  `Install the latest version of Git <https://git-scm.com/install/>`__
+         -  Install the latest version of `Git <https://git-scm.com/install/>`__
 
    .. group-tab:: Windows
 
       -  **Docker Desktop**:
 
-         -  `Install Docker Desktop <https://docs.docker.com/desktop/setup/install/windows-install/>`__ (requires WSL 2)
+         -  Install `Docker Desktop <https://docs.docker.com/desktop/setup/install/windows-install/>`__ (requires WSL 2)
          -  Docker Compose is included with Docker Desktop on Windows
 
       -  **Git**: Required for cloning the Wazuh Docker repository
 
-         -  `Install the latest version of Git <https://git-scm.com/install/>`__
+         -  Install the latest version of `Git <https://git-scm.com/install/>`__
 
    .. group-tab:: macOS
 
       -  **Docker Desktop**:
 
-         -  `Install Docker Desktop <https://docs.docker.com/desktop/setup/install/mac-install/>`__
+         -  Install `Docker Desktop <https://docs.docker.com/desktop/setup/install/mac-install/>`__
          -  Docker Compose is included with Docker Desktop on macOS
 
       -  **Git**: Required for cloning the Wazuh Docker repository
 
-         -  `Install the latest version of Git <https://git-scm.com/install/>`__
+         -  Install the latest version of `Git <https://git-scm.com/install/>`__
 
       -  **Bash shell**
-      -  `Install OpenSSL <https://formulae.brew.sh/formula/openssl@3>`__
+      -  Install `OpenSSL <https://formulae.brew.sh/formula/openssl@3>`__
       -  **GNU versions of apps**:
 
          -  `Install GNU sed <https://formulae.brew.sh/formula/gnu-sed>`__
          -  `Install GNU awk <https://formulae.brew.sh/formula/gawk>`__
          -  `Install GNU grep <https://formulae.brew.sh/formula/grep>`__
 
-Linux/Unix host requirements
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Linux host requirements
+^^^^^^^^^^^^^^^^^^^^^^^
 
-Additional configuration is required to ensure proper functionality when running Wazuh Docker on a Linux/Unix operating system.
+On a Linux Docker host, complete these steps before you deploy Wazuh on Docker.
 
-#. Check the ``max_map_count`` value on your Docker host. The Wazuh indexer creates a large number of virtual memory-mapped areas (VMAs), so it needs a value of at least ``262144``. The Linux kernel default is ``65530``, but some distributions set a higher value. For example, Ubuntu 24.04 sets ``1048576``. A VMA is a region of memory that the kernel reserves for applications like the Wazuh indexer to access files directly from disk as if they were in RAM.
+#. Check the ``max_map_count`` value on your Docker host. The Wazuh indexer creates a large number of virtual memory-mapped areas (VMAs), so it needs a value of at least ``262144``. The Linux kernel default is ``65530``, but some distributions set a higher value. For example, Ubuntu 24.04 sets ``1048576``. A VMA is a region of memory that the kernel reserves for an application. The Wazuh indexer uses VMAs to read files from disk as if they were in RAM.
 
    .. code-block:: console
 
@@ -131,7 +124,7 @@ Additional configuration is required to ensure proper functionality when running
 
       # sysctl -w vm.max_map_count=262144
 
-   This setting is lost when the Docker host restarts. To keep it, add it to a sysctl configuration file and reload the settings:
+   This setting is lost when the Docker host restarts. To keep it, add it to a ``sysctl`` configuration file and reload the settings:
 
    .. code-block:: console
 
@@ -140,9 +133,9 @@ Additional configuration is required to ensure proper functionality when running
 
    .. warning::
 
-      This configuration allows more files and index segments to be mapped to memory simultaneously without errors or crashes. If you don't set a minimum value of at least ``262144`` for ``max_map_count`` on your Linux host, the Wazuh indexer will not work correctly.
+      If ``max_map_count`` is lower than ``262144`` on your Linux host, the Wazuh indexer will not work correctly.
 
-#. If you want to use Docker as a non-root user, you should add the user to the ``docker`` group using the following command:
+#. If you want to use Docker as a non-root user, add the user to the ``docker`` group:
 
    .. code-block:: console
 
@@ -153,11 +146,11 @@ Additional configuration is required to ensure proper functionality when running
 .. _docker-exposed-ports:
 
 Exposed ports
--------------
+^^^^^^^^^^^^^
 
-The following ports are exposed when the Wazuh central components are deployed.
+Each stack publishes the following ports on all network interfaces of the Docker host.
 
-In the multi-node stack, the Nginx container publishes ports 1517 and 1514, and the Wazuh manager master node publishes ports 1515 and 55000. Neither stack publishes the Wazuh indexer API on port 9200. Only the other containers can reach it. Every published port listens on all network interfaces of the Docker host. The Wazuh dashboard container reaches the Wazuh manager API through the Docker network. If no other host needs port 55000, or the Wazuh 4.x agent ports 1514 and 1515, remove its line from the ports section of the service in ``docker-compose.yml``, or bind it to the local host, for example, ``"127.0.0.1:55000:55000"``.
+In the multi-node stack, the Nginx container publishes ports 1517 and 1514, and the Wazuh manager master node publishes ports 1515 and 55000. Neither stack publishes the Wazuh indexer API on port 9200. Only the other containers can reach it. The Wazuh dashboard container reaches the Wazuh manager API through the Docker network. If no other host needs port 55000, remove its line from the ports section of the service in ``docker-compose.yml``. You can also bind it to the local host, for example, ``"127.0.0.1:55000:55000"``. Do the same for ports 1514 and 1515 when no Wazuh 4.x agent connects.
 
 +----------+-------------------------------------------+
 | **Port** | **Component**                             |
@@ -180,19 +173,7 @@ Below are the steps for deploying the Wazuh central components in :ref:`single-n
 
 .. warning::
 
-   Do not run the single-node and multi-node stacks simultaneously on the same Docker host. Both stacks publish the same host ports: ``443``, ``1514``, ``1515``, ``1517``, and ``55000``. While one stack is running, starting the other stack fails with ``port is already allocated``, and its Wazuh manager and the containers that depend on it don't start.
-
-   To switch stacks, run the following command from the directory of the running stack, ``wazuh-docker/single-node/`` or ``wazuh-docker/multi-node/``:
-
-   .. code-block:: console
-
-      # docker compose down
-
-   This command removes the stack's containers and keeps its data volumes. The stacks do not share volumes, so switching does not need the ``-v`` flag, which deletes the stack's data. Docker Compose names the volumes after the directory of the stack. Another clone of the Wazuh Docker repository on the same Docker host uses the same volume names in its ``single-node`` or ``multi-node`` directory, so don't deploy a second stack from it while this one keeps its volumes.
-
-   If you already tried to start the other stack while this one was running, also run ``docker compose down`` in the other stack's directory before you start it. Otherwise, Docker can start its Wazuh manager without a network, and the stack doesn't work.
-
-   Each stack creates its own root CA, in the ``wazuh-ca/`` directory of the stack. Wazuh agents enrolled with one stack don't connect to the other, and their logs show ``Could not verify the manager's certificate``. To connect a Wazuh agent container to the stack you switch to, enroll it again. Create an enrollment token on that stack and put it in the ``docker-compose.yml`` file of the Wazuh agent, as described in :ref:`Wazuh agent <docker-wazuh-agent>`. Then run ``docker compose down -v`` and ``docker compose up -d`` from ``wazuh-docker/wazuh-agent/``. The ``-v`` flag deletes the stored enrollment. Without it, the Wazuh agent keeps its old settings and ignores the new token.
+   Do not run the single-node and multi-node stacks simultaneously on the same Docker host. Both stacks publish the same host ports: ``443``, ``1514``, ``1515``, ``1517``, and ``55000``. While one stack is running, starting the other stack fails with ``port is already allocated``, and its Wazuh manager and the containers that depend on it don't start. To switch stacks, see :ref:`Switching between stacks <docker-switching-stacks>`.
 
 .. _deploying-central-components:
 
@@ -222,13 +203,13 @@ Perform the following to clone the Wazuh Docker repository. If you already clone
 
    .. tabs::
 
-      .. group-tab:: Single-node
+      .. group-tab:: Single-node stack
 
          .. code-block:: console
 
             # cd wazuh-docker/single-node/
 
-      .. group-tab:: Multi-node
+      .. group-tab:: Multi-node stack
 
          .. code-block:: console
 
@@ -239,19 +220,19 @@ Perform the following to clone the Wazuh Docker repository. If you already clone
 Prepare the certificates
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Secure communication between Wazuh components requires the use of certificates. Follow the steps below to prepare and generate the certificates:
+The Wazuh components encrypt their connections with certificates. Follow the steps below to prepare and generate the certificates:
 
 #. Run the following command to download the certificate creation tool of Wazuh |WAZUH_CURRENT|:
 
    .. code-block:: console
 
-      # curl -fsS -o wazuh-certs-tool.sh https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|.sh
+      # curl -fsS -o wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
 
 #. Create a ``config.yml`` file with the following content:
 
    .. tabs::
 
-      .. group-tab:: Single-node
+      .. group-tab:: Single-node stack
 
          .. code-block:: yaml
 
@@ -272,7 +253,7 @@ Secure communication between Wazuh components requires the use of certificates. 
                 - name: wazuh.dashboard
                   dns: "wazuh.dashboard"
 
-      .. group-tab:: Multi-node
+      .. group-tab:: Multi-node stack
 
          .. code-block:: yaml
 
@@ -316,15 +297,17 @@ Secure communication between Wazuh components requires the use of certificates. 
 
    .. tabs::
 
-      .. group-tab:: Single-node
+      .. group-tab:: Single-node stack
 
-         The script adds the address to the certificate of the Wazuh manager. The Wazuh manager API certificate names only ``wazuh.manager``. If API clients outside the stack connect to port 55000 through the Docker host and verify the certificate, also add the Docker host address with ``--api-san <DOCKER_HOST_IP>``. Repeat ``--api-san`` for each address.
+         The Wazuh manager API certificate names ``wazuh.manager`` and ``localhost``, but not the Docker host address. If API clients outside the stack connect to port 55000 through the Docker host and verify the certificate, also add the Docker host address with ``--api-san <DOCKER_HOST_IP>``. Repeat ``--api-san`` for each address.
 
-      .. group-tab:: Multi-node
+         The certificate creation tool keeps the root CA certificate and its private key in the ``wazuh-ca/`` directory, next to ``wazuh-certs-tool.sh`` in the directory of your stack. The containers receive only the root CA certificate from ``config/root-ca/certs/root-ca.pem``. Back up ``wazuh-ca/``, because you need it to create certificates for new nodes or new Wazuh agent addresses. Always run the script from the directory of your stack. From another directory, the tool creates a new root CA, and Wazuh agents enrolled with the current root CA reject the certificates it signs. To keep the root CA in another directory, set ``WAZUH_CA_DIR`` to its absolute path before you run the script.
 
-         The script adds the address to the agent listener certificate of both Wazuh manager nodes so that an agent can verify whichever node answers. Don't add this address to ``config.yml`` instead, because the script rejects an address repeated across Wazuh manager nodes. The Wazuh manager API certificates name only ``wazuh.master`` and ``wazuh.worker``. If API clients outside the stack connect to port 55000 through the Docker host and verify the certificate, also add the Docker host address with ``--api-san <DOCKER_HOST_IP>``. The script adds it to the API certificate of both Wazuh manager nodes. Repeat ``--api-san`` for each address.
+      .. group-tab:: Multi-node stack
 
-   The certificate creation tool keeps the root CA certificate and its private key in the ``wazuh-ca/`` directory, next to ``wazuh-certs-tool.sh`` in the directory of your stack. The containers receive only the root CA certificate from ``config/root-ca/certs/root-ca.pem``. Back up ``wazuh-ca/``, because you need it to create certificates for new nodes or new Wazuh agent addresses. Always run the script from the directory of your stack. From another directory, the tool creates a new root CA, and Wazuh agents enrolled with the current root CA reject the certificates it signs. To keep the root CA in another directory, set ``WAZUH_CA_DIR`` to its absolute path before you run the script.
+         The script adds the address to the agent listener certificate of both Wazuh manager nodes so that an agent can verify whichever node answers. Don't add this address to ``config.yml`` instead, because the script rejects an address repeated across Wazuh manager nodes. Each Wazuh manager API certificate names its node, ``wazuh.master`` or ``wazuh.worker``, plus ``localhost``, ``127.0.0.1``, and ``::1``. If API clients outside the stack connect to port 55000 through the Docker host and verify the certificate, also add the Docker host address with ``--api-san <DOCKER_HOST_IP>``. The script adds it to the API certificate of both Wazuh manager nodes. Repeat ``--api-san`` for each address.
+
+         The certificate creation tool keeps the root CA certificate and its private key in the ``wazuh-ca/`` directory, next to ``wazuh-certs-tool.sh`` in the directory of your stack. Back up ``wazuh-ca/``, because you need it to create certificates for new nodes or new Wazuh agent addresses. Always run the script from the directory of your stack. From another directory, the tool creates a new root CA, and Wazuh agents enrolled with the current root CA reject the certificates it signs. To keep the root CA in another directory, set ``WAZUH_CA_DIR`` to its absolute path before you run the script.
 
 .. _docker-create-credentials:
 
@@ -339,7 +322,7 @@ Run the credentials creation script:
 
    # bash ../tools/utils/deployment/credentials-conf.sh
 
-The script writes a random password for each account to ``config/credentials/indexer.env``, ``config/credentials/manager.env``, and ``config/credentials/dashboard.env``. The stack does not start without these files. If the files already exist, the script stops with ``credentials already exist`` and doesn't replace them. To replace them, add ``--force``, but only if you haven't started the stack yet. A started stack keeps the passwords it was first given. Keep them, because they are the only record of your passwords. Don't edit them after the first start: an edit doesn't change the passwords, and the files then no longer match your deployment. To change a password later, see :ref:`docker_changing_password`.
+The script writes a random password for each account to ``config/credentials/indexer.env``, ``config/credentials/manager.env``, and ``config/credentials/dashboard.env``. The stack does not start without these files. If the files already exist, the script stops with ``credentials already exist`` and doesn't replace them. To replace them, add ``--force``, but only if you haven't started the stack yet. A started stack keeps the passwords it was first given. Keep them, because they are the only record of your passwords. Don't edit them after the first start: an edit doesn't change the passwords, and the files then no longer match your deployment. To change a password later, see :ref:`Changing a password <docker_changing_password>` in :doc:`Wazuh Docker utilities <container-usage>`.
 
 Deployment
 ~~~~~~~~~~
@@ -368,11 +351,11 @@ Check that the stack is ready. Run the following command from the directory of y
 
 .. tabs::
 
-   .. group-tab:: Single-node
+   .. group-tab:: Single-node stack
 
       The stack is ready when all three containers show ``(healthy)`` in the ``STATUS`` column. On a host with the minimum requirements, this takes about 2 minutes on the first run, image download included.
 
-   .. group-tab:: Multi-node
+   .. group-tab:: Multi-node stack
 
       The stack is ready when the six Wazuh containers show ``(healthy)`` in the ``STATUS`` column. The Nginx container has no health check, so it shows only ``Up``. On a host with the minimum requirements, this takes about 4 minutes on the first run, image download included.
 
@@ -383,65 +366,13 @@ Check that the stack is ready. Run the following command from the directory of y
          # docker compose exec wazuh.master /var/wazuh-manager/bin/cluster_control -l
          # docker compose exec wazuh1.indexer curl -sk -u "admin:$(grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' config/credentials/indexer.env | cut -d= -f2-)" "https://localhost:9200/_cluster/health?pretty"
 
-.. tabs::
-
-   .. group-tab:: Single-node
-
-      If the Wazuh manager doesn't start, check for either of these messages:
-
-      ``docker compose logs wazuh.manager`` shows ``the manager Server API certificate is missing or unreadable`` and ``UNSAFE /etc/wazuh-manager/certs/apid.pem: not a regular file``, and the container restarts in a loop.
-
-      ``docker compose up -d`` stops with ``Are you trying to mount a directory onto a file (or vice-versa)?``
-
-      Both mean that a Wazuh manager certificate was missing from ``config/`` when the container started, and Docker created an empty directory in its place. Run the following commands from the directory of your stack to remove the directories and create the certificates again. Replace ``<DOCKER_HOST_IP>`` with the address you used when you prepared the certificates:
-
-      .. code-block:: console
-
-         # docker compose stop wazuh.manager
-         # rm -rf config/wazuh_manager/certs/wazuh.manager-apid.pem config/wazuh_manager/certs/wazuh.manager-apid-key.pem
-         # rm -rf wazuh-certificates/
-         # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
-         # docker compose up -d
-
-      If ``docker compose up -d`` still stops with ``Are you trying to mount a directory onto a file``, the Wazuh manager volume holds the same directories. Remove them, then start the stack again. If you migrated from Wazuh 4.x, replace ``single-node_wazuh_etc`` with ``wazuh-5_wazuh_etc``:
-
-      .. code-block:: console
-
-         # docker run --rm -v single-node_wazuh_etc:/v --entrypoint rmdir wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| /v/certs/apid.pem /v/certs/apid-key.pem
-         # docker compose up -d
-
-   .. group-tab:: Multi-node
-
-      If a Wazuh manager node doesn't start, check for either of these messages:
-
-      ``docker compose logs <SERVICE>`` shows ``the manager Server API certificate is missing or unreadable`` and ``UNSAFE /etc/wazuh-manager/certs/apid.pem: not a regular file``, and the container restarts in a loop. Replace ``<SERVICE>`` with ``wazuh.master`` or ``wazuh.worker``.
-
-      ``docker compose up -d`` stops with ``Are you trying to mount a directory onto a file (or vice-versa)?``
-
-      Both mean that a certificate for that node was missing from ``config/`` when the container started, and Docker created an empty directory in its place. Run the following commands from the directory of your stack to remove the directories and create the certificates again. The commands are for ``wazuh.worker``. For the master node, use ``wazuh.master`` and the ``config/wazuh_master/certs/wazuh.master-apid.pem`` and ``wazuh.master-apid-key.pem`` files. Replace ``<DOCKER_HOST_IP>`` with the address you used when you prepared the certificates:
-
-      .. code-block:: console
-
-         # docker compose stop wazuh.worker
-         # rm -rf config/wazuh_worker/certs/wazuh.worker-apid.pem config/wazuh_worker/certs/wazuh.worker-apid-key.pem
-         # rm -rf wazuh-certificates/
-         # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
-         # docker compose up -d
-
-      If ``docker compose up -d`` still stops with ``Are you trying to mount a directory onto a file``, the volume of that node holds the same directories. Remove them, then start the stack again. For the master node, use the ``multi-node_master-wazuh-etc`` volume. Run the following commands from the directory of your stack:
-
-      .. code-block:: console
-
-         # docker run --rm -v multi-node_worker-wazuh-etc:/v --entrypoint rmdir wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| /v/certs/apid.pem /v/certs/apid-key.pem
-         # docker compose up -d
+If a container doesn't become healthy, see :ref:`Troubleshooting <docker-troubleshooting>`.
 
 The Wazuh central components don't reload their configuration while they run. After you change a configuration file inside a container, restart that container. Replace ``<SERVICE>`` with its service name, such as ``wazuh.manager`` in the single-node stack or ``wazuh.master`` in the multi-node stack:
 
 .. code-block:: console
 
    # docker compose restart <SERVICE>
-
-At each start, each Wazuh manager container sets its Wazuh indexer hosts, cluster settings, and listener addresses from the ``environment`` section of the ``docker-compose.yml`` file in the directory of your stack (``wazuh-docker/single-node/`` or ``wazuh-docker/multi-node/``), so change those settings there. After you change ``docker-compose.yml``, run ``docker compose up -d``, because ``docker compose restart`` doesn't apply changes to that file.
 
 .. _docker-accessing-dashboard:
 
@@ -456,7 +387,7 @@ After deploying the stack, you can access the Wazuh dashboard using your Docker 
 
 .. note::
 
-   If you open the Wazuh dashboard, your browser warns that it can't verify its certificate. The certificate creation script issued the certificate from a root CA that it created for your deployment, and for the name ``wazuh.dashboard``, not the address you open. To continue, accept the warning in your browser. To remove the warning, import ``config/root-ca/certs/root-ca.pem`` from the directory of your stack into the trust store of your browser or operating system. Then open ``https://wazuh.dashboard`` from a computer that resolves that name to the Docker host, for example, through its hosts file.
+   If you open the Wazuh dashboard, your browser warns that it can't verify its certificate. To continue, accept the warning in your browser. To remove the warning, import ``config/root-ca/certs/root-ca.pem`` from the directory of your stack into the trust store of your browser or operating system. Then open ``https://wazuh.dashboard`` from a computer that resolves that name to the Docker host, for example, through its hosts file.
 
 Log in to the Wazuh dashboard with the ``admin`` username. The password is the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``config/credentials/indexer.env``. Run the following command from the directory of your stack to print it:
 
@@ -471,7 +402,7 @@ If the browser can't connect, or shows ``server is not ready yet``, wait until `
 Wazuh agent
 -----------
 
-Running the Wazuh agent in a Docker container provides a lightweight option for integrations and log collection via syslog without installing the Wazuh agent directly on a host. However, when deployed this way, the containerized Wazuh agent cannot directly access or monitor the host system.
+Run a Wazuh agent as a container on any Docker host, with nothing installed on the host but Docker. To monitor the Docker host itself, install the Wazuh agent on it from packages.
 
 .. _agent_deployment_docker:
 
@@ -486,41 +417,21 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
    .. tabs::
 
-      .. group-tab:: Single-node
+      .. group-tab:: Single-node stack
 
          .. code-block:: console
 
             # docker compose exec wazuh.manager /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <DOCKER_HOST_IP>
 
-      .. group-tab:: Multi-node
+      .. group-tab:: Multi-node stack
 
          .. code-block:: console
 
             # docker compose exec wazuh.master /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <DOCKER_HOST_IP>
 
-   The first line of the output is the enrollment token. Copy it. The lines after it describe the token. When ``<DOCKER_HOST_IP>`` is an IP address, the last line is ``WARNING: the token address '<DOCKER_HOST_IP>' is an IP address: the token stops working if the manager's address changes. Use a DNS name if the manager's IP address can change.`` The token works while the Docker host keeps this address. To use a DNS name that resolves to the Docker host instead, add it with ``--agent-san`` as described below, and pass it to ``--address``. The token expires after 30 days, and any number of Wazuh agents can use it until then. You can also use the token to enroll a Wazuh agent installed from packages. Pass it in ``WAZUH_ENROLLMENT_TOKEN`` when you :doc:`install the Wazuh agent </installation-guide/wazuh-agent/index>`.
+   The first line of the output is the enrollment token. Copy it. The lines after it describe the token. When ``<DOCKER_HOST_IP>`` is an IP address, the last line is ``WARNING: the token address '<DOCKER_HOST_IP>' is an IP address: the token stops working if the manager's address changes. Use a DNS name if the manager's IP address can change.`` The token works while the Docker host keeps this address. To use a DNS name that resolves to the Docker host instead, add it with ``--agent-san`` as described in :ref:`Troubleshooting <docker-troubleshooting>`, and pass it to ``--address``. The token expires after 30 days, and any number of Wazuh agents can use it until then. You can also use the token to enroll a Wazuh agent installed from packages. Pass it in ``WAZUH_ENROLLMENT_TOKEN`` when you :doc:`install the Wazuh agent </installation-guide/wazuh-agent/index>`.
 
-   If the command returns ``address not in certificate SAN``, the address isn't in the Wazuh manager agent listener certificate. Use an address you passed with ``--agent-san``, or add the address. To add it, run the following commands from the ``single-node`` or ``multi-node`` directory. Pass every address agents use, and every ``--api-san`` address you added, because the script creates the certificates again from ``config.yml`` and these options:
-
-   .. tabs::
-
-      .. group-tab:: Single-node
-
-         .. code-block:: console
-
-            # rm -rf wazuh-certificates/
-            # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
-            # docker compose up -d --force-recreate --no-deps wazuh.manager
-
-      .. group-tab:: Multi-node
-
-         .. code-block:: console
-
-            # rm -rf wazuh-certificates/
-            # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
-            # docker compose up -d --force-recreate --no-deps wazuh.master wazuh.worker
-
-   The certificate creation script doesn't replace existing certificates. If you run it again without removing ``wazuh-certificates/``, it stops with ``Error: wazuh-certs-tool.sh failed (exit code 1). No certificates were copied.`` The script signs the new certificates with the root CA in ``wazuh-ca/``, so enrolled Wazuh agents keep trusting the Wazuh manager.
+   If the command returns ``address not in certificate SAN``, see :ref:`Troubleshooting <docker-troubleshooting>`.
 
 #. Go to the ``wazuh-agent`` directory of the Wazuh Docker repository.
 
@@ -537,7 +448,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
          # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
          # cd wazuh-docker/wazuh-agent
 
-#. Edit the ``docker-compose.yml`` file. Replace ``<ENROLLMENT_TOKEN>`` with the enrollment token from step 1:
+#. Edit the ``docker-compose.yml`` file. Replace ``<TOKEN MINTED BY THE MANAGER>`` with the enrollment token from step 1:
 
    .. code-block:: yaml
       :emphasize-lines: 7,8
@@ -548,7 +459,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
           image: wazuh/wazuh-agent:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
           restart: always
           environment:
-            - WAZUH_ENROLLMENT_TOKEN=<ENROLLMENT_TOKEN>
+            - WAZUH_ENROLLMENT_TOKEN=<TOKEN MINTED BY THE MANAGER>
             #- WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
           volumes:
             - wazuh_agent_etc:/var/ossec/etc
@@ -558,6 +469,8 @@ You need root user privileges to run the commands below. If you use Docker as a 
    The token carries the Wazuh manager address and identifies its certificate authority, so the Wazuh agent needs no other connection settings. Don't set ``WAZUH_MANAGER_SERVER`` or ``WAZUH_MANAGER_ENDPOINT`` together with the token. On the first start, the container exits with an error when both are set, and Docker restarts it in a loop. To name the Wazuh agent, uncomment ``WAZUH_AGENT_NAME`` and replace ``<WAZUH_AGENT_NAME>``.
 
    The ``wazuh_agent_etc`` volume keeps the Wazuh agent enrollment when you recreate the container. After the first start, the container keeps the connection settings stored in this volume and ignores ``WAZUH_ENROLLMENT_TOKEN`` and ``WAZUH_MANAGER_SERVER``.
+
+   The container takes more variables for the connection to the Wazuh manager. A token enrollment doesn't need them, because the token provides the certificate authority. ``WAZUH_MANAGER_CA`` is the path, in the container, of the certificate authority that signs the Wazuh manager certificate. ``WAZUH_AGENT_SSL_VERIFICATION`` sets how the Wazuh agent verifies that certificate: ``certificate``, ``full``, ``system``, or ``none``. The ``certificate`` and ``full`` values need ``WAZUH_MANAGER_CA``, and ``system`` refuses it. ``WAZUH_AGENT_SSL_CERT`` and ``WAZUH_AGENT_SSL_KEY`` set a client certificate and its key, together, for a Wazuh manager that requires one. When a combination is invalid, the container exits with an ``ERROR`` line in ``docker compose logs``, and Docker restarts it in a loop.
 
 #. Start the Wazuh agent deployment using ``docker compose``:
 
@@ -575,16 +488,75 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
             # docker compose up
 
-#. Verify from your Wazuh dashboard that the Wazuh agent deployment was successful and visible. Navigate to **Agents management** > **Summary**, and you should see the Wazuh agent container active on your dashboard.
+#. In the Wazuh dashboard, select **Agents management** > **Summary**, and check that the Wazuh agent container is active.
 
-If the Wazuh agent doesn't appear, run ``docker compose logs wazuh.agent`` from ``wazuh-docker/wazuh-agent/``. If the Wazuh manager refused the token, for example, because it was revoked, the logs show ``A new enrollment token is needed.`` The container keeps the settings stored in its volume, so a new token alone doesn't help. Create a new token as in step 1, put it in ``docker-compose.yml``, and run the following commands:
+   If the Wazuh agent doesn't appear, run ``docker compose logs wazuh.agent`` from ``wazuh-docker/wazuh-agent/``. If the Wazuh manager refused the token, for example, because it was revoked, the logs show ``token_revoked``. The container keeps the settings stored in its volume, so a new token alone doesn't help. Create a new token as in step 1, put it in ``docker-compose.yml``, and run the following commands:
+
+   .. code-block:: console
+
+      # docker compose down -v
+      # docker compose up -d
+
+   The Wazuh agent then enrolls with the new token.
+
+.. _docker-troubleshooting:
+
+Troubleshooting
+---------------
+
+A Wazuh manager container doesn't start
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If a Wazuh manager container doesn't start, check for either of these messages:
+
+-  ``docker compose logs <SERVICE>`` shows ``the manager Server API certificate is missing or unreadable`` and ``UNSAFE /etc/wazuh-manager/certs/apid.pem: not a regular file``, and the container restarts in a loop.
+-  ``docker compose up -d`` stops with ``Are you trying to mount a directory onto a file (or vice-versa)?``
+
+Both mean that a certificate for that node was missing from ``config/`` when the container started, and Docker created an empty directory in its place. Run the following commands from the directory of your stack to remove the directories and create the certificates again. Replace the following placeholders:
+
+-  ``<SERVICE>``: ``wazuh.manager`` in the single-node stack, or ``wazuh.master`` or ``wazuh.worker`` in the multi-node stack.
+-  ``<NODE_DIRECTORY>``: ``wazuh_manager``, ``wazuh_master``, or ``wazuh_worker``, to match ``<SERVICE>``.
+-  ``<DOCKER_HOST_IP>``: the address you passed with ``--agent-san`` when you prepared the certificates. Repeat ``--agent-san`` for every address agents use, and add every ``--api-san`` option you used, because the script creates all the certificates again.
 
 .. code-block:: console
 
-   # docker compose down -v
+   # docker compose stop <SERVICE>
+   # rm -rf config/<NODE_DIRECTORY>/certs/<SERVICE>-apid.pem config/<NODE_DIRECTORY>/certs/<SERVICE>-apid-key.pem
+   # rm -rf wazuh-certificates/
+   # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
    # docker compose up -d
 
-The Wazuh agent then enrolls with the new token.
+If ``docker compose up -d`` still stops with ``Are you trying to mount a directory onto a file``, the volume of that node holds the same directories. Remove them, then start the stack again. Replace ``<VOLUME>`` with ``single-node_wazuh_etc``, ``multi-node_master-wazuh-etc``, or ``multi-node_worker-wazuh-etc``, to match ``<SERVICE>``:
+
+.. code-block:: console
+
+   # docker run --rm -v <VOLUME>:/v --entrypoint rmdir wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| /v/certs/apid.pem /v/certs/apid-key.pem
+   # docker compose up -d
+
+Creating an enrollment token returns address not in certificate SAN
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If ``wazuh-manager-authd --create-enrollment-token`` returns ``address not in certificate SAN``, the address isn't in the Wazuh manager agent listener certificate. Use an address you passed with ``--agent-san``, or add the address. To add it, run the following commands from the ``single-node`` or ``multi-node`` directory. Pass every address agents use, and every ``--api-san`` address you added, because the script creates the certificates again from ``config.yml`` and these options:
+
+.. tabs::
+
+   .. group-tab:: Single-node stack
+
+      .. code-block:: console
+
+         # rm -rf wazuh-certificates/
+         # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
+         # docker compose up -d --force-recreate --no-deps wazuh.manager
+
+   .. group-tab:: Multi-node stack
+
+      .. code-block:: console
+
+         # rm -rf wazuh-certificates/
+         # bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <DOCKER_HOST_IP>
+         # docker compose up -d --force-recreate --no-deps wazuh.master wazuh.worker
+
+The certificate creation script doesn't replace existing certificates. If you run it again without removing ``wazuh-certificates/``, it stops with ``Error: wazuh-certs-tool.sh failed (exit code 1). No certificates were copied.`` The script signs the new certificates with the root CA in ``wazuh-ca/``, so enrolled Wazuh agents keep trusting the Wazuh manager.
 
 Next steps
 ----------
