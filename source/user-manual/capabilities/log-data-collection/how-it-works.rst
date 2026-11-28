@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh log data collection gathers events with the Logcollector module on the Wazuh agent. Learn how the Wazuh manager normalizes, decodes, and enriches them, and how the Wazuh indexer stores them for rule matching and analysis.
+   :description: The Wazuh agent collects logs, the Wazuh manager normalizes, decodes, and enriches them, and the Wazuh indexer stores them and runs detectors that generate findings. Learn how log data collection works in Wazuh.
 
 How log data collection works
 ==============================
 
-The Wazuh agent collects log data, the Wazuh manager normalizes, decodes, and enriches it, and the Wazuh indexer stores it for rule matching and analysis. The Wazuh manager applies decoders to classify incoming events. Wazuh indexes every event that an integration decoder classifies, whether or not a rule matches it. Events that no integration classifies are indexed in ``wazuh-events-v5-unclassified`` only when :ref:`unclassified event storage is enabled <wazuh_indexer_indices_enabling_unclassified_events_storage>`.
+The Wazuh agent collects log data, the Wazuh manager normalizes, decodes, and enriches it, and the Wazuh indexer stores it. Detectors in the Wazuh indexer then match the events against rules and generate findings. Wazuh indexes every event that an integration decoder classifies, whether or not a rule matches it. You see events in **Explore** > **Discover** and findings in **Threat intelligence** > **Threat Hunting** > **Findings**. To also index events that no integration classifies, switch on :ref:`Index unclassified events <wazuh_indexer_indices_enabling_unclassified_events_storage>`. Wazuh then stores them in ``wazuh-events-v5-unclassified``.
 
 The image below illustrates the flow of log data collection and analysis in Wazuh.
 
@@ -18,4 +18,4 @@ The image below illustrates the flow of log data collection and analysis in Wazu
 
 .. note::
 
-   To collect syslog from agentless devices such as firewalls, switches, and routers, relay it through a Linux endpoint that runs a Wazuh agent. See the :ref:`configure rsyslog on a Linux endpoint <configuring_rsyslog_relay>` section for an example.
+   To collect syslog from network devices such as firewalls, switches, and routers, relay it through a Linux endpoint that runs a Wazuh agent. See the :ref:`configure rsyslog on a Linux endpoint section <configuring_rsyslog_relay>` for an example.
