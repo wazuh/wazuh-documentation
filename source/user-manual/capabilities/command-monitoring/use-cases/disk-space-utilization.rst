@@ -71,7 +71,7 @@ Linux endpoint
 Wazuh dashboard
 ^^^^^^^^^^^^^^^^
 
-Perform the steps below to create a rule to analyze the event received from the monitored Linux endpoint. The default ``decoder/wazuh-command-monitoring/0`` decoder decodes the command output, including its ``tags`` and ``process.io.text``. If you haven't already done so, perform step 1 of the :ref:`Wazuh dashboard <command_monitoring_configuration_example_wazuh_dashboard>` section under :ref:`Example configuration <command_monitoring_example_configuration>`.
+Perform the steps below to create a rule to analyze the event received from the monitored Linux endpoint. If you haven't already done so, perform step 1 of the :ref:`Wazuh dashboard <command_monitoring_configuration_example_wazuh_dashboard>` section under :ref:`Example configuration <command_monitoring_example_configuration>`.
 
 #. Navigate to **Ruleset management** > **Detection** > **Rules** and perform the following to create a detection rule.
 
@@ -204,7 +204,7 @@ Perform the steps below on the monitored Ubuntu endpoint. These steps fill the r
 View the findings
 -------------------
 
-Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab on the Wazuh dashboard to view the generated finding when the disk usage of the ``/`` partition exceeds ``80%``.
+Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab on the Wazuh dashboard to view the generated finding when the disk usage of the ``/`` partition exceeds ``80%``. Its title is ``Wazuh CM - Disk usage of the root partition exceeds 80%``. Allow up to 7 minutes: the 5-minute command interval plus the 2-minute detector schedule.
 
 .. thumbnail:: /images/manual/command-monitoring/dashboard-disk-usage-finding.png
    :title: Generated finding
@@ -212,8 +212,13 @@ Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Find
    :align: center
    :width: 80%
 
+Clean up
+----------
+
 After you view the findings, remove the ``/tmp/big_file`` file on the monitored endpoint to regain your disk space:
 
 .. code-block:: console
 
    # rm /tmp/big_file
+
+To stop the monitoring, remove the ``<wodle name="command">`` block you added to ``/var/ossec/etc/ossec.conf``, delete the ``/usr/local/bin/disk-usage.sh`` script, and restart the Wazuh agent. Then delete ``wazuh-cm-detector`` in **Ruleset management** > **Detection** > **Detectors**.
