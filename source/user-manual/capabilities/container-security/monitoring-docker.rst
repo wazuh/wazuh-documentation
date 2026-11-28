@@ -46,7 +46,7 @@ Prerequisites
 
    .. warning::
 
-      The ``urllib3`` and ``requests`` versions are pinned to the versions compatible with the Wazuh Docker listener. The command removes the ``python3-urllib3`` package and every package that depends on it, then installs the pinned version. On Ubuntu 24.04, that removes ten packages, including cloud-init and ubuntu-server.
+      The ``urllib3`` and ``requests`` versions are pinned to the versions compatible with the Wazuh Docker listener. The command removes the ``python3-urllib3`` package and every package that depends on it, then installs the pinned version. On Ubuntu 24.04, that removes ten packages, including ``cloud-init`` and ``ubuntu-server``.
 
    .. tabs::
 
