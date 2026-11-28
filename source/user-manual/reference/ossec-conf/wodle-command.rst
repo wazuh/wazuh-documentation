@@ -90,7 +90,7 @@ timeout
 Timeout for each command to wait for the end of the execution. If this parameter is set to 0, it will wait indefinitely for the end of the process. However, if the timeout is other than 0, the execution will finish if it expires.
 
 +----------------------+-------------------------------+
-| **Default value**    | n/a                           |
+| **Default value**    | 0                             |
 +----------------------+-------------------------------+
 | **Allowed values**   | A positive number (seconds)   |
 +----------------------+-------------------------------+
@@ -161,7 +161,8 @@ Time between commands executions.
 | **Default value**    | 2s                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days), M (months).                                     |
+|                      | (seconds), m (minutes), h (hours), d (days), w (weeks), M (months). A number without a       |
+|                      | suffix is in seconds.                                                                        |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 .. _wodle_command_day:

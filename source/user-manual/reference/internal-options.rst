@@ -910,6 +910,8 @@ The ``execd.*`` internal options configure additional Active response settings.
 |                              | WPK agent upgrade.                                              |                 |                                        |
 +------------------------------+-----------------------------------------------------------------+-----------------+----------------------------------------+
 
+.. _internal_options_wazuh_command:
+
 Wazuh command
 ^^^^^^^^^^^^^^
 
