@@ -146,6 +146,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/command-monitoring/requirements.html',
   '/user-manual/capabilities/command-monitoring/security-considerations.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/index.html',
+  '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuring-wazuh-agent.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/monitoring-log-files.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuration.html',
   '/migration-to-5x/index.html',
