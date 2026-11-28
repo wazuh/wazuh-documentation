@@ -37,7 +37,7 @@ Policies consist of an ordered set of stages that perform pre-filtering, decodin
 
 -  **Pre-filtering** *(optional)*: Evaluated before decoding. If configured, events that do not satisfy the filter conditions are discarded immediately, avoiding unnecessary decoding work. If no pre-filter is configured, all events proceed to the decoding stage unconditionally.
 -  :ref:`Decoding <decoding_process>`: Normalizes and extracts fields from the raw event, mapping them to the :ref:`Wazuh Common Schema (WCS) <wazuh_common_schema>`. This stage is mandatory as every event must traverse the decoder tree.
--  :ref:`Enrichment <enrichment>` *(optional)*: This stage involves plugins that augment the normalized event with additional context after decoding. Built-in plugins include GeoIP geolocation and indicator of compromise (IOC) matching. Enrichment can be fully disabled at the policy level. When disabled, the normalized event is passed directly to the next stage. 
+-  :ref:`Enrichment <enrichment>` *(optional)*: This stage involves plugins that augment the normalized event with additional context after decoding. Built-in plugins include GeoIP geolocation and indicator of compromise (IOC) matching. Enrichment can be fully disabled at the policy level. When disabled, the normalized event is passed directly to the next stage.
 -  **Post-filtering** *(optional)*: Evaluated after enrichment (or after decoding if enrichment is disabled). If configured, events that do not satisfy the filter conditions are discarded before reaching the outputs. If no post-filter is configured, all events are forwarded unconditionally.
 -  :ref:`Outputs <output_process>`: Sends the final processed events to the Wazuh indexer or other downstream components.
 
@@ -244,7 +244,7 @@ An event is unclassified when its ``wazuh.integration.category`` field has the v
 
 The ``/etc/wazuh-manager/outputs/default/indexer.yml`` output sends unclassified events to the ``wazuh-events-v5-unclassified`` index only when the policy's ``index_unclassified_events`` setting is enabled. Otherwise, the Wazuh normalization engine does not index these events. The output sends other events to the ``wazuh-events-v5-<CATEGORY>`` index, where ``<CATEGORY>`` is the value of the ``wazuh.integration.category`` field.
 
-The ``index_unclassified_events`` setting of the space policy is ``false`` by default. To turn it on, follow :ref:`Enabling unclassified events storage <wazuh_indexer_indices_enabling_unclassified_events_storage>` in the Wazuh indexer manual
+The ``index_unclassified_events`` setting of the space policy is ``false`` by default. To turn it on, follow :ref:`Enabling unclassified events storage <wazuh_indexer_indices_enabling_unclassified_events_storage>` in the Wazuh indexer manual.
 
 To view these events in **Discover**, select an index pattern that matches ``wazuh-events-v5-unclassified*`` to view unclassified events, or ``wazuh-events-v5-*`` to view all indexed events.
 
@@ -487,7 +487,7 @@ Content management keeps the processing content of the Wazuh normalization engin
 
 -  **Policy configuration**: The list of integrations (ordered by evaluation priority) and policy-level settings.
 -  **Integrations**: Logical groups of decoders (and optionally key-value databases, or KVDBs) for each log source.
--  **Decoders**: Normalization and field-extraction assets. 
+-  **Decoders**: Normalization and field-extraction assets.
 -  :doc:`Filters </user-manual/data-analysis/filters>`: Pre-filter and post-filter assets.
 -  :doc:`KVDBs </user-manual/data-analysis/key-value-databases>`: Key-value databases used by decoders and filters during event processing.
 

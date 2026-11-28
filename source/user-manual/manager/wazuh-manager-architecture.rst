@@ -36,7 +36,7 @@ Management operations
 ^^^^^^^^^^^^^^^^^^^^^
 
 -  **Wazuh agent upgrade**: A user sends an :doc:`upgrade request </user-manual/agent/agent-management/upgrade-agents-remotely>` through the :doc:`Wazuh manager API </user-manual/api/index>`. The Wazuh manager downloads and verifies the upgrade package, then records an upgrade task for each Wazuh agent. The Wazuh agent receives the task on its next request and downloads the package itself. To confirm the upgrade, check the Wazuh agent version.
--  **API queries**: Users or applications send an ``HTTPS`` request to the Wazuh manager API. The manager API retrieves information or performs actions by communicating with the appropriate Wazuh manager component. In a :ref:`cluster <cluster_service>`, requests are automatically routed to the correct Wazuh manager node. 
+-  **API queries**: Users or applications send an ``HTTPS`` request to the Wazuh manager API. The manager API retrieves information or performs actions by communicating with the appropriate Wazuh manager component. In a :ref:`cluster <cluster_service>`, requests are automatically routed to the correct Wazuh manager node.
 -  **Wazuh manager restart and reload**: A user sends a restart or reload request through the Wazuh manager API, which signals the appropriate daemons to restart or reload the required services.
 -  **Wazuh agent deletion**: A user sends a delete request through the Wazuh manager API. The agent enrollment service removes the Wazuh agent from the :doc:`Wazuh DB </user-manual/reference/daemons/wazuh-manager-db>` and records a task to delete its documents from the Wazuh indexer. The Wazuh manager retries the deletion task until the Wazuh indexer no longer contains documents for the agent.
 

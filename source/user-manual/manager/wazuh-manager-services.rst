@@ -58,7 +58,7 @@ Specify the address that the Wazuh agent uses to connect to the Wazuh manager. T
 
 For command output and available options, see the :doc:`Enrollment token command-line reference </user-manual/reference/tools/enrollment-tokens>`.
 
-To enroll a Wazuh agent using a token, set the :doc:`WAZUH_ENROLLMENT_TOKEN </user-manual/agent/agent-enrollment/deployment-variables/index>` :doc:`variable </user-manual/agent/agent-enrollment/deployment-variables/index>` when installing the Wazuh agent package. Alternatively, run the following command as root on an installed Linux Wazuh agent:
+To enroll a Wazuh agent using a token, set the :doc:`WAZUH_ENROLLMENT_TOKEN variable </user-manual/agent/agent-enrollment/deployment-variables/index>` when installing the Wazuh agent package. Alternatively, run the following command as root on an installed Linux Wazuh agent:
 
 .. code-block:: console
 
@@ -109,7 +109,7 @@ Where:
 -  ``<use_source_ip>`` defines whether to register a Wazuh agent with its source IP address instead of ``any``. The allowed values are ``yes`` and ``no``. When the value is ``no``, the Wazuh agent can connect to the Wazuh manager even if the source IP used for enrollment changes. However, when the value is ``yes``, the Wazuh agent cannot connect to the Wazuh manager if the source IP address changes.
 -  ``<purge>`` specifies whether the ``client.keys`` file keeps a record of removed Wazuh agents. When the value is ``no``, the file keeps each removed Wazuh agent as an entry marked as removed. When the value is ``yes``, the Wazuh manager removes the entry without leaving a trace. The installer sets the value to ``yes``, and the value is ``no`` when the option is absent. The possible values are ``yes`` and ``no``.
 -  ``<use_password>`` determines the use of shared password authentication. The default value is ``yes``, both when the option is absent and in the configuration that the installer generates. When the value is ``no``, this option is disabled. When the value is set to ``yes``, a shared password is read from the ``/etc/wazuh-manager/authd.pass`` file. If you write the password in this file yourself, its first line must be 16 to 4095 bytes long. A non-ASCII character counts as more than one byte. With a shorter password, the master node doesn't start, and ``wazuh-manager-control check`` reports the error.
--  ``<ssl_verify_host>`` toggles source host verification for Wazuh 4.x agents that enroll on port ``1515`` when ``<ssl_agent_ca>`` is set. The agent enrollment service checks that the agent certificate names the source address, first in its Subject Alternative Names and then in its Common Name field. HTTPS enrollment on port ``1517`` doesn’t use this option. The default value is ``no``. The allowed values are ``yes`` and ``no``.
+-  ``<ssl_verify_host>`` toggles source host verification for Wazuh 4.x agents that enroll on port ``1515`` when ``<ssl_agent_ca>`` is set. The agent enrollment service checks that the agent certificate names the source address, first in its Subject Alternative Names and then in its Common Name field. HTTPS enrollment on port ``1517`` doesn't use this option. The default value is ``no``. The allowed values are ``yes`` and ``no``.
 -  ``<ssl_manager_cert>`` specifies the path to the Wazuh manager SSL certificate that the agent enrollment service presents to Wazuh 4.x agents on port ``1515``. HTTPS enrollment on port ``1517`` uses the ``<certificate>`` option of the ``<https>`` block in ``<remote>`` instead. The default value is ``/etc/wazuh-manager/certs/remoted.pem``. The possible value is an absolute path to a file in ``/etc/wazuh-manager/certs``.
 -  ``<ssl_manager_key>`` specifies the path to the private key of the ``<ssl_manager_cert>`` certificate, used on port ``1515``. The default value is ``/etc/wazuh-manager/certs/remoted-key.pem``. The possible value is an absolute path to a file in ``/etc/wazuh-manager/certs``.
 
@@ -117,7 +117,7 @@ For ``<port>`` and ``<ciphers>``, see :ref:`Wazuh 4.x agents <manager_services_w
 
 .. note::
 
-   The Wazuh manager does not generate TLS certificates at startup. The :doc:`credential resolver </user-manual/manager/credentials>` issues the certificate pair during installation. The Wazuh manager doesn’t start if the files that ``<ssl_manager_cert>`` and ``<ssl_manager_key>`` name are missing, even when ``<disabled>`` is set to ``yes``.
+   The Wazuh manager does not generate TLS certificates at startup. The :doc:`credential resolver </user-manual/manager/credentials>` issues the certificate pair during installation. The Wazuh manager doesn't start if the files that ``<ssl_manager_cert>`` and ``<ssl_manager_key>`` name are missing, even when ``<disabled>`` is set to ``yes``.
 
 .. _agent_connection_service:
 
@@ -179,7 +179,7 @@ Where:
 
 **Agents options**
 
--  ``<allow_higher_versions>`` allows the Wazuh manager to accept connections from Wazuh agents running a Wazuh version higher than the manager. The default value is ``no``. Enable it only while you upgrade Wazuh agents to a new minor or major version before the Wazuh manager. To let these Wazuh agents also enroll, set ``<allow_higher_versions>`` in the :ref:`<agents> <auth_agents_allow_higher_versions>` :ref:`block of <auth_agents_allow_higher_versions>` :ref:`<auth> <auth_agents_allow_higher_versions>` too.
+-  ``<allow_higher_versions>`` allows the Wazuh manager to accept connections from Wazuh agents running a Wazuh version higher than the manager. The default value is ``no``. Enable it only while you upgrade Wazuh agents to a new minor or major version before the Wazuh manager. To let these Wazuh agents also enroll, set ``<allow_higher_versions>`` in the :ref:`<agents> block of <auth> <auth_agents_allow_higher_versions>` too.
 
 For the ``<legacy>`` options, see :ref:`Wazuh 4.x agents <manager_services_wazuh_4_x_agents>`. You can find more configuration options in the :doc:`remote </user-manual/reference/wazuh-manager-conf/remote>` section of the reference guide.
 
@@ -199,7 +199,7 @@ Enable or disable the service and tune the CVE feed download using the ``<vulner
    :emphasize-lines: 3-6
 
    <wazuh_config>
-     ...  
+     ...
      <vulnerability-detection>
        <enabled>yes</enabled>
        <feed-update-interval>60m</feed-update-interval>
@@ -256,14 +256,14 @@ The following ``<cluster>`` block is a template of the cluster configuration in 
 
 Where:
 
--  ``<name>`` specifies the name of the Wazuh manager cluster this node belongs to. All nodes in the same cluster must use the same name. The default value is ``wazuh``. 
+-  ``<name>`` specifies the name of the Wazuh manager cluster this node belongs to. All nodes in the same cluster must use the same name. The default value is ``wazuh``.
 -  ``<node_name>`` specifies the name of the current Wazuh manager node. Each node must have a unique name.
 -  ``<key>`` specifies a unique 32-character key used to encrypt the communication between the Wazuh manager nodes. It must be the same on the master node and worker nodes. The installer writes a random key. To set your own, run ``openssl rand -hex 16`` and replace ``<CLUSTER_ENCRYPTION_KEY>`` with the output. Copy the master node key to every worker node.
 -  ``<node_type>`` specifies the role of the Wazuh manager node. It can be either ``master`` or ``worker``. Set it to ``worker`` on worker nodes.
--  ``<port>`` specifies the port to use for the Wazuh manager cluster communications. The master node listens on it, and each worker node connects to the master node on its own ``<port>`` value, so set the same port on every node. The default value is ``1516``. 
+-  ``<port>`` specifies the port to use for the Wazuh manager cluster communications. The master node listens on it, and each worker node connects to the master node on its own ``<port>`` value, so set the same port on every node. The default value is ``1516``.
 -  ``<bind_addr>`` specifies the IP address the master node listens on for worker node connections (0.0.0.0 or a specific IP address). Worker nodes ignore this option. The default value is ``127.0.0.1``. Worker nodes can't connect to a master node that listens on ``127.0.0.1``. On the master node of a multi-node cluster, set it to an address that the worker nodes can reach, such as its address on the management network, or to ``0.0.0.0``. Avoid ``0.0.0.0`` on an endpoint whose other interfaces face Wazuh agents or users.
 -  ``<node>`` specifies the address of the master node within the ``<nodes>`` block. Specify this value in all Wazuh manager nodes, including the master node itself. Replace ``<MASTER_NODE_IP>`` with the IP address or a DNS name of the master node. The installer sets it to ``127.0.0.1``.
--  ``<hidden>`` has no effect in Wazuh 5.0. The Wazuh manager accepts the option only for configuration compatibility. Allowed values are ``yes`` and ``no``. The default value is ``no``. 
+-  ``<hidden>`` has no effect in Wazuh 5.0. The Wazuh manager accepts the option only for configuration compatibility. Allowed values are ``yes`` and ``no``. The default value is ``no``.
 
 You can learn more about the configuration options in the :doc:`cluster </user-manual/reference/wazuh-manager-conf/cluster>` section of the reference guide.
 
@@ -272,7 +272,7 @@ You can learn more about the configuration options in the :doc:`cluster </user-m
 Wazuh 4.x agents
 ----------------
 
-The Wazuh manager also serves Wazuh 4.x agents. They enroll and connect on their own ports, and they don’t use enrollment tokens.
+The Wazuh manager also serves Wazuh 4.x agents. They enroll and connect on their own ports, and they don't use enrollment tokens.
 
 Wazuh 4.x agents enroll on port ``1515`` with the :doc:`shared enrollment password </user-manual/agent/agent-enrollment/security-options/using-password-authentication>`. The ``<auth>`` options in the following table apply only to this port. The ``<ssl_verify_host>``, ``<ssl_manager_cert>``, and ``<ssl_manager_key>`` options described in :ref:`Configuration <manager_services_configuration>` also apply only to port ``1515``.
 

@@ -111,7 +111,7 @@ It checks the following, in this order, and stops at the first failure:
 
 When the bundle is valid, ``check`` prints nothing and exits ``0``. When it rejects the bundle, it prints one line on stderr naming the problem and exits ``1``. It exits ``2`` when it can't read the configuration, the bundle, or the listener certificate.
 
-The ``check`` command also refuses a bundle with no publication block, including the bundle a fresh installation leaves before the first ``stamp`` or ``add``. The Wazuh manager serves that bundle and announces generation 0. Wazuh agents that enroll with a token still trust the CA, but worker nodes can’t download the bundle with ``--from-master`` until you publish it. Run :ref:`stamp <manager_certs_stamp>` on the master node, or ``--from-master`` on a worker node, to publish it. A first ``add`` on the master node also publishes it.
+The ``check`` command also refuses a bundle with no publication block, including the bundle a fresh installation leaves before the first ``stamp`` or ``add``. The Wazuh manager serves that bundle and announces generation 0. Wazuh agents that enroll with a token still trust the CA, but worker nodes can't download the bundle with ``--from-master`` until you publish it. Run :ref:`stamp <manager_certs_stamp>` on the master node, or ``--from-master`` on a worker node, to publish it. A first ``add`` on the master node also publishes it.
 
 add
 ^^^
@@ -298,9 +298,9 @@ The commands fit together as follows:
 
 #. An overlap window follows, so every Wazuh agent can download the new bundle before any listener certificate changes. It lasts longer than the longest disconnection your Wazuh agents tolerate.
 
-#. On each node, install the new CA certificate as ``/etc/wazuh-manager/ca/root-ca.pem``, owned by ``root:root`` with mode ``0644``. On a node that issues its own pairs, also install the new CA private key as ``/etc/wazuh-manager/ca/root-ca.key`` with mode ``0400``. On other nodes, remove the old key. Then reissue both server pairs with the steps in :ref:`Reissue a server certificate pair <manager_credentials_reissue_pair>`. The new CA then signs the agent listener pair and the Wazuh manager API pair. If ``ca/`` holds only the CA certificate, stage pairs signed by the new CA instead. The start refuses a Wazuh manager API pair that the CA in ``ca/`` didn’t issue.
+#. On each node, install the new CA certificate as ``/etc/wazuh-manager/ca/root-ca.pem``, owned by ``root:root`` with mode ``0644``. On a node that issues its own pairs, also install the new CA private key as ``/etc/wazuh-manager/ca/root-ca.key`` with mode ``0400``. On other nodes, remove the old key. Then reissue both server pairs with the steps in :ref:`Reissue a server certificate pair <manager_credentials_reissue_pair>`. The new CA then signs the agent listener pair and the Wazuh manager API pair. If ``ca/`` holds only the CA certificate, stage pairs signed by the new CA instead. The start refuses a Wazuh manager API pair that the CA in ``ca/`` didn't issue.
 
-#. After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node. Don’t remove the old CA from a node whose ``/etc/wazuh-manager/ca/root-ca.pem`` is still the old CA. The start check then reports ``INVALID /etc/wazuh-manager/certs/root-ca.pem: does not contain /etc/wazuh-manager/ca/root-ca.pem``, and the Wazuh manager refuses every start, restart, and reload.
+#. After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node. Don't remove the old CA from a node whose ``/etc/wazuh-manager/ca/root-ca.pem`` is still the old CA. The start check then reports ``INVALID /etc/wazuh-manager/certs/root-ca.pem: does not contain /etc/wazuh-manager/ca/root-ca.pem``, and the Wazuh manager refuses every start, restart, and reload.
 
 #. ``prune-expired`` removes expired CAs at any time.
 
@@ -376,7 +376,7 @@ The command output looks similar to this:
 Publish the bundle after a fresh installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A fresh installation leaves the bundle unpublished. Agents that enroll with a token still trust the CA. Until you publish the bundle on the master node, ``check`` reports it and worker nodes can’t download it with ``--from-master``.
+A fresh installation leaves the bundle unpublished. Agents that enroll with a token still trust the CA. Until you publish the bundle on the master node, ``check`` reports it and worker nodes can't download it with ``--from-master``.
 
 On a fresh installation, ``check`` reports the bundle as unpublished:
 

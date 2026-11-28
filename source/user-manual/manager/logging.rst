@@ -33,7 +33,7 @@ The table below describes the log files and their storage location on the Wazuh 
 Configuration
 -------------
 
-The following :doc:`<logging> </user-manual/reference/wazuh-manager-conf/logging>` :doc:`block </user-manual/reference/wazuh-manager-conf/logging>` represents the default logging configuration in the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file:
+The following :doc:`<logging> block </user-manual/reference/wazuh-manager-conf/logging>` represents the default logging configuration in the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file:
 
 .. code-block:: xml
    :emphasize-lines: 3-5

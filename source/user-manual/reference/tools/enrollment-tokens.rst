@@ -10,7 +10,7 @@ Enrollment tokens let new Wazuh agents enroll without the shared enrollment pass
 
 Keep these rules in mind:
 
--  Only the master node mints, revokes, and purges tokens. A worker node answers these requests with :ref:`error <enrollment_tokens_other_errors>` :ref:`9015 <enrollment_tokens_other_errors>`.
+-  Only the master node mints, revokes, and purges tokens. A worker node answers these requests with :ref:`error 9015 <enrollment_tokens_other_errors>`.
 -  Every command except ``--show-token`` connects to the local socket of the running ``wazuh-manager-authd`` daemon, so the daemon must be running.
 -  Run the commands as root or as a member of the ``wazuh-manager`` group, the users that can open that socket.
 -  Each invocation performs one action.
@@ -112,7 +112,7 @@ The Wazuh manager shows the token text only once. No command lists or retrieves 
 Address checks
 ^^^^^^^^^^^^^^
 
-The Wazuh manager checks each request against the certificate files of the master node's agent listener, as they are on disk. A request that fails a check gets :ref:`error <enrollment_tokens_error_9025>` :ref:`9025 <enrollment_tokens_error_9025>`.
+The Wazuh manager checks each request against the certificate files of the master node's agent listener, as they are on disk. A request that fails a check gets :ref:`error 9025 <enrollment_tokens_error_9025>`.
 
 The request must pass these checks:
 

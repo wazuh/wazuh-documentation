@@ -8,9 +8,9 @@ Wazuh indexer connector
 
 The Wazuh indexer connector sends events, vulnerability results, and Wazuh agent state to the Wazuh indexer. It also pulls the decoders, policies, and threat intelligence that the Wazuh normalization engine uses.
 
-The connector uses TLS and checks the Wazuh indexer certificate against the Wazuh indexer CA. It logs in as the ``wazuh-manager`` user, with the password stored in the :doc:`Wazuh manager keystore </user-manual/reference/tools/wazuh-manager-keystore>`. Without these credentials, the Wazuh manager doesn't start, and ``wazuh-manager-control`` prints :ref:`Unresolved credentials. Exiting <manager_credentials_start_refusals_and_troubleshooting>`:ref:`. <manager_credentials_start_refusals_and_troubleshooting>`
+The connector uses TLS and checks the Wazuh indexer certificate against the Wazuh indexer CA. It logs in as the ``wazuh-manager`` user, with the password stored in the :doc:`Wazuh manager keystore </user-manual/reference/tools/wazuh-manager-keystore>`. Without these credentials, the Wazuh manager doesn't start, and ``wazuh-manager-control`` prints :ref:`Unresolved credentials. Exiting <manager_credentials_start_refusals_and_troubleshooting>`.
 
-These steps change only the credentials that the Wazuh manager stores in its keystore. The new values must match a user that already exists on the Wazuh indexer. Run the steps as root.
+To change these credentials, follow these steps. They change only the credentials that the Wazuh manager stores in its keystore. The new values must match a user that already exists on the Wazuh indexer. Run the steps as root.
 
 #. Create a file whose first line is the new password, and restrict it to root, for example with ``chmod 600``.
 
@@ -30,7 +30,7 @@ These steps change only the credentials that the Wazuh manager stores in its key
 
 Where ``<USERNAME>`` is the Wazuh indexer user that the Wazuh manager authenticates as, ``wazuh-manager`` by default, and ``<PASSWORD_FILE>`` is a file whose first line is the password. The ``-f`` option selects the keystore family, ``-k`` selects the key, ``-v`` sets the value, and ``-vp`` reads the value from the first line of a file.
 
-The credential resolver doesn’t replace a password that is already in the keystore with a value from the environment or :ref:`/etc/wazuh-manager/local.env <manager_credentials_local_env>`, so the password you set persists across restarts. When the Wazuh indexer runs on the same endpoint and ``local.env`` doesn’t set ``WAZUH_INDEXER_MANAGER_PASSWORD``, the resolver reads the password from ``/etc/wazuh-indexer/export/credentials.env`` instead. If that value differs from the stored one, for example after you reinstall the Wazuh indexer, every start replaces the stored password and prints ``replaced the indexer password in the keystore with the one from /etc/wazuh-indexer/export/credentials.env:<LINE>``.
+The credential resolver doesn't replace a password that is already in the keystore with a value from the environment or :ref:`/etc/wazuh-manager/local.env <manager_credentials_local_env>`, so the password you set persists across restarts. When the Wazuh indexer runs on the same endpoint and ``local.env`` doesn't set ``WAZUH_INDEXER_MANAGER_PASSWORD``, the resolver reads the password from ``/etc/wazuh-indexer/export/credentials.env`` instead. If that value differs from the stored one, for example after you reinstall the Wazuh indexer, every start replaces the stored password and prints ``replaced the indexer password in the keystore with the one from /etc/wazuh-indexer/export/credentials.env:<LINE>``.
 
 .. warning::
 
