@@ -6,9 +6,9 @@
 Container security
 ==================
 
-Container security involves implementing measures and practices to ensure the protection and availability of containers and the applications they host. Wazuh provides several capabilities to help organizations secure their container environments, including centralized logging, threat detection, and automated incident response.
+Wazuh monitors your Docker hosts and reports container and image activity, such as a command run inside a container or a file system export. It can also read container logs to detect attacks on the applications inside.
 
-Wazuh monitors :doc:`Docker <monitoring-docker>` environments by collecting container logs and monitoring `container activity <https://wazuh.com/blog/docker-container-security-monitoring-with-wazuh/>`__ and resource usage, including container health. It also supports `Kubernetes security auditing <https://wazuh.com/blog/auditing-kubernetes-with-wazuh/>`__, helping organizations monitor their containerized workloads and identify potential security issues across their infrastructure.
+You can see the events and findings under **Cloud security** > **Docker** on the Wazuh dashboard. To start, enable the Wazuh Docker listener module on each Docker host and the Docker integration on the Wazuh dashboard. Both are disabled by default.
 
 .. toctree::
    :maxdepth: 3
