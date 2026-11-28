@@ -490,7 +490,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
 #. In the Wazuh dashboard, select **Agents management** > **Summary**, and check that the Wazuh agent container is active.
 
-   If the Wazuh agent doesn't appear, run ``docker compose logs wazuh.agent`` from ``wazuh-docker/wazuh-agent/``. If the Wazuh manager refused the token, for example, because it was revoked, the logs show ``token_revoked.`` The container keeps the settings stored in its volume, so a new token alone doesn't help. Create a new token as in step 1, put it in ``docker-compose.yml``, and run the following commands:
+   If the Wazuh agent doesn't appear, run ``docker compose logs wazuh.agent`` from ``wazuh-docker/wazuh-agent/``. If the Wazuh manager refused the token, for example, because it was revoked, the logs show ``token_revoked``. The container keeps the settings stored in its volume, so a new token alone doesn't help. Create a new token as in step 1, put it in ``docker-compose.yml``, and run the following commands:
 
    .. code-block:: console
 
