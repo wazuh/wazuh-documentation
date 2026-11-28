@@ -8,7 +8,7 @@ Use cases
 
 The following use cases demonstrate how to configure Wazuh log collection for common endpoint and network monitoring scenarios, including Windows event monitoring, syslog relaying on Linux, and custom socket output on macOS.
 
-.. _use_case_monitoring_sysmon_windows:
+.. _monitoring_sysmon_events_windows:
 
 Monitoring Sysmon events on a Windows endpoint
 -------------------------------------------------
@@ -21,7 +21,7 @@ For example, perform the following steps to monitor Sysmon events using the ``Mi
 
 #. Extract the compressed Sysmon file to your preferred location.
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > Expand-Archive "<PATH>\Sysmon.zip"
 
@@ -29,19 +29,19 @@ For example, perform the following steps to monitor Sysmon events using the ``Mi
 
 #. Download the `Sysmon configuration file <https://wazuh.com/resources/blog/emulation-of-attack-techniques-and-detection-with-wazuh/sysmonconfig.xml>`__ using PowerShell as an administrator. Replace ``<SYSMON_EXECUTABLE_PATH>`` with the path to your Sysmon executable:
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > wget -Uri https://wazuh.com/resources/blog/emulation-of-attack-techniques-and-detection-with-wazuh/sysmonconfig.xml -OutFile <SYSMON_EXECUTABLE_PATH>\sysmonconfig.xml
 
 #. Switch to the folder containing the Sysmon executable. Run the command below to install and start Sysmon:
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > .\Sysmon64.exe -accepteula -i sysmonconfig.xml
 
    If you are on ARM64, use:
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > .\Sysmon64a.exe -accepteula -i sysmonconfig.xml
 
@@ -56,21 +56,21 @@ For example, perform the following steps to monitor Sysmon events using the ``Mi
 
 #. Restart the Wazuh agent via PowerShell with administrator privileges to apply the configuration change:
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > Restart-Service -Name WazuhSvc
 
 Trigger a Sysmon event
-^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Trigger a Sysmon event by launching ``whoami.exe``:
 
-   .. code-block:: powershell
+   .. code-block:: ps1con
 
       > C:\Windows\System32\whoami.exe
 
 Visualize the event
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 #. Navigate to **Explore** > **Discover** in the Wazuh dashboard and filter on the event where ``event.dataset`` is ``sysmon`` and ``process.executable`` is ``C:\Windows\System32\whoami.exe``.
 
@@ -206,7 +206,7 @@ To test it, send an RFC 5424 test message to port ``5514`` with the ``logger`` c
    $ logger -n <RSYSLOG_SERVER_IP> -P 5514 -d -t sshd -i "Failed password for invalid user admin from 203.0.113.47 port 50155 ssh2"
 
 Test log injection from an rsyslog client
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Perform the following steps from another Linux endpoint on the same network as the rsyslog relay:
 
@@ -234,7 +234,7 @@ Perform the following steps from another Linux endpoint on the same network as t
    rsyslog can hold back a message that repeats the previous one until a different message arrives. Change the message text when you send a test message again.
 
 Visualize the event
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 #. Navigate to **Explore** > **Discover** in the Wazuh dashboard and filter on the event where ``wazuh.protocol.location`` is ``/var/log/remote.log``.
 
@@ -246,15 +246,15 @@ Visualize the event
       :align: center
       :width: 80%
 
-   Wazuh indexes a relayed message when an integration decoder classifies it. For devices that no Wazuh integration covers, create a :doc:`custom decoder </user-manual/data-analysis/decoders>`, or enable :ref:`unclassified event storage <wazuh_indexer_indices_enabling_unclassified_events_storage>`, to see their messages in **Discover**.
+   Wazuh indexes a relayed message when an integration decoder classifies it. For devices that no Wazuh integration covers, create a :doc:`custom decoder </user-manual/data-analysis/decoders>`, or switch on :ref:`Index unclassified events <wazuh_indexer_indices_enabling_unclassified_events_storage>`, to see their messages in **Discover**.
 
 Configuring a custom socket output on a macOS endpoint
------------------------------------------------------------
+---------------------------------------------------------
 
 To forward logs to a custom socket on a macOS endpoint, follow the steps in :ref:`Configuring sockets <configuring_sockets>`, which provide the macOS configuration file and restart command. Then run the checks below.
 
 Test log forwarding to the custom socket (macOS)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Perform the following steps on the same monitored endpoint:
 
@@ -275,7 +275,7 @@ Perform the following steps on the same monitored endpoint:
    The first ``lsof`` line is the ``nc`` listener. The second line is the connection that ``nc`` accepted from the Wazuh agent. The agent opens it when it forwards the first log line and keeps it open until the agent stops.
 
 Visualize the event
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 #. Navigate to **Explore** > **Discover** in the Wazuh dashboard and filter on the event where ``wazuh.protocol.location`` is ``/PATH_TO_FILE/file.log``. The event shows ``wazuh.integration.name`` ``system-auth``, and Wazuh generates the Failed authentication attempt - admin finding. Wazuh receives the line because the ``<target>`` element keeps ``agent``.
 
