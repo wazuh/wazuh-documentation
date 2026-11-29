@@ -85,7 +85,7 @@ To back up the deployment, stop the stack with ``docker compose stop``, so that 
 -  ``config/*/certs/``: the certificates that the containers mount.
 -  ``wazuh-ca/``: the root CA and its private key. Git ignores this directory, so ``git clean -fd`` in the clone keeps it, but ``git clean -fdx`` deletes it.
 
-To back up a single-node deployment, run the following commands as root from ``wazuh-docker/single-node/``. The one-off containers use the ``ubuntu:24.04`` image, because the Wazuh images don't include ``tar``. The last two commands restrict the backup to root and start the stack again:
+To back up a single-node deployment, run the following commands as root from ``wazuh-docker/single-node/``. For a multi-node deployment, run them from ``wazuh-docker/multi-node/``, and replace ``single-node`` with ``multi-node`` in the volume filter. The one-off containers use the ``ubuntu:24.04`` image, because the Wazuh images don't include ``tar``. The last two commands restrict the backup to root and start the stack again:
 
 .. code-block:: console
 
@@ -101,7 +101,7 @@ To check the backup, run ``ls /root/wazuh-backup/``. It lists a ``.tar.gz`` file
 Restoring a deployment
 ^^^^^^^^^^^^^^^^^^^^^^
 
-To restore the deployment, run the following commands as root from the same directory. On the Docker host that runs the stack, first run ``docker compose down -v``. It deletes the current containers and volumes, and the commands below create the volumes again from the backup. On a new Docker host, first clone the same release of the Wazuh Docker repository:
+To restore the deployment, run the following commands as root from the same directory. For a multi-node deployment, replace ``single-node`` with ``multi-node`` in the volume filter. The volume names start with the directory name, so restore into a directory with the same name. On the Docker host that runs the stack, first run ``docker compose down -v``. It deletes the current containers and volumes, and the commands below create the volumes again from the backup. On a new Docker host, first clone the same release of the Wazuh Docker repository:
 
 .. code-block:: console
 
