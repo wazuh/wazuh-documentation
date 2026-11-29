@@ -6,9 +6,7 @@
 Configure an S3 bucket
 ======================
 
-Amazon Simple Storage Service (Amazon S3) is an object storage service that delivers industry-leading scalability, data availability, security, and performance.
-
-The Wazuh module for AWS requires all supported AWS services, except Inspector, CloudWatch Logs, and Security Lake, to store their logs in an S3 bucket. You can use a single S3 bucket for all these services, avoiding the need to create separate buckets. Wazuh retrieves the logs from this bucket for analysis.
+Most supported AWS services store their logs in an S3 bucket, and the Wazuh module for AWS reads them from there. You can use one bucket for all of these services. Inspector, CloudWatch Logs, and Amazon ECR image scanning need no bucket. Security Lake, Custom Logs Buckets, and Security Hub CSPM read from a bucket through an Amazon SQS queue, which their own sections set up.
 
 Follow these steps to create an Amazon S3 bucket:
 

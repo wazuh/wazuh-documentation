@@ -6,7 +6,7 @@
 AWS WAF
 =======
 
-`AWS WAF <https://aws.amazon.com/waf/>`__ is a web application firewall that protects your web applications from common web exploits. These exploits can affect availability, compromise security, or consume excessive resources. AWS WAF gives you control over which traffic to allow or block to your web applications by defining customizable web security rules.
+`AWS WAF <https://aws.amazon.com/waf/>`__ is a web application firewall that protects your web applications from common web exploits. You define rules in a web access control list (web ACL) that allow or block requests. Wazuh collects the AWS WAF logs and raises a finding when a web ACL rule blocks a request.
 
 AWS configuration
 -----------------
@@ -22,9 +22,9 @@ The following sections cover how to configure different services required to int
 Amazon Data Firehose configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Create an Amazon Data Firehose delivery stream to store the AWS WAF logs into the desired S3 bucket so Wazuh can process them.
+Create an Amazon Data Firehose stream that delivers the AWS WAF logs to your S3 bucket, where Wazuh reads them.
 
-#. :doc:`Create a new </cloud-security/amazon/services/prerequisites/S3-bucket>` S3 bucket, or skip this step to use an existing bucket.
+#. :doc:`Create a new S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>`, or skip this step to use an existing bucket.
 
 #. On your AWS console, search for ``amazon data firehose`` in the search bar or go to **Services** > **Analytics** > **Amazon Data Firehose**.
 
@@ -77,7 +77,7 @@ Create an Amazon Data Firehose delivery stream to store the AWS WAF logs into th
 AWS WAF configuration
 ^^^^^^^^^^^^^^^^^^^^^
 
-Send logs from your Web Access Control Lists (web ACLs) to the previously created Amazon Data Firehose with an S3 storage destination configured. After you enable logging, AWS WAF sends logs to the Firehose stream, which delivers them to your S3 bucket.
+Turn on logging for your web ACL and send the logs to the Firehose stream you created, which delivers them to your S3 bucket.
 
 #. On your AWS console, search for ``waf`` in the search bar or go to **Services** > **Security, Identity, & Compliance** > **WAF & Shield**.
 
@@ -134,8 +134,6 @@ Policy configuration
 
 Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-Take into account that the policies below follow the principle of least privilege, ensuring that only the minimum permissions are granted to the AWS IAM user.
-
 To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
 .. code-block:: json
@@ -159,7 +157,7 @@ To allow an AWS user to use the Wazuh module for AWS with read-only permissions,
        ]
    }
 
-.. include:: /_templates/cloud/amazon/delete_policy_description.rst
+To delete the log files after Wazuh collects them, use the following policy instead:
 
 .. code-block:: json
    :emphasize-lines: 13,14
@@ -187,7 +185,7 @@ To allow an AWS user to use the Wazuh module for AWS with read-only permissions,
 
    ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 After creating a policy, you can attach it directly to a user or to a group the user belongs to. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on using other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
@@ -226,12 +224,12 @@ Configure Wazuh to process AWS WAF logs
 WAF use case
 ------------
 
-AWS WAF is a security service that helps protect your web applications or APIs from threats. By monitoring blocked requests, you can identify the types of threats your application is facing. Knowing these threats helps you understand the security landscape and adjust your defenses accordingly.
+Monitor blocked requests to see which threats target your web application.
 
 Monitoring blocked web application requests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If the rules of the web ACL block web requests, you see the Cloud firewall or WAF connection denied or blocked finding on the Wazuh dashboard.
+When a web ACL rule blocks a request, Wazuh raises the **Cloud firewall or WAF connection denied or blocked** finding. To see it, go to **Amazon Web Services** > **Findings**.
 
 .. thumbnail:: /images/cloud-security/aws/waf/1-monitoring-blocked-web-application-requests.png
    :title: Blocked web request findings on the Wazuh dashboard
@@ -239,10 +237,48 @@ If the rules of the web ACL block web requests, you see the Cloud firewall or WA
    :align: center
    :width: 80%
 
-Expand a finding to see more information, such as the request path (``url.path``), the method (``http.request.method``), and the name of the web ACL rule that blocked the request (``rule.id``).
+Expand a finding to see the request path (``url.path``), the method (``http.request.method``), and the name of the web ACL rule that blocked the request (``rule.id``).
 
 .. thumbnail:: /images/cloud-security/aws/waf/2-monitoring-blocked-web-application-requests.png
    :title: Blocked web request finding details
    :alt: Blocked web request finding details
    :align: center
    :width: 80%
+
+HTTP request headers
+--------------------
+
+The Wazuh module for AWS keeps only the following standard HTTP headers from the ``httpRequest`` field of each AWS WAF log:
+
++------------------------------------+-----------------------+-----------------------------------+
+| ``a-im``                           | ``accept``            | ``accept-charset``                |
++------------------------------------+-----------------------+-----------------------------------+
+| ``accept-encoding``                | ``accept-language``   | ``access-control-request-method`` |
++------------------------------------+-----------------------+-----------------------------------+
+| ``access-control-request-headers`` | ``authorization``     | ``cache-control``                 |
++------------------------------------+-----------------------+-----------------------------------+
+| ``connection``                     | ``content-encoding``  | ``content-length``                |
++------------------------------------+-----------------------+-----------------------------------+
+| ``content-type``                   | ``cookie``            | ``date``                          |
++------------------------------------+-----------------------+-----------------------------------+
+| ``expect``                         | ``forwarded``         | ``from``                          |
++------------------------------------+-----------------------+-----------------------------------+
+| ``host``                           | ``http2-settings``    | ``if-match``                      |
++------------------------------------+-----------------------+-----------------------------------+
+| ``if-modified-since``              | ``if-none-match``     | ``if-range``                      |
++------------------------------------+-----------------------+-----------------------------------+
+| ``if-unmodified-since``            | ``max-forwards``      | ``origin``                        |
++------------------------------------+-----------------------+-----------------------------------+
+| ``pragma``                         | ``prefer``            | ``proxy-authorization``           |
++------------------------------------+-----------------------+-----------------------------------+
+| ``range``                          | ``referer``           | ``te``                            |
++------------------------------------+-----------------------+-----------------------------------+
+| ``trailer``                        | ``transfer-encoding`` | ``user-agent``                    |
++------------------------------------+-----------------------+-----------------------------------+
+| ``upgrade``                        | ``via``               | ``warning``                       |
++------------------------------------+-----------------------+-----------------------------------+
+| ``x-requested-with``               | ``x-forwarded-for``   | ``x-forwarded-host``              |
++------------------------------------+-----------------------+-----------------------------------+
+| ``x-forwarded-proto``              |                       |                                   |
++------------------------------------+-----------------------+-----------------------------------+
+

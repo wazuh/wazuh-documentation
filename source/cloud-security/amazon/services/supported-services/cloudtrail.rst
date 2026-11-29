@@ -6,7 +6,7 @@
 AWS CloudTrail
 ==============
 
-`AWS CloudTrail <https://aws.amazon.com/cloudtrail/>`__ is a service that enables auditing of your AWS account. With CloudTrail, you can log, monitor, and retain account activity related to actions across your AWS infrastructure. It records your AWS account activity, such as actions taken through the AWS Management Console, AWS SDKs, command-line tools, and other AWS services.
+`AWS CloudTrail <https://aws.amazon.com/cloudtrail/>`__ records the actions taken in your AWS account through the AWS Management Console, AWS SDKs, command-line tools, and other AWS services. Wazuh raises findings from this activity, such as new instances, new IAM users, failed sign-ins, and API calls that IAM denies.
 
 AWS configuration
 -----------------
@@ -34,7 +34,7 @@ AWS CloudTrail configuration
       :align: center
       :width: 80%
 
-#. Assign a **Trail name** and choose the S3 bucket that stores the CloudTrail logs. Note the bucket name, because the Wazuh module for AWS configuration needs it. If **Log file SSE-KMS encryption** is enabled, assign a name for a new AWS KMS alias or choose an existing one. The CloudTrail console enables this encryption by default. If you keep it enabled, keep the ``KMSDecrypt`` statement in the policies of the next section so that Wazuh can decrypt the logs.
+#. Assign a **Trail name** and choose the S3 bucket that stores the CloudTrail logs. Note the bucket name, because the Wazuh module for AWS configuration needs it. If **Log file SSE-KMS encryption** is enabled, assign a name for a new AWS KMS alias or choose an existing one. The CloudTrail console enables this encryption by default. If you keep it enabled, keep the ``KMSDecrypt`` statement in the policies of the next section to let Wazuh decrypt the logs.
 
    .. thumbnail:: /images/cloud-security/aws/03-assign-trail-name-1.png
       :title: Trail name, storage location, and SSE-KMS encryption settings
@@ -79,9 +79,9 @@ AWS CloudTrail configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/read_only_policy_description.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
 .. code-block:: json
    :emphasize-lines: 12,13,20
@@ -110,7 +110,7 @@ Policy configuration
        ]
    }
 
-.. include:: /_templates/cloud/amazon/delete_policy_description.rst
+To delete the log files after Wazuh collects them, use the following policy instead:
 
 .. code-block:: json
    :emphasize-lines: 13,14,21
@@ -144,9 +144,9 @@ Policy configuration
 
    ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs. If your trail encrypts its log files with SSE-KMS, replace ``<REGION>``, ``<ACCOUNT_ID>``, and ``<KEY_ID>`` in the ``KMSDecrypt`` statement with the Region, account ID, and ID of that KMS key. Otherwise, remove the ``KMSDecrypt`` statement.
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
-.. include:: /_templates/cloud/amazon/attach_policy.rst
+After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on how to use other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
 Configure Wazuh to process AWS CloudTrail logs
 ----------------------------------------------
@@ -179,17 +179,21 @@ Configure Wazuh to process AWS CloudTrail logs
 
       # systemctl restart wazuh-agent
 
+After the next run, ``/var/ossec/logs/ossec.log`` on the Wazuh agent shows ``Executing Bucket Analysis`` for your bucket. CloudTrail findings then appear in **Amazon Web Services** > **Findings**.
+
+If the trail records many events, the Wazuh agent might not be able to send all of them to the Wazuh manager. The message ``Agent buffer is full: Events may be lost.`` in ``/var/ossec/logs/ossec.log`` means that some events were lost. To read less, use the options in :ref:`Filtering <aws_filtering>`, such as ``regions`` or ``path``, or the ``discard_regex`` option of the :doc:`Wazuh module for AWS </user-manual/reference/ossec-conf/wodle-s3>`. If the message persists, add ``<batch><size>4MB</size></batch>`` inside the ``<agent>`` block of ``/var/ossec/etc/ossec.conf``, and restart the Wazuh agent. Keep the size at 5MB or less, unless you also raise the request size limits of the Wazuh manager.
+
 .. _cloudtrail-use-cases:
 
 CloudTrail use cases
 --------------------
 
-The following examples show how Wazuh integrates with CloudTrail to monitor EC2 and IAM events. These use cases show near real-time detection of security incidents and compliance violations in your AWS environment.
+The following examples show how Wazuh integrates with CloudTrail to monitor EC2 and IAM events. To see the findings, go to **Amazon Web Services** > **Findings**.
 
 EC2
 ^^^
 
-Amazon Elastic Compute Cloud (Amazon EC2) provides scalable computing capacity in the cloud. We recommend that you monitor this service for intrusion attempts or other unauthorized actions performed against your cloud infrastructure.
+Monitor Amazon EC2 activity to spot unauthorized changes, such as new or stopped instances, new security groups, and new Elastic IP addresses.
 
 Below are some use cases for EC2 monitoring.
 
@@ -205,7 +209,7 @@ Below are some use cases for EC2 monitoring.
 Create a new instance in EC2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When a user creates a new instance in EC2, CloudTrail generates an event. The Wazuh agent collects the log message and forwards it to the Wazuh manager for analysis. The Cloud VM instance started finding is shown on the Wazuh dashboard. It shows data such as the instance type, the user who created it, and the creation date.
+When a user creates a new instance in EC2, the Cloud VM instance started finding is shown on the Wazuh dashboard. It shows data such as the instance type, the user who created it, and the creation date.
 
 .. thumbnail:: /images/cloud-security/aws/ec2/1.run-a-new-instance-in-ec2.png
    :title: Cloud VM instance started finding for a new EC2 instance
@@ -361,7 +365,7 @@ Expand the finding to see its details.
 IAM
 ^^^
 
-AWS Identity and Access Management (IAM) lets you create and manage AWS users and groups. It also sets the permissions that allow or deny their access to AWS resources. You can use the AWS IAM log data to monitor user access to AWS services and resources.
+Monitor AWS Identity and Access Management (IAM) activity to see who creates user accounts and who signs in, and to spot failed or unauthorized attempts.
 
 Below are some use cases for IAM events.
 
@@ -376,7 +380,7 @@ Below are some use cases for IAM events.
 Create a user account
 ~~~~~~~~~~~~~~~~~~~~~
 
-When a user creates a new user account in IAM, CloudTrail generates an event. As previously mentioned, the log message is collected by the Wazuh agent, and forwarded to the Wazuh manager for analysis. When a user account is created, the New user account ``<USERNAME>`` created finding is shown on the Wazuh dashboard. If the new user has no permissions, the AWS IAM user created without permissions assignment finding is also shown. You can see the username of the created user, the time it was created, and who created it.
+When a user creates a new user account in IAM, the New user account created finding is shown on the Wazuh dashboard. You can see the username of the created user, the time it was created, and who created it.
 
 .. thumbnail:: /images/cloud-security/aws/iam/1-create-a-user-account.png
    :title: New user account created and AWS IAM user created without permissions assignment findings
@@ -475,15 +479,3 @@ Expand the finding to see its details.
    :alt: Details of the Successful user authentication finding
    :align: center
    :width: 80%
-
-You can create visualizations like the following on the Wazuh dashboard for IAM events by following the :ref:`custom dashboard <creating_custom_dashboards>` guide:
-
-+-------------------------------------------------------------------+-------------------------------------------------------------------+
-| Pie chart                                                         | Stacked groups                                                    |
-+===================================================================+===================================================================+
-| .. thumbnail:: /images/cloud-security/aws/iam/1-visualization.png | .. thumbnail:: /images/cloud-security/aws/iam/2-visualization.png |
-|    :title: Pie chart of IAM events by action                      |    :title: Stacked groups chart of IAM events over time by user   |
-|    :alt: Pie chart of IAM events by action                        |    :alt: Stacked groups chart of IAM events over time by user     |
-|    :align: center                                                 |    :align: center                                                 |
-|    :width: 100%                                                   |    :width: 100%                                                   |
-+-------------------------------------------------------------------+-------------------------------------------------------------------+
