@@ -6,23 +6,19 @@
 Virtual machine (VM)
 ====================
 
-Wazuh provides a pre-built virtual machine (VM) image in Open Virtual Appliance (OVA) format. The ``.ova`` file contains a descriptor file (``.ovf``), which describes the structure and configuration of the virtual machine, as well as the virtual disks (``.vmdk``) required for its operation.
+The Wazuh VM is a ready-to-run, all-in-one Wazuh |WAZUH_CURRENT_OVA| deployment in Open Virtual Appliance (OVA) format. Import it into VirtualBox or another OVA-compatible platform to evaluate Wazuh or to monitor a small environment. It runs Amazon Linux 2023 with these components:
 
-It includes the Amazon Linux 2023 operating system and the Wazuh central components.
+-  Wazuh manager |WAZUH_CURRENT_OVA|
+-  Wazuh indexer |WAZUH_CURRENT_OVA|
+-  Wazuh dashboard |WAZUH_CURRENT_OVA|
+-  Wazuh agent |WAZUH_CURRENT_OVA|
 
--  Wazuh manager |WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|
--  Wazuh indexer |WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|
--  Wazuh dashboard |WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|
--  Wazuh agent |WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|
+The preinstalled Wazuh agent reports to the local Wazuh manager. For high availability and scalability, use a :doc:`distributed deployment </installation-guide/index>`.
 
-The Wazuh OVA is designed to be deployed in an all-in-one configuration, meaning all components are installed on a single instance. It comes with a preinstalled Wazuh agent configured to communicate with the local Wazuh manager.
+Download the `virtual appliance (OVA) <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|.ova>`__.
 
-You can import the Wazuh virtual machine image to VirtualBox or other OVA-compatible virtualization systems. This VM runs only on 64-bit systems with x86_64/AMD64 architecture. It does not provide high availability or scalability out of the box. However, you can implement these using :doc:`distributed deployment </installation-guide/index>`.
-
-Download the `virtual appliance (OVA) <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova>`__.
-
-.. |VM_AL_64_OVA| replace:: `wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova>`__ (`sha512 <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OVA|/checksums/wazuh/|WAZUH_CURRENT_OVA|/wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova.sha512>`__)
-.. |WAZUH_OVA_VERSION| replace:: |WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|
+.. |VM_AL_64_OVA| replace:: `wazuh-|WAZUH_CURRENT_OVA|.ova <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|.ova>`__ (`sha512 <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR_OVA|/checksums/wazuh/|WAZUH_CURRENT_OVA|/wazuh-|WAZUH_CURRENT_OVA|.ova.sha512>`__)
+.. |WAZUH_OVA_VERSION| replace:: |WAZUH_CURRENT_OVA|
 
 +-------------------+-----------------------------------+--------------+----------------------+-----------------+
 |  OS               | Architecture                      | VM Format    | Version              | Package         |
@@ -33,7 +29,7 @@ Download the `virtual appliance (OVA) <https://packages-staging.xdrsiem.wazuh.in
 Hardware requirements
 ---------------------
 
-The following requirements have to be in place before the Wazuh VM can be imported into a host operating system:
+Before you import the Wazuh VM, check that your host meets these requirements:
 
 -  The host operating system must be 64-bit with x86_64/AMD64 architecture.
 -  Enable hardware virtualization in the host firmware.
@@ -41,7 +37,7 @@ The following requirements have to be in place before the Wazuh VM can be import
 
 The Wazuh VM is configured with these specifications by default:
 
-.. |OVA_COMPONENT| replace:: Wazuh v|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV| OVA
+.. |OVA_COMPONENT| replace:: Wazuh v|WAZUH_CURRENT_OVA| OVA
 
 +------------------+----------------+--------------+--------------+
 |    Component     |   CPU (cores)  |   RAM (GB)   | Storage (GB) |
@@ -49,40 +45,40 @@ The Wazuh VM is configured with these specifications by default:
 | |OVA_COMPONENT|  |       8        |      16      |     50       |
 +------------------+----------------+--------------+--------------+
 
-This default CPU and RAM match the :doc:`Quickstart </quickstart>` recommendation for 26 to 100 Wazuh agents. Its 50 GB disk matches the recommendation for up to 25 agents and 90 days of alerts. For more agents, extend the disk. For up to 25 agents, you can lower it to 4 CPU cores and 8 GB of RAM when you import the VM. You can adjust the hardware configuration based on the number of protected endpoints and indexed alert data.
+The default CPU and RAM match the :doc:`Quickstart </quickstart>` recommendation for 26 to 100 Wazuh agents. Its 50 GB disk matches the recommendation for up to 25 agents and 90 days of findings. For more agents, extend the disk. For up to 25 agents, you can lower it to 4 CPU cores and 8 GB of RAM when you import the VM.
 
 .. _vm_import_and_access:
 
 Import and access the virtual machine
 -------------------------------------
 
-#. Download the `wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova>`__ file. To check the download, save the `sha512 <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OVA|/checksums/wazuh/|WAZUH_CURRENT_OVA|/wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova.sha512>`__ file in the same directory and run the following command. The output must be ``wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova: OK``.
+#. Download the `wazuh-|WAZUH_CURRENT_OVA|.ova <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR_OVA|/vm/wazuh-|WAZUH_CURRENT_OVA|.ova>`__ file. To check the download, run the following command and compare the hash it prints with the one in the `sha512 <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR_OVA|/checksums/wazuh/|WAZUH_CURRENT_OVA|/wazuh-|WAZUH_CURRENT_OVA|.ova.sha512>`__ file. The two hashes must match.
 
    .. code-block:: console
 
-      $ sha512sum -c wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova.sha512
+      $ sha512sum wazuh-|WAZUH_CURRENT_OVA|.ova
 
-#. Import the OVA into your virtualization platform. In VirtualBox, select **File** > **Import Appliance**, then select the ``wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova`` file. If your host can't spare 8 CPU cores and 16 GB of RAM, lower them before you click **Finish**. The VM also runs with 4 CPU cores and 8 GB of RAM. To import from a terminal instead, run the following command. To lower the VM to 4 CPU cores and 8 GB of RAM, add ``--vsys 0 --cpus 4 --memory 8192`` to it:
-
-   .. code-block:: console
-
-      $ VBoxManage import wazuh-|WAZUH_CURRENT_OVA|-|WAZUH_CURRENT_OVA_REV|.ova
-
-#. If you use VirtualBox, change two settings before you start the VM. Other graphics controllers can freeze the VM window, and without the UTC setting, the VM clock can jump by your time zone offset during the first start.
-
-   #. Select the imported VM and click **Settings**. In VirtualBox 7.1 and later, switch from **Basic** to **Expert** mode at the top-left of the settings window.
-   #. In **Display**, select ``VMSVGA`` from the **Graphics Controller** list.
-   #. In **System** > **Motherboard**, select **Hardware Clock in UTC Time**.
-
-   To change both settings from a terminal instead, run the following command while the VM is powered off. Replace ``<VM_NAME>`` with the VM's name:
+#. Import the OVA into your virtualization platform. In VirtualBox, select **File** > **Import Appliance**, then select the ``wazuh-|WAZUH_CURRENT_OVA|.ova`` file. If your host can't spare 8 CPU cores and 16 GB of RAM, lower them to 4 cores and 8 GB before you click **Finish**. To import from a terminal instead, run the following command. To lower the VM to 4 CPU cores and 8 GB of RAM, add ``--vsys 0 --cpus 4 --memory 8192`` to it:
 
    .. code-block:: console
 
-      $ VBoxManage modifyvm "<VM_NAME>" --graphicscontroller vmsvga --rtc-use-utc on
+      $ VBoxManage import wazuh-|WAZUH_CURRENT_OVA|.ova
 
-#. Start the VM. The first start configures the VM and takes 5 to 10 minutes.
+#. If you use VirtualBox, change two settings before you start the VM. Other graphics controllers can freeze the VM window. Without the UTC setting, the VM clock can jump by your time zone offset during the first start.
 
-#. Log in on the VM console, or over SSH to the VM's IP address. To find the address, run the following command on the console. Use the ``inet`` address of the interface on the network you connect from. With the default single network adapter, that is ``eth0``.
+   -  Select the imported VM and click **Settings**. In VirtualBox 7.1 and later, switch from **Basic** to **Expert** mode at the top-left of the settings window.
+   -  In **Display**, select ``VMSVGA`` from the **Graphics Controller** list.
+   -  In **System** > **Motherboard**, select **Hardware Clock in UTC Time**.
+
+   To change both settings from a terminal instead, run the following command while the VM is powered off. The VM's name in the OVA is ``Wazuh v|WAZUH_CURRENT_OVA| OVA``:
+
+   .. code-block:: console
+
+      $ VBoxManage modifyvm "Wazuh v|WAZUH_CURRENT_OVA| OVA" --graphicscontroller vmsvga --rtc-use-utc on
+
+#. Start the VM. The first start configures the VM. With 4 CPU cores and 8 GB of RAM, it takes about 2 to 8 minutes, depending on the host.
+
+#. Log in to the VM console, or over SSH to the VM's IP address. To find the address, run the following command on the console. Use the ``inet`` address of the interface on the network you connect from. With the default single network adapter, it is ``eth0``.
 
    .. code-block:: console
 
@@ -93,7 +89,7 @@ Import and access the virtual machine
    -  User: ``wazuh-user``
    -  Password: ``wazuh``
 
-   You must change this password at your first login, because the VM ships with it expired. The SSH ``root`` user login is disabled. The ``wazuh-user`` has sudo privileges. To switch to root, execute the following command:
+   You must change this password at your first login, because the VM ships with it expired. At the first login, type ``wazuh`` again as the current password, then type your new password twice. The session then closes, so log in again with the new password. The SSH ``root`` user login is disabled. The ``wazuh-user`` has sudo privileges. To switch to root, run the following command:
 
    .. code-block:: console
 
@@ -107,7 +103,7 @@ Import and access the virtual machine
 
       $ sudo systemctl status wazuh-starter
 
-   It shows ``Active: activating (start)`` while the first start runs. When the first start has finished, it removes its own unit, so the command reports ``Unit wazuh-starter.service could not be found.`` You also see this after any later reboot. If it shows ``failed``, the first start stopped with an error, and the Wazuh dashboard doesn't start. To see why, run ``sudo journalctl -u wazuh-starter``. A line such as ``httpclient-dispatch-4 ERROR null``, followed by a ``java.util.ConcurrentModificationException`` trace, can follow ``Done with success`` in the output. It doesn't mean that the first start failed.
+   It shows ``Active: activating (start)`` while the first start runs. When the first start has finished, it removes its own unit, so the command reports ``Unit wazuh-starter.service could not be found.`` You also see this after any later reboot. If it shows failed, see :ref:`vm_first_start_fails` in the Troubleshooting section.
 
 Access the Wazuh dashboard
 --------------------------
@@ -124,7 +120,7 @@ When the first start has finished, access the Wazuh dashboard in a web browser w
 -  User: ``admin``
 -  Password: the one the command above prints
 
-The Wazuh indexer and Wazuh dashboard passwords, including this one, are in ``/etc/wazuh-indexer/export/credentials.env``. The Wazuh manager API passwords are in ``/etc/wazuh-manager/export/credentials.env``. In this file, ``WAZUH_MANAGER_API_PASSWORD`` is the password of the ``wazuh`` user, and ``WAZUH_MANAGER_WUI_PASSWORD`` is the password of the ``wazuh-internal-client`` user. Only root can read these files. Keep both files, because the Wazuh components read them. To change a password, use ``/usr/share/wazuh-indexer/tools/wazuh-passwords-tool.sh``.
+The Wazuh indexer and Wazuh dashboard passwords, including this one, are in ``/etc/wazuh-indexer/export/credentials.env``. The Wazuh manager API passwords are in ``/etc/wazuh-manager/export/credentials.env``. In this file, ``WAZUH_MANAGER_API_PASSWORD`` is the password of the ``wazuh`` user. Only root can read these files. Keep both files, because the Wazuh components read them. To change the password of a Wazuh indexer or Wazuh manager API user, run ``/usr/share/wazuh-indexer/tools/wazuh-passwords-tool.sh -u <USER>`` as root. The tool generates a new password and saves it in these files.
 
 To print the password of the ``wazuh`` user, run the following command in the VM:
 
@@ -132,7 +128,7 @@ To print the password of the ``wazuh`` user, run the following command in the VM
 
    $ sudo grep '^WAZUH_MANAGER_API_PASSWORD=' /etc/wazuh-manager/export/credentials.env | cut -d= -f2-
 
-Until you trust the VM's certificate authority, your web browser warns about the Wazuh dashboard certificate. To trust it, copy ``/etc/wazuh-dashboard/export/ca.pem`` to your computer, then import it into your web browser or operating system as a trusted certificate authority.
+Until you trust the VM's certificate authority, your web browser warns about the Wazuh dashboard certificate. To trust it, copy ``/etc/wazuh-dashboard/export/ca.pem`` to your computer.
 
 The file is readable by root only, so copy it over SSH with sudo. Run the following command on your computer. On Windows, run it in Command Prompt, because PowerShell can change the encoding of the file it writes:
 
@@ -145,21 +141,21 @@ Then import ``wazuh-dashboard-ca.pem`` into your web browser or operating system
 Configuration files
 -------------------
 
-All components in this virtual image are configured to work out of the box. However, all components can be fully customized. These are the configuration file locations:
+The Wazuh components on the VM use these configuration files:
 
 -  Wazuh manager: ``/etc/wazuh-manager/wazuh-manager.conf``
 -  Wazuh indexer: ``/etc/wazuh-indexer/opensearch.yml``
 -  Wazuh dashboard: ``/etc/wazuh-dashboard/opensearch_dashboards.yml``
 -  Wazuh agent: ``/var/ossec/etc/ossec.conf``
 
-Refer to the :doc:`User manual </user-manual/index>` section to learn more about configuring Wazuh components.
+To configure a component, see the :doc:`User manual </user-manual/index>`.
 
-The VM sets the Wazuh indexer heap to a quarter of its RAM at its first start. To change it later, for example, after you change the RAM of the VM, edit the ``-Xms`` and ``-Xmx`` values in ``/etc/wazuh-indexer/jvm.options``, then restart the Wazuh indexer. Your values are kept after a reboot because the VM sets the heap only at its first start.
+The VM sets the Wazuh indexer heap to a quarter of its RAM at its first start. If you change the RAM of the VM later, edit the ``-Xms`` and ``-Xmx`` values in ``/etc/wazuh-indexer/jvm.options``, then restart the Wazuh indexer. Your values are kept after a reboot because the VM sets the heap only at its first start.
 
 Network configuration
 ---------------------
 
-By default, the network interface type is set to **Bridged Adapter**. The VM attempts to obtain an IP address from the network DHCP server. Alternatively, you can give the VM a static IP address as described in :ref:`vm_set_static_ip_address`. If the VM's address changes after its first start, reissue its certificates as described in the :ref:`vm_reissue_manager_certificates` and :ref:`vm_reissue_dashboard_certificate` sections.
+By default, the VM uses a **Bridged Adapter** and gets its address from DHCP at its first start. Its certificates include that address. Follow this section only to give the VM a static IP address. If the address changes later, or agents reach the VM through another address, reissue its certificates. See :ref:`vm_reissue_manager_certificates` and :ref:`vm_reissue_dashboard_certificate`.
 
 .. _vm_set_static_ip_address:
 
@@ -196,29 +192,29 @@ The VM gets its addresses from DHCP. To give one of its network interfaces a sta
 
       # systemctl restart systemd-networkd
 
-#. Reissue the certificates as described in the :ref:`vm_reissue_manager_certificates` and :ref:`vm_reissue_dashboard_certificate` sections, so agents and web browsers can verify the VM at the new address.
+#. Reissue the certificates as described in the :ref:`vm_reissue_manager_certificates` and :ref:`vm_reissue_dashboard_certificate` sections. Agents and web browsers can then verify the VM at the new address.
 
-Enroll additional Wazuh agents
-------------------------------
+Enroll Wazuh agents
+-------------------
 
-Once the virtual machine is imported and running, it is ready for monitoring using the preinstalled Wazuh agent. To monitor additional endpoints, enroll Wazuh agents on them with an enrollment token. Wazuh 5.x agents connect to the VM on TCP port ``1517`` for enrollment and for their connection, while older agents still use the legacy ports.
+To monitor additional endpoints, enroll Wazuh agents on them with an enrollment token. Wazuh 5.x agents connect to the VM on TCP port ``1517`` for enrollment and for their connection. Older agents use TCP port ``1515`` for enrollment and port ``1514`` for their connection.
 
-#. Run the following command in the VM as root to create an enrollment token. Replace ``<VM_IP_ADDRESS>`` with the address the agents use to reach the VM. It must be an address in the VM's certificates. At its first start, the VM adds only the addresses of network interfaces that have a default route. On a network without a gateway, such as a VirtualBox host-only network, reissue the certificates first. If the address has changed since then, see :ref:`vm_reissue_manager_certificates` below.
+#. Run the following command in the VM as root to create an enrollment token. Replace ``<VM_IP_ADDRESS>`` with the address the agents use to reach the VM. It must be an address in the VM's certificates. The addresses on its network interfaces at first start are already included. If the address has changed since then, see :ref:`vm_reissue_manager_certificates` first.
 
    .. code-block:: console
 
       # /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <VM_IP_ADDRESS>
 
-   Copy the token, the long string in the output.
+   Copy the token, which is the first line of the output. The ``pin`` value in the lines below it isn't the token. By default, the token is valid for 30 days.
 
-#. :doc:`Deploy the Wazuh agent </installation-guide/wazuh-agent/index>` on each endpoint, and use the token as the value of ``WAZUH_ENROLLMENT_TOKEN``. See the :doc:`Wazuh agent installation guide </installation-guide/wazuh-agent/index>` for more information.
+#. :doc:`Deploy the Wazuh agent </installation-guide/wazuh-agent/index>` on each endpoint, and use the token as the value of ``WAZUH_ENROLLMENT_TOKEN``.
 
 .. _vm_reissue_manager_certificates:
 
 Reissue the Wazuh manager certificates
 --------------------------------------
 
-Wazuh agents verify the Wazuh manager with its agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``. Clients of the Wazuh manager API verify it with ``/etc/wazuh-manager/certs/apid.pem``. The VM issues both certificates at its first start, for its hostname, for the addresses of its network interfaces that have a default route, and for loopback. If the VM's address changes later, or agents reach it through an address that is not on the VM, such as a NAT port forward, agents fail to verify the Wazuh manager. Creating an enrollment token for that address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``.
+Reissue the Wazuh manager certificates when the VM's address changes, or when agents reach it through another address, such as a NAT port forward. Until you do, agents can't verify the Wazuh manager. Creating an enrollment token for that address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. The VM issues the agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``, and the Wazuh manager API certificate, ``/etc/wazuh-manager/certs/apid.pem``, at its first start. Both name its hostname, the addresses its network interfaces have at that time, and loopback.
 
 Reissue both certificates from the VM's own certificate authority. Run the following steps in the VM as root. Agents enrolled before the change keep trusting the Wazuh manager because the certificate authority stays the same.
 
@@ -298,7 +294,7 @@ Wazuh agents enrolled before the change keep their ID. Point each one to the new
 
       .. group-tab:: Linux
 
-         As root, save the token to a file only root can read, for example ``/root/token``, then run:
+         As root, save the token to a file only root can read, for example, ``/root/token``, then run:
 
          .. code-block:: console
 
@@ -311,7 +307,7 @@ Wazuh agents enrolled before the change keep their ID. Point each one to the new
 
       .. group-tab:: macOS
 
-         As root, save the token to a file only root can read, for example ``/var/root/token``, then run:
+         As root, save the token to a file only root can read, for example, ``/var/root/token``, then run:
 
          .. code-block:: console
 
@@ -337,14 +333,14 @@ Wazuh agents enrolled before the change keep their ID. Point each one to the new
 
          Write the token file with ``Set-Content`` as shown. A file with a byte order mark, such as one ``Out-File`` writes in Windows PowerShell, fails with ``invalid enrollment token: malformed token``. The output of ``wazuh-agent-auth.exe`` confirms the new address: ``ossec.conf now points <manager><endpoint> at '<NEW_ADDRESS>'.``
 
-         Alternatively, open **Manage Agent** GUI from the Start menu and select **Manage** > **Update CA**. Paste the token and click **OK**. Click **Yes** to stop the Wazuh agent service. When the message ``Trust anchor and manager address refreshed.`` appears, click **OK**, then click **Yes** to start the service.
+         Alternatively, open the **Manage Agent** GUI from the Start menu and select **Manage** > **Update CA**. Paste the token and click **OK**. Click **Yes** to stop the Wazuh agent service. When the message ``Trust anchor and manager address refreshed.`` appears, click **OK**, then click **Yes** to start the service.
 
 .. _vm_reissue_dashboard_certificate:
 
 Reissue the Wazuh dashboard certificate
 ---------------------------------------
 
-The Wazuh dashboard certificate, ``/etc/wazuh-dashboard/certs/dashboard.pem``, names the VM's host name and the addresses of its network interfaces that have a default route at its first start. After an address change, the Wazuh dashboard keeps working, but the web browser reports a name mismatch for the new address. To reissue the certificate, run the following commands in the VM as root:
+After the VM's address changes, the web browser reports a name mismatch for the Wazuh dashboard. The certificate, ``/etc/wazuh-dashboard/certs/dashboard.pem``, names the hostname and all the addresses the VM had at its first start. To reissue it, run the following commands in the VM as root:
 
 .. code-block:: console
 
@@ -357,6 +353,13 @@ The new certificate covers the addresses the VM has now. To set the list yoursel
 
 Troubleshooting
 ---------------
+
+.. _vm_first_start_fails:
+
+The first start fails
+^^^^^^^^^^^^^^^^^^^^^
+
+If ``sudo systemctl status wazuh-starter`` shows failed, the first start stopped with an error, and the Wazuh dashboard doesn't start. To see why, run ``sudo journalctl -u wazuh-starter``. A line such as ``httpclient-dispatch-4 ERROR null``, followed by a ``java.util.ConcurrentModificationException`` trace, can follow ``Done with success`` in the output. It doesn't mean that the first start failed.
 
 VM fails to start on AMD processors with VMware
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -372,7 +375,7 @@ VM fails to start on AMD processors with VMware
 **Workaround**:
 
 #. Locate and edit the VM ``.vmx`` file after importing the OVA.
-#. Add the following lines to the end of the file to resolve compatibility issues between the VM and AMD processors.
+#. Add the following lines to the end of the file:
 
    .. code-block:: ini
 
