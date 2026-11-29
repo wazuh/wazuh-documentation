@@ -6,7 +6,7 @@
 Prerequisites
 =============
 
-Wazuh needs the following requirements to retrieve logs from AWS services.
+Complete these steps in order before you configure an AWS service. Inspector, CloudWatch Logs, and Amazon ECR image scanning need no S3 bucket. The considerations at the end are optional tuning.
 
 .. toctree::
    :maxdepth: 2

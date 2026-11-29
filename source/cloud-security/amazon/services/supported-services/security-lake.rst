@@ -6,13 +6,17 @@
 Amazon Security Lake
 ====================
 
-`Amazon Security Lake <https://aws.amazon.com/security-lake/>`__ is a fully managed security data lake service that consolidates data from multiple AWS and other services. It optimizes storage costs and performance at scale.
+.. note::
 
-All logs in Amazon Security Lake use the Open Cybersecurity Schema Framework (OCSF) standard for formatting. You can use the Wazuh module for AWS as a Security Lake subscriber to ingest security events from AWS services.
+   This section sets up Wazuh as a subscriber that reads Amazon Security Lake data. To send Wazuh data to Amazon Security Lake as a source, see `Amazon Security Lake integration <https://documentation.wazuh.com/5.0-rc/integrations-guide/amazon-security-lake/index.html>`__.
 
-These events are available as multi-event Apache Parquet objects in an S3 bucket. Each object has a corresponding SQS message, once it's ready for download.
+`Amazon Security Lake <https://aws.amazon.com/security-lake/>`__ collects security data from your AWS services and other sources in one data lake. Use the Wazuh module for AWS as a Security Lake subscriber to bring these events into Wazuh.
 
-Wazuh periodically checks for new SQS messages and downloads the new objects. It converts the files from Parquet to JSON and sends each event to the Wazuh manager for analysis. To set up the Wazuh module for AWS as a Security Lake subscriber, you need to do the following:
+Security Lake stores all logs in the Open Cybersecurity Schema Framework (OCSF) format.
+
+Security Lake stores the events as Apache Parquet objects in an S3 bucket and notifies an SQS queue of each new object. Wazuh reads the queue, downloads the objects, and sends each event to the Wazuh manager.
+
+To set up the subscriber, do the following:
 
 #. Create a subscriber in Amazon Security Lake and configure the role and user permissions.
 #. Configure the Wazuh module for AWS to read from Amazon Security Lake.
@@ -25,37 +29,26 @@ The following sections cover how to configure the Amazon Security Lake service t
 Enabling Amazon Security Lake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If you haven't already, make sure that you have enabled Amazon Security Lake by following the instructions in `Getting started - Amazon Security Lake <https://docs.aws.amazon.com/security-lake/latest/userguide/getting-started.html#enable-service>`__.
+Enable Amazon Security Lake as described in `Getting started - Amazon Security Lake <https://docs.aws.amazon.com/security-lake/latest/userguide/getting-started.html#enable-service>`__.
 
-For multiple AWS accounts, we recommend that you use AWS Organizations and set up Amazon Security Lake at the organization level.
+For multiple AWS accounts, use AWS Organizations and set up Amazon Security Lake at the organization level.
 
 Creating a subscriber in Amazon Security Lake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-After you enable Amazon Security Lake, configure a subscriber for Amazon Security Lake in the AWS console. The subscriber creates the resources that make the Amazon Security Lake events available to your Wazuh deployment.
-
-Setting up a subscriber in the AWS console
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Logging in and navigating
-~~~~~~~~~~~~~~~~~~~~~~~~~
+After you enable Amazon Security Lake, create a subscriber in the AWS console. Security Lake then creates the SQS queue and the IAM role that Wazuh uses to read the events.
 
 #. Log in to your AWS console and navigate to **Security Lake**.
 #. Navigate to **Subscribers**, and click **Create subscriber**.
+#. Create the subscriber with the following settings:
 
-Creating a subscriber
-~~~~~~~~~~~~~~~~~~~~~
-
-#. Enter a descriptive name for your subscriber, for example, ``Wazuh``.
-#. Select **S3** as your data access method.
-#. Under **S3 notification type** select **SQS queue**.
-#. Enter the AWS account ID for the account you are currently logged into.
-#. Enter a unique value in **External ID**, for example, ``WAZUH-EXTERNAL-ID-VALUE``.
-#. Choose to either collect all log and event sources, or only specific log and event sources.
-#. Click **Create**.
-
-Reviewing the subscriber
-~~~~~~~~~~~~~~~~~~~~~~~~
+   A. Enter a descriptive name for your subscriber, for example, ``Wazuh``.
+   B. Select **S3** as your data access method.
+   C. Under **S3 notification type** select **SQS queue**.
+   D. Enter the AWS account ID for the account you are currently logged into.
+   E. Enter a unique value in **External ID**, for example, ``WAZUH-EXTERNAL-ID-VALUE``.
+   F. Choose to either collect all log and event sources, or only specific log and event sources.
+   G. Click **Create**.
 
 #. Navigate to **My subscribers** section, and click your newly created subscriber to get to the **Subscriber details** page.
 #. Check that AWS created the subscriber with the correct parameters.
@@ -76,7 +69,7 @@ Verifying events are flowing into S3 bucket
 Follow these steps in your AWS account to verify that Parquet files are flowing into your configured S3 buckets.
 
 #. In your AWS console, navigate to the **Amazon S3** service.
-#. Navigate to the **Buckets** section, and click the S3 bucket name that Security Lake created for each applicable region. These bucket names start with the prefix ``aws-security-data-lake`` .
+#. Navigate to the **Buckets** section, and click the S3 bucket name that Security Lake created for each applicable Region. These bucket names start with the prefix ``aws-security-data-lake``.
 #. In each applicable bucket, navigate to the **Objects** tab. Click through the directories to verify that Security Lake has available events flowing into the S3 bucket. Check that new files with the ``.gz.parquet`` extension appear.
 
    -  If you enabled Security Lake on more than one AWS account, check if you see each applicable account number listed. Check that Parquet files exist inside each account.
@@ -88,7 +81,7 @@ Follow these steps in your AWS account to verify that Parquet files are flowing 
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-Take into account that the policies below follow the principle of least privilege to ensure that only the minimum permissions are used.
+The subscriber role needs a trust policy for your IAM user, and the user needs permission to assume the role.
 
 Configuring the role
 ~~~~~~~~~~~~~~~~~~~~
@@ -99,9 +92,7 @@ Follow these steps to modify the Security Lake subscriber role. You have to asso
 #. In your Amazon IAM service, navigate to the **Roles** page.
 #. In the **Roles** page, select the subscriber role that Security Lake created when you created the subscriber.
 #. In the **Summary** page, navigate to the **Trust relationships** tab to modify the Trusted entity policy.
-#. Modify the Trusted entity policy with the following updates:
-
-   -  In the trust policy, set the AWS principal to the ARN of the IAM user that you associate with the role. The Wazuh module for AWS can then assume the role with the access keys of this user. See the following trust policy example:
+#. Modify the Trusted entity policy: set the AWS principal to the ARN of the IAM user that you associate with the role. The Wazuh module for AWS can then assume the role with the access keys of this user. See the following trust policy example:
 
    .. code-block:: json
       :emphasize-lines: 8,14
@@ -129,7 +120,7 @@ Follow these steps to modify the Security Lake subscriber role. You have to asso
 
    .. note::
 
-      ``<ACCOUNT_ID>``, ``<USERNAME>`` and ``<EXTERNAL_ID>`` are placeholders.  Replace them with the appropriate values.
+      Replace ``<ACCOUNT_ID>`` with your AWS account ID, ``<USERNAME>`` with the IAM user associated with the role, and ``<EXTERNAL_ID>`` with the external ID you entered when you created the Security Lake subscriber.
 
 Granting user permission to switch roles
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,7 +166,7 @@ The available authentication configuration parameters are the following:
 
 -  ``<iam_role_arn>``: Amazon Resource Name (ARN) for the corresponding IAM role to assume.
 -  ``<external_id>``: External ID to use when assuming the role.
--  ``<aws_profile>``: A valid profile name from a shared credentials file or AWS config file with the permissions to access the service. By default, the Wazuh module for AWS uses the settings found in the ``default`` profile. This example uses the ``dev`` profile. Replace it with the appropriate profile defined in your :ref:`credential file <aws_profile>`.
+-  ``<aws_profile>``: A valid profile name from a shared credentials file or AWS config file with the permissions to access the service. By default, the Wazuh module for AWS uses the settings found in the ``default`` profile.
 -  ``<iam_role_duration>`` - Optional: The session duration in seconds.
 -  ``<sts_endpoint>`` - Optional: The URL of the VPC endpoint of the AWS Security Token Service.
 
@@ -203,20 +194,20 @@ Configure Wazuh to process Amazon Security Lake logs
           </subscriber>
       </wodle>
 
-#. After setting the required parameters, restart the Wazuh agent service to apply the changes:
+#. Replace ``<SQS_NAME>`` with the queue name you saved, and ``<ACCOUNT_ID>``, ``<RESOURCE_ROLE>``, and ``<EXTERNAL_ID>`` with the values of the subscriber. The queue name, role ARN, and external ID are required. Replace ``dev`` with the profile that holds the IAM user keys. For the optional settings, see the :ref:`subscribers reference <subscribers>`. Then restart the Wazuh agent:
 
    .. code-block:: console
 
       # systemctl restart wazuh-agent
 
-.. note::
+   .. note::
 
-   The Wazuh module for AWS execution time varies depending on the number of notifications present in the queue. The execution time affects how long events take to appear on the Wazuh dashboard. If the ``<interval>`` value is less than the execution time, the :ref:`Interval overtaken <interval_overtaken_message>` message appears in the ``/var/ossec/logs/ossec.log`` file.
+      The Wazuh module for AWS execution time varies depending on the number of notifications present in the queue. The execution time affects how long events take to appear on the Wazuh dashboard. If the ``<interval>`` value is less than the execution time, the :ref:`Interval overtaken <interval_overtaken_message>` message appears in the ``/var/ossec/logs/ossec.log`` file.
 
 Visualize events on the Wazuh dashboard
 ---------------------------------------
 
-After you set the configuration and restart the Wazuh agent, you can see the Amazon Security Lake events on the Wazuh dashboard. To do this, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and filter by ``wazuh.integration.name: aws-amazon-security-lake``. The ``aws-amazon-security-lake`` integration decodes the OCSF events but has no rules, so these events don't raise findings.
+After you set the configuration and restart the Wazuh agent, you can see the Amazon Security Lake events on the Wazuh dashboard. To do this, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and filter by ``wazuh.integration.name: aws-amazon-security-lake``. The ``aws-amazon-security-lake`` integration decodes the OCSF events. To raise findings from them, create rules as described in :ref:`Create a security analytics detection workflow <data_analysis_detection_workflow>`.
 
 .. thumbnail:: /images/cloud-security/aws/security-lake/1-wazuh-dashboard.png
    :title: Amazon Security Lake events on the Wazuh dashboard
@@ -230,7 +221,7 @@ Expand an event to see its details:
 -  OCSF event code (``event.code``, for example AwsApiCall)
 -  Outcome (``event.outcome``)
 -  Severity (``event.severity`` and ``log.level``)
--  AWS region (``cloud.region``)
+-  AWS Region (``cloud.region``)
 -  User agent (``user_agent.original``)
 -  Full OCSF record (``event.original``)
 

@@ -8,15 +8,7 @@ Configure AWS credentials
 
 Depending on the authentication option, the Wazuh module for AWS needs the credentials of an IAM identity to collect log data from AWS services. These credentials need to be stored in a file named ``.aws/credentials`` on the Wazuh agent.
 
-You need to create the credentials file using the root user because the :doc:`wazuh-modulesd </user-manual/reference/daemons/wazuh-modulesd>` daemon runs with root privileges. Make sure the ``.aws/credentials`` file is saved in the home directory of the root user, so the absolute file path is ``/root/.aws/credentials``. This file is required for all authentication options except IAM roles for EC2 instances.
-
-The following sections describe how to configure the Wazuh module for AWS to pull AWS services logs using these credentials.
-
--  :ref:`Authentication options <authentication_method>`
-
-   -  :ref:`Profiles <aws_profile>`
-   -  :ref:`IAM roles <iam_roles>`
-   -  :ref:`IAM roles for EC2 instances <aws_iam_roles_ec2>`
+Create the credentials file as the root user, because the Wazuh module for AWS runs with root privileges. Make sure the ``.aws/credentials`` file is saved in the home directory of the root user. The absolute file path is ``/root/.aws/credentials``. This file is required for all authentication options except IAM roles for EC2 instances.
 
 .. _authentication_method:
 
@@ -35,7 +27,7 @@ Profiles
 Profiles are logical groups of configuration. You can set up multiple profiles in the following files.
 
 -  ``/root/.aws/credentials``: Each profile defines the access keys for the :ref:`previously created IAM user <iam_identities_create_iam_user>`.
--  ``/root/.aws/config``: Each corresponding profile specifies an AWS region.
+-  ``/root/.aws/config``: Each corresponding profile specifies an AWS Region.
 
 In the example below, the ``/root/.aws/credentials`` file defines the ``default``, ``dev``, and ``prod`` profiles.
 
@@ -54,7 +46,7 @@ In the example below, the ``/root/.aws/credentials`` file defines the ``default`
    aws_access_key_id=<PROD_ACCESS_KEY_ID>
    aws_secret_access_key=<PROD_SECRET_ACCESS_KEY>
 
-The ``/root/.aws/config`` file specifies the AWS region for each profile:
+The ``/root/.aws/config`` file specifies the AWS Region for each profile:
 
 .. code-block:: ini
 
@@ -67,7 +59,7 @@ The ``/root/.aws/config`` file specifies the AWS region for each profile:
    [profile prod]
    region = us-east-1
 
-After setting up the profiles, define which one the Wazuh module for AWS uses to collect logs. Configure this inside the ``<wodle name="aws-s3">`` block of the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. The example below configures the module to pull AWS CloudTrail logs from the specified bucket using the ``prod`` profile.
+After setting up the profiles, define which one the Wazuh module for AWS uses to collect logs. Configure this inside the ``<wodle name="aws-s3">`` block of the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. The example below configures the module to pull AWS CloudTrail logs from the specified bucket using the ``prod`` profile. The Wazuh module for AWS is a wodle, a Wazuh module configured with a ``<wodle>`` block. See the :doc:`aws-s3 reference </user-manual/reference/ossec-conf/wodle-s3>` for all its options.
 
 .. code-block:: xml
    :emphasize-lines: 2
@@ -88,7 +80,7 @@ Save the changes and restart the Wazuh agent service to apply the changes:
 IAM roles
 ^^^^^^^^^
 
-An `IAM role <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html>`__ is an identity within your AWS account with specific permissions. It is similar to an IAM user but is not associated with a specific person. Trusted entities can also use IAM roles to interact with different AWS services.  AWS services, applications running on Amazon EC2 instances, and IAM users can assume an IAM role.
+An `IAM role <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html>`__ holds permissions without belonging to a specific person. With this option, the Wazuh module for AWS uses the credentials of a profile to assume a role that can read the logs.
 
 .. note::
 
@@ -128,7 +120,7 @@ This section shows how to create a sample IAM role with read-only permissions to
       :align: center
       :width: 80%
 
-#. Give the role a descriptive name and click **Create role**.
+#. Give the role a descriptive name, for example ``Wazuh-IAM-Role``, and click **Create role**. The examples in this section use this name.
 
    .. thumbnail:: /images/cloud-security/aws/config-aws-credentials/assign-name-to-role-and-create-role.png
       :title: Name and create the role
@@ -145,6 +137,10 @@ This section shows how to create a sample IAM role with read-only permissions to
       :width: 80%
 
 #. Switch to **JSON** view and edit the policy to allow the `sts:AssumeRole <https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html>`__ action on the new role. The IAM user gets this permission because the same policy is attached to its user group.
+
+   .. warning::
+
+      This change applies to every user, group, and role that the policy is attached to. If the policy is shared with other identities, create a dedicated policy for the Wazuh role instead.
 
    .. code-block:: json
       :emphasize-lines: 13,14,15
@@ -249,7 +245,7 @@ Save the changes and restart the Wazuh agent service to apply the changes:
 IAM roles for EC2 instances
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can assign IAM roles to EC2 instances, so you don't need authentication parameters in the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. We recommend this configuration if the Wazuh agent runs on an EC2 instance. Find more information about IAM roles on EC2 instances in the official `AWS documentation <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html>`__.
+If you assign an IAM role to the EC2 instance, you don't need authentication parameters in the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. Use this configuration if the Wazuh agent runs on an EC2 instance. Find more information about IAM roles on EC2 instances in the official `AWS documentation <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html>`__.
 
 Add the configuration inside the ``<wodle name="aws-s3">`` block of the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. The example below configures the Wazuh module for AWS to pull CloudTrail logs from the bucket using the IAM roles for EC2 instances.
 
