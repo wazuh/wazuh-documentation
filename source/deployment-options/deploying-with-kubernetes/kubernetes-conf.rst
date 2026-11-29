@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: This section outlines Wazuh components within a Kubernetes cluster, including the Wazuh manager, Wazuh indexer, and Wazuh dashboard, and their resource requirements.
+   :description: Check the requirements for deploying Wazuh on Kubernetes and see where each Wazuh component runs in the cluster and which ports it exposes.
 
 Wazuh Kubernetes requirements and architecture
 ==============================================
 
-This section outlines Wazuh components within a Kubernetes cluster, including the Wazuh manager, Wazuh indexer, and Wazuh dashboard. It describes the resource requirements, storage setup, and controller types used for each component.
+Check these requirements before you deploy. The overview then shows where each Wazuh component runs in the cluster and which ports it exposes.
 
 Prerequisites
 -------------
@@ -108,7 +108,7 @@ The Wazuh worker pods contain the worker nodes of the Wazuh manager cluster. The
 Wazuh indexer
 ~~~~~~~~~~~~~
 
-The Wazuh indexer pod is used to create the Wazuh indexer cluster.
+The Wazuh indexer pods store and index the events that the Wazuh manager forwards. They form the Wazuh indexer cluster, with three nodes on Amazon EKS and one on a local cluster.
 
 +---------------------+-------------+
 | Image               | Controller  |
@@ -119,7 +119,7 @@ The Wazuh indexer pod is used to create the Wazuh indexer cluster.
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-The Wazuh dashboard pod provides visualization of Wazuh indexer data, Wazuh agent information, and Wazuh manager configuration.
+The Wazuh dashboard pod serves the web interface where you search, analyze, and visualize your security data and manage your Wazuh agents.
 
 +-----------------------+------------+
 | Image                 | Controller |
