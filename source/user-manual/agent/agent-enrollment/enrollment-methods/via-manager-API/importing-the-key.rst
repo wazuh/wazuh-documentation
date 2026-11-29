@@ -178,7 +178,7 @@ Follow the steps below to import the client key to a macOS endpoint:
 
 #. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
-   .. thumbnail:: /images/manual/agent/macOS-check-newly-enrolled.png
+   .. thumbnail:: /images/manual/agent/macOS-key-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - macOS
       :alt: Check newly enrolled Wazuh agent - macOS
       :align: center

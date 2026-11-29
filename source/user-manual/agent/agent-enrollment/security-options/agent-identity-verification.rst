@@ -251,7 +251,7 @@ Follow these steps to enroll a macOS endpoint by using certificates for Wazuh ag
 
 #. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
-   .. thumbnail:: /images/manual/agent/macOS-check-newly-enrolled.png
+   .. thumbnail:: /images/manual/agent/macOS-agent-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - macOS
       :alt: Check newly enrolled Wazuh agent - macOS
       :align: center
