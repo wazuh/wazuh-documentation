@@ -6,7 +6,7 @@
 Monitoring Google Cloud instances
 ==================================
 
-You can install the Wazuh agent directly on Google Cloud virtual machines or instances running Linux, Windows, or macOS. The Wazuh agents collect security telemetry from monitored workloads and send it to the Wazuh manager for analysis. Wazuh uses this telemetry to detect threats, monitor system activity, assess configurations, and support other configured security capabilities.
+Install the Wazuh agent on Compute Engine instances that run Linux, Windows, or macOS to monitor them like any other endpoint. The agent sends security data from the instance to the Wazuh manager for analysis.
 
 See the :doc:`Wazuh agent installation </installation-guide/wazuh-agent/index>` and :doc:`agent enrollment </user-manual/agent/agent-enrollment/index>` documentation for information about installing and enrolling Wazuh agents.
 
