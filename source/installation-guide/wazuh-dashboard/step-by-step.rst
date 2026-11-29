@@ -338,7 +338,7 @@ Once every component is installed and running, each component stores the passwor
 
    The first output includes ``"state":"green"``. The second includes the name of the Wazuh manager cluster, for example ``"cluster":"wazuh"``.
 
-#. Securely store the five passwords. The ``credentials.env`` file in the working directory of the first Wazuh indexer node holds all five.
+#. Securely store the five passwords. The ``credentials.env`` file in the working directory of the first Wazuh indexer node holds all five. They are ``WAZUH_INDEXER_ADMIN_PASSWORD``, ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``, ``WAZUH_INDEXER_MANAGER_PASSWORD``, ``WAZUH_MANAGER_API_PASSWORD``, and ``WAZUH_MANAGER_WUI_PASSWORD``.
 
 #. On the first Wazuh indexer node, remove the ``credentials.env`` file you created. Each component keeps its passwords in its keystore or in its configuration directory, readable by ``root`` only:
 

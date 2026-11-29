@@ -42,7 +42,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
             .. note::
 
-               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as the token-file steps after the enrollment check describe.
+               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_windows>` describes.
 
          #. Start the Wazuh agent from the GUI or by running:
 
@@ -67,7 +67,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
             ``Get-Service`` shows ``Running``, and ``Select-String`` shows ``Token bootstrap: enrollment succeeded``. If ``Get-Service`` shows ``StopPending`` or ``Stopped`` within a few seconds of the start, wait a few seconds and run it again.
 
-            If the service stopped or the agent didn't enroll, see Troubleshooting Wazuh agent installation and startup at the end of this section.
+            If the service stopped or the agent didn't enroll, see :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_windows>` at the end of this section.
 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment. The installation process is now complete, and the Wazuh agent is successfully installed and configured.
 
@@ -99,7 +99,7 @@ If the service stopped or the agent didn't enroll, the cause is one of these:
 
 If the manager refused the name (``Duplicate name``), remove the other agent from the Wazuh manager, or edit ``<agent_name>`` inside ``<enrollment>`` in ``C:\Program Files (x86)\ossec-agent\ossec.conf``, or uninstall and reinstall with another ``WAZUH_AGENT_NAME``.
 
-In each case, enroll the agent with a valid token. In an administrator PowerShell, run:
+In each case, enroll the agent with a valid token. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example ``C:\wazuh-token.txt``. In an administrator PowerShell, run:
 
 .. code-block:: ps1con
    :emphasize-lines: 2,3,4

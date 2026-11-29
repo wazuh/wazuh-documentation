@@ -13,7 +13,15 @@ You can remove the Wazuh central components in two ways. Use only one. The insta
 Uninstall all central components with the installation assistant
 ----------------------------------------------------------------
 
-Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories and the ``wazuh-ca`` directory first. Run the ``mkdir`` and ``cp`` commands at the start of :ref:`Uninstall one component with the package manager <uninstall_one_component>`.
+Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories and the ``wazuh-ca`` directory first. Replace ``<BACKUP_DIRECTORY>`` with a directory outside the Wazuh installation. Run only the lines for the directories that exist on the host, and the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``:
+
+.. code-block:: console
+
+   # mkdir -p <BACKUP_DIRECTORY>
+   # cp -a /etc/wazuh-manager/ca <BACKUP_DIRECTORY>/wazuh-manager-ca
+   # cp -a /etc/wazuh-indexer/ca <BACKUP_DIRECTORY>/wazuh-indexer-ca
+   # cp -a /etc/wazuh-dashboard/ca <BACKUP_DIRECTORY>/wazuh-dashboard-ca
+   # cp -a ./wazuh-ca <BACKUP_DIRECTORY>/wazuh-ca
 
 #. If you no longer have the Wazuh installation assistant script, download it:
 

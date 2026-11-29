@@ -412,7 +412,7 @@ After you install the last worker node, remove ``manager-ca.tar`` from the maste
 
    # rm -f manager-ca.tar
 
-On any Wazuh manager node, run the following command to verify that the Wazuh cluster is enabled and all the nodes are connected:
+On any Wazuh manager node, run the following command to verify that the Wazuh manager cluster is enabled and all the nodes are connected:
 
 .. code-block:: console
 

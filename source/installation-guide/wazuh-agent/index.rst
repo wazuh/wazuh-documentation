@@ -65,9 +65,9 @@ Complete the following steps on the Wazuh manager master node to generate the en
 
       IP Address:192.168.33.142, DNS:wazuh.example.com, DNS:localhost, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1
 
-   Use an address from this list. A token for any other address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In a cluster, this is the master node's certificate. To create tokens for a worker node's address, add it to the master node's certificate first.
+   Use an address from this list. A token for any other address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In a cluster, this is the agent listener certificate of the master node. To create tokens for a worker node's address, add it to that certificate first.
 
-   If an address that agents use isn't in the list, add it to the Wazuh manager certificate first, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes. Examples are a load balancer, a NAT address, or a public name.
+   If an address that agents use isn't in the list, add it to the agent listener certificate, ``remoted.pem``, first, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes. Examples are a load balancer, a NAT address, or a public name.
 
 #. Run the following command to create an enrollment token. Replace ``<WAZUH_MANAGER_ADDRESS>`` with an address from that list that the endpoints can resolve and reach. Use the Wazuh manager's IP address or a DNS name that resolves to it. Don't use ``localhost``, ``127.0.0.1``, or ``::1``. Use a DNS name if agents must verify the Wazuh manager by name or its IP address can change.
 

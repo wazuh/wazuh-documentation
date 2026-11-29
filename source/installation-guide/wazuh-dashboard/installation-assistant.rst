@@ -133,7 +133,7 @@ After the installation, each component keeps the passwords it needs in its own k
 
       </details>
 
-#. Store the five passwords in a safe place. The ``credentials.env`` file in ``wazuh-install-files.tar`` holds all five. Run the following command to show them:
+#. Store the five passwords in a safe place. The ``credentials.env`` file in ``wazuh-install-files.tar`` holds all five. They are ``WAZUH_INDEXER_ADMIN_PASSWORD``, ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``, ``WAZUH_INDEXER_MANAGER_PASSWORD``, ``WAZUH_MANAGER_API_PASSWORD``, and ``WAZUH_MANAGER_WUI_PASSWORD``. Run the following command to show them:
 
    .. code-block:: console
 
