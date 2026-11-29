@@ -8,7 +8,7 @@
 Troubleshooting a load-balanced cluster
 =======================================
 
-Wazuh agents that reach a Wazuh manager cluster through a load balancer report problems as HTTP status codes or TLS errors. Multiple errors are expected for a few seconds and clear on their own. Start from the status code the agents get, and act only on the symptoms that persist.
+Wazuh agents that reach a Wazuh manager cluster through a load balancer report problems as HTTP status codes or TLS errors. Some errors are normal for a few seconds after an enrollment or a configuration change, and they clear on their own. Start from the status code the agents get, and act only on the symptoms that persist.
 
 The commands that read metrics query the local admin socket of each node, ``/var/wazuh-manager/queue/sockets/remote-admin-http.sock``. Run them on the node that returns the error.
 
@@ -29,7 +29,7 @@ Each symptom points to one likely cause. Check whether the symptom is expected b
      - **Most likely cause**
      - **Expected**
    * - :ref:`401 <wazuh_manager_cluster_agents_get_401_right_after_they_enroll>` :ref:`right after an agent enrolls <wazuh_manager_cluster_agents_get_401_right_after_they_enroll>`
-     - The cluster has not copied the agent key to every node yet.
+     - The cluster has not copied the client key to every node yet.
      - Yes. It clears within about 25 seconds.
    * - :ref:`401 <wazuh_manager_cluster_agents_get_401_on_every_request>` :ref:`that persists <wazuh_manager_cluster_agents_get_401_on_every_request>`
      - Clock drift on one node, or a key that didn't replicate.
@@ -62,7 +62,7 @@ Each symptom points to one likely cause. Check whether the symptom is expected b
      - One node is degraded.
      - No.
 
-Every ``401`` carries the message ``Invalid client authentication``. Read the ``code`` field instead. The codes ``unknown_agent``, ``enrollment_key_unavailable``, and ``token_unknown`` mean the node hasn't received the agent key, the enrollment password, or the enrollment token yet. The code ``stale_token`` means that the clocks of the agent and the node differ. It persists until you synchronize the clocks, and the ``remoted.auth.reject.clock_skew`` metric counts it.
+Every ``401`` carries the message ``Invalid client authentication``. Read the ``code`` field instead. The codes ``unknown_agent``, ``enrollment_key_unavailable``, and ``token_unknown`` mean the node hasn't received the client key, the enrollment password, or the enrollment token yet. The code ``stale_token`` means that the clocks of the agent and the node differ. It persists until you synchronize the clocks, and the ``remoted.auth.reject.clock_skew`` metric counts it.
 
 .. _wazuh_manager_cluster_agents_get_401_right_after_they_enroll:
 
@@ -76,7 +76,7 @@ This symptom is expected, not a misconfiguration. It clears on its own within ab
 **Resolution**:
 
 #. Wait about one minute. The agent retries and recovers without intervention.
-#. If the error persists, check that the agent key reached every node:
+#. If the error persists, check that the client key reached every node:
 
    .. code-block:: console
 

@@ -227,7 +227,7 @@ Cluster service
 
 The cluster service synchronizes shared information across the nodes of a Wazuh manager cluster. It is managed by the ``wazuh-manager-clusterd`` daemon. Synchronized data includes Wazuh agent registration information, shared configuration, and Wazuh agent group assignments.
 
-Every Wazuh manager installation runs as a cluster node, including single-node deployments. A cluster has exactly one :doc:`master node and any number of worker nodes </user-manual/wazuh-server-cluster/types-of-nodes>`. Worker nodes provide horizontal scalability, and a :doc:`load balancer </user-manual/wazuh-server-cluster/load-balancers>` in front of them distributes Wazuh agent connections across the nodes.
+Every Wazuh manager installation runs as a cluster node, including single-node deployments. A cluster has exactly one :ref:`master node and any number of worker nodes <wazuh_manager_cluster_types_of_nodes>`. Worker nodes provide horizontal scalability, and a :doc:`load balancer </user-manual/wazuh-server-cluster/load-balancers>` in front of them distributes Wazuh agent connections across the nodes.
 
 Configuration
 ^^^^^^^^^^^^^

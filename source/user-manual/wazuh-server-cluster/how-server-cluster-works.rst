@@ -6,30 +6,14 @@
 How the Wazuh manager cluster works
 ===================================
 
-The ``wazuh-manager-clusterd`` daemon runs on every node and manages communication between the master and worker nodes. Its connections and periodic tasks keep the cluster synchronized and determine what appears in the cluster logs.
+Each worker node keeps one connection open to the master node, and the nodes stay in sync over it. This section explains why the master node refuses a worker node and where each node logs cluster activity.
 
 Cluster connections
 -------------------
 
 Each worker node opens its own connection to the master node using the address specified in ``<nodes><node>`` and the port specified in ``<port>``. The master node accepts these connections and pushes data to workers over them. A problem with one worker node does not affect the connections or synchronization of other workers.
 
-The cluster encrypts all traffic between nodes. Both ends derive per-connection keys from the shared ``<key>`` value. Therefore, every node must use the same key.
-
-When a worker node connects, the master node validates the connection. The following table lists the conditions under which the master node refuses it.
-
-+-----------------------------------------------------------------------------------+----------------+
-| **Condition**                                                                     | **Error code** |
-+===================================================================================+================+
-| The worker node name has characters other than letters, digits, ``_``, and ``-``. | ``3060``       |
-+-----------------------------------------------------------------------------------+----------------+
-| A connected worker node already uses the same name.                               | ``3028``       |
-+-----------------------------------------------------------------------------------+----------------+
-| The worker node name equals the master node name.                                 | ``3029``       |
-+-----------------------------------------------------------------------------------+----------------+
-| The worker node ``<name>`` value differs from the master node cluster name.       | ``3030``       |
-+-----------------------------------------------------------------------------------+----------------+
-| The worker node runs a different Wazuh version.                                   | ``3031``       |
-+-----------------------------------------------------------------------------------+----------------+
+When a worker node connects, the master node checks its name, cluster name, and Wazuh version, and refuses a worker node that breaks a rule. For the rules and their error codes, see :ref:`Requirements for a new node <wazuh_manager_cluster_requirements_for_a_new_node>`.
 
 The master node doesn't register a refused worker node, so ``cluster_control -l`` never lists it. If a worker node uses a different key, the master node cannot decrypt its messages. It logs error ``3025`` and closes the connection. If the master node closes the connection before the handshake completes three times in a row, the worker node logs a warning. A worker node that loses its connection retries every 10 seconds.
 
@@ -64,27 +48,6 @@ The daemon runs independent tasks on each node. These tasks use fixed intervals 
 +---------------------------------------+-------------+--------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
 
 For the files and data these tasks move, see :ref:`Data synchronization <wazuh_manager_cluster_data_synchronization>`.
-
-Local cluster socket
---------------------
-
-Local processes reach the cluster through the ``/var/wazuh-manager/queue/sockets/cluster-internal.sock`` socket. The ``wazuh-manager-clusterd`` daemon creates it on every node with mode ``0660``.
-
--  The :doc:`cluster_control </user-manual/reference/tools/cluster-control>` tool and the Wazuh manager API use the socket for node lists, health data, and distributed API requests.
--  On a worker node, :doc:`wazuh-manager-authd </user-manual/reference/daemons/wazuh-manager-authd>` and :doc:`wazuh-manager-remoted </user-manual/reference/daemons/wazuh-manager-remoted>` use the socket to forward enrollment and group requests to the master node.
-
-When the socket doesn't answer, the Wazuh manager daemons retry 10 times before they give up.
-
-Wazuh indexer tasks
--------------------
-
-The configuration schema requires ``<indexer><hosts>`` on every node. Therefore, the daemon also runs tasks that depend on the Wazuh indexer. It starts these tasks only when the Wazuh indexer is reachable.
-
--  Every node retrieves Active Response requests from the Wazuh indexer.
--  The master node updates the group and cluster name of disconnected agents in the indexed documents.
--  The master node takes periodic metrics snapshots.
-
-If the daemon cannot load the ``<indexer>`` section, it logs ``Indexer configuration is unavailable; Indexer tasks will not be started.`` and skips these tasks.
 
 Cluster logs
 ------------

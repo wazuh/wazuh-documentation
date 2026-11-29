@@ -10,12 +10,12 @@ Load balancers for the Wazuh manager cluster
 
 A load balancer gives your Wazuh agents one address for the whole Wazuh manager cluster. It spreads agent connections across the nodes and keeps agents reporting when one node fails. You also add nodes without reconfiguring thousands of agents.
 
-Every node serves the same agent API, so the load balancer sends agent traffic to every node, master included. The master node still owns every operation that creates or changes an agent identity. A worker forwards those requests to the master over the cluster connection.
+Every node serves the same agent API, so the load balancer sends agent traffic to every node, master included.
 
 Ports to balance
 ----------------
 
-Wazuh agents 5.x use one HTTPS channel. Wazuh agents 4.x keep using the legacy channels during a migration.
+Wazuh 5.x agents use one HTTPS channel. Wazuh 4.x agents keep using the legacy channels during a migration.
 
 +-----------+-----------------------------------------------------------+---------------------------------------------------------------------------------------+
 | **Port**  | **Channel**                                               | **Send to**                                                                           |
@@ -33,12 +33,10 @@ Wazuh agents 5.x use one HTTPS channel. Wazuh agents 4.x keep using the legacy c
 
 Send port ``1515`` to every node, not to the master alone. A worker forwards the enrollment to the master, so a master-only backend only adds a single point of failure.
 
-With the master node down, existing agents keep sending events and downloading configuration through the workers. Enrollment and group changes stop until the master is back.
-
 Choose a TLS model
 ------------------
 
-The Wazuh manager accepts TLS only, on every agent connection. The load balancer either forwards the encrypted bytes or decrypts them and opens a second TLS connection to the node.
+Every agent connection to the Wazuh manager uses TLS. The load balancer either forwards the encrypted bytes or decrypts them and opens a second TLS connection to the node.
 
 +---------------------------------------------------+--------------------------------------------+--------------------------------------+
 |                                                   | **TLS passthrough (layer 4)**              | **TLS termination (layer 7)**        |
@@ -446,8 +444,6 @@ A cluster that still serves Wazuh 4.x agents needs ports ``1514`` and ``1515`` b
 
    -  The output lists one listening socket on port ``1514`` and one on port ``1515``.
 
-An agent upgraded from Wazuh 4.x keeps its identity and doesn't enroll again. It reads the address of its 4.x ``<client><server>`` block and connects on port ``1517``. Without a trust anchor, it runs with TLS verification disabled and doesn't receive CA bundle updates. To give it one, run ``wazuh-agent-auth`` with ``--certs-only``, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
-
 Verify the load balancer
 ------------------------
 
@@ -545,7 +541,7 @@ Instead of a token, you can set the ``<agent>`` block in the configuration file 
 Where:
 
 -  ``<endpoint>`` is the agent-facing address, port, and prefix. The prefix must equal the ``global_prefix`` of the Wazuh manager nodes. A mismatch gets ``404``.
--  ``<certificate_authorities>`` is the path of the CA that signed the certificates agents validate. Copy that CA file to this path on the agent first, or the agent refuses to start. The file can hold more than one CA, which allows a CA rotation without downtime. The Wazuh agent keeps a CA file whose path you set by hand. A CA bundle that the Wazuh manager publishes doesn't replace it, so you update the file yourself. The Wazuh agent replaces only its default trust anchor, ``/var/ossec/etc/certs/root-ca.pem``, during a CA rotation.
+-  ``<certificate_authorities>`` is the path of the CA that signed the certificates agents validate. Copy that CA file to this path on the agent first, or the agent refuses to start. The file can hold more than one CA, which allows a :ref:`CA rotation <wazuh_manager_cluster_ca_rotation>` without downtime. The Wazuh agent keeps a CA file whose path you set by hand. A CA bundle that the Wazuh manager publishes doesn't replace it, so you update the file yourself. The Wazuh agent replaces only its default trust anchor, ``/var/ossec/etc/certs/root-ca.pem``, during a CA rotation.
 -  ``<verification_mode>`` set to ``full`` also checks the agent-facing address against the SAN of the certificate.
 
 Check the agent connection

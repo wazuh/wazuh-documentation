@@ -943,6 +943,11 @@ redirections.push(
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/tools/wazuh-regex.html',
     '5.0': '/user-manual/reference/tools/index.html',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
+    '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',
   }
 );
 
@@ -1195,6 +1200,7 @@ removedUrls['5.0'] = [
   '/installation-guide/wazuh-server/index.html',
   '/installation-guide/wazuh-server/installation-assistant.html',
   '/installation-guide/wazuh-server/step-by-step.html',
+  '/user-manual/wazuh-server-cluster/types-of-nodes.html',
 ];
 
 /* *** RELEASE 4.14 ****/
