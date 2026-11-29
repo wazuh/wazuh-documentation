@@ -124,6 +124,12 @@ The following screenshots show dashboards of some of the Wazuh capabilities, inc
      - .. thumbnail:: ../images/getting-started/incident-response-dashboard.png
           :title: Incident response
           :alt: Incident response
+   * - .. thumbnail:: ../images/getting-started/docker-dashboard.png
+          :title: Docker
+          :alt: Docker
+     - .. thumbnail:: ../images/getting-started/office-365-dashboard.png
+          :title: Office 365
+          :alt: Office 365
 
 .. toctree::
    :hidden:
