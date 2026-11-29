@@ -3,8 +3,8 @@
 .. meta::
    :description: Learn the steps to clean up your Wazuh Kubernetes deployment, including deleting the Wazuh agent examples, workloads, the Traefik ingress controller, and persistent volumes.
 
-Clean up
-========
+Cleaning up a Wazuh Kubernetes deployment
+=========================================
 
 When you no longer need your Wazuh Kubernetes deployment, or you want a fresh deployment, remove all its resources. Otherwise, orphaned configurations and volumes keep consuming cluster resources.
 
