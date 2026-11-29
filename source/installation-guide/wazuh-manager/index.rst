@@ -156,7 +156,7 @@ A Wazuh agent connects to one address only: the address of its enrollment token,
 Adding the address after the installation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-These steps are for an all-in-one server installed with the :doc:`Quickstart </quickstart>`, and for the master node of a step-by-step installation, for example to add the addresses of the worker nodes. The Wazuh manager reissues the certificates from its own certificate authority, so agents enrolled before the change keep trusting it. Run the following steps on that node:
+These steps are for an all-in-one host installed with the :doc:`Quickstart </quickstart>`, and for the master node of a step-by-step installation, for example to add the addresses of the worker nodes. The Wazuh manager reissues the certificates from its own certificate authority, so agents enrolled before the change keep trusting it. Run the following steps on that node:
 
 #. Stop the Wazuh manager and check that none of its processes are still running:
 
@@ -173,11 +173,11 @@ These steps are for an all-in-one server installed with the :doc:`Quickstart </q
 
       $ sudo openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName
 
-#. Create ``/etc/wazuh-manager/local.env`` with the following line, or change the line if the file already has it. Replace ``<HOSTNAME>`` and ``<SERVER_IP_ADDRESS>`` with the addresses from the previous step, and ``<NEW_ADDRESS>`` with the new address:
+#. Create ``/etc/wazuh-manager/local.env`` with the following line, or change the line if the file already has it. Replace ``<HOSTNAME>`` and ``<HOST_IP_ADDRESS>`` with the addresses from the previous step, and ``<NEW_ADDRESS>`` with the new address:
 
    .. code-block:: ini
 
-      WAZUH_MANAGER_REMOTED_CERT_SANS=DNS:<HOSTNAME>,IP:<SERVER_IP_ADDRESS>,IP:<NEW_ADDRESS>
+      WAZUH_MANAGER_REMOTED_CERT_SANS=DNS:<HOSTNAME>,IP:<HOST_IP_ADDRESS>,IP:<NEW_ADDRESS>
 
    List every address from the previous step except ``localhost``, ``127.0.0.1``, and ``::1``, which are always added. The list replaces the addresses the Wazuh manager finds on its own. Write ``IP Address:`` entries as ``IP:``, use ``DNS:`` for a name, and separate the entries with commas. For a Wazuh manager API address, set ``WAZUH_MANAGER_APID_CERT_SANS`` the same way. Then restrict the file to root:
 
