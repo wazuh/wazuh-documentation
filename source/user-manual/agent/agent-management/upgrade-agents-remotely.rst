@@ -66,7 +66,7 @@ To upgrade agents using the command line, use the :doc:`/var/wazuh-manager/bin/a
 
       Total outdated agents: 1
 
-#. Upgrade the Wazuh agent using the ``-a`` parameter followed by the agent ID (here, the agent ID is 008):
+#. Upgrade the Wazuh agent using the ``-a`` parameter followed by the agent ID (here, the agent ID is *008*):
 
    .. code-block:: console
 
@@ -141,7 +141,7 @@ Using the Wazuh manager API
          ...
       }
 
-#. Upgrade the Wazuh agent using endpoint :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` (here, the Wazuh agent with ID 008). Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh manager:
+#. Upgrade the Wazuh agent using endpoint :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` (here, the Wazuh agent with ID *008*). Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh manager:
 
    .. code-block:: console
 

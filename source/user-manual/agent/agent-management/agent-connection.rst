@@ -35,7 +35,7 @@ You can check the connection status of a Wazuh agent by selecting **Summary** un
    :align: center
    :width: 80%
 
-This option displays the **Summary** dashboard with a list of all enrolled Wazuh agents. The list includes the connection status of each Wazuh agent. The Wazuh dashboard also displays a summary with the number of Wazuh agents found for each possible agent connection :ref:`status <agent-connection-states>`: Active, Disconnected, Pending, or Never connected.
+This option displays the **Summary** dashboard with a list of all enrolled Wazuh agents. The list includes the connection status of each Wazuh agent. The Wazuh dashboard also displays a summary with the number of Wazuh agents found for each possible agent connection :ref:`status <agent-connection-states>`: *Active*, *Disconnected*, *Pending*, or *Never connected*.
 
 Using the Wazuh manager API
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -226,7 +226,7 @@ Linux/Unix
 
 Follow the steps below to enroll a Linux/Unix endpoint by using certificates to verify the identity of the Wazuh manager:
 
-Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
+#. Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Obtain root access, modify the Wazuh agent configuration file located at ``/var/ossec/etc/ossec.conf``, and include the following:
 
@@ -266,7 +266,7 @@ Follow these steps to enroll a Windows endpoint by using certificates to verify 
 
 On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
 
-Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
+#. Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Using an administrator account, modify the Wazuh agent configuration file located at ``C:\Program Files (x86)\ossec-agent\ossec.conf`` and include the following:
 
@@ -315,7 +315,7 @@ macOS
 
 Follow the steps below to enroll a macOS endpoint by using certificates to verify the Wazuh manager identity:
 
-Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
+#. Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Modify the Wazuh agent configuration file located at ``/Library/Ossec/etc/ossec.conf`` with root access and include the following:
 

@@ -57,7 +57,7 @@ Wazuh manager configuration
 
          # openssl req -new -nodes -newkey rsa:4096 -keyout sslagent.key -out sslagent.csr -batch
 
-   Wazuh agent verification with host validation: Use the command above. Step 2 adds the IP address of the Wazuh agent to the certificate as a subject alternative name (SAN). Wazuh 5.0 agents don't need the common name, so the command below applies only to Wazuh 4.x agents.
+   -  Wazuh agent verification with host validation: Use the command above. Step 2 adds the IP address of the Wazuh agent to the certificate as a subject alternative name (SAN). Wazuh 5.0 agents don't need the common name, so the command below applies only to Wazuh 4.x agents.
 
       .. code-block:: console
 
@@ -82,7 +82,7 @@ Wazuh manager configuration
 
    Where:
 
-   ``sslagent.cert`` is the SSL certificate issued from the CSR and signed by the CA.
+   -  ``sslagent.cert`` is the SSL certificate issued from the CSR and signed by the CA.
    -  ``rootCA.pem`` is the root certificate for the CA.
    -  ``rootCA.key`` is the root certificate private key for the CA.
 
