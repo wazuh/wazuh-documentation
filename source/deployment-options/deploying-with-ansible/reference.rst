@@ -206,15 +206,21 @@ These variables are defined in ``/etc/ansible/roles/wazuh-ansible/roles/wazuh-ma
      - Directory on the target node where the Wazuh manager reads its configuration, such as ``wazuh-manager.conf`` and the certs directory.
    * - ``wazuh_manager_ips``
      - ``[]``
-     - Additional IP addresses, such as a public IP address, to add to the agent listener (``remoted.pem``) and Wazuh manager API (``apid.pem``) certificates in an all-in-one deployment. Use it only with ``single_node: true``, as in the all-in-one deployment: the role stops if it is set for a multi-node cluster. In a cluster, set ``extra_ips`` on the Wazuh manager entry in ``instances`` instead. The value is a list. See the examples after this table.
+     - Additional IP addresses, such as a public IP address, to add to the agent listener (``remoted.pem``) and Wazuh manager API (``apid.pem``) certificates in an all-in-one deployment. Use it only with ``single_node``: ``true``, as in the all-in-one deployment: the role stops if it is set for a multi-node cluster. In a cluster, set ``extra_ips`` on the Wazuh manager entry in ``instances`` instead. The value is a list. See the examples after this table.
    * - ``agent_san``
      - ``[]``
      - IP addresses or DNS names to add to the agent listener certificate (``remoted.pem``) of every Wazuh manager node, such as a load balancer or a DNS name the whole cluster shares. In a cluster, the master node creates enrollment tokens only for addresses in its own certificate, so agents enroll through one of these addresses. Set it in the vars of every play that runs the ``wazuh-manager`` role, before the first run. See the examples after this table.
    * - ``api_san``
      - ``[]``
      - IP addresses or DNS names to add to the Wazuh manager API certificate (``apid.pem``) of every Wazuh manager node, such as a published name or a load balancer in front of the Wazuh manager API.
+   * - ``wazuh_manager_san_ansible_host``
+     - ``true``
+     - Adds the address Ansible reaches the node at (``ansible_host``) to the agent listener (``remoted.pem``) and Wazuh manager API (``apid.pem``) certificates of the node, unless it is a loopback address. Set to ``false`` to leave it out. Existing certificates keep their names on later runs.
+   * - ``wazuh_manager_cluster_bind_addr``
+     - ``""``
+     - The cluster ``<bind_addr>`` of the node. When empty, the role sets ``127.0.0.1`` in an all-in-one deployment, the ``private_ip`` of the master when it is an address of the host, and ``0.0.0.0`` on workers. Set it on the master when its ``private_ip`` is not an address of the host, such as a NAT address, to its address on the management network.
 
-For example, to add a public IP address to the Wazuh manager certificates of an all-in-one deployment, add ``wazuh_manager_ips`` to the ``vars`` section of the play in ``wazuh-aio.yml``. Keep the two-space indentation of that section:
+For example, to add a public IP address to the Wazuh manager certificates of an all-in-one deployment, add ``wazuh_manager_ips`` to the vars section of the play in ``wazuh-aio.yml``. Keep the two-space indentation of that section:
 
 .. code-block:: yaml
    :emphasize-lines: 4
@@ -224,7 +230,7 @@ For example, to add a public IP address to the Wazuh manager certificates of an 
      wazuh_manager_ips:
        - "<AIO_PUBLIC_IP>"
 
-For an address the whole cluster shares, add ``agent_san`` to the ``vars`` of both the Configure Wazuh Manager and the Configure Wazuh Worker plays in ``wazuh-distributed.yml``. Keep the two-space indentation of that section:
+For an address the whole cluster shares, add ``agent_san`` to the vars of both the Configure Wazuh Manager and the Configure Wazuh Worker plays in ``wazuh-distributed.yml``. Keep the two-space indentation of that section:
 
 .. code-block:: yaml
    :emphasize-lines: 2
