@@ -45,7 +45,7 @@ Use the root CA of the deployment to issue the certificate for the new node, so 
          # install -m 0600 /dev/null wazuh-install-files/credentials.env
          # grep '^WAZUH_INDEXER_' /etc/wazuh-indexer/export/credentials.env > wazuh-install-files/credentials.env
 
-   -  If the certificate archive is ``wazuh-install-files.tar``, use this command:
+   -  If the certificate archive is ``wazuh-install-files.tar``, which the installation assistant creates, use this command:
 
       .. code-block:: console
 
@@ -65,7 +65,7 @@ Use the root CA of the deployment to issue the certificate for the new node, so 
 
       # cp wazuh-certificates/<NEW_WAZUH_INDEXER_NODE_NAME>* wazuh-install-files
 
-#. Compress the certificates that the new node requires and the passwords, taken from the complete set assembled in ``wazuh-install-files``, together with ``root-ca.key`` from ``<CA_DIRECTORY>``, and copy the archive to the new Wazuh indexer node. You can use the ``scp`` utility to copy the archive securely:
+#. Compress the certificates that the new node requires, the passwords, and ``root-ca.key`` from ``<CA_DIRECTORY>``. Copy the archive to the new Wazuh indexer node. You can use the ``scp`` utility to copy the archive securely:
 
    .. code-block:: console
 
@@ -75,7 +75,7 @@ Use the root CA of the deployment to issue the certificate for the new node, so 
 
    .. note::
 
-      The new archive is named after the new node so that the original archive is not overwritten. It holds the private keys of the new node and of the root CA, and the Wazuh indexer passwords, so remove it from both hosts after the new node is installed. The root CA private key, ``root-ca.key``, is in this archive too, so that every Wazuh indexer node has a copy in ``/etc/wazuh-indexer/ca``. Keep a backup of that directory in secure storage. You need it to issue the certificate of every node added later.
+      The new archive is named after the new node so that the original archive is not overwritten. It holds the private keys of the new node and of the root CA, and the Wazuh indexer passwords. Remove it from both hosts after the new node is installed. The root CA private key, ``root-ca.key``, is in this archive too, so that every Wazuh indexer node has a copy in ``/etc/wazuh-indexer/ca``. Keep a backup of that directory in secure storage. You need it to issue the certificate of every node added later.
 
 Configuring existing components to connect with the new node
 ------------------------------------------------------------

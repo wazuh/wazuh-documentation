@@ -6,7 +6,7 @@
 Monitoring Google Cloud Storage buckets
 =======================================
 
-Google Cloud Storage offers `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__, also known as access logs, as CSV files you can download. Usage logs provide information on all requests made to a specified bucket and are created hourly. Storage logs provide information about that bucket's storage consumption for the last day and are created daily. Once set up, usage logs and storage logs are automatically created as new objects in the specified bucket. The Wazuh module for Google Cloud Storage buckets collects these logs and sends them to the Wazuh manager, which stores them in the Wazuh indexer. In Wazuh 5.0, these logs don't generate findings. See :ref:`Visualizing the events on the Wazuh dashboard <gcp_storage_visualizing_events>`.
+Google Cloud Storage offers `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__, also known as access logs, as CSV files you can download. Usage logs record every request to a bucket and arrive hourly. Storage logs record the bucket's storage use and arrive daily. Cloud Storage writes both as objects to a log bucket. The Wazuh module for Google Cloud Storage buckets reads these objects, and the Wazuh manager stores the logs as events in the Wazuh indexer. For findings on bucket activity, collect Data Access audit logs through Pub/Sub. See :ref:`Visualizing the events on the Wazuh dashboard <gcp_visualizing_storage_events>`.
 
 Configuring Google Cloud Storage buckets
 ----------------------------------------
@@ -16,7 +16,7 @@ This section describes how to create a bucket and enable logging. If you do not 
 Setting up Google Cloud Storage bucket log delivery
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You need to create Storage buckets and enable logging before logs can be delivered to them. Set up log delivery for any bucket using Google Cloud Shell, the ``gsutil`` tool, the XML API, or the JSON API. Follow the `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__ documentation for the most up-to-date instructions on enabling this feature.
+You need to create Storage buckets and enable logging before logs can be delivered to them. Follow the `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__ documentation for the most up-to-date instructions on enabling this feature.
 
 The following steps use Google Cloud Shell to create a bucket and enable logging.
 
@@ -34,38 +34,38 @@ The following steps use Google Cloud Shell to create a bucket and enable logging
 
 #. Create a bucket to store your logs using the following command:
 
-   .. code-block:: console
+   .. code-block:: bash
 
-      # gcloud storage buckets create gs://<YOUR_BUCKET_NAME>
+      gcloud storage buckets create gs://<LOG_BUCKET>
 
-   Replace ``<YOUR_BUCKET_NAME>`` with your bucket name.
+#. Replace ``<LOG_BUCKET>`` with the name of the bucket that stores the logs.
    Follow the `Google naming guidelines <https://cloud.google.com/storage/docs/buckets?hl=en&_ga=2.141378354.-1842411037.1699881597#naming>`__ when naming your bucket.
 
 #. Grant Google Cloud Storage the ``roles/storage.objectCreator`` role to the bucket:
 
-   .. code-block:: console
+   .. code-block:: bash
 
-      # gcloud storage buckets add-iam-policy-binding gs://<YOUR_BUCKET_NAME> --member=group:cloud-storage-analytics@google.com --role=roles/storage.objectCreator
+      gcloud storage buckets add-iam-policy-binding gs://<LOG_BUCKET> --member=group:cloud-storage-analytics@google.com --role=roles/storage.objectCreator
 
-#. Enable logging for your bucket using the ``--log-bucket`` flag:
+#. Enable logging for the bucket you want to monitor using the ``--log-bucket`` flag. Replace ``<MONITORED_BUCKET>`` with that bucket. It can be the same bucket as ``<LOG_BUCKET>``:
 
-   .. code-block:: console
+   .. code-block:: bash
 
-      # gcloud storage buckets update  gs://<YOUR_BUCKET_NAME> --log-bucket=gs://<YOUR_BUCKET_NAME>
+      gcloud storage buckets update gs://<MONITORED_BUCKET> --log-bucket=gs://<LOG_BUCKET>
 
 #. Check logging status:
 
-   .. code-block:: console
+   .. code-block:: bash
 
-      # gcloud storage buckets describe gs://<YOUR_BUCKET_NAME> --format="default(logging_config)"
+      gcloud storage buckets describe gs://<MONITORED_BUCKET> --format="default(logging_config)"
 
    If logging is enabled, the server returns the logging configuration in the response:
 
    .. code-block:: none
 
       logging_config:
-        logBucket: <YOUR_BUCKET_NAME>
-        logObjectPrefix: <YOUR_BUCKET_NAME>
+        logBucket: <LOG_BUCKET>
+        logObjectPrefix: <MONITORED_BUCKET>
 
    If logging is not enabled, the following is returned:
 
@@ -76,41 +76,42 @@ The following steps use Google Cloud Shell to create a bucket and enable logging
 Configuring the Google Cloud Storage buckets module
 -----------------------------------------------------
 
-Perform the following steps to configure the Wazuh module for Google Cloud Storage buckets to read logs from a Cloud Storage bucket. You can perform these steps on your Wazuh agent.
+Perform the following steps to configure the Wazuh module for Google Cloud Storage buckets to read logs from a Cloud Storage bucket.
 
-#. Add the following configuration within the ``<ossec_config>`` block in the ``/var/ossec/etc/ossec.conf`` configuration file of your endpoint:
+#. Add the following configuration within the ``<ossec_config>`` block in the ``/var/ossec/etc/ossec.conf`` configuration file of the Wazuh agent where you installed the dependencies:
 
    .. code-block:: xml
+      :emphasize-lines: 5,6
 
       <gcp-bucket>
          <run_on_start>yes</run_on_start>
          <interval>1m</interval>
          <bucket type="access_logs">
-             <name><YOUR_BUCKET_NAME></name>
+             <name><LOG_BUCKET></name>
              <credentials_file>/var/ossec/wodles/gcloud/<YOUR_AUTHENTICATION_FILE_NAME>.json</credentials_file>
          </bucket>
       </gcp-bucket>
 
    Where:
 
-   -  ``<run_on_start>``: Schedules the module to run on the start or restart of the Wazuh agent service, depending on where the module is configured.
-   -  ``<interval>``: Sets a time interval between module executions.
+   -  ``<run_on_start>``: Schedules the module to run on the start or restart of the Wazuh agent service.
+   -  ``<interval>``: Sets the time between bucket scans. The default is ``1h``.
    -  ``<name>``: Contains the name of the Google Cloud Storage bucket from which logs are read.
    -  ``<credentials_file>``: Contains the path to the Google Cloud credentials file. If you do not have credentials yet, follow the steps in the :doc:`configuring Google Cloud credentials </cloud-security/gcp/prerequisites/credentials>` section.
 
-#. Replace ``<YOUR_BUCKET_NAME>`` with your bucket name and ``<YOUR_AUTHENTICATION_FILE_NAME>`` with the name of your credential file.
+#. Replace ``<LOG_BUCKET>`` with the name of the bucket that stores the logs and ``<YOUR_AUTHENTICATION_FILE_NAME>`` with the name of your credential file.
 #. Restart the Wazuh agent service to apply the changes:
 
    .. code-block:: console
 
       # systemctl restart wazuh-agent
 
-.. _gcp_storage_visualizing_events:
+.. _gcp_visualizing_storage_events:
 
 Visualizing the events on the Wazuh dashboard
 -----------------------------------------------
 
-Navigate to **Cloud security** > **Google Cloud**, and click the **Findings** tab. Apply the following filter to view findings generated from Cloud Storage audit logs.
+Navigate to **Cloud Security** > **Google Cloud**, and click the **Findings** tab. Apply the following filter to view findings generated from Google Cloud Storage bucket events.
 
 #. Click **+ Add filter**. Then filter by ``service.name``.
 #. In the Operator field, select ``is``.
@@ -131,7 +132,7 @@ Consider the following factors related to log generation, delivery, and collecti
 Configuring multiple buckets
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Add a separate ``<bucket>`` block within the ``<gcp-bucket>`` section of the Wazuh agent configuration file for each Google Cloud Storage bucket. This configuration allows the Wazuh agent to collect logs from multiple buckets.
+Add a separate ``<bucket>`` block within the ``<gcp-bucket>`` section of the Wazuh agent configuration file for each Google Cloud Storage bucket.
 
 The following configuration shows an example with multiple buckets:
 
@@ -144,30 +145,33 @@ The following configuration shows an example with multiple buckets:
           <name>wazuh-test-bucket</name>
           <credentials_file>/var/ossec/wodles/gcloud/wazuh-test-bucket-credentials.json</credentials_file>
       </bucket>
+
       <bucket type="access_logs">
           <name>wazuh-test-bucket-2</name>
           <credentials_file>/var/ossec/wodles/gcloud/wazuh-test-bucket2-credentials.json</credentials_file>
           <only_logs_after>2021-JUN-01</only_logs_after>
           <path>access_logs/</path>
       </bucket>
+
       <bucket type="access_logs">
           <name>wazuh-test-bucket-3</name>
           <credentials_file>/var/ossec/wodles/gcloud/wazuh-test-bucket3-credentials.json</credentials_file>
           <path>access_logs</path>
           <remove_from_bucket>no</remove_from_bucket>
       </bucket>
-   </gcp-bucket>
+
+    </gcp-bucket>
 
 Where:
 
--  ``<name>``: Contains the name of the Google Cloud Storage bucket from which logs are read.
+-  ``<path>``: the folder in the bucket that holds the logs. The module reads only the objects directly under it.
 -  ``<credentials_file>``: Contains the path to the Google Cloud credentials file.
 -  ``<only_logs_after>``: Parses logs from a specific date onwards. It must follow the ``YYYY-MMM-DD`` format. The month abbreviation isn't case-sensitive, so ``2021-JUN-01`` and ``2021-Jun-01`` are both valid.
 -  ``<remove_from_bucket>``: Sets whether the logs are removed from the Google Cloud Storage bucket once they are read. The possible values are ``no`` and ``yes``.
 
 .. note::
 
-   Only the ``<name>`` and ``<credentials_file>`` options are mandatory. Review the bucket options carefully.
+   Only the ``<name>`` and ``<credentials_file>`` options are mandatory.
 
 Restart the Wazuh agent service to apply the changes:
 
@@ -190,12 +194,12 @@ Wazuh ignores any date in the file name and uses only the creation date to deter
 Older logs
 ^^^^^^^^^^^
 
-The Wazuh module for Cloud Storage buckets identifies new logs using the creation time of the last processed log object. When the ``<only_logs_after>`` option date is set to a datetime earlier than previous module executions, the system will ignore older logs.
+The Wazuh module for Cloud Storage buckets identifies new logs using the creation time of the last processed log object. When the ``<only_logs_after>`` option date is set to a datetime earlier than previous module executions, the module skips the older logs. Use the reparse option to process them.
 
 Logging level
 ^^^^^^^^^^^^^^
 
-You can configure the verbosity level of the Google Cloud integration log using the ``wazuh_modules.debug`` option in the ``/var/ossec/etc/local_internal_options.conf`` file. This option controls the logging level used for debugging and troubleshooting.
+You can configure the verbosity level of the Google Cloud integration log using the ``wazuh_modules.debug`` option in the ``/var/ossec/etc/local_internal_options.conf`` file. Set it to 1 for info messages or 2 for debug messages.
 
 Reparse
 ^^^^^^^^
@@ -204,13 +208,13 @@ The reparse option processes again the Google Cloud Storage bucket logs created 
 
 .. warning::
 
-   Using this option will generate duplicate alerts.
+   Using this option generates duplicate events and findings.
 
 To fetch and process older logs, manually run the ``/var/ossec/wodles/gcloud/gcloud`` tool using the ``--reparse`` option.
 
-.. code-block:: console
+.. code-block:: bash
 
-   # /var/ossec/wodles/gcloud/gcloud --integration_type access_logs --bucket_name 'wazuh-example-bucket' --credentials_file credentials.json --reparse --only_logs_after '2021-Jun-10' --log_level 2
+   /var/ossec/wodles/gcloud/gcloud --integration_type access_logs --bucket_name 'wazuh-example-bucket' --credentials_file credentials.json --reparse --only_logs_after '2021-JUN-10' --log_level 2
 
 Where:
 

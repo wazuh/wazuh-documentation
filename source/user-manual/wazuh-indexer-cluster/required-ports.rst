@@ -20,4 +20,4 @@ Wazuh indexer cluster nodes communicate with each other and with the other Wazuh
 
 .. note::
 
-   Firewalls can block communication between Wazuh components on different endpoints, so ensure the necessary ports are open.
+   Open these ports in every firewall between the Wazuh indexer nodes and the other Wazuh components.

@@ -6,16 +6,13 @@
 Prerequisites
 =============
 
-Before configuring the Google Cloud integration, install the required dependencies and create credentials that allow Wazuh to access the supported Google Cloud services.
-
-Complete the following prerequisites:
+Complete the following prerequisites before you configure Pub/Sub or Cloud Storage monitoring. Both services need them, except the service account roles, which differ per service.
 
 .. toctree::
    :maxdepth: 1
 
    requirements
    dependencies
-   gcloud-python-script
    enabling-integration
    credentials
    proxy

@@ -237,6 +237,7 @@ newUrls['5.0'] = [
   '/cloud-security/gcp/prerequisites/proxy.html',
   '/cloud-security/gcp/pubsub.html',
   '/cloud-security/gcp/cloud-storage-buckets.html',
+  '/cloud-security/gcp/troubleshooting.html',
   '/cloud-security/amazon/services/prerequisites/enabling-integration.html',
   '/user-manual/wazuh-indexer/modules/index.html',
   '/user-manual/wazuh-indexer/modules/setup.html',
@@ -283,6 +284,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/powershell-malware-activity.html',
   '/user-manual/capabilities/malware-detection/use-cases/reverse-shells-persistence.html',
   '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
+  '/cloud-security/azure/troubleshooting.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -1195,6 +1197,7 @@ removedUrls['5.0'] = [
   '/cloud-security/gcp/supported-services/index.html',
   '/cloud-security/gcp/supported-services/pubsub.html',
   '/cloud-security/gcp/supported-services/cloud-storage-buckets.html',
+  '/cloud-security/gcp/prerequisites/gcloud-python-script.html',
   '/getting-started/components/wazuh-server.html',
   '/installation-guide/wazuh-server/index.html',
   '/installation-guide/wazuh-server/installation-assistant.html',
