@@ -626,4 +626,4 @@ To stop blocking the RHEL endpoint, delete the ``apache_malicious_ip_monitor`` m
 
 To stop Apache on the Windows Server endpoint, press **Ctrl** + **C** in the PowerShell terminal where it runs.
 
-To remove the detection content you created, such as the ``custom_http`` integration, the ``http_detector`` detector, and the ``block_traffic`` Active Response, restore your lab snapshot of the Wazuh server.
+To remove the detection content you created, such as the ``custom_http`` integration, the ``http_detector`` detector, and the ``block_traffic`` Active Response, restore your lab snapshot.
