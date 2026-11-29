@@ -6,9 +6,7 @@
 Installing the Wazuh indexer step-by-step
 =========================================
 
-Install and configure the Wazuh indexer as a single-node or multi-node cluster by following these step-by-step instructions. The Wazuh indexer is a scalable search and analytics engine. It stores and indexes the events that the Wazuh manager forwards, so you can analyze them in near real time.
-
-Before you start, choose a name and an IP address for every Wazuh indexer, manager, and dashboard node. You create the certificates and passwords for all nodes on the first Wazuh indexer node. Then you copy one archive to each of the other nodes. Each Wazuh manager node takes only its passwords and the root CA from the archive. The Wazuh manager package issues the node's agent listener and Wazuh manager API certificates. Each Wazuh dashboard node takes only its two passwords and the root CA from the archive.
+Before you start, choose a name and an IP address for every Wazuh indexer, manager, and dashboard node. You create the certificates and passwords for all nodes on the first Wazuh indexer node. Then you copy one archive to each of the other nodes.
 
 For an all-in-one deployment, see :ref:`All-in-one deployment <wazuh_indexer_all_in_one_deployment>` before you start.
 
@@ -26,12 +24,12 @@ The installation process is divided into four stages:
 Wazuh indexer nodes installation
 --------------------------------
 
-On the first Wazuh indexer node, follow this whole stage. On the other nodes, follow only Installing package dependencies and Adding the Wazuh repository, then go to :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`. Install the package only on the first node at this stage, as it generates the certificates and passwords for the entire deployment. Install the package on the remaining nodes later, in :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`, after you place the root CA and the passwords. A node that installs the package with nothing placed creates its own root CA and passwords. Its certificate then does not chain to the cluster's root CA, and placing files afterwards does not reconfigure it.
+Run this stage on every Wazuh indexer node. Install the package only on the first node at this stage, as it generates the certificates and passwords for the entire deployment. Install the package on the remaining nodes later, in :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`, after you place the root CA and the passwords. A node that installs the package with nothing placed creates its own root CA and passwords. Its certificate then does not chain to the cluster's root CA, and placing files afterwards does not reconfigure it.
 
 Installing package dependencies
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Run the following command to install the following packages if missing:
+#. Install the following packages if they are missing:
 
    .. tabs::
 
@@ -88,7 +86,7 @@ Run the following command to import the GPG key and add the Wazuh repository. On
 Creating the passwords
 ^^^^^^^^^^^^^^^^^^^^^^
 
-On the **first Wazuh indexer node** only, create the five deployment passwords before installing the package. The Wazuh indexer uses three of these passwords instead of generating its own. In the next stage, all five passwords are packaged into ``wazuh-certificates.tar`` for use on the other nodes. The assisted method uses ``wazuh-install-files.tar`` instead.
+On the **first Wazuh indexer node** only, create the five deployment passwords before installing the package. The Wazuh indexer uses three of these passwords instead of generating its own. In the next stage, all five passwords are packaged into ``wazuh-certificates.tar`` for use on the other nodes.
 
 #. Create the five passwords in ``credentials.env``, in your working directory. A password must be 12 to 64 characters long and use only ``A-Z a-z 0-9 . , _ + : @ % ^ = ~ -``. It must contain at least one uppercase letter, one lowercase letter, one digit, and one symbol. You can choose them yourself, or run the following command to generate them with this function:
 
@@ -133,10 +131,6 @@ On the **first Wazuh indexer node** only, create the five deployment passwords b
 Installing the Wazuh indexer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. important::
-
-   Install the package only on the first Wazuh indexer node. On all other Wazuh indexer nodes, install the package after completing the :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>` step and after placing the deployment passwords and certificates.
-
 #. On the first Wazuh indexer node, install the Wazuh indexer package:
 
    .. tabs::
@@ -159,10 +153,6 @@ Installing the Wazuh indexer
 
             # dnf -y install wazuh-indexer|WAZUH_INDEXER_RPM_PKG_INSTALL|
 
-   Release candidate packages carry the version of the final release, ``|WAZUH_CURRENT|-|WAZUH_INDEXER_PKG_REV|``. ``|WAZUH_CURRENT|`` is the version and ``-|WAZUH_INDEXER_PKG_REV|`` is the package revision, not the release candidate number. Only their file names show the RC stage, for example ``wazuh-indexer_|WAZUH_CURRENT|-|WAZUH_INDEXER_CURRENT_REV|_|WAZUH_INDEXER_x64_DEB|.deb``, so ``dpkg -l`` and ``rpm -q`` show ``|WAZUH_CURRENT|-|WAZUH_INDEXER_PKG_REV|``.
-
-   To check which release candidate the repository holds before you install, read the file name with ``apt-cache show wazuh-indexer | grep Filename`` on APT, ``repoquery --location wazuh-indexer`` on Yum (from the ``yum-utils`` package), or ``dnf repoquery --location wazuh-indexer`` on DNF.
-
 Checking the passwords
 ^^^^^^^^^^^^^^^^^^^^^^
 
@@ -172,16 +162,14 @@ On the first Wazuh indexer node, the package uses the three passwords created in
 
    # grep '^WAZUH_INDEXER_' /etc/wazuh-indexer/export/credentials.env | sort -u
 
-The other Wazuh indexer nodes get the same three passwords from ``wazuh-certificates.tar`` in :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`, before their package is installed. So they never generate their own. Remove the file from each node at the end of that node's installation, as each section describes.
-
-Passwords are generated once. Reinstalling, restarting, or upgrading the Wazuh indexer does not change them, and neither does removing this file. To change a password after installation, see the :doc:`password management </user-manual/user-administration/password-management>` documentation.
+To change a password after installation, see the :doc:`password management </user-manual/user-administration/password-management>` documentation.
 
 .. _certificates_creation:
 
 Certificate creation
 --------------------
 
-Wazuh uses certificates to establish confidentiality and encrypt communications between its central components. The Wazuh indexer package issues its own certificates from a root certificate authority (CA) it creates in ``/etc/wazuh-indexer/ca``, and ships the certificates tool in ``/usr/share/wazuh-indexer/tools/``.
+The Wazuh indexer package issues its own certificates from a root certificate authority (CA) it creates in ``/etc/wazuh-indexer/ca``, and ships the certificates tool in ``/usr/share/wazuh-indexer/tools/``.
 
 Run this stage once, on the first Wazuh indexer node, after its package is installed. It creates the certificates of every node and packs them, with the passwords every node needs, into ``wazuh-certificates.tar``.
 
@@ -203,9 +191,9 @@ Generating the SSL certificates
           - name: indexer
             ip: "<indexer-node-ip>"
           #- name: indexer-2
-          #  ip: "<indexer-node-ip>"
+          #  ip: "<indexer-2-node-ip>"
           #- name: indexer-3
-          #  ip: "<indexer-node-ip>"
+          #  ip: "<indexer-3-node-ip>"
 
         # Wazuh manager nodes
         # If there is more than one Wazuh manager
@@ -215,10 +203,10 @@ Generating the SSL certificates
             ip: "<wazuh-manager-ip>"
           #  node_type: master
           #- name: manager-2
-          #  ip: "<wazuh-manager-ip>"
+          #  ip: "<wazuh-manager-2-ip>"
           #  node_type: worker
           #- name: manager-3
-          #  ip: "<wazuh-manager-ip>"
+          #  ip: "<wazuh-manager-3-ip>"
           #  node_type: worker
 
         # Wazuh dashboard nodes
@@ -226,31 +214,9 @@ Generating the SSL certificates
           - name: dashboard
             ip: "<dashboard-node-ip>"
 
-        # ip and dns both accept a list, for a node reachable at more than one address.
-        # Every item reaches the certificate of the node; the first one is the address
-        # the components are configured with.
-        #- name: manager-2
-        #  ip:
-        #    - "<wazuh-manager-ip>"
-        #    - "<wazuh-manager-second-ip>"
-        #  dns:
-        #    - "<wazuh-manager-name>"
+   For a Wazuh manager cluster, uncomment ``node_type`` in every manager entry. Set ``master`` on one node and ``worker`` on all others. For a single Wazuh manager, leave ``node_type`` commented. When two components share a host, give both entries that host's IP address.
 
-        # Optional. Only for a proxy that TERMINATES the agents' TLS session: it issues the
-        # certificate that proxy serves, from the same root-ca the agents pin. A layer 4
-        # passthrough load balancer terminates nothing and needs --agent-san with its
-        # address instead, so that address reaches the listener certificate of every
-        # manager node.
-        #load_balancer:
-        #  - name: lb
-        #    dns:
-        #      - "<load-balancer-name>"
-        #    ip:
-        #      - "<load-balancer-ip>"
-
-   For a **Wazuh manager cluster**, uncomment ``node_type`` in every manager entry. Set ``master`` on one node and ``worker`` on all others. For a single Wazuh manager, leave ``node_type`` commented. When two components share a host, give both entries that host's IP address.
-
-   Each node needs an ``ip``, a ``dns``, or both, and each accepts a list. The node's certificate includes its name and every ``ip`` and ``dns`` value. In the step-by-step installation, Wazuh manager and Wazuh dashboard nodes use none of the certificates created for them, because each package issues its own. The Wazuh manager and Wazuh dashboard packages issue their own server certificates. If a node has only a ``dns`` name, use that name wherever these sections ask for its address, for example ``network.host``.
+   Each node needs an ``ip``, a ``dns``, or both, and each accepts a list. The node's certificate includes its name and every ``ip`` and ``dns`` value. In the step-by-step installation, Wazuh manager and Wazuh dashboard nodes use none of the certificates created for them, because each package issues its own. If a node has only a ``dns`` name, use that name wherever these sections ask for its address, for example ``network.host``.
 
    The shipped file also has commented examples for a node with several addresses and for a TLS-terminating load balancer. For more about certificates, see :ref:`Certificates deployment <wazuh_indexer_cluster_certificates_deployment>`.
 
@@ -261,8 +227,6 @@ Generating the SSL certificates
    .. code-block:: console
 
       # WAZUH_CA_DIR=/etc/wazuh-indexer/ca bash /usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh -A
-
-   Don't add agent addresses with ``-as`` here. Each Wazuh manager node issues its own agent listener certificate, and you set its addresses before you install the Wazuh manager package, as :ref:`Deploying certificates and passwords <wazuh_manager_deploying_certificates>` describes.
 
    .. note::
 
@@ -276,6 +240,8 @@ Adding the passwords
    .. code-block:: console
 
       # install -m 0600 credentials.env /usr/share/wazuh-indexer/tools/wazuh-certificates/credentials.env
+
+.. _wazuh_indexer_packing_copying_archive:
 
 Packing and copying the archive
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -296,12 +262,6 @@ Packing and copying the archive
       # sudo -u <USER> scp /home/<USER>/wazuh-certificates.tar <REMOTE_USER>@<NODE_IP>:
       # rm -f /home/<USER>/wazuh-certificates.tar
 
-   If the nodes cannot sign in to each other, replace the ``scp`` line with the following command. Run it on a workstation that can sign in to both nodes, before you run the ``rm`` line. Replace ``<FIRST_NODE_IP>`` with this node's IP address.
-
-   .. code-block:: console
-
-      $ scp -3 <USER>@<FIRST_NODE_IP>:/home/<USER>/wazuh-certificates.tar <REMOTE_USER>@<NODE_IP>:
-
    Then run the following command on the other node, from its working directory:
 
    .. code-block:: console
@@ -312,6 +272,14 @@ Packing and copying the archive
 
    The ``wazuh-certificates.tar`` holds the private key of every node, ``admin-key.pem`` included, and all five passwords of the deployment. Each node extracts only what it needs. Remove the archive from every node once that node is installed, as each section describes.
 
+.. note::
+
+   If the nodes cannot sign in to each other, replace the ``scp`` line with the following command. Run it on a workstation that can sign in to both nodes, before you run the ``rm`` line. Replace ``<FIRST_NODE_IP>`` with this node's IP address.
+
+   .. code-block:: console
+
+      $ scp -3 <USER>@<FIRST_NODE_IP>:/home/<USER>/wazuh-certificates.tar <REMOTE_USER>@<NODE_IP>:
+
 Wazuh indexer nodes configuration
 ---------------------------------
 
@@ -321,12 +289,6 @@ Follow these steps on every Wazuh indexer node. For an all-in-one installation, 
 
 Deploying certificates
 ^^^^^^^^^^^^^^^^^^^^^^
-
-For an all-in-one installation, skip this section and go to step 2 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`, the heap size.
-
-.. note::
-
-   -  Make sure that a copy of ``wazuh-certificates.tar``, created in the previous stage of the installation process, is placed in your working directory.
 
 #. Run the following commands in the directory that holds ``wazuh-certificates.tar``. Replace ``<INDEXER_NODE_NAME>`` with this node's name in ``config.yml``. For example, ``indexer`` on the first node and ``indexer-2`` on the second node:
 
@@ -368,7 +330,7 @@ For an all-in-one installation, skip this section and go to step 2 of :ref:`Conf
       # chown root:root /etc/wazuh-indexer/certs/admin.pem /etc/wazuh-indexer/certs/admin-key.pem
       # chmod 0600 /etc/wazuh-indexer/certs/admin.pem /etc/wazuh-indexer/certs/admin-key.pem
 
-   The certificates tool issues each certificate with the node name that you set in ``config.yml`` on the first node as its Common Name (CN). Run the following command to display the certificate subject in the format that ``plugins.security.nodes_dn`` expects:
+   The certificates tool issues each certificate with the node name from ``config.yml`` as CN. Run the following command to display the certificate subject in the format that ``plugins.security.nodes_dn`` expects:
 
    .. code-block:: console
 
@@ -396,7 +358,7 @@ For an all-in-one installation, skip this section and go to step 2 of :ref:`Conf
 
             # dnf -y install wazuh-indexer|WAZUH_INDEXER_RPM_PKG_INSTALL|
 
-#. **Recommended action**: If no other Wazuh components will be installed on this node, run the following command to remove the ``wazuh-certificates.tar`` file.
+#. **Recommended action**: If no other Wazuh components will be installed on this node and the installation didn't end with ``The indexer is installed but not configured``, run the following command to remove the ``wazuh-certificates.tar`` file.
 
    .. code-block:: console
 
@@ -414,9 +376,7 @@ Configuring the Wazuh indexer
    -  All-in-one installation: leave ``opensearch.yml`` as the package wrote it and go to step 2.
    -  Any deployment that created its certificates with ``config.yml``, including a single Wazuh indexer node with the Wazuh manager and Wazuh dashboard on other hosts: set the values below on every node, with the names and addresses in ``config.yml``. On a single Wazuh indexer node, leave ``discovery.seed_hosts`` commented.
 
-   #. ``network.host``: Sets the address of this node for both HTTP and transport traffic. The node will bind to this address and will also use it as its publish address. Accepts an IP address or a hostname.
-
-      Use the same node address set in ``config.yml`` to create the SSL certificates.
+   #. ``network.host``: Sets the address of this node for both HTTP and transport traffic. Accepts an IP address or a hostname. Use the same node address set in ``config.yml`` to create the SSL certificates.
 
    #. ``node.name``: Name of the Wazuh indexer node as defined in the ``config.yml`` file. For example, ``indexer``. The package sets ``node-1`` on every node, so change it on every node to that node's name in ``config.yml``. List the same names in ``cluster.initial_cluster_manager_nodes``.
 
@@ -448,21 +408,12 @@ Configuring the Wazuh indexer
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_1_NAME>"
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_2_NAME>"
 
-      .. note::
-
-         Firewalls can block communication between Wazuh components on different hosts. Refer to the :ref:`Required ports <default_ports>` section and make sure the necessary ports are open.
-
 #. Set the heap size in ``/etc/wazuh-indexer/jvm.options`` before you start the service. The package default is 1 GB. With 1 GB, the Wazuh dashboard can fail its first start with ``circuit_breaking_exception``. Use half of the system RAM when the Wazuh indexer runs alone on the host. Use a quarter when the Wazuh manager or Wazuh dashboard also runs there. For example, use ``-Xms4g`` and ``-Xmx4g`` on a dedicated node with 8 GB of RAM or a shared host with 16 GB. On an all-in-one host with 8 GB, use ``-Xms2g`` and ``-Xmx2g``. For a size that is not a whole number of gigabytes, use megabytes, for example ``-Xms1536m`` and ``-Xmx1536m``:
 
    .. code-block:: ini
 
       -Xms4g
       -Xmx4g
-
-   Where the total heap space:
-
-   -  ``-Xms4g`` sets the initial size to 4 GB of RAM.
-   -  ``-Xmx4g`` sets the maximum size to 4 GB of RAM.
 
    .. note::
 
@@ -481,24 +432,6 @@ Starting the service
 
             # systemctl enable --now wazuh-indexer
 
-      .. group-tab:: SysV Init
-
-         Choose one option according to the operating system used.
-
-         #. RPM-based operating system:
-
-            .. code-block:: console
-
-               # chkconfig --add wazuh-indexer
-               # service wazuh-indexer start
-
-         #. Debian-based operating system:
-
-            .. code-block:: console
-
-               # update-rc.d wazuh-indexer defaults 95 10
-               # service wazuh-indexer start
-
 #. On every Wazuh indexer node **except the first**, check that the node doesn't hold a root CA private key. Only the first Wazuh indexer node must hold it, in ``/etc/wazuh-indexer/ca``:
 
    .. code-block:: console
@@ -513,17 +446,83 @@ Starting the service
 
 Repeat this stage of the installation process for every Wazuh indexer node in your multi-node cluster. Then proceed with initializing your single-node or multi-node cluster in the next stage.
 
-Before each start, the Wazuh indexer checks its passwords, certificates, owners, and modes. If one is wrong, it does not start, and it writes one line per problem, starting with ``MISSING``, ``INVALID``, or ``UNSAFE``, to its journal. To read them:
+Troubleshooting Wazuh indexer installation and startup
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Before starting, the Wazuh indexer validates its passwords, certificates, file ownership, and permissions. If a check fails, the service does not start. The journal records one line per problem, prefixed with ``MISSING``, ``INVALID``, or ``UNSAFE``.
+
+Run the following command to review the reported problems:
 
 .. code-block:: console
 
    # journalctl -u wazuh-indexer --no-pager | grep -E 'MISSING|INVALID|UNSAFE|resolve-credentials'
 
-To run the same checks without starting the service:
+To check files, ownership, and permissions without starting the service, run:
 
 .. code-block:: console
 
    # /usr/share/wazuh-indexer/bin/resolve-credentials.sh --check
+
+This command does not report a missing root CA certificate or a password rejected by the password policy. The installation output and service startup journal report these problems instead.
+
+The indexer is installed but not configured
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If the installation ends with the message ``The indexer is installed but not configured``, the package installation has completed successfully, but the node is not configured and the service does not start.
+
+Review the ``resolve-credentials`` messages preceding this message to identify the problem.
+
+Missing root CA certificate
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A common cause is a node whose certificate pair is staged in ``/etc/wazuh-indexer/certs``, but the root CA certificate that issued it is missing. The installation looks for the CA certificate only in ``/etc/wazuh-indexer/``. For example, a CA certificate left in ``/etc/wazuh`` is not found.
+
+The installation output identifies this problem with a message similar to:
+
+.. code-block:: console
+
+   # resolve-credentials: a certificate pair is staged in /etc/wazuh-indexer/certs, but no CA certificate to verify it
+
+To resolve it, extract the root CA certificate from ``wazuh-certificates.tar`` into the same directory as the certificate pair. Run the following commands from the directory containing the ``wazuh-certificates.tar`` archive:
+
+.. code-block:: console
+
+   # tar -xf ./wazuh-certificates.tar -C /etc/wazuh-indexer/certs/ ./root-ca.pem
+   # chown root:wazuh-indexer /etc/wazuh-indexer/certs/root-ca.pem
+   # chmod 640 /etc/wazuh-indexer/certs/root-ca.pem
+
+If you already removed the archive, copy it again from the first Wazuh indexer node as described in :ref:`Packing and copying the archive <wazuh_indexer_packing_copying_archive>`.
+
+Then start the service with the following command.
+
+.. code-block:: console
+
+   # systemctl enable --now wazuh-indexer
+
+After the service starts, run the security initialization script once from one Wazuh indexer node:
+
+.. code-block:: console
+
+   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh
+
+In a multi-node cluster, ensure ``plugins.security.nodes_dn`` contains the DN of every Wazuh indexer node, as described in :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`. The startup process populates this setting with the current node's DN if it is empty. Add the DNs of the remaining nodes as required. Otherwise, those nodes cannot join the cluster.
+
+Other configuration failures
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If the certificates are resolved but another value fails validation, correct the reported value before starting the service.
+
+For example, the following message indicates that the password configured in ``/etc/wazuh-indexer/local.env`` does not meet the password policy:
+
+.. code-block:: console
+
+   # resolve-credentials: WAZUH_INDEXER_ADMIN_PASSWORD was rejected by the password policy
+
+Update the password in ``/etc/wazuh-indexer/local.env`` to meet the password policy, then start the service with the following command.
+
+.. code-block:: console
+
+   # systemctl enable --now wazuh-indexer
 
 Cluster initialization
 ----------------------
@@ -532,7 +531,7 @@ The final stage of installing the Wazuh indexer single-node or multi-node cluste
 
 .. note::
 
-   You only have to initialize the cluster once, there is no need to run this command on every node.
+   You only have to initialize the cluster once. Don't run it on every node.
 
 Before you initialize the cluster, check on every Wazuh indexer node that its certificate chains to the root CA of the deployment:
 
@@ -542,52 +541,15 @@ Before you initialize the cluster, check on every Wazuh indexer node that its ce
 
 The command prints ``/etc/wazuh-indexer/certs/indexer.pem: OK``. If it prints ``verification failed``, the certificate comes from another root CA. Create the certificates again as described in :ref:`Generating the SSL certificates <wazuh_indexer_generating_certificates>`.
 
-#. Run the Wazuh indexer ``indexer-security-init.sh`` script on *any* Wazuh indexer node to load the new certificate information and start the single-node or multi-node cluster:
+#. Run the Wazuh indexer ``indexer-security-init.sh`` script on **any** Wazuh indexer node to load the new certificate information and start the single-node or multi-node cluster:
 
    .. code-block:: console
 
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh
 
-   Run the command as root. It loads the passwords in ``/etc/wazuh-indexer/export/credentials.env`` of the node where it runs. Any node works, because you placed the first node's passwords on the other nodes before installing them.
+   It loads the passwords in ``/etc/wazuh-indexer/export/credentials.env`` of the node where it runs. Any node works, because you placed the first node's passwords on the other nodes before installing them.
 
-   The command output looks similar to this:
-
-   .. code-block:: none
-      :class: output
-
-      Security Admin v7
-      Will connect to 192.168.33.135:9200 ... done
-      Connected as "C=US,L=California,O=Wazuh,OU=Wazuh,CN=admin"
-      OpenSearch Version: 3.6.0
-      Contacting opensearch cluster 'opensearch' and wait for YELLOW clusterstate ...
-      Clustername: wazuh-cluster
-      Clusterstate: GREEN
-      Number of nodes: 1
-      Number of data nodes: 1
-      .opendistro_security index does not exists, attempt to create it ... done (0-all replicas)
-      Populate config from /etc/wazuh-indexer/opensearch-security/
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
-         SUCC: Configuration for 'config' created or updated
-      Will update '/roles' with /etc/wazuh-indexer/opensearch-security/roles.yml
-         SUCC: Configuration for 'roles' created or updated
-      Will update '/rolesmapping' with /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
-         SUCC: Configuration for 'rolesmapping' created or updated
-      Will update '/internalusers' with /etc/wazuh-indexer/opensearch-security/internal_users.yml
-         SUCC: Configuration for 'internalusers' created or updated
-      Will update '/actiongroups' with /etc/wazuh-indexer/opensearch-security/action_groups.yml
-         SUCC: Configuration for 'actiongroups' created or updated
-      Will update '/tenants' with /etc/wazuh-indexer/opensearch-security/tenants.yml
-         SUCC: Configuration for 'tenants' created or updated
-      Will update '/nodesdn' with /etc/wazuh-indexer/opensearch-security/nodes_dn.yml
-         SUCC: Configuration for 'nodesdn' created or updated
-      Will update '/audit' with /etc/wazuh-indexer/opensearch-security/audit.yml
-         SUCC: Configuration for 'audit' created or updated
-      Will update '/allowlist' with /etc/wazuh-indexer/opensearch-security/allowlist.yml
-         SUCC: Configuration for 'allowlist' created or updated
-      SUCC: Expected 9 config types for node {"updated_config_types":["allowlist","tenants","rolesmapping","nodesdn","audit","roles","actiongroups","config","internalusers"],"updated_config_size":9,"message":null} is 9
-      Done with success
-
-   The output includes the line ``Done with success``. The last ``SUCC`` line can end with ``due to: null``. Lines with ``java.nio.channels.ClosedSelectorException``, or a line ending in ``httpclient-dispatch-2 ERROR null``, can follow ``Done with success``. None of these lines means that the initialization failed.
+   The output includes the line ``Done with success``. Lines with ``java.nio.channels.ClosedSelectorException``, or a line ending in ``httpclient-dispatch-2 ERROR null``, can follow ``Done with success``. None of these lines means that the initialization failed.
 
 Testing the cluster installation
 --------------------------------
@@ -678,8 +640,6 @@ After all Wazuh components on this host are installed, disable the Wazuh reposit
 Next steps
 ----------
 
-The Wazuh indexer is now successfully installed on your single-node or multi-node cluster, and you can proceed with installing the Wazuh manager. To perform this action, see the :doc:`../wazuh-manager/step-by-step` section.
-
-A Wazuh manager on the first Wazuh indexer node gets the Wazuh indexer password and certificates from ``/etc/wazuh-indexer/export`` when you install it. Its two Wazuh manager API passwords come from ``local.env``, as the Wazuh manager section describes. A Wazuh dashboard on a host with the Wazuh indexer and Wazuh manager gets its passwords and certificates from their export directories. Install the Wazuh indexer first, and keep ``/etc/wazuh-indexer/export`` until the Wazuh manager and Wazuh dashboard on the host are installed. On other hosts, they take them from ``wazuh-certificates.tar``, as their sections describe. Either way, the Wazuh dashboard verifies the Wazuh indexer with the root CA of the deployment, ``root-ca.pem`` in ``wazuh-certificates.tar``, which is also ``/etc/wazuh-indexer/export/ca.pem`` on this node. The Wazuh dashboard never replaces a ``certs/indexer-ca.pem`` file that you place before you install it.
+Next, install the Wazuh manager, as described in :doc:`../wazuh-manager/step-by-step`.
 
 To uninstall the Wazuh indexer, see :ref:`Uninstall the Wazuh indexer <uninstall_indexer>`.

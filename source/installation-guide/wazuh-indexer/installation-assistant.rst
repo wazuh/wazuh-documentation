@@ -6,8 +6,6 @@
 Installing the Wazuh indexer using the assisted installation method
 ===================================================================
 
-Install and configure the Wazuh indexer as a single-node or multi-node cluster on a 64-bit (x86_64/AMD64 or AARCH64/ARM64) architecture using the assisted installation method.
-
 .. note::
 
    To install every component on one host, use the :doc:`Quickstart </quickstart>`, which does it with one command.
@@ -41,8 +39,8 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-      # curl -o config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsS -o config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
 
 #. Edit ``./config.yml`` and replace the node names and IP values with the corresponding names and IP addresses. You need to do this for all Wazuh manager, Wazuh indexer, and Wazuh dashboard nodes. Add as many node fields as needed:
 
@@ -98,12 +96,12 @@ Run these steps as root on one host of your deployment, for example, your first 
    .. code-block:: yaml
 
       manager:
-         - name: manager
-           ip:
-             - "10.0.0.21"
-             - "203.0.113.21"
-           dns:
-             - "manager.example.com"
+          - name: manager
+            ip:
+              - "10.0.0.21"
+              - "203.0.113.21"
+            dns:
+              - "manager.example.com"
 
    **Proxy that terminates agent TLS sessions**
 
@@ -166,8 +164,6 @@ Run these steps as root on one host of your deployment, for example, your first 
 
 #. **Distributed deployments only:** Copy ``wazuh-install-files.tar`` and ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` from the host where you generated them to every Wazuh indexer, Wazuh manager, and Wazuh dashboard node. Use ``scp`` or another secure file transfer method available in your environment.
 
-   After the last Wazuh dashboard node is installed, remove ``wazuh-install-files.tar`` from every node. It holds the private keys and passwords of the whole deployment.
-
 Wazuh indexer nodes installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -177,7 +173,7 @@ Follow these steps to install and configure a single-node or multi-node Wazuh in
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
 
 #. Run the Wazuh installation assistant with the option ``--wazuh-indexer`` and the node name to install and configure the Wazuh indexer. The node name must be the same one used in the ``config.yml`` file for the initial configuration, for example, ``indexer``:
 
@@ -253,4 +249,4 @@ The installation assistant installs the Wazuh packages from downloaded files and
 Next steps
 ----------
 
-The Wazuh indexer is now successfully installed, and you can proceed with installing the Wazuh manager. To perform this action, see the :doc:`../wazuh-manager/installation-assistant` section.
+Next, install the Wazuh manager, as described in :doc:`../wazuh-manager/installation-assistant`.

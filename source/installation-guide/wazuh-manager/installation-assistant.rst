@@ -6,8 +6,6 @@
 Installing the Wazuh manager using the assisted installation method
 ===================================================================
 
-Install the Wazuh manager as a single-node or multi-node cluster on a 64-bit (x86_64/AMD64 or AARCH64/ARM64) architecture using the assisted installation method.
-
 .. note::
 
    To install every component on one host, use the :doc:`Quickstart </quickstart>`, which does it with one command.
@@ -23,9 +21,9 @@ Follow these steps on every Wazuh manager node. For a Wazuh manager cluster, ins
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
 
-#. Run the Wazuh installation assistant with the option ``--wazuh-manager`` followed by the node name to install the Wazuh manager. The node name must be the same one used in ``config.yml`` for the initial configuration, for example, ``manager``:
+#. Run the Wazuh installation assistant with the option ``--wazuh-manager`` followed by the node name to install the Wazuh manager. The node name must be the same one used in ``config.yml`` for the initial configuration, for example, ``manager``. On every other node, use that node's name in ``config.yml`` instead, for example, ``manager-2``:
 
    .. note::
 
@@ -63,7 +61,7 @@ Follow these steps on every Wazuh manager node. For a Wazuh manager cluster, ins
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
       # rm -rf wazuh-certificates
       # bash wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -wm -as <ALTERNATE_ADDRESS> -as <OTHER_ALTERNATE_ADDRESS>
 
@@ -157,4 +155,4 @@ Next steps
 
 -  For a single Wazuh manager, everything is set. Continue with :doc:`Installing the Wazuh dashboard <../wazuh-dashboard/installation-assistant>` using the assisted installation method.
 
--  For a Wazuh manager cluster, continue with the Wazuh dashboard after every Wazuh manager node is installed. On each node, replace ``manager`` with that node's name in ``config.yml``, for example ``manager-2``.
+-  For a Wazuh manager cluster, continue with the Wazuh dashboard after every Wazuh manager node is installed.
