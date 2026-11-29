@@ -6,18 +6,20 @@
 Group agents
 ============
 
-There are two methods for grouping enrolled Wazuh agents. They can either be configured locally with the Wazuh agent configuration file or remotely using the centralized configuration. If the centralized configuration is used, Wazuh agents may be assigned to groups where each group possesses a unique configuration. This greatly simplifies the overall configuration process.
+An agent group is a set of Wazuh agents that share one configuration. The Wazuh manager pushes the group configuration to every Wazuh agent in the group.
 
 .. note::
 
    Refer to the `agent groups and centralized configuration <https://wazuh.com/blog/agent-groups-and-centralized-configuration/>`__ blog post for more information.
 
-Unless otherwise assigned, all newly connected Wazuh agents automatically belong to the *'default'* group. This group is created during the installation process with the configuration files placed in the ``/etc/wazuh-manager/shared/default/`` folder on the Wazuh manager. These files will be pushed from the Wazuh manager to all Wazuh agents belonging to this group.
+A new Wazuh agent joins the ``default`` group unless you assign another one. The installation creates the group, with its files in ``/etc/wazuh-manager/shared/default/``. The Wazuh manager sends those files to every Wazuh agent in the group.
 
 Each group has a configuration file ``/etc/wazuh-manager/shared/<GROUP_NAME>/agent.conf`` located on the Wazuh manager, where ``<GROUP_NAME>`` is the name of the agent group. This file contains a commented configuration template by default (a copy of ``/etc/wazuh-manager/shared/agent-template.conf``), and here, you can define centralized agent configurations. After creating a group, you can modify the group's configuration file to apply configurations to all agents in that group.
 
-Creating agent groups
----------------------
+.. _create-agent-groups:
+
+Create agent groups
+-------------------
 
 There are three methods for creating agent groups which include:
 
@@ -46,11 +48,7 @@ To create agent groups from the Wazuh dashboard:
 The agent_groups tool
 ^^^^^^^^^^^^^^^^^^^^^
 
-The ``agent_groups`` tool offers the ability to create and manage Wazuh agent groups directly from the command line. The tool is used as follows to create a Wazuh agent group:
-
-.. note::
-
-   You need root user privileges to execute the commands below.
+Run the ``agent_groups`` tool on the Wazuh manager to create a group:
 
 .. code-block:: console
 
@@ -118,7 +116,7 @@ Using the Wazuh manager API to create and manage groups programmatically is effe
       :align: center
       :width: 80%
 
-#. You can also use the command line interface to create agent groups via the Wazuh manager API. The equivalent command to run from the console with root user privileges to create the ``Linux`` group would be as follows. The first command stores a Wazuh manager API token in ``TOKEN``, which the rest of this page uses. It expires after 900 seconds (15 minutes) by default:
+#. To create the ``Linux`` group through the Wazuh manager API from the command line, run the following commands. The first command stores a Wazuh manager API token in ``TOKEN``, which the rest of this page uses. It expires after 900 seconds (15 minutes) by default:
 
    .. code-block:: console
 
@@ -143,23 +141,23 @@ Using the Wazuh manager API to create and manage groups programmatically is effe
 
 .. _assigning_agents_to_a_group:
 
-Assigning agents to a group
----------------------------
+Assign agents to a group
+------------------------
 
 Below are the steps to assign agents to a group with a specific configuration:
 
-#. Once a Wazuh agent has been added and connected to the Wazuh manager, assign it to a group using the ``/var/wazuh-manager/bin/agent_groups`` tool or the Wazuh manager API. Below are examples of how to assign a Wazuh agent with ID ``016`` to the group ``dbms`` using these methods:
+#. After a Wazuh agent connects to the Wazuh manager, assign it to a group using the ``/var/wazuh-manager/bin/agent_groups`` tool or the Wazuh manager API. Below are examples of how to assign a Wazuh agent with ID ``016`` to the group ``dbms`` using these methods:
 
    #. Using the ``/var/wazuh-manager/bin/agent_groups`` tool on the Wazuh manager:
-
-      .. note::
-
-         The group must be created and configured before assigning agents. You can create agent groups using the :doc:`/var/wazuh-manager/bin/agent_groups </user-manual/reference/tools/agent-groups>` tool. The group name can only contain upper/lower case letters, numbers, dots, underscores, and hyphens.
 
       .. code-block:: console
 
          # /var/wazuh-manager/bin/agent_groups -a -g dbms -q
          # /var/wazuh-manager/bin/agent_groups -a -i 016 -g dbms
+
+      .. note::
+
+         The group must be created and configured before assigning agents. You can create agent groups using the :doc:`/var/wazuh-manager/bin/agent_groups </user-manual/reference/tools/agent-groups>` tool. The group name can only contain upper/lower case letters, numbers, dots, underscores, and hyphens.
 
    #. Using the Wazuh manager API endpoint :api-ref:`PUT /agents/{agent_id}/group/{group_id} <operation/api.controllers.agent_controller.put_agent_single_group>`:
 
@@ -228,9 +226,9 @@ Below are the steps to assign agents to a group with a specific configuration:
          "error": 0
       }
 
-#. Once a group is created, its ``agent.conf`` file can be edited to include the specific configuration you wish to assign to this group. For this example, for a group named dbms, the file to be edited is located at ``/etc/wazuh-manager/shared/dbms/agent.conf`` on the Wazuh manager and each agent belonging to this group will receive this file.
+#. Add the group configuration to its ``agent.conf`` file. For a group named ``dbms``, edit ``/etc/wazuh-manager/shared/dbms/agent.conf`` on the Wazuh manager.
 
-#. After connecting to the Wazuh manager, each agent assigned to the group will receive the files contained in the ``/etc/wazuh-manager/shared/dbms/`` folder from the Wazuh manager, including the ``agent.conf`` file that was modified in the previous step. This can take several minutes, depending on the size of the files and the number of Wazuh agents in the group.
+#. Each Wazuh agent in the group receives the files in the ``/etc/wazuh-manager/shared/dbms/`` folder, including the ``agent.conf`` file. Delivery can take several minutes, depending on the size of the files and the number of Wazuh agents in the group.
 
 #. Once a Wazuh agent belongs to a group, it isn't reassigned to that group if it is re-enrolled under another name or ID. After re-enrollment, it belongs to the ``default`` group. Assign it to its groups again, or set them during enrollment with ``<enrollment><groups>`` or ``WAZUH_AGENT_GROUP``.
 
@@ -248,8 +246,6 @@ The following activities can be carried out when managing multiple Wazuh agent g
 -  :ref:`Make changes to group assignment <make-changes-to-group-assignment>`
 -  :ref:`Shared files behavior <shared-files-behavior>`
 
-The ``/var/wazuh-manager/bin/agent_groups`` tool and the Wazuh manager API help to manage agent groups by listing them and allowing them to assign/change/unassign groups to Wazuh agents. We explore two use cases managing multiple groups over existing Wazuh agents.
-
 .. _assign-multiple-groups-to-a-wazuh-agent:
 
 Assign multiple groups to a Wazuh agent
@@ -265,7 +261,7 @@ There are two methods to assign a Wazuh agent to one or more groups:
 Using the Wazuh manager API
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In this example, agent *012* has been added to the *webserver* and *apache* groups using the **Wazuh manager API** endpoint :api-ref:`PUT /agents/{agent_id}/group/{group_id} <operation/api.controllers.agent_controller.put_agent_single_group>`. Set ``TOKEN`` first, as shown in :ref:`The Wazuh manager API <the-wazuh-manager-api>`:
+In this example, agent *012* has been added to the *webserver* and *apache* groups using the **Wazuh manager API** endpoint :api-ref:`PUT /agents/{agent_id}/group/{group_id} <operation/api.controllers.agent_controller.put_agent_single_group>`. Set ``TOKEN`` first, as shown in :ref:`Create agent groups <create-agent-groups>`:
 
 .. code-block:: console
 
@@ -380,9 +376,7 @@ Output
 List groups and configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-It is possible to query agents belonging to groups in real-time, and the configuration and shared files applied to each one, depending on which groups they belong to.
-
-For example, to list the Wazuh agents in the *webserver* group, we could run the following query using the ``/var/wazuh-manager/bin/agent_groups`` tool:
+To list the Wazuh agents in the *webserver* group, run the ``/var/wazuh-manager/bin/agent_groups`` tool:
 
 .. code-block:: console
 
@@ -445,17 +439,6 @@ Output
 
 It is also possible to switch between groups and overwrite the existing assignment:
 
-.. code-block:: console
-
-   # /var/wazuh-manager/bin/agent_groups -s -i 012
-
-Output
-
-.. code-block:: none
-   :class: output
-
-   The agent 'Ubuntu' with ID '012' belongs to groups: default, webserver.
-
 From the output above, the Wazuh agent has the existing group assignment: ``default``, ``webserver``.
 
 .. code-block:: console
@@ -490,11 +473,10 @@ The ``-f`` parameter resets the groups assigned to the Wazuh agent and forces it
 Shared files behavior
 ^^^^^^^^^^^^^^^^^^^^^
 
-As previously mentioned, the Wazuh manager shares configuration files with its agents according to their group. In the case of belonging to multiple groups, the configuration files of every group are merged into one following these criteria:
+A Wazuh agent in several groups gets the files of every group, merged as follows:
 
--  Shared files, such as CIS benchmarks for rootkit detection, are joined in the shared folder. If there are repeated files, the last one added will overwrite the old ones.
+-  Shared files: when two groups have a file with the same name, the file from the last group assigned wins.
 -  The new ``agent.conf`` file added is appended to the existing one. When two groups have conflicting configurations, the last group assigned to the Wazuh agent will take precedence. Learn more about the configuration precedence in the :doc:`centralized configuration </user-manual/reference/centralized-configuration>` manual.
--  Custom shared files set from the user to a particular group are also joined to send them to the Wazuh agents.
 
 .. thumbnail:: /images/manual/agent/shared-files-behavior.png
    :title: Shared files behavior

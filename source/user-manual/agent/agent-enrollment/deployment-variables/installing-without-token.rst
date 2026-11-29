@@ -6,7 +6,7 @@
 Installing without a token
 ==========================
 
-If you install the package without ``WAZUH_ENROLLMENT_TOKEN``, the installation completes, but the Wazuh agent isn't enrolled and can't start until it is. On Linux, the installer displays this message:
+If you install the package without ``WAZUH_ENROLLMENT_TOKEN``, the installation completes, but the Wazuh agent isn't enrolled and can't start until you enroll it with a token, as described below, or set the Wazuh manager address and the enrollment password, as :doc:`Enrollment through agent configuration </user-manual/agent/agent-enrollment/enrollment-methods/via-agent-configuration/index>` describes. On Linux, the installer displays this message:
 
 .. code-block:: none
    :class: output
@@ -36,10 +36,10 @@ The other variables, such as ``WAZUH_AGENT_NAME`` and ``WAZUH_AGENT_GROUP``, are
 
       # /Library/Ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE>
 
--  Windows: in the Wazuh agent tray application, select **Manage** → **Enroll** and provide the token. Alternatively, run:
+-  Windows: in the Wazuh agent tray application, select **Manage** > **Enroll** and provide the token. Alternatively, run:
 
    .. code-block:: pwsh-session
 
       > & "C:\Program Files (x86)\ossec-agent\wazuh-agent-auth.exe" --token-file <TOKEN_FILE>
 
-Then start the Wazuh agent as shown in the deployment variables page for your operating system: :doc:`Linux <deployment-variables-linux>`, :doc:`Windows <deployment-variables-windows>`, or :doc:`macOS <deployment-variables-macos>`. ``wazuh-agent-auth`` doesn't delete the token file, so delete it after enrolling.
+Then start the Wazuh agent as shown in the deployment variables section for your operating system: :doc:`Linux <deployment-variables-linux>`, :doc:`Windows <deployment-variables-windows>`, or :doc:`macOS <deployment-variables-macos>`. ``wazuh-agent-auth`` doesn't delete the token file, so delete it after enrolling.

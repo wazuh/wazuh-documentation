@@ -61,7 +61,7 @@ Follow the steps below to import the client key to a Linux/Unix endpoint:
 
    .. include:: /_templates/common/restart_agent_more.rst
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/linux-check-newly-enrolled-web-server.png
       :title: Check newly enrolled Wazuh agent - Linux
@@ -88,7 +88,7 @@ Follow the steps below to import the client key to a Windows endpoint.
 
       > & "C:\Program Files\ossec-agent\manage_agents.exe" -i <KEY>
 
-   The output should look like this:
+   The output looks like this:
 
    .. code-block:: none
       :class: output
@@ -128,7 +128,7 @@ Follow the steps below to import the client key to a Windows endpoint.
             > net stop WazuhSvc
             > net start WazuhSvc
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/windows-key-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - Windows
@@ -147,7 +147,7 @@ Follow the steps below to import the client key to a macOS endpoint:
 
       # /Library/Ossec/bin/manage_agents -i <KEY>
 
-   The output should look like this:
+   The output looks like this:
 
    .. code-block:: none
       :class: output
@@ -176,7 +176,7 @@ Follow the steps below to import the client key to a macOS endpoint:
 
       # /Library/Ossec/bin/wazuh-control restart
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/macOS-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - macOS

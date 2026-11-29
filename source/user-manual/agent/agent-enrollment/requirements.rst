@@ -6,6 +6,10 @@
 Requirements
 ============
 
+.. note::
+
+   You can find instructions for installing and enrolling agents in the Wazuh dashboard. Go to **Agents management** > **Summary**, and click **Deploy new agent**.
+
 Make sure that your environment meets these requirements before you enroll a Wazuh agent:
 
 #. An installed and running Wazuh manager.
@@ -40,16 +44,8 @@ Wazuh 5.0 supports Wazuh agent installation on the following operating systems:
    -  SUSE Linux Enterprise Server: 15, 16
    -  Ubuntu: 20.04, 22.04, 24.04, 26.04
 
--  macOS: 15, 26 (Intel and Apple silicon), 27 (Apple silicon only)
+-  macOS: 14, 15, 26 (Intel and Apple silicon), 27 (Apple silicon only)
 -  Windows: 10, 11 (x86_64)
 -  Windows Server: 2012 R2, 2016, 2019, 2022, 2025 (x86_64)
 
 Linux packages are available for x86_64 and aarch64 unless stated otherwise.
-
-.. note::
-
-   The Wazuh agent might also install on Red Hat Enterprise Linux 6, Red Hat Enterprise Linux 7 (aarch64), CentOS 6 and 8, Oracle Linux 6, Amazon Linux 1, Debian 7, 8, and 9, Windows 7 and 8, Windows 11 (ARM64), and Windows Server 2008 R2. Wazuh doesn't test these versions, and some capabilities might not work on them.
-
-.. note::
-
-   You can find instructions for installing and enrolling agents in the Wazuh dashboard. Go to **Agents management** > **Summary**, and click **Deploy new agent**.

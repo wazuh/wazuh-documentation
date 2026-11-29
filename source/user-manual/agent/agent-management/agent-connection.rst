@@ -6,7 +6,7 @@
 Wazuh agent connection
 ======================
 
-This section highlights different methods to verify the connection status between a Wazuh agent and the Wazuh manager. It also discusses how to check the Wazuh agent connection to the Wazuh manager and verify the synchronization status of the Wazuh agent. These sections are outlined below:
+Check whether a Wazuh agent is connected from the Wazuh dashboard, the Wazuh manager API, or the state file on the endpoint.
 
 .. contents::
    :local:
@@ -16,7 +16,7 @@ This section highlights different methods to verify the connection status betwee
 Checking connection with the Wazuh manager
 ------------------------------------------
 
-There are different ways to check the connection status between a Wazuh agent and the Wazuh manager. They include navigating the Wazuh dashboard, querying the Wazuh manager API, and reading the Wazuh agent state file. This guide highlights the different methods and contains steps to verify the network communication between a Wazuh agent and the Wazuh manager.
+There are different ways to check the connection status between a Wazuh agent and the Wazuh manager. They include navigating the Wazuh dashboard, querying the Wazuh manager API, and reading the Wazuh agent state file.
 
 Using the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -29,18 +29,18 @@ You can check the connection status of a Wazuh agent by selecting **Summary** un
    :align: center
    :width: 80%
 
-This option displays the **Summary** dashboard with a list of all enrolled Wazuh agents. The list includes the connection status of each Wazuh agent. The Wazuh dashboard also displays a summary with the number of Wazuh agents found for each possible agent connection :ref:`status <agent-connection-states>`: *Active*, *Disconnected*, *Pending*, or *Never connected*.
-
 .. thumbnail:: /images/manual/managing-agents/endpoints-summary-dashboard.png
    :title: Agents management summary dashboard
    :alt: Agents management summary dashboard
    :align: center
    :width: 80%
 
+This option displays the **Summary** dashboard with a list of all enrolled Wazuh agents. The list includes the connection status of each Wazuh agent. The Wazuh dashboard also displays a summary with the number of Wazuh agents found for each possible agent connection :ref:`status <agent-connection-states>`: Active, Disconnected, Pending, or Never connected.
+
 Using the Wazuh manager API
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can check the :ref:`status <agent-connection-states>` of a Wazuh agent by sending a request to the Wazuh manager API. This action is performed on the Wazuh manager.
+You can check the :ref:`status <agent-connection-states>` of a Wazuh agent by sending a request to the Wazuh manager API. In the Wazuh dashboard, go to **Server management** > **Dev Tools** and run the following request:
 
 .. code-block:: none
 
@@ -74,7 +74,7 @@ Reading the local wazuh-agentd.state file
 You can read the ``/var/ossec/var/run/wazuh-agentd.state`` file (``C:\Program Files (x86)\ossec-agent\wazuh-agent.state`` on Windows) found in the endpoint to check the status of the connection. The Wazuh agent keeps reporting its connection status in this file as follows:
 
 -  ``pending``: Waiting for acknowledgement from the Wazuh manager about the connection established.
--  ``disconnected``: No acknowledgement signal received in the last 60 seconds, or three times :ref:`notify_time <reference_ossec_agent>` if ``notify_time`` is 60 or more, or lost connection. This is the Wazuh agent's own view. The Wazuh manager marks it as disconnected only after ``agents_disconnection_time``, 15 minutes by default. See :ref:`Agent connection states <agent-connection-states>`.
+-  ``disconnected``: The Wazuh agent lost its connection or got no acknowledgement in the last 60 seconds. The Wazuh manager marks it as disconnected only after ``agents_disconnection_time``, 15 minutes by default. See :ref:`Agent connection states <agent-connection-states>`.
 -  ``connected``: The Wazuh agent connected to the Wazuh manager in the last ``notify_time`` seconds, 10 by default.
 
 To check the current status and verify the connection of the Wazuh agent to the Wazuh manager, run the following command on the endpoint:
@@ -111,7 +111,7 @@ To check the current status and verify the connection of the Wazuh agent to the 
 
       .. code-block:: console
 
-         # sudo grep ^status /Library/Ossec/var/run/wazuh-agentd.state
+         # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
 
       The output looks like this:
 
@@ -178,20 +178,4 @@ Search for errors or warnings in the corresponding agent log files for troublesh
 -  Windows: ``C:\Program Files (x86)\ossec-agent\ossec.log``
 -  macOS: ``/Library/Ossec/logs/ossec.log``
 
-To learn more, see the :doc:`troubleshooting <../agent-enrollment/troubleshooting>` section.
-
-Checking the synchronization status of Wazuh agents group configuration
------------------------------------------------------------------------
-
-Synchronization ensures the Wazuh agent has the latest security configurations and data for consistent monitoring. To check the synchronization status of the group configuration for agents, you can use the Wazuh dashboard.
-
-Using the Wazuh dashboard
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to the **Agents management** > **Summary** tab in the Wazuh dashboard. Select an agent and click on **Configuration**. The image below shows the Wazuh agent configuration. The **Reported N minutes ago** label at the top shows when the Wazuh agent last reported its configuration to the Wazuh manager. Click **Refresh** to request the current configuration from the Wazuh agent.
-
-.. thumbnail:: /images/manual/agent/agent-config-synchronized.png
-   :title: Wazuh agent configuration
-   :alt: Wazuh agent configuration
-   :align: center
-   :width: 80%
+To learn more, see the :ref:`Troubleshooting Wazuh agent enrollment <troubleshooting_wazuh_agent_enrollment>` section.

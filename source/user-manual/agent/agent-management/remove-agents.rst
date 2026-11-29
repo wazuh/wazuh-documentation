@@ -54,8 +54,8 @@ After an installation from packages or with the installation assistant, use the 
 
    You can :doc:`reset the password </user-manual/user-administration/password-management>` for the Wazuh manager API user if you forget it.
 
-Removing agents in a list
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Remove agents in a list
+^^^^^^^^^^^^^^^^^^^^^^^
 
 You can remove specific Wazuh agents using a list. Use the parameter ``agents_list`` to set a list of agent IDs separated by commas. For example, to remove the Wazuh agents with IDs ``012``, ``014``, and ``016``, run the following query:
 
@@ -86,8 +86,8 @@ Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh man
 
 .. _remove_disconnected_agents:
 
-Removing disconnected agents
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Remove disconnected agents
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 You can remove Wazuh agents that never connected or agents that have been disconnected for a given period. Use the parameter ``older_than`` to set a period of no known activity. Use ``status`` to select the never connected and disconnected Wazuh agents. For example, to remove Wazuh agents inactive for more than 21 days, execute the following query:
 
@@ -125,4 +125,4 @@ The Wazuh manager can remove Wazuh agents that stay disconnected longer than a r
 
    wazuh_modules.manager_task_delete_old_agents=<MINUTES>
 
-Restart the Wazuh manager to apply the change. The Wazuh manager checks the retention period when it checks for disconnected Wazuh agents, at the ``agents_disconnection_time`` interval, so a Wazuh agent can be removed up to that interval after the retention period ends.
+Restart the Wazuh manager to apply the change. The Wazuh manager checks the retention period every ``agents_disconnection_time`` interval. Removal can happen up to one interval after the retention period ends.

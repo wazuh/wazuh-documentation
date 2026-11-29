@@ -6,9 +6,7 @@
 Wazuh manager identity verification
 ===================================
 
-This method uses SSL certificates to verify the identity of the Wazuh manager before a Wazuh agent sends the enrollment request. The Wazuh manager verification and the :doc:`Wazuh agent verification <agent-identity-verification>` are independent. However, it is possible to use a combination of both.
-
-Learn about Wazuh manager identity verification steps in the sections below:
+Wazuh manager identity verification makes the Wazuh agent check the Wazuh manager certificate before it sends the enrollment request. An enrollment token sets it up for you. To use your own CA instead, follow :ref:`Wazuh manager identity verification with your own CA <manager-identity-validation>`. You can combine it with :doc:`Wazuh agent identity verification <agent-identity-verification>`.
 
 .. contents::
    :local:
@@ -26,10 +24,12 @@ The Wazuh manager creates its own CA at installation and signs its certificates 
 
 The root certificate is created and saved as the ``rootCA.pem`` file. It is valid for 3650 days (10 years). The CA must stay valid longer than the certificates it signs, which last 365 days.
 
+.. _agent_enrollment_with_token:
+
 Wazuh agent enrollment with a token
 -----------------------------------
 
-Wazuh agents verify the identity of the Wazuh manager using an enrollment token, a string that you create on the Wazuh manager in step 1. The token carries the Wazuh manager address, the enrollment credential, and a pin of the certificate authority (CA) that signs the Wazuh manager certificate. The pin identifies that CA, so the Wazuh agent accepts no other. During enrollment, the Wazuh agent installs that CA as its trust anchor, the CA it trusts from then on, and verifies the Wazuh manager certificate against it, including the hostname. You don't need to copy a CA file to the endpoint or edit the ``ossec.conf`` file.
+An enrollment token enrolls a Wazuh agent and makes it verify the Wazuh manager, in one step. You create the token on the Wazuh manager in step 1. The token carries the Wazuh manager address, the enrollment credential, and a pin of the certificate authority (CA) that signs the Wazuh manager certificate. The pin identifies that CA, so the Wazuh agent accepts no other. During enrollment, the Wazuh agent installs that CA as its trust anchor, the CA it trusts from then on, and verifies the Wazuh manager certificate against it, including the hostname. You don't need to copy a CA file to the endpoint or edit the ``ossec.conf`` file.
 
 #. Create a token on the Wazuh manager for the address the Wazuh agents connect to, using the Wazuh dashboard or the command line. The address must be included in the subject alternative names (SAN) of the Wazuh manager certificate.
 
@@ -71,7 +71,7 @@ Wazuh agents verify the identity of the Wazuh manager using an enrollment token,
 
       If the address isn't in the SAN, the command fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. Use an address that ``openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName`` lists, or reissue the Wazuh manager certificate with that address.
 
-      The token is displayed only once. Store it securely, as no command retrieves it later. Tokens expire after 30 days by default. Use ``--ttl`` to change this.
+      The token is displayed only once. Store it securely, as no command retrieves it later. Tokens expire after 30 days by default. Use ``--ttl`` to set another lifetime, such as 12h.
 
       By default, the Wazuh agent downloads the CA from the Wazuh manager and installs it only if it matches the pin in the token. To include the CA certificate in the token instead, so the Wazuh agent doesn't download it, add the ``--embed-ca`` option:
 
@@ -79,34 +79,7 @@ Wazuh agents verify the identity of the Wazuh manager using an enrollment token,
 
          # /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS> --embed-ca
 
-#. On each endpoint, install the Wazuh agent with the token.
-
-   Replace ``<TOKEN>`` with the token you created:
-
-   -  Debian-based endpoints:
-
-      .. code-block:: console
-
-         # WAZUH_ENROLLMENT_TOKEN='<TOKEN>' dpkg -i wazuh-agent_*.deb
-
-   -  Red Hat-based endpoints:
-
-      .. code-block:: console
-
-         # rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH
-         # WAZUH_ENROLLMENT_TOKEN='<TOKEN>' rpm -ivh wazuh-agent-*.rpm
-
-   -  macOS endpoints:
-
-      .. code-block:: console
-
-         # echo "WAZUH_ENROLLMENT_TOKEN='<TOKEN>'" > /tmp/wazuh_envs && installer -pkg wazuh-agent-*.pkg -target /
-
-   -  Windows endpoints. Replace ``<WAZUH_AGENT_MSI>`` with the file name of the package you downloaded:
-
-      .. code-block:: pwsh-session
-
-         > (Start-Process msiexec.exe -ArgumentList '/i "<WAZUH_AGENT_MSI>" /q WAZUH_ENROLLMENT_TOKEN="<TOKEN>"' -Wait -PassThru).ExitCode
+#. On each endpoint, install the Wazuh agent with the token, as :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` shows for each operating system.
 
    For a Wazuh agent that is installed but not enrolled yet, save the token to a file and run ``wazuh-agent-auth`` from the ``bin`` directory of the Wazuh agent installation. For example, on Linux:
 
@@ -114,7 +87,7 @@ Wazuh agents verify the identity of the Wazuh manager using an enrollment token,
 
       # /var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE>
 
-   If the Wazuh agent already has a key, add ``--force-enroll``. The Wazuh agent is enrolled again and gets a new ID. By default, the Wazuh manager refuses the enrollment as a duplicate unless the existing Wazuh agent was registered and has been disconnected for more than 1 hour. To enroll the Wazuh agent again right away, remove it on the Wazuh manager first, as :doc:`Remove agents </user-manual/agent/agent-management/remove-agents>` describes.
+   If the Wazuh agent already has a key, add ``--force-enroll``. The Wazuh agent is enrolled again and gets a new ID. Stop the Wazuh agent before you run ``wazuh-agent-auth``, and start it again after. By default, the Wazuh manager refuses the enrollment as a duplicate unless the existing Wazuh agent was registered and has been disconnected for more than 1 hour. To enroll the Wazuh agent again right away, remove it on the Wazuh manager first, as :doc:`Remove agents </user-manual/agent/agent-management/remove-agents>` describes.
 
 #. Start the Wazuh agent:
 
@@ -146,12 +119,12 @@ To use your own certificate authority instead, follow the steps in the sections 
 Wazuh manager identity verification with your own CA
 ----------------------------------------------------
 
-In this process, the Wazuh manager generates an SSL certificate using the Certificate Authority (CA). Subsequently, during the agent enrollment, the Wazuh agent verifies the Wazuh manager certificate using the root certificate of the CA.
+In this process, the Wazuh manager generates an SSL certificate using the Certificate Authority (CA). Then, during enrollment, the Wazuh agent verifies the Wazuh manager certificate using the root certificate of the CA.
 
 Wazuh manager configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Generate an SSL certificate on the Wazuh manager signed by the certificate authority. The steps to generate an SSL certificate for the Wazuh manager are as follows:
+Generate an SSL certificate on the Wazuh manager signed by the certificate authority.
 
 #. Create a certificate request configuration file ``req.conf`` on the Wazuh manager. Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or fully qualified domain name (FQDN) of the Wazuh manager where the Wazuh agents will be enrolled. The contents of the file can be as follows:
 
@@ -176,12 +149,12 @@ Generate an SSL certificate on the Wazuh manager signed by the certificate autho
    Where:
 
    -  ``C`` is the country where the organization making this request is domiciled.
-   -  ``CN`` is the common name on the certificate. This should be the IP address or FQDN of the Wazuh manager. This field is not optional.
+   -  ``CN`` is the common name on the certificate. It's the IP address or FQDN of the Wazuh manager, and it's required.
    -  ``subjectAltName`` lists the names and addresses of the Wazuh manager. It's required: the Wazuh manager doesn't start with a certificate that has no subject alternative names. If you add an ``extendedKeyUsage`` line, include ``serverAuth``.
-   -  ``DNS.1`` and ``DNS.2`` refer to the additional identities that the certificate should be valid for. In this case, the Wazuh manager DNS names are wazuh and wazuh.com.
+   -  ``DNS.1`` and ``DNS.2`` are additional names that the certificate is valid for. In this case, the Wazuh manager DNS names are wazuh and wazuh.com.
    -  ``IP.1`` is the IP address of the Wazuh manager. If ``<WAZUH_MANAGER_ADDRESS>`` is an FQDN, replace this line with ``DNS.3 = <WAZUH_MANAGER_ADDRESS>``.
 
-#. Create a certificate signing request (CSR) on the Wazuh manager with the following command. The CSR will be used to request a digital certificate from a Certificate Authority (CA):
+#. Create a certificate signing request (CSR) on the Wazuh manager with the following command:
 
    .. code-block:: console
 
@@ -201,9 +174,7 @@ Generate an SSL certificate on the Wazuh manager signed by the certificate autho
 
    Where:
 
-   -  ``req.conf`` is the certificate request configuration file.
-   -  ``sslmanager.csr`` is the CSR to be submitted to the certificate authority.
-   -  ``sslmanager.cert`` is the SSL certificate signed by the CSR.
+   -  ``sslmanager.cert`` is the SSL certificate issued from the CSR and signed by the CA.
    -  ``rootCA.pem`` is the root certificate for the CA.
    -  The ``-extfile`` and ``-extensions`` options are required to copy the subject and the extensions from ``sslmanager.csr`` to ``sslmanager.cert``.
 
@@ -255,7 +226,7 @@ Linux/Unix
 
 Follow the steps below to enroll a Linux/Unix endpoint by using certificates to verify the identity of the Wazuh manager:
 
-#. Ensure that the root certificate authority ``rootCA.pem`` file has been copied to the endpoint.
+Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Obtain root access, modify the Wazuh agent configuration file located at ``/var/ossec/etc/ossec.conf``, and include the following:
 
@@ -280,7 +251,7 @@ Follow the steps below to enroll a Linux/Unix endpoint by using certificates to 
 
       # systemctl restart wazuh-agent
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/linux-manager-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - Linux
@@ -293,12 +264,9 @@ Windows
 
 Follow these steps to enroll a Windows endpoint by using certificates to verify the Wazuh manager identity:
 
-The Wazuh agent is a 32-bit application. Its installation directory depends on the Windows operating system architecture:
+On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
 
--  On a 64-bit Windows operating system, Windows installs the Wazuh agent in ``C:\Program Files (x86)\ossec-agent``
--  On a 32-bit Windows operating system, Windows installs the Wazuh agent in ``C:\Program Files\ossec-agent``
-
-#. Ensure that the root certificate authority ``rootCA.pem`` file has been copied to the endpoint.
+Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Using an administrator account, modify the Wazuh agent configuration file located at ``C:\Program Files (x86)\ossec-agent\ossec.conf`` and include the following:
 
@@ -321,20 +289,20 @@ The Wazuh agent is a 32-bit application. Its installation directory depends on t
 
    .. tabs::
 
-      .. group-tab:: PowerShell (as an administrator)
+      .. group-tab:: PowerShell (as an administrator):
 
          .. code-block:: pwsh-session
 
             > Restart-Service -Name WazuhSvc
 
-      .. group-tab:: CMD (as an administrator)
+      .. group-tab:: CMD (as an administrator):
 
          .. code-block:: doscon
 
             > net stop WazuhSvc
             > net start WazuhSvc
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/windows-manager-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - Windows
@@ -347,7 +315,7 @@ macOS
 
 Follow the steps below to enroll a macOS endpoint by using certificates to verify the Wazuh manager identity:
 
-#. Ensure that the root certificate authority ``rootCA.pem`` file has been copied to the endpoint.
+Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 
 #. Modify the Wazuh agent configuration file located at ``/Library/Ossec/etc/ossec.conf`` with root access and include the following:
 
@@ -372,7 +340,7 @@ Follow the steps below to enroll a macOS endpoint by using certificates to verif
 
       # /Library/Ossec/bin/wazuh-control restart
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/macOS-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - macOS

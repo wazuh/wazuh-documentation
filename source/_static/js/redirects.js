@@ -331,6 +331,11 @@ redirections.push(
     '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html',
   },
   {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/upgrading-agent.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html',
+  },
+  {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/wazuh-dashboard/queries.html',
     '5.0': '/user-manual/wazuh-dashboard/global-queries.html#filtering-data-using-wazuh-query-language-wql',
@@ -1043,6 +1048,7 @@ removedUrls['5.0'] = [
   '/user-manual/agent/agent-management/key-request.html',
   '/user-manual/agent/agent-management/labels.html',
   '/user-manual/agent/agent-management/remote-upgrading/agent-upgrade-module.html',
+  '/user-manual/agent/agent-management/remote-upgrading/upgrading-agent.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/create-custom-wpk.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/index.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/install-custom-wpk.html',
