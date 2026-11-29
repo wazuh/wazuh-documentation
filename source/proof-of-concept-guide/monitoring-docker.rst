@@ -158,7 +158,8 @@ Troubleshooting
 +=======================================+====================================================================================================================================================+
 | The Docker module runs                | ``sudo grep -i docker-listener /var/ossec/logs/ossec.log`` shows no ``ERROR`` line.                                                                |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The interactive shell opened          | ``docker exec -it`` needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``, which raises only the medium finding. |
+| The interactive shell opened          | ``docker exec -it`` needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``,                                       |
+|                                       | which raises only the ``Command executed inside Docker container - nginx_container`` finding.                                                      |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
 | Docker events reach Wazuh             | In **Explore** > **Discover**, search for ``wazuh.integration.name: docker``.                                                                      |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
