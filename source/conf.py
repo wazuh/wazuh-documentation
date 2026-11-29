@@ -144,6 +144,7 @@ exclude_patterns = [
     'cloud-service/**',
     'development/**',
     'release-notes/**',
+    'transitioning/**',
 ]
 
 # The reST default role (used for this markup: `text`) to use for all

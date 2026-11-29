@@ -176,13 +176,6 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuring-wazuh-agent.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/monitoring-log-files.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuration.html',
-  '/transitioning/index.html',
-  '/transitioning/transition-plan.html',
-  '/transitioning/wazuh-indexer.html',
-  '/transitioning/wazuh-manager.html',
-  '/transitioning/wazuh-dashboard.html',
-  '/transitioning/wazuh-agents.html',
-  '/transitioning/docker-kubernetes-deployments.html',
   '/proof-of-concept-guide/poc-security-configuration-assessment.html',
   '/proof-of-concept-guide/detect-web-attack-xss.html',
   '/proof-of-concept-guide/detect-known-malicious-file.html',
@@ -632,11 +625,6 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
-    '4.14': '/deployment-options/docker/upgrading-wazuh-docker.html',
-    '5.0': '/transitioning/docker-kubernetes-deployments.html#docker-deployments',
-  },
-  {
-    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/capabilities/file-integrity/how-to-configure-fim.html',
     '5.0': '/user-manual/capabilities/file-integrity/basic-settings.html',
   },
@@ -687,93 +675,13 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/capabilities/system-inventory/osquery.html',
-    '5.0': '/transitioning/wazuh-agents.html#upgrade-the-migrated-wazuh-agents',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-agentlessd.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-csyslogd.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/daemons/wazuh-dbd.html',
     '5.0': '/user-manual/manager/index.html',
   },
   {
     'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-integratord.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-maild.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-monitord.html',
-    '5.0': '/transitioning/wazuh-manager.html#other-configuration-files',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/daemons/wazuh-reportd.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/agentless.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/alerts.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/ossec-conf/database-output.html',
     '5.0': '/user-manual/manager/index.html',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/email-alerts.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/integration.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/labels.html',
-    '5.0': '/transitioning/wazuh-agents.html#upgrade-the-migrated-wazuh-agents',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/reports.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/rule-test.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/syslog-output.html',
-    '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/reference/ossec-conf/wodle-osquery.html',
-    '5.0': '/transitioning/wazuh-agents.html#upgrade-the-migrated-wazuh-agents',
   },
   {
     'target': ['4.14=>5.0'],
@@ -809,11 +717,6 @@ redirections.push(
     'target': ['4.14=>5.0'],
     '4.14': '/deployment-options/deploying-with-ansible/setup-remote-systems.html',
     '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
-  },
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/deployment-options/deploying-with-kubernetes/kubernetes-upgrade.html',
-    '5.0': '/transitioning/docker-kubernetes-deployments.html#kubernetes-deployments',
   },
   {
     'target': ['4.14=>5.0'],
@@ -2255,11 +2158,6 @@ redirections.push(
     '4.8': '/user-manual/wazuh-dashboard/management.html',
   },
   /* 4.14 => 5.0 entry for the same path. moved-content.js uses the last matching entry in this array, so it must come after the 4.7 => 4.8 one above. */
-  {
-    'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/wazuh-dashboard/settings.html',
-    '5.0': '/transitioning/wazuh-dashboard.html#configuration-and-connections',
-  },
   {
     'target': ['4.7=>4.8', '4.8=>4.7'],
     '4.7': '/user-manual/ruleset/rules-classification.html',
