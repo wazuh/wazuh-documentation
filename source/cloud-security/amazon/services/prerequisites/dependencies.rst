@@ -13,7 +13,7 @@ Install the following dependencies on the Linux endpoint where the Wazuh agent r
 Python
 ------
 
-The Wazuh module for AWS is compatible with Python 3.8–3.15. Later `Python versions <https://www.python.org/downloads/>`__ might also work, but we can't guarantee they're compatible. If you do not have Python 3 already installed, run the following command on the Wazuh agent endpoint.
+The Wazuh module for AWS is compatible with Python 3.8–3.15. Later `Python versions <https://www.python.org/downloads/>`__ might also work, but Wazuh doesn't guarantee their compatibility. If you don't have Python 3 installed, run the following command on the Wazuh agent endpoint.
 
 .. tabs::
 
@@ -59,7 +59,7 @@ You can install the required modules with pip, the Python package manager. Most 
 
          # apt-get update && apt-get install python3-pip
 
-We recommend using pip ``19.3`` or later to simplify the installation of the dependencies. Run this command to check your pip version.
+Use pip ``19.3`` or later to simplify the installation of the dependencies. Run this command to check your pip version.
 
 .. code-block:: console
 
@@ -99,7 +99,7 @@ If your pip version is earlier than ``19.3``, run the following command to upgra
 AWS client library for Python
 -----------------------------
 
-`Boto3 <https://docs.aws.amazon.com/boto3/latest/>`__ is the official package supported by Amazon to manage AWS resources. It is used to download log messages from the different AWS services supported by Wazuh. The Wazuh module for AWS is tested with ``boto3`` version ``1.34.135``, the version used in the commands below. Later boto3 releases are likely to stay compatible, but we can't guarantee it.
+`Boto3 <https://docs.aws.amazon.com/boto3/latest/>`__, the AWS SDK for Python, downloads the logs from the AWS services. The commands below also install pyarrow, which the Wazuh module for AWS needs only for Amazon Security Lake. The Wazuh module for AWS is tested with ``boto3`` version ``1.34.135``, the version used in the commands below. Later boto3 releases are likely to stay compatible, but Wazuh doesn't guarantee it.
 
 Run the following command on the Wazuh agent endpoint to install the dependencies:
 
@@ -129,6 +129,8 @@ Run the following command on the Wazuh agent endpoint to install the dependencie
 
          # pip3 install --break-system-packages "numpy==2.5.2" "pyarrow==26.0.0" "boto3==1.34.135"
 
-      .. note::
+After you install the libraries, run ``python3 -c "import boto3, pyarrow"`` as root to check that they load. The command prints nothing when both libraries are installed.
 
-         If you're using a virtual environment, remove the ``--break-system-packages`` parameter from the command above.
+.. note::
+
+   If you're using a virtual environment, remove the ``--break-system-packages`` parameter from the command above.
