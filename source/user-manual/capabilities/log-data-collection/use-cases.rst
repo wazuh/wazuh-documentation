@@ -281,6 +281,6 @@ Visualize the event
 
    .. thumbnail:: /images/manual/log-data-collection/custom-socket-log-collection-macos.png
       :title: Image showing a monitored log file
-      :alt: Discover in the Wazuh dashboard showing the TEST-SOCKET line from the macOS agent in the wazuh-events-v5-unclassified index.
+      :alt: Discover in the Wazuh dashboard filtered on /var/log/file.log, showing the sshd failed-password line from the macOS agent decoded by the system-auth integration.
       :align: center
       :width: 80%
