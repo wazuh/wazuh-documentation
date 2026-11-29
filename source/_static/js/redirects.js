@@ -250,6 +250,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/critical-file-changes.html',
   '/user-manual/capabilities/malware-detection/use-cases/powershell-malware-activity.html',
   '/user-manual/capabilities/malware-detection/use-cases/reverse-shells-persistence.html',
+  '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
 ];
 
 /* Redirections 4.14—5.0  */
