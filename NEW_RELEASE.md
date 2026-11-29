@@ -139,7 +139,7 @@ removedUrls['3.8'] = [
 
 This way, in the version selector, all versions from **3.8** will be disabled when visiting `page-deprecated.html`, preventing 404 errors and bad user experience.
 
-If another page in the new version covers the deleted page's topic (a page that replaces it, or one that explains why the feature was removed), also add a one-way redirect to it, so links and bookmarks land on current content instead of the previous version's archive:
+If another page in the new version covers the deleted page's topic (a page that replaces it, one that explains why the feature was removed, or the nearest related page, such as the index of the section the deleted page was in), also add a one-way redirect to it, so links and bookmarks land on current content instead of the previous version's archive:
 
 ```javascript
 redirections.push(

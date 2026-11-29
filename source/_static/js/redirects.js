@@ -4884,6 +4884,12 @@ redirections.push(
     '4.2': '/user-manual/kibana-app/features/settings.html',
     '4.3': '/user-manual/wazuh-dashboard/settings.html',
   },
+  /* 4.2 => 5.0 entry for the same path, so it keeps following the UI settings page (4.8 management.html) instead of the 4.14 settings page that reused its later path. moved-content.js uses the last matching entry in this array, so it must come after the 4.2 => 4.3 one above. */
+  {
+    'target': ['4.2=>5.0'],
+    '4.2': '/user-manual/kibana-app/features/settings.html',
+    '5.0': '/user-manual/wazuh-dashboard/navigating-the-wazuh-dashboard.html#dashboard-management',
+  },
   {
     'target': ['4.2=>4.3'],
     '4.2': '/user-manual/kibana-app/wazuh-rbac.html',
