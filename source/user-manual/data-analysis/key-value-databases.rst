@@ -8,9 +8,9 @@
 Key-Value Databases (KVDBs)
 ===========================
 
-Key-Value Databases (KVDBs) let the Wazuh normalization engine store reusable key-value maps that decoders and other assets can query during event processing. They are intended for lookup data that changes independently of the parsing logic, such as normalization tables, default field sets, blocklists, or reference tables.
+A key-value database (KVDB) holds lookup data that your decoders and filters use, such as blocklists, normalization tables, or default field values. Keep data in a KVDB when it changes more often than the parsing logic.
 
-During event processing, decoders and filters can call KVDB :ref:`helper functions <reference_helper_functions>` to look up, match, or merge data from a named database. The database name is passed as an argument to the helper function. The lookup happens inline as part of the normalization or filtering stage of the processing pipeline.
+Decoders and filters call KVDB :ref:`helper functions <reference_helper_functions>` to look up, match, or merge data from a KVDB. You pass the KVDB name as an argument of the helper.
 
 A KVDB is a named dictionary of **key** and **value** entries, where:
 
@@ -51,9 +51,9 @@ The following table shows the Wazuh KVDB map functions:
 |                              |                                                           | the KVDB value into the target       |                                                                                                  |
 |                              |                                                           | field, rather than a shallow merge.  |    normalize:                                                                                    |
 |                              |                                                           | Useful when the stored value         |      - map:                                                                                      |
-|                              |                                                           | contains nested objects that should  |          - host: kvdb_lookup_merge('host_inventory', $host.id, 'deep')                           |
-|                              |                                                           | be fully merged into the event       |                                                                                                  |
-|                              |                                                           | document.                            |                                                                                                  |
+|                              |                                                           | contains nested objects to merge     |          - host: kvdb_lookup_merge('host_inventory', $host.id, 'deep')                           |
+|                              |                                                           | fully into the event document.       |                                                                                                  |
+|                              |                                                           |                                      |                                                                                                  |
 +------------------------------+-----------------------------------------------------------+--------------------------------------+--------------------------------------------------------------------------------------------------+
 | ``kvdb_decode_bitmask``      | ``field: kvdb_decode_bitmask(db_name, table_name, mask)`` | Decodes a hexadecimal bitmask into   | .. code-block:: yaml                                                                             |
 |                              |                                                           | an array of human-readable values    |                                                                                                  |
@@ -85,9 +85,9 @@ Example
 Creating a KVDB
 ^^^^^^^^^^^^^^^
 
-The following example demonstrates how to set up a KVDB on the Wazuh dashboard. In this example, we create a KVDB and use it to enrich an event when the source IP address matches a known entry. The KVDB, the decoder, and the rule must belong to an integration in the draft space. If you don't have one yet, create it first as described in :doc:`Integration </user-manual/data-analysis/integration>`.
+The following example demonstrates how to set up a KVDB on the Wazuh dashboard. In this example, you create a KVDB and use it to enrich an event when the source IP address matches a known entry. The KVDB, the decoder, and the rule must belong to an integration in the draft space. If you don't have one yet, create it first as described in :doc:`Integration </user-manual/data-analysis/integration>`.
 
-#. Navigate to **Ruleset Management** > **Normalization** > **KVDBs**. Make sure you are in the **Draft** space, click on **Actions**, and select **Create**.
+#. Navigate to **Ruleset Management** > **Normalization** > **KVDBs**. Make sure you are in the **Draft** space, click **Actions**, and select **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-kvdb.png
       :title: Create a KVDB
@@ -95,9 +95,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
       :align: center
       :width: 80%
 
-#. Specify the **Integration**, **Title** and **Author**. Add a ``key`` and ``value`` in the **Content** section.
-
-   The **Title** must be ``test_KVDB``. The title is the KVDB name, and the decoder created in step 4 looks it up with ``kvdb_lookup('test_KVDB', $source.ip)``.
+#. Specify the **Integration**, the **Author**, and ``test_KVDB`` as the **Title**. Add a ``key`` and ``value`` in the **Content** section.
 
    In this example:
 
@@ -110,9 +108,9 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
       :align: center
       :width: 80%
 
-   Click on **Create KVDB**.
+   Click **Create KVDB**.
 
-#. Navigate to **Ruleset Management** > **Normalization** > **Decoders** > **Actions** and click on **Create**.
+#. Navigate to **Ruleset Management** > **Normalization** > **Decoders** > **Actions** and click **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-decoder-menu.png
       :title: Create a decoder
@@ -196,7 +194,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
 
    Where:
 
-   -  ``- threat.feed.description: "kvdb_lookup('test_KVDB', $source.ip)"`` - extracts the ``source.ip`` value and compares it with the key in the KVDB we created. If it finds a match, it enriches the normalized event.
+   -  ``- threat.feed.description: "kvdb_lookup('test_KVDB', $source.ip)"`` - extracts the ``source.ip`` value and compares it with the key in the KVDB you created. If it finds a match, it enriches the normalized event.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-test-decoder.png
       :title: Create the second decoder
@@ -206,7 +204,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
 
 #. Navigate to **Ruleset Management** > **Overview** > **Space actions** > **Edit**, confirm the status is **Enabled**, select ``decoder/test-wazuh-message/0`` as the **Root decoder** and click **Save**.
 
-#. Navigate to **Ruleset Management** > **Overview** > **Space actions** and click on **Promote**. Review the list of changes, which includes the decoders and the KVDB you created, and confirm the promotion. Promotion moves all the changes in the space together.
+#. Navigate to **Ruleset Management** > **Overview** > **Space actions** and click **Promote**. Review the list of changes, which includes the decoders and the KVDB you created, and confirm the promotion. Promotion moves all the changes in the space together.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-promote-test-integration.png
       :title: Promote the test integration
@@ -231,4 +229,4 @@ Log test
       :align: center
       :width: 80%
 
-   The output shows the normalized event has been enriched with the KVDB value.
+   In the output, the ``threat.feed.description`` field shows ``malicious IP 8.8.8.8``, the value stored in the KVDB.
