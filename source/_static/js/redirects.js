@@ -775,11 +775,6 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0'],
-    '4.14': '/user-manual/wazuh-dashboard/settings.html',
-    '5.0': '/transitioning/wazuh-dashboard.html#configuration-and-connections',
-  },
-  {
-    'target': ['4.14=>5.0'],
     '4.14': '/deployment-options/deploying-with-ansible/guide/install-ansible.html',
     '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
   },
@@ -841,7 +836,7 @@ redirections.push(
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/capabilities/malware-detection/fim-yara.html',
-    '5.0': '/user-manual/capabilities/malware-detection/index.html',
+    '5.0': '/getting-started/use-cases/file-integrity.html#detecting-and-responding-to-malware',
   },
   {
     'target': ['4.14=>5.0'],
@@ -2243,6 +2238,12 @@ redirections.push(
     'target': ['4.7=>4.8', '4.8 => 4.7'],
     '4.7': '/user-manual/wazuh-dashboard/settings.html',
     '4.8': '/user-manual/wazuh-dashboard/management.html',
+  },
+  /* 4.14 => 5.0 entry for the same path. moved-content.js uses the last matching entry in this array, so it must come after the 4.7 => 4.8 one above. */
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/wazuh-dashboard/settings.html',
+    '5.0': '/transitioning/wazuh-dashboard.html#configuration-and-connections',
   },
   {
     'target': ['4.7=>4.8', '4.8=>4.7'],
