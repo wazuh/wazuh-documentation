@@ -7,21 +7,19 @@ How it works
 ============
 
 .. note::
-   This guide is based on the official `Audit guide <https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/6/html/Security_Guide/sec-Defining_Audit_Rules_and_Controls.html>`_.
+   For the full audit rule syntax, see the `auditctl manual page <https://man7.org/linux/man-pages/man8/auditctl.8.html>`__.
 
-The Linux Audit system is a feature of the Linux kernel that provides a framework for system auditing and monitoring. It is usually installed by default on Red Hat and CentOS operating systems, but can be manually installed on other Linux distributions. It captures and records various events, including system calls, file system activity, and network activity, among others.
+The Linux Audit system records system calls, file access, and network events on the endpoint.
 
-When an event occurs on an endpoint, the Linux kernel generates an audit record that contains information about the event, such as the date and time, the user who initiated the event, the type of event, and any relevant parameters. The audit daemon collects and stores these audit records in a secure audit log file.
+The Linux kernel generates an audit record for each audited event, with the time, the user, the event type, and its parameters. The audit daemon writes these records to ``/var/log/audit/audit.log``, which the Wazuh agent reads. Wazuh stores each record in ``wazuh-events-v5-system-activity`` and each finding in ``wazuh-findings-v5-system-activity``.
 
-You can view and analyze the audit log files using various audit management tools, which provide insights into system activity, detect security issues, and help identify potential threats.
+You can configure the Linux Audit system to monitor specific events based on user-defined rules and policies. The following are the three types of audit rule specifications:
 
-You can configure the Linux Audit system to monitor specific events based on user-defined rules and policies. This enables security teams to customize the auditing process to their specific needs and requirements. It uses a set of rules to define what is to be monitored and captured in the log files. The following are the three types of audit rule specifications:
+-  **File system rules**: These rules track access to files and directories.
 
-- **File system rules**: These rules track access to files and directories.
+-  **Control rules**: Configure the Linux Audit system itself, such as its buffer size.
 
-- **Control rules**: These allow the behavior and default configuration of the Linux Audit system to be modified.
-
-- **System call rules**: These rules log specific programs’ system calls.
+-  **System call rules**: Log the system calls that a program or user makes.
 
 The ``auditctl`` utility loads audit rules into the running system. These rules last until the audit daemon restarts or the endpoint reboots. To keep audit rules after a restart, add them to a file with the ``.rules`` extension in the ``/etc/audit/rules.d/`` directory, for example ``/etc/audit/rules.d/wazuh.rules``. Then run ``augenrules --load`` to merge these files into ``/etc/audit/audit.rules`` and load them. The audit daemon runs ``augenrules`` each time it starts, so keep your rules in ``/etc/audit/rules.d/``.
 
@@ -31,7 +29,7 @@ The ``auditctl`` utility loads audit rules into the running system. These rules 
 File system rules
 -----------------
 
-You can use these rules to monitor file access on a Linux endpoint. They track when specific files are accessed or modified, or monitor changes to entire directories. File system rules can also track failed attempts to access files.
+File system rules record reads, writes, and attribute changes on a file or directory, including failed attempts.
 
 To define a file system rule, use the following syntax:
 
@@ -56,7 +54,7 @@ Where:
 +----------------------+---------------------------------------------------+-----------+-------------------------------------------------------------------------------------------------+
 | ``-k <KEY_NAME>``    | ``<KEY_NAME>`` assigns a unique identifier to the rule. It tags the audit events that match the rule to make searching for and analyzing related events easier. |
 |                      |                                                                                                                                                                 |
-|                      | Wazuh requires this argument to analyze the logs more accurately.                                                                                               |
+|                      | Wazuh stores the key in the ``rule.name`` field of each matching event.                                                                                         |
 +----------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 For example, the following command defines a rule that logs all write access and every attribute change of the ``/etc/passwd`` file:
@@ -89,7 +87,7 @@ The table illustrates some examples of how to modify the behavior of the audit s
 System call rules
 -----------------
 
-These rules monitor system calls made by specific users or processes. They track specific or all system calls that a particular user or process makes. System call rules can be specified in several ways, including by a syscall number, name, or by a combination of both.
+System call rules record the system calls that a user or process makes. You can name each system call or give its number.
 
 To define a system call rule, use the following syntax:
 
@@ -100,17 +98,17 @@ To define a system call rule, use the following syntax:
 Where:
 
 +---------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-a <ACTION>, <FILTER>`` | Tells the kernel's rule matching engine to append a rule at the end of the rule list.                                                                           |
+| ``-a <ACTION>,<FILTER>``  | Tells the kernel's rule matching engine to append a rule at the end of the rule list.                                                                           |
 |                           |                                                                                                                                                                 |
-|                           | We must specify which rule list to append it to and what action to take when it triggers.                                                                       |
+|                           | You must specify which rule list to append it to and what action to take when it triggers.                                                                      |
 +                           +--------------+---------+----------------------------------------------------------------------------------------------------------------------------------------+
 |                           | ``<ACTION>`` | always  | Sets the rule to always generate an audit event when the specified action occurs, regardless of whether it succeeded or failed.        |
 +                           +              +---------+----------------------------------------------------------------------------------------------------------------------------------------+
-|                           |              | never   | Sets the rule to never generate an audit event for the specified action, even if the event would normally be audited.                  |
+|                           |              | never   | Sets the rule to never generate an audit event for the specified action, even if the event is normally audited.                        |
 +                           +--------------+---------+----------------------------------------------------------------------------------------------------------------------------------------+
 |                           | The ``<FILTER>`` value specifies which kernel rule-matching filter is applied to the event.                                                                     |
 +                           +--------------+---------+----------------------------------------------------------------------------------------------------------------------------------------+
-|                           | ``<FILTER>`` | task    | Only audit events fork or clone syscalls.                                                                                              |
+|                           | ``<FILTER>`` | task    | Only audit events for fork or clone syscalls.                                                                                          |
 |                           |              |         |                                                                                                                                        |
 |                           |              |         | This is rarely used in practice.                                                                                                       |
 +                           +              +---------+----------------------------------------------------------------------------------------------------------------------------------------+
@@ -137,22 +135,16 @@ Where:
 +---------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``-k <KEY_NAME>``         | ``<KEY_NAME>`` assigns a unique identifier to the rule. It tags the audit events that match the rule to make searching for and analyzing related events easier. |
 |                           |                                                                                                                                                                 |
-|                           | Wazuh requires this argument to analyze the logs more accurately.                                                                                               |
+|                           | Wazuh stores the key in the ``rule.name`` field of each matching event.                                                                                         |
 +---------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-For example, the following configuration defines a rule that creates a log entry every time a file is deleted or renamed by a system user whose ID is 1000 or larger:
+For example, the following command logs every file deletion or rename by a user whose login ID is 1000 or larger:
 
 .. code-block:: console
 
    # auditctl -a always,exit -F arch=b64 -S unlink -S unlinkat -S rename -S renameat -F "auid>=1000" -F auid!=4294967295 -k delete
 
-The above command is executed on a Linux system with the Linux Audit subsystem (auditd) enabled and a 64‑bit architecture. To run the command on a 32-bit system, set ``-F arch=b32``.
+The command is for 64-bit systems. On a 32-bit system, use ``-F arch=b32`` instead.
 
 .. Note::
    ``-F auid!=4294967295`` option is used to exclude users whose login UID is not set.
-
-It is also possible to define a file system rule using the system call rule syntax. The following command creates a rule for system calls that is similar to the ``-w /etc/shadow -p wa`` file system rule:
-
-.. code-block:: console
-
-   # auditctl -a always,exit -F path=/etc/shadow -F perm=wa -k shadow_changes
