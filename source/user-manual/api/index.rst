@@ -1,14 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh manager API is an open source RESTful API that enables secure interaction with the Wazuh manager component.
+   :description: The Wazuh manager API is a RESTful API that enables you to manage Wazuh agents, agent groups, enrollment tokens, and Wazuh manager nodes.
 
 Wazuh manager API
 =================
 
-The Wazuh manager API is an open source RESTful API that enables secure interaction with the Wazuh manager component. You can interact with it using the built-in API console in the Wazuh dashboard, cURL, or any program that makes web requests.
+The Wazuh manager API is a RESTful API that enables you to manage Wazuh agents, agent groups, enrollment tokens, and Wazuh manager nodes from scripts or the command line. The Wazuh dashboard uses the same API for these tasks. To search stored events and findings, use the Wazuh indexer API instead.
 
-The Wazuh dashboard relies on the Wazuh manager API to remotely manage the Wazuh manager infrastructure. You can use the Wazuh manager API to perform common tasks such as adding and restarting Wazuh agents, managing agent groups, and managing the Wazuh manager cluster.
+You can send requests from **Dev Tools** in the Wazuh dashboard, with cURL, or from any program that sends HTTPS requests.
 
 Here is a list of the Wazuh manager API capabilities:
 
@@ -18,16 +18,11 @@ Here is a list of the Wazuh manager API capabilities:
 -  On-demand vulnerability scans of Wazuh agents
 -  Wazuh manager node information, status, logs, configuration, and restart
 -  Cluster control and overview
--  Cluster reload, which restarts the Wazuh manager daemons and keeps active agent connections
--  Node readiness, reported for each Wazuh manager daemon
--  Validity of the TLS certificate that wazuh-manager-remoted serves to Wazuh agents
 -  MITRE ATT&CK overview
 -  Role-Based Access Control (RBAC)
 -  API management (HTTPS, configuration)
 -  Users management
 -  Statistical information
--  Error handling
--  Wazuh manager node configuration queries
 
 Refer to the :doc:`Wazuh manager API reference </user-manual/api/reference>` for details about all the Wazuh manager API endpoints. For practical, real-world examples of how to use these capabilities, see the :doc:`use cases <use-cases>` section.
 

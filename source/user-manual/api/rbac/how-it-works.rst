@@ -10,10 +10,10 @@ RBAC in the Wazuh manager API is built around four main components, which link e
 
 -  **Users**: Entities who send requests to the Wazuh manager API endpoints.
 -  **Roles**: Collections of access rights, each defined by specific rules and policies it is associated with. A role groups rules and policies together.
--  **Rules**: Conditions under which policies apply, dictating the execution of permissions. Rules determine when a role applies.
+-  **Rules**: Conditions on the authorization context that grant a role at login.
 -  **Policies**: Specific permissions that define allowed actions on resources.
 
-You assign roles to users instead of individual policies, which makes permission management much easier. Update a role once, and every user with that role picks up the change. A role already carries its rules and policies, so you never assign a policy to a user directly. As a result, updating permissions for groups of users becomes more efficient through role adjustments.
+You assign roles to users instead of individual policies, which makes permission management much easier. Update a role once, and every user with that role picks up the change. A role already carries its rules and policies, so you never assign a policy to a user directly.
 
 RBAC in the Wazuh environment allows for precise access management. Consider the following example depicting fine-grained control of permissions assigned to roles within an organization:
 
@@ -33,20 +33,16 @@ An action is what a user can do. It names both the component the action belongs 
 
    agent:restart
 
-A resource is any entity that an action applies to. The types of resources are fixed and predefined by Wazuh (static), while the actual resources within each type are dynamic and depend on your specific environment.
-
-Examples of resources are "agent 001", "agents in group default", and "node of a cluster". The symbol ``*`` can be used as a wildcard to indicate all the resources of a type, instead of specifying them one by one. For example:
+A resource is what an action applies to, such as agent ``001``, the agents in group ``default``, or a cluster node. Wazuh defines the resource types, and your deployment supplies the resources. Use ``*`` for every resource of a type. For example:
 
 .. code-block:: none
 
    agent:id:001
    node:id:*
 
-**Effect** can only be "allow" or "deny", depending on the effective permission to be applied.
+The effect is ``allow`` or ``deny``.
 
-Secret values have actions of their own, so permission to read or change a configuration does not reveal them. Without ``cluster:read_secrets`` on the answering node, :api-ref:`GET /cluster/local/config <operation/api.controllers.cluster_controller.get_config>`, the :api-ref:`GET /cluster/{node_id}/configuration <operation/api.controllers.cluster_controller.get_configuration_node>` endpoints, :api-ref:`GET /groups/{group_id}/configuration <operation/api.controllers.agent_controller.get_group_config>`, and :api-ref:`GET /groups/{group_id}/files/{file_name} <operation/api.controllers.agent_controller.get_group_file>` show the enrollment password, the cluster key, and other credential values as ``*****``. ``PUT /cluster/{node_id}/configuration`` also requires ``cluster:read_secrets`` to set a new cluster key or change the indexer section.
-
-:api-ref:`GET /agents/{agent_id}/key <operation/api.controllers.agent_controller.get_agent_key>` returns the key of an agent only to a user with ``agent:read_secrets`` on that agent, and ``agent:read`` does not grant it. Two default policies grant these actions: ``secrets_read_nodes`` grants ``cluster:read_secrets`` on ``node:id:*``, and ``secrets_read_agents`` grants ``agent:read_secrets`` on ``agent:id:*``. Only the ``administrator`` role includes them.
+Secret values have actions of their own, so permission to read or change a configuration does not reveal them. The :doc:`RBAC reference </user-manual/api/rbac/reference>` lists the endpoints under ``cluster:read_secrets`` and ``agent:read_secrets``.
 
 .. note::
 
@@ -55,9 +51,4 @@ Secret values have actions of their own, so permission to read or change a confi
 RBAC modes
 ----------
 
-You can configure RBAC in Wazuh in two distinct and opposite modes: **black** and **white**. The selected mode shapes the behavior of the policies created. The default mode is white.
-
--  **White mode**: The system forbids all actions by default. The administrator configures roles to grant permissions.
--  **Black mode**: The system allows all actions by default. The administrator configures roles to restrict permissions.
-
-A policy whose effect parameter is allow permits its actions in both black and white modes. Conversely, setting the effect to ``deny`` prohibits it in both modes. Therefore, the RBAC mode only affects actions that are not specified within each policy. We recommend white mode in production for maximum security.
+The RBAC mode decides what happens to an action that no policy covers. White mode, the default, denies it. Black mode allows it. A policy with an ``allow`` or ``deny`` effect works the same in both modes. We recommend white mode in production for maximum security. To change the RBAC mode, see :ref:`Update settings (PUT /security/config) <api_configuration_update_settings_put_security_config>`.
