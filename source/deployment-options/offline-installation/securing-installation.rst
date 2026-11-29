@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Check the Wazuh accounts and change the Wazuh passwords after installing the Wazuh central components offline.
+   :description: Check the Wazuh accounts, remove the installation files, back up the root CA private key, and find where to change the Wazuh passwords after installing the Wazuh central components offline.
 
 Securing your Wazuh installation
 ================================
