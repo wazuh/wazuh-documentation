@@ -638,43 +638,36 @@ redirections.push(
     '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-filebeat.html',
     '5.0': '/getting-started/architecture.html#wazuh-manager-to-wazuh-indexer',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-aix.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-hpux.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-solaris.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/upgrade-guide/wazuh-agent/aix.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/upgrade-guide/wazuh-agent/hp-ux.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/upgrade-guide/wazuh-agent/solaris.html',
     '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
   },
-  /* Stand-in until /upgrade-guide/index.html#removed-platforms-support is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/agent/agent-enrollment/deployment-variables/deployment-variables-aix.html',
@@ -700,7 +693,6 @@ redirections.push(
     '4.14': '/user-manual/reference/daemons/wazuh-csyslogd.html',
     '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
   },
-  /* Stand-in until /user-manual/manager/alert-management.html#configuring-database-output is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/daemons/wazuh-dbd.html',
@@ -736,7 +728,6 @@ redirections.push(
     '4.14': '/user-manual/reference/ossec-conf/alerts.html',
     '5.0': '/transitioning/wazuh-manager.html#unsupported-and-changed-settings',
   },
-  /* Stand-in until /user-manual/manager/alert-management.html#configuring-database-output is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/ossec-conf/database-output.html',
@@ -842,19 +833,16 @@ redirections.push(
     '4.14': '/user-manual/capabilities/log-data-collection/syslog.html',
     '5.0': '/user-manual/capabilities/log-data-collection/use-cases.html#configuring-rsyslog-relay',
   },
-  /* Stand-in until /proof-of-concept-guide/detect-malware-yara-integration.html is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/capabilities/malware-detection/fim-yara.html',
     '5.0': '/getting-started/use-cases/file-integrity.html#detecting-and-responding-to-malware',
   },
-  /* Stand-in until /proof-of-concept-guide/detect-remove-malware-virustotal.html is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/capabilities/malware-detection/virus-total-integration.html',
     '5.0': '/user-manual/capabilities/malware-detection/index.html',
   },
-  /* Stand-in until /proof-of-concept-guide/audit-commands-run-by-user.html is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/capabilities/system-calls-monitoring/use-cases/monitoring-commands-run-as-root.html',
@@ -885,7 +873,6 @@ redirections.push(
     '4.14': '/user-manual/reference/ossec-conf/verifying-configuration.html',
     '5.0': '/user-manual/reference/tools/wazuh-manager-conf.html',
   },
-  /* Stand-in until /user-manual/agent/agent-management/key-request.html is published. */
   {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/reference/ossec-conf/wodle-agent-key-polling.html',

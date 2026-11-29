@@ -153,18 +153,7 @@ redirections.push(
 
 Keep the `removedUrls` entry too: the version selector still uses it. `moved-content.js` uses the last matching entry in the `redirections` array, so if the deleted page's path already appears in an older redirect, add the new entry after it.
 
-If the best page for the redirect exists in the new version but isn't published yet (it's excluded from the build), point the redirect to the closest published page for now, and mark the entry with a comment that names the page it waits for:
-
-```javascript
-  /* Stand-in until /path/to/better-page.html is published. */
-  {
-    'target': ['3.7=>3.8'],
-    '3.7': '/path/to/page-deprecated.html',
-    '3.8': '/path/to/closest-page.html',
-  },
-```
-
-When that page is published, change the redirect to point to it and remove the comment.
+If a page that fits better is published later, update the redirect to point to it.
 
 ### Adding a docu page in a new version
 
