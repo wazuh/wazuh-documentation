@@ -6,7 +6,7 @@
 Amazon GuardDuty
 ================
 
-`Amazon GuardDuty <https://aws.amazon.com/guardduty/>`__ is a threat detection service that continuously monitors for malicious or unauthorized behavior to help you protect your AWS accounts and workloads. It monitors for activity, such as unusual API calls or potentially unauthorized deployments, that may indicate an account compromise. GuardDuty also detects potentially compromised instances or reconnaissance by attackers.
+`Amazon GuardDuty <https://aws.amazon.com/guardduty/>`__ monitors your AWS accounts and workloads for threats, such as unusual API calls, compromised instances, or reconnaissance. Wazuh collects the findings that GuardDuty exports to an S3 bucket and shows them on the Wazuh dashboard.
 
 AWS configuration
 -----------------
@@ -40,7 +40,7 @@ Amazon GuardDuty configuration
       :align: center
       :width: 80%
 
-#. `S3 Protection <https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html>`__ enables Amazon GuardDuty to monitor object-level API operations to identify potential security risks for data within your S3 buckets. In the navigation pane, under **Protection plans**, make sure **S3 Protection** is enabled.
+#. `S3 Protection <https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html>`__ lets GuardDuty report threats to the data in your S3 buckets. In the navigation pane, under **Protection plans**, make sure **S3 Protection** is enabled.
 
    .. thumbnail:: /images/cloud-security/aws/guardduty/02-enable-S3-protection.png
       :title: S3 Protection enabled under Protection plans
@@ -48,7 +48,7 @@ Amazon GuardDuty configuration
       :align: center
       :width: 80%
 
-#. In the navigation pane, go to **Settings**, scroll to **Findings export options**, and click **Configure now** to configure GuardDuty to export findings to an S3 bucket.
+#. In the navigation pane, go to **Settings**, scroll to **Findings export options**, and click **Configure now** to export findings to an S3 bucket.
 
    .. thumbnail:: /images/cloud-security/aws/guardduty/04-click-configure-now.png
       :title: Click Configure now under Findings export options
@@ -89,7 +89,7 @@ Amazon GuardDuty configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
 To use the Wazuh module for AWS with read-only permissions and decrypt the encrypted logs, an AWS user needs a policy like the following:
 
@@ -116,7 +116,7 @@ To use the Wazuh module for AWS with read-only permissions and decrypt the encry
        ]
    }
 
-.. include:: /_templates/cloud/amazon/delete_policy_description.rst
+To delete the log files after Wazuh collects them, use the following policy instead:
 
 .. code-block:: json
    :emphasize-lines: 14,15,16
@@ -146,7 +146,7 @@ To use the Wazuh module for AWS with read-only permissions and decrypt the encry
 
    ``<WAZUH_AWS_BUCKET>``, ``<REGION>``, ``<ACCOUNT_ID>``, and ``<KEY_ID>`` are placeholders. Replace them with the appropriate values.
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 After creating a policy, you can attach it directly to a user or to a group the user belongs to. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on using other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
@@ -184,9 +184,9 @@ Configure Wazuh to process Amazon GuardDuty logs
 GuardDuty use case
 ------------------
 
-Amazon GuardDuty continuously monitors AWS accounts and workloads for potentially malicious or unauthorized activity. To validate the configuration, generate sample findings after you configure the findings export. On your AWS console, go to **GuardDuty** > **Settings** > **Sample findings** and select **Generate sample findings**. GuardDuty exports only the findings created after the export is configured.
+To validate the configuration, generate sample findings after you configure the findings export. On your AWS console, go to **GuardDuty** > **Settings** > **Sample findings** and click **Generate sample findings**. GuardDuty exports only the findings created after the export is configured.
 
-Wazuh collects the sample findings through the Wazuh module for AWS. Each finding on the Wazuh dashboard has a title that describes the threat, for example, **AWS GuardDuty brute force attack detected**.
+Wazuh collects the sample findings on the next module run, every 10 minutes with the example configuration. Each finding on the Wazuh dashboard has a title that describes the threat, for example, **AWS GuardDuty brute force attack detected**.
 
 To see them, go to **Amazon Web Services** > **Findings** and filter by ``cloud.service.name: guardduty``. The screenshot below shows the ingested findings.
 
