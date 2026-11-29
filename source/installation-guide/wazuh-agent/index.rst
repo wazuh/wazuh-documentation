@@ -1,36 +1,19 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Find out in this section more about the Wazuh agent, its capabilities, and the options for installing the agent on different operating systems.
+   :description: Learn how to install the Wazuh agent on Linux, Windows, and macOS, how to create an enrollment token, and how to re-enroll an agent.
 
 Wazuh agent
 ===========
 
-The Wazuh agent is multi-platform and runs on the endpoints that you want to monitor. It communicates with the Wazuh manager, sending data in near real-time through an encrypted and authenticated channel.
+Install the Wazuh agent on each endpoint you want to monitor. It sends the endpoint's data to the Wazuh manager over an encrypted, authenticated connection on port 1517/TCP.
 
-The Wazuh agent was developed considering the need to monitor a wide variety of different endpoints without impacting their performance. It runs on the most popular operating systems. For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
-
-The Wazuh agent provides :ref:`key features <agents_modules>` to enhance your system's security.
-
-.. list-table::
-   :width: 100%
-   :widths: 50 50
-
-   * - Log collector
-     - Command execution
-   * - File integrity monitoring (FIM)
-     - Security configuration assessment (SCA)
-   * - System inventory
-     - Malware detection
-   * - Active response
-     - Container security
-   * - Cloud security
-     -
+For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 
 You can install a Wazuh agent in two ways:
 
--  From the Wazuh dashboard: Use **Deploy new agent**, as described in :ref:`Installing from the Wazuh dashboard <agent_installing_from_dashboard>`. The wizard automatically generates the enrollment token.
--  From the command line: Create an enrollment token on the Wazuh manager, then install the Wazuh agent for your operating system, as described in :ref:`Installing from the command line <agent-installation-requirements>`.
+-  From the Wazuh dashboard: Use **Deploy new agent**, as described in :ref:`Installing from the Wazuh dashboard <agent_installing_from_dashboard>`. The wizard generates the enrollment token for you. Use this method for a few endpoints.
+-  From the command line: Create an enrollment token on the Wazuh manager, then install the Wazuh agent for your operating system, as described in :ref:`Installing from the command line <agent-installation-requirements>`. Use this method to script the installation or to deploy to many endpoints.
 
 .. note:: The Wazuh agent is compatible with a Wazuh manager of the same version or later.
 
@@ -47,7 +30,7 @@ Go to **Agents management** > **Summary** and click **Deploy new agent**.
    :title: Deploy new agent button
    :alt: Deploy new agent button
 
-Then follow the steps on the Wazuh dashboard. The wizard creates the enrollment token for you. Enter a Wazuh manager address that the Wazuh agents can reach and that is in the agent listener certificate of the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. For any other address, the Wazuh dashboard shows ``API error: ERR_BAD_REQUEST - Enrollment token refused: address not in certificate SAN``. To fix it, see :ref:`Enrollment token refused: address not in certificate SAN <enrollment_token_refused_address_not_in_certificate_san>`.
+Then follow the steps on the Wazuh dashboard. The wizard creates the enrollment token for you. Enter a Wazuh manager address that the Wazuh agents can reach. It must be in the agent listener certificate of the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. For any other address, the Wazuh dashboard shows ``API error: ERR_BAD_REQUEST - Enrollment token refused: address not in certificate SAN``. To fix it, see :ref:`Enrollment token refused: address not in certificate SAN <enrollment_token_refused_address_not_in_certificate_san>`. When the Wazuh agent starts, **Agents management** > **Summary** lists it as **Active**.
 
 .. thumbnail:: /images/installation/deploy-new-agent-from-ui-options.png
    :align: center
@@ -60,7 +43,7 @@ Then follow the steps on the Wazuh dashboard. The wizard creates the enrollment 
 Installing from the command line
 --------------------------------
 
-To install a Wazuh agent from the command line, first generate an enrollment token on the Wazuh manager, then install the Wazuh agent on the endpoint. During enrollment, the Wazuh agent authenticates to the Wazuh manager using an enrollment token. The token tells the agent which Wazuh manager to trust and lets it enroll. Create the token on the Wazuh manager. In a cluster, create it on the master node. A worker node can't create it. The agent connects only to the address of its token. To spread agents across the nodes of a cluster, use a token for a load balancer address, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes. The endpoint must reach the Wazuh manager on port 1517/TCP, which Wazuh 5.x agents use for enrollment and communication.
+To install a Wazuh agent from the command line, first generate an enrollment token on the Wazuh manager. Then install the Wazuh agent on the endpoint. In a cluster, create the token on the master node. The endpoint must reach the Wazuh manager on port 1517/TCP.
 
 .. _generate_enrollment_token:
 
@@ -75,41 +58,18 @@ Complete the following steps on the Wazuh manager master node to generate the en
 
       # openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName
 
-   The list depends on how you installed the Wazuh manager.
+   The output looks similar to this:
 
-   -  An assisted installation that uses ``config.yml`` puts the node's ``ip`` and ``dns`` values from ``config.yml`` in the list, followed by any address added with ``-as|--agent-san`` and the node name. The output looks similar to this:
+   .. code-block:: none
+      :class: output
 
-      .. code-block:: none
-         :class: output
+      IP Address:192.168.33.142, DNS:wazuh.example.com, DNS:localhost, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1
 
-         IP Address:192.168.33.155, DNS:wazuh-manager.lab.local, DNS:agents.lab.local, DNS:wazuh-1
+   Use an address from this list. A token for any other address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In a cluster, this is the agent listener certificate of the master node. To create tokens for a worker node's address, add it to that certificate first.
 
-   -  A step-by-step installation puts the addresses from ``WAZUH_MANAGER_REMOTED_CERT_SANS`` in the list or, without that setting, the server's host name and IP addresses. The list also holds ``localhost``, ``127.0.0.1``, and ``::1``. The output looks similar to this:
+   If an address that agents use isn't in the list, add it to the agent listener certificate, ``remoted.pem``, first, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes. Examples are a load balancer, a NAT address, or a public name.
 
-      .. code-block:: none
-         :class: output
-
-         IP Address:192.168.33.142, DNS:wazuh.example.com, DNS:localhost, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1
-
-   -  The :doc:`Quickstart </quickstart>` puts the server's host name, its fully qualified domain name, and its IP addresses in the list. The Wazuh manager issues its certificate itself, so the list also holds ``localhost``, ``127.0.0.1``, and ``::1``. The output looks similar to this:
-
-      .. code-block:: none
-         :class: output
-
-         DNS:w50-qs, IP Address:192.168.33.146, DNS:localhost, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1
-
-   -  A Wazuh manager node that takes its certificates from ``wazuh-install-files.tar``, as in a distributed assisted installation, has no loopback address in the list. The output looks similar to this:
-
-      .. code-block:: none
-         :class: output
-
-         IP Address:192.168.33.142, DNS:manager
-
-   To enroll a Wazuh agent on that node, use the node's address from the list. A token for any other address fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In a cluster, this is the master node's certificate. To create tokens for a worker node's address, add it to the master node's certificate first.
-
-   If an address that agents use isn't in the list, add it to the Wazuh manager certificate first, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes. Examples are a load balancer, a NAT address, or a public name.
-
-#. Run the following command to create an enrollment token. Replace ``<WAZUH_MANAGER_ADDRESS>`` with an address from that list that the endpoints can resolve and reach. Use the Wazuh manager's IP address or a DNS name that resolves to it. The entries ``localhost``, ``127.0.0.1``, and ``::1`` are loopback addresses, which point each endpoint back to itself. With an IP address, enrollment works, but the command prints a warning, because the token stops working if the Wazuh manager's IP address changes. Use a DNS name if agents must verify the Wazuh manager by name or its IP address can change.
+#. Run the following command to create an enrollment token. Replace ``<WAZUH_MANAGER_ADDRESS>`` with an address from that list that the endpoints can resolve and reach. Use the Wazuh manager's IP address or a DNS name that resolves to it. Don't use ``localhost``, ``127.0.0.1``, or ``::1``. Use a DNS name if agents must verify the Wazuh manager by name or its IP address can change.
 
    .. code-block:: console
 
@@ -128,29 +88,15 @@ Complete the following steps on the Wazuh manager master node to generate the en
       credential: yes
       WARNING: the token address '192.168.33.137' is an IP address: the token stops working if the manager's address changes. Use a DNS name if the manager's IP address can change.
 
-   The token is the long line starting with ``eyJ``. The ``id``, ``endpoint``, ``expires``, ``pin``, and ``credential`` lines describe the token. For an IP address, a ``WARNING`` line follows them. The command displays the token only once. By default, tokens are valid for 30 days and can enroll any number of agents. Treat the token like a password.
+   The token is the long line starting with ``eyJ``. The command displays the token only once. By default, tokens are valid for 30 days and can enroll any number of agents. Treat the token like a password.
 
-   To limit its validity or usage, add ``--ttl <DURATION>``, ``--max-uses <N>``, or both, for example ``--ttl 24h``. To recognize the token later, add ``--description '<TEXT>'``, for example ``--description 'Linux web servers'``. The output of ``--list-enrollment-tokens`` shows it in the ``DESCRIPTION`` column.
+   To limit a token's lifetime or number of uses, or to list and revoke tokens, see :doc:`Enrollment tokens </user-manual/reference/tools/enrollment-tokens>`.
 
    To save the token to a file that only root can read, run the command this way instead. Only the token goes to the file.
 
    .. code-block:: console
 
       # (umask 077 && /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS> > <TOKEN_FILE_PATH>)
-
-   List existing tokens with:
-
-   .. code-block:: console
-
-      # /var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens
-
-   Revoke a token with:
-
-   .. code-block:: console
-
-      # /var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>
-
-   Replace ``<TOKEN_ID>`` with the token's ``id`` value.
 
    You can also create, list, and revoke tokens in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. Click **Create token**. The **Address** list shows the names in the Wazuh manager agent listener certificate. Select one that endpoints can resolve and reach, and click **Create**. The dashboard shows the token only once.
 
@@ -225,7 +171,7 @@ In a large environment with many servers or endpoints, automation tools such as 
 Re-enrolling a Wazuh agent
 --------------------------
 
-If a Wazuh agent already has a key, ``wazuh-agent-auth`` refuses a new token with "this agent already has a key". You see the refusal when you move the agent to another Wazuh manager or after you reinstall the central components. Deleting the agent on the Wazuh manager doesn't clear the key, because the check reads the agent's own ``client.keys`` file.
+If a Wazuh agent already has a key, ``wazuh-agent-auth`` refuses a new token with "this agent already has a key". You see the refusal when you move the agent to another Wazuh manager or after you reinstall the central components. Deleting the agent on the Wazuh manager doesn't clear the key.
 
 If the Wazuh manager still lists the agent, remove it there first, as :doc:`Remove agents </user-manual/agent/agent-management/remove-agents>` describes. Otherwise, the Wazuh manager refuses the enrollment with ``Duplicate name``.
 
@@ -270,9 +216,9 @@ To enroll the agent again, run these commands on the endpoint. Replace ``<ENROLL
 
 On Windows, you can also use **Manage** > **Enroll** in the agent GUI. It asks you to confirm that the agent gets a new ID.
 
-The agent gets a new ID and the new CA, and keeps its name.
+The agent gets a new ID, trusts the CA of the new Wazuh manager, and keeps its name.
 
-In the first minute after the start, the agent log can show ``credential rejected (401); re-enrolling.`` and ``Manager unreachable``, and the agent can be listed as disconnected while the Wazuh manager node loads the new key. The agent enrolls again by itself and connects. If it's still disconnected after a minute, check the agent log: ``/var/ossec/logs/ossec.log`` on Linux, ``/Library/Ossec/logs/ossec.log`` on macOS, or ``C:\Program Files (x86)\ossec-agent\ossec.log`` on Windows.
+In the first minute after the start, the agent log can show ``credential rejected (401); re-enrolling.`` and ``Manager unreachable``. The agent can show as disconnected while the Wazuh manager loads the new key. The agent enrolls again by itself and connects. If it's still disconnected after a minute, check the agent log: ``/var/ossec/logs/ossec.log`` on Linux, ``/Library/Ossec/logs/ossec.log`` on macOS, or ``C:\Program Files (x86)\ossec-agent\ossec.log`` on Windows.
 
 .. rst-class:: d-none
 

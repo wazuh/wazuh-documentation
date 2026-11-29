@@ -85,6 +85,8 @@ Running ``test-container`` generates events for the creation and start of the co
 
 Each finding names the container in the ``container.name`` field and the Docker action in the ``event.code`` field.
 
+.. _container_security_use_cases_monitoring_container_runtime_logs:
+
 Monitoring container runtime logs
 ---------------------------------
 
@@ -143,6 +145,8 @@ On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and c
    :width: 80%
 
 The ``wazuh.protocol.location`` field shows the log file of the container where the event was generated.
+
+.. _container_security_use_cases_detecting_suspicious_activity_in_docker_containers:
 
 Detecting suspicious activity in Docker containers
 --------------------------------------------------

@@ -6,16 +6,10 @@
 Installing the Wazuh manager step-by-step
 =========================================
 
-Install and configure the Wazuh manager as a single-node or multi-node cluster following step-by-step instructions. The Wazuh manager analyzes event data received from Wazuh agents and forwards the processed events to the Wazuh indexer.
-
 The installation process is divided into two stages:
 
 #. `Wazuh manager node installation`_
 #. `Cluster configuration for multi-node deployment`_
-
-.. note::
-
-   You need root user privileges to run all the commands described below.
 
 Wazuh manager node installation
 -------------------------------
@@ -64,7 +58,7 @@ Run the following command to import the GPG key and add the Wazuh repository. On
 Deploying certificates and passwords
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Do this **before installing the package**. The package then uses these passwords instead of generating its own, and issues this node's agent listener and Wazuh manager API certificates.
+**Do this before installing the package.** The package then uses these passwords instead of generating its own, and issues this node's agent listener and Wazuh manager API certificates.
 
 If this host is also the first Wazuh indexer node, for example an all-in-one host: the Wazuh manager package retrieves the Wazuh indexer password and certificates from ``/etc/wazuh-indexer/export`` during installation. Place only the two Wazuh manager API passwords. Run these commands in the working directory that holds the ``credentials.env`` file you created in :ref:`Creating the passwords <wazuh_indexer_creating_passwords>`:
 
@@ -82,11 +76,10 @@ On any other host, including a dedicated Wazuh manager node and the other Wazuh 
 
    Make sure that a copy of the ``wazuh-certificates.tar`` file, created in the Wazuh indexer :ref:`Certificate creation <certificates_creation>` stage, is placed in your working directory.
 
-#. Replace ``<MANAGER_NODE_NAME>`` with your Wazuh manager node certificate name, the same used in ``config.yml`` when creating the certificates. In our case, the node name is ``manager``. Then extract the archive, and place the passwords:
+#. Extract the archive and place the passwords:
 
    .. code-block:: console
 
-      # NODE_NAME=<MANAGER_NODE_NAME>
       # umask 022
       # mkdir wazuh-certificates
       # tar -xf wazuh-certificates.tar -C wazuh-certificates
@@ -115,7 +108,7 @@ On any other host, including a dedicated Wazuh manager node and the other Wazuh 
       # chmod 0400 /etc/wazuh-manager/ca/root-ca.key
       # rm -f manager-ca.tar
 
-   The file holds the root CA private key. You remove it from the master node after the last worker node is installed, as :ref:`Testing the Wazuh manager cluster <wazuh_manager_testing_cluster>` describes. To add a Wazuh manager node to the cluster later, repeat this step on the new node before you install its package. Don't issue its certificates with the ``-wm`` option of the certificates tool. The tool signs them with the root CA of the archive, which isn't the root CA of this Wazuh manager cluster. Procedures that add a Wazuh manager node with the certificates tool apply only to assisted installations.
+   The file holds the root CA private key. You remove it from the master node after the last worker node is installed, as :ref:`Testing the Wazuh manager cluster <wazuh_manager_testing_cluster>` describes.
 
 #. **Recommended action**: If no other Wazuh components will be installed on this node, remove the ``wazuh-certificates.tar`` file.
 
@@ -152,27 +145,17 @@ If this host is also the first Wazuh indexer node, for example an all-in-one hos
 
             # dnf -y install wazuh-manager|WAZUH_MANAGER_RPM_PKG_INSTALL|
 
-   Release candidate packages carry the version of the final release, ``|WAZUH_CURRENT|-|WAZUH_MANAGER_PKG_REV|``. ``|WAZUH_CURRENT|`` is the version and ``-|WAZUH_MANAGER_PKG_REV|`` is the package revision, not the release candidate number. Only their file names show the RC stage, for example ``wazuh-manager_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|_|WAZUH_MANAGER_x64_DEB|.deb``, so ``dpkg -l`` and ``rpm -q`` show ``|WAZUH_CURRENT|-|WAZUH_MANAGER_PKG_REV|``.
-
-   To check which release candidate the repository holds before you install, read the file name with ``apt-cache show wazuh-manager | grep Filename`` on APT, ``repoquery --location wazuh-manager`` on Yum (from the ``yum-utils`` package), or ``dnf repoquery --location wazuh-manager`` on DNF.
-
-#. The installation prints the certificates that the package issued, with their addresses. On a host without the Wazuh indexer, it also prints MISSING lines for ``indexer-ca.pem`` and ``indexer-connector.pem``, and ``Credential resolution is incomplete``. This is expected. Place the Wazuh indexer root CA and this node's client certificate for the Wazuh indexer. They are in the directory where you extracted ``wazuh-certificates.tar``:
+#. The installation prints the certificates that the package issued, with their addresses. On a host without the Wazuh indexer, it also prints a MISSING line for ``indexer-ca.pem`` and ``Credential resolution is incomplete``. This is expected. Place the Wazuh indexer root CA. It's in the directory where you extracted ``wazuh-certificates.tar``:
 
    .. code-block:: console
 
       # install -m 0640 -o root -g wazuh-manager wazuh-certificates/root-ca.pem /etc/wazuh-manager/certs/indexer-ca.pem
-      # install -m 0640 -o root -g wazuh-manager wazuh-certificates/$NODE_NAME.pem /etc/wazuh-manager/certs/indexer-connector.pem
-      # install -m 0640 -o root -g wazuh-manager wazuh-certificates/$NODE_NAME-key.pem /etc/wazuh-manager/certs/indexer-connector-key.pem
 
 #. Remove the extracted files. They hold private keys:
 
    .. code-block:: console
 
       # rm -rf wazuh-certificates
-
-   .. note::
-
-      Firewalls can block communication between Wazuh components on different hosts. Refer to the :ref:`Required ports <default_ports>` section and make sure the necessary ports are open.
 
 .. _wazuh_manager_checking_listener_certificate:
 
@@ -191,7 +174,12 @@ The agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``, lists 
 
    The first command prints ``resolve-credentials: check: no problem found``. The second prints ``/etc/wazuh-manager/certs/remoted.pem: OK``, because the package issued the certificate from this node's root CA. The third lists the addresses that agents can use to reach this node.
 
-#. To add an address later, such as a load balancer or a NAT name, set the new list in ``/etc/wazuh-manager/local.env``. Pass every address that agents use, not only the new one, because the list replaces the previous one:
+.. raw:: html
+
+   <details>
+   <summary><b>To add an address later</b></summary>
+
+2. To add an address later, such as a load balancer or a NAT name, set the new list in ``/etc/wazuh-manager/local.env``. Pass every address that agents use, not only the new one, because the list replaces the previous one:
 
    .. code-block:: console
 
@@ -215,6 +203,10 @@ The agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``, lists 
 
 #. Repeat these steps on each node that agents reach through a new address. Wazuh agents keep trusting the node, because the new certificate comes from the same root CA.
 
+.. raw:: html
+
+   </details>
+
 Configuring the Wazuh indexer connection
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -233,12 +225,10 @@ If the Wazuh indexer runs on this host and you left ``network.host`` at the pack
            <certificate_authorities>
              <ca>/etc/wazuh-manager/certs/indexer-ca.pem</ca>
            </certificate_authorities>
-           <certificate>/etc/wazuh-manager/certs/indexer-connector.pem</certificate>
-           <key>/etc/wazuh-manager/certs/indexer-connector-key.pem</key>
          </ssl>
        </indexer>
 
-   -  Replace ``127.0.0.1`` with the address of your Wazuh indexer node. It's the node's ``ip`` value in ``config.yml`` and its ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml`` on that node. Edit only the ``<host>`` value: the ``<ssl>`` block already points to the certificate files in ``/etc/wazuh-manager/certs``.
+   -  Replace ``127.0.0.1`` with the address of your Wazuh indexer node. It's the node's ``ip`` value in ``config.yml`` and its ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml`` on that node. Edit only the ``<host>`` value: the ``<ssl>`` block already points to the Wazuh indexer CA in ``/etc/wazuh-manager/certs``.
 
    If you are running a Wazuh indexer cluster infrastructure, add a ``<host>`` entry for each one of your Wazuh indexer nodes. For example, in a two-node configuration:
 
@@ -358,26 +348,12 @@ Configuring the Wazuh manager master node
         <hidden>no</hidden>
       </cluster>
 
-   Configuration parameters:
+   Replace these values. For the other settings, see the :ref:`cluster reference <reference_wazuh_manager_conf_cluster>`.
 
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`name <reference_wazuh_manager_conf_cluster_name>`           | Indicates the name of the cluster. All nodes must use the same cluster name.                                                                                                                                                                  |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`node_name <reference_wazuh_manager_conf_cluster_node_name>` | Indicates the name of the current node. Each node of the cluster must have a unique name.                                                                                                                                                     |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`node_type <reference_wazuh_manager_conf_cluster_node_type>` | Specifies the role of the node. It has to be set to ``master``.                                                                                                                                                                               |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`key <reference_wazuh_manager_conf_cluster_key>`             | Key that encrypts communication between cluster nodes. Replace ``<CLUSTER_KEY>`` with a 32-character key that is the same on every node. Create it once, on the master node, with ``openssl rand -hex 16``.                                   |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`port <reference_wazuh_manager_conf_cluster_port>`           | It indicates the destination port for cluster communication.                                                                                                                                                                                  |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`bind_addr <reference_wazuh_manager_conf_cluster_bind_addr>` | The IP address on which the master node listens for connections from the worker nodes. Replace ``<WAZUH_MASTER_IP>`` with the master node's IP address on the network that the worker nodes use to reach it. Allow 1516/TCP on that address   |
-   |                                                                   | only from the other Wazuh manager nodes.                                                                                                                                                                                                      |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`nodes <reference_wazuh_manager_conf_cluster_nodes>`         | It is the address of the ``master node`` and can be either an IP or a DNS. This parameter must be specified in all nodes, including the master itself. Replace ``<WAZUH_MASTER_ADDRESS>`` with the IP address or DNS name of the master node. |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`hidden <reference_wazuh_manager_conf_cluster_hidden>`       | Has no effect in Wazuh 5.0. Keep the default, ``no``.                                                                                                                                                                                         |
-   +-------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   -  ``node_name``: a unique name for this node, for example ``master-node``.
+   -  ``key``: replace ``<CLUSTER_KEY>`` with the 32-character key you created with ``openssl rand -hex 16``. It must be the same on every node.
+   -  ``bind_addr``: replace ``<WAZUH_MASTER_IP>`` with the master node's IP address on the network that the worker nodes use to reach it. Allow 1516/TCP on that address only from the other Wazuh manager nodes.
+   -  ``nodes``: replace ``<WAZUH_MASTER_ADDRESS>`` with the IP address or DNS name of the master node.
 
 #. If the Wazuh manager already runs on the master node, restart it. Then run the cluster port check in :ref:`Starting the Wazuh manager <wazuh_manager_starting>`:
 
@@ -408,21 +384,12 @@ Configuring the Wazuh manager worker nodes
           <hidden>no</hidden>
       </cluster>
 
-   Configuration parameters:
+   Replace these values. For the other settings, see the :ref:`cluster reference <reference_wazuh_manager_conf_cluster>`.
 
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`name <reference_wazuh_manager_conf_cluster_name>`           | Indicates the name of the cluster. All nodes must use the same cluster name.                                                                                                    |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`node_name <reference_wazuh_manager_conf_cluster_node_name>` | Indicates the name of the current node. Each node of the cluster must have a unique name.                                                                                       |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`node_type <reference_wazuh_manager_conf_cluster_node_type>` | Specifies the role of the node. It has to be set as ``worker``.                                                                                                                 |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`key <reference_wazuh_manager_conf_cluster_key>`             | The ``<CLUSTER_KEY>`` value you created on the master node (the package wrote a different random key on this node). It must be the same on every node.                          |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`bind_addr <reference_wazuh_manager_conf_cluster_bind_addr>` | Keep ``0.0.0.0``. Only the master node listens on the cluster port, so the worker nodes don't need a specific address.                                                          |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | :ref:`nodes <reference_wazuh_manager_conf_cluster_nodes>`         | Specifies the address of the ``master node``. Replace ``<WAZUH_MASTER_ADDRESS>`` with the IP address or DNS name of the master node, the same value you set on the master node. |
-   +-------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   -  ``node_name``: a unique name for this node, for example ``worker-node1``.
+   -  ``key``: the ``<CLUSTER_KEY>`` you created on the master node. The package wrote a different random key on this node.
+   -  ``bind_addr``: keep ``0.0.0.0``. Only the master node listens on the cluster port.
+   -  ``nodes``: replace ``<WAZUH_MASTER_ADDRESS>`` with the IP address or DNS name of the master node, the same value you set on the master node.
 
 #. If the Wazuh manager already runs on this node, restart it. On a new worker node, start it and enable it at boot with ``systemctl enable --now wazuh-manager``, as :ref:`Starting the Wazuh manager <wazuh_manager_starting>` describes:
 
@@ -445,7 +412,7 @@ After you install the last worker node, remove ``manager-ca.tar`` from the maste
 
    # rm -f manager-ca.tar
 
-On any Wazuh manager node, run the following command to verify that the Wazuh cluster is enabled and all the nodes are connected:
+On any Wazuh manager node, run the following command to verify that the Wazuh manager cluster is enabled and all the nodes are connected:
 
 .. code-block:: console
 
@@ -461,9 +428,7 @@ An example output of the command looks as follows:
    worker-node1 worker  5.0.0    10.0.0.4
    worker-node2 worker  5.0.0    10.0.0.5
 
-Note that the IP addresses ``10.0.0.3``, ``10.0.0.4``, and ``10.0.0.5`` are used as examples.
-
-The Wazuh manager API listens only on the master node, so port 55000 on a worker node doesn't answer.
+The Wazuh manager API listens only on the master node.
 
 To see which node processes an agent's data, check the ``wazuh.cluster.node`` field of its events on the Wazuh dashboard.
 
@@ -496,6 +461,6 @@ After all Wazuh components on this host are installed, disable the Wazuh reposit
 Next steps
 ----------
 
-The Wazuh manager installation is now complete, and you can proceed with :doc:`Installing the Wazuh dashboard <../wazuh-dashboard/step-by-step>` step-by-step.
+Next, install the Wazuh dashboard, as described in :doc:`Installing the Wazuh dashboard step-by-step <../wazuh-dashboard/step-by-step>`.
 
 If you want to uninstall the Wazuh manager, see :ref:`Uninstall the Wazuh manager <uninstall_server>`.

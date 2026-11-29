@@ -9,27 +9,21 @@
 Installation guide
 ==================
 
-Wazuh is a security platform that provides unified XDR and SIEM protection for endpoints and cloud workloads. The solution is composed of the :doc:`Wazuh agent </getting-started/components/wazuh-agent>` and three central components: the :doc:`Wazuh manager </getting-started/components/wazuh-manager>`, the :doc:`Wazuh indexer </getting-started/components/wazuh-indexer>`, and the :doc:`Wazuh dashboard </getting-started/components/wazuh-dashboard>`.
+This guide installs Wazuh |WAZUH_CURRENT_MINOR| on your own Linux hosts. You install three central components, the :doc:`Wazuh indexer <wazuh-indexer/index>`, :doc:`Wazuh manager <wazuh-manager/index>`, and :doc:`Wazuh dashboard <wazuh-dashboard/index>`, and then a :doc:`Wazuh agent <wazuh-agent/index>` on each endpoint you monitor.
 
-Wazuh is a free and open source platform. Its components abide by the `GNU General Public License, version 2 <https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html>`_, and the `GNU Affero General Public License version 3 <https://www.gnu.org/licenses/agpl-3.0.en.html>`_ (AGPLv3).
-
-This guide shows how to install Wazuh on your own infrastructure. To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the Wazuh Cloud service documentation or start a `free trial <https://console.cloud.wazuh.com/sign-up?landing=trial>`__.
+To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the `Wazuh Cloud service <https://documentation.wazuh.com/current/cloud-service/index.html>`__ documentation or start a `free trial <https://console.cloud.wazuh.com/sign-up?landing=trial>`__.
 
 
 Installing the Wazuh central components
 ---------------------------------------
 
-You can install the Wazuh indexer, Wazuh manager, and Wazuh dashboard on a single host or distribute them in cluster configurations. Each Wazuh central component supports two deployment methods: Assisted installation and Step-by-step installation. Both methods provide instructions to install the central components on a single host or on separate hosts.
+You can install the Wazuh indexer, Wazuh manager, and Wazuh dashboard on one host, or distribute them across several hosts. One host is usually enough for up to 100 endpoints. Use several hosts for more capacity or high availability.
 
-Check our :doc:`Quickstart </quickstart>` documentation to perform an all-in-one installation of the Wazuh central components. This is the fastest way to get the Wazuh central components up and running.
-
-For more deployment flexibility and customization, install the Wazuh central components by starting with the :doc:`Wazuh indexer <wazuh-indexer/index>` deployment. This deployment method supports both an all-in-one installation and installing components on separate hosts. For an all-in-one host, use the hardware requirements in the :doc:`Quickstart </quickstart>`.
-
-Before you start, choose the name and IP address of every Wazuh indexer, Wazuh manager, and Wazuh dashboard node. You create the certificates and passwords for all of them on one host, usually the first Wazuh indexer node. Then you copy one archive to every other node. With the assisted method, the archive also holds each Wazuh manager node's agent listener and Wazuh manager API certificates, and each Wazuh dashboard node's certificate. With the step-by-step method, the Wazuh manager and Wazuh dashboard packages issue these certificates themselves, and each Wazuh dashboard node takes only its two passwords and the root CA from the archive.
+Before you start, choose the name and IP address of every Wazuh indexer, Wazuh manager, and Wazuh dashboard node.
 
 .. note::
 
-   Keep the clocks of all Wazuh hosts synchronized, for example, with NTP or ``chrony``. Unsynchronized clocks cause certificate validation errors and timestamp mismatches between alerts and the Wazuh dashboard.
+   Keep the clocks of all Wazuh hosts synchronized, for example, with NTP or ``chrony``. Unsynchronized clocks cause certificate validation errors and wrong event times in the Wazuh dashboard.
 
 +--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+
 | **I want to...**                           | **Use**                                                                                                                   | **Typical time**                                   |
@@ -109,12 +103,10 @@ Follow this installation workflow:
 Installing the Wazuh agent
 --------------------------
 
-The Wazuh agent is a single, lightweight monitoring software. It is a multi-platform component that you can deploy to laptops, desktops, servers, cloud instances, containers, or virtual machines. It provides visibility into the monitored endpoint by collecting critical system and application records, inventory data, and detecting potential anomalies.
-
 You can install a Wazuh agent in two ways:
 
--  From the Wazuh dashboard: Use **Deploy new agent**, as described in :ref:`Installing from the Wazuh dashboard <agent_installing_from_dashboard>`. The wizard automatically generates the enrollment token.
--  From the command line: First, create an enrollment token on the Wazuh manager, as described in :ref:`Installing from the command line <agent-installation-requirements>`. Then select your endpoint operating system below and follow the installation steps.
+-  From the Wazuh dashboard: Use **Deploy new agent**, as described in :ref:`Installing from the Wazuh dashboard <agent_installing_from_dashboard>`. The wizard generates the enrollment token for you. Use this method for a few endpoints.
+-  From the command line: First, create an enrollment token on the Wazuh manager, as described in :ref:`Installing from the command line <agent-installation-requirements>`. Then select your endpoint operating system below and follow the installation steps. Use this method to script the installation or to deploy to many endpoints.
 
 .. raw:: html
 
@@ -160,17 +152,17 @@ You can install a Wazuh agent in two ways:
 Packages list
 -------------
 
-The :doc:`Packages list <packages-list>` section contains all the packages required for installing Wazuh.
+:doc:`Packages list <packages-list>` gives the download link and checksum of every Wazuh |WAZUH_CURRENT| package, for offline or manual installation.
 
 Uninstalling Wazuh
 ------------------
 
-In the :doc:`Uninstalling Wazuh <uninstalling-wazuh/index>` section, you will find instructions on how to uninstall the Wazuh central components and the Wazuh agent.
+:doc:`Uninstalling Wazuh <uninstalling-wazuh/index>` shows how to remove the Wazuh central components or the Wazuh agent.
 
 Installation alternatives
 -------------------------
 
-Wazuh provides other :doc:`installation alternatives </deployment-options/index>` as well. These are complementary to the installation methods of this installation guide. You will find instructions on how to deploy Wazuh using ready-to-use machines, containers, and orchestration tools. There is also information on how to install Wazuh offline.
+To build the Wazuh manager or the Wazuh agent from source code, see :doc:`Installation alternatives </deployment-options/index>`.
 
 .. toctree::
    :maxdepth: 1

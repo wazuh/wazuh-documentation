@@ -6,19 +6,21 @@
 How it works
 ============
 
-The Wazuh Active Response module works with Alerting monitors to run response actions when security findings meet configured conditions. The process works as follows:
+Each active response goes through these steps:
 
-#. An Alerting monitor periodically evaluates security findings stored in the Wazuh indexer against its configured trigger conditions, such as a specific rule ID.
+#. An Alerting monitor periodically evaluates security findings stored in the Wazuh indexer against its configured trigger conditions, such as a match on the rule title.
 
-#. When a finding matches the defined condition, the trigger fires and initiates the configured active response action.
+#. When a finding matches the trigger condition, the monitor writes a response request to the ``wazuh-active-responses`` data stream.
 
 #. The active response configuration selects the executable, location, and :ref:`type <active_response_types>`.
 
-#. The Wazuh manager then sends the active response command, together with the relevant finding information, to the selected monitored endpoint.
+#. The Wazuh manager reads the request and sends the active response command, together with the relevant finding information, to the selected monitored endpoint.
 
 #. The Wazuh agent receives the command and executes the specified active response script.
 
-After execution, Wazuh stores the results of each active response in the ``wazuh-active-responses*`` index. Each entry includes details such as the command and execution location, which can be reviewed from the Wazuh dashboard. The index data is available for only 3 days. The ``stream-active-responses-policy`` ISM policy controls the retention period. Navigate to **Indexer Management** > **Index Management** > **State management policies** and edit the policy if you need to keep active response results for longer.
+Each request in the ``wazuh-active-responses`` data stream includes details such as the active response name, executable, and execution location, which can be reviewed from the Wazuh dashboard. To check that the script ran, read the active response log on the endpoint, listed below.
+
+Wazuh keeps the response requests for 3 days after each index rollover. To change the retention, see :ref:`Changing the active response retention <changing_active_response_retention>`.
 
 You can find the results of active response script executions in:
 
@@ -30,6 +32,7 @@ The following diagram shows the active response workflow.
 
 .. thumbnail:: /images/manual/active-response/active-response-workflow.png
    :title: Active response workflow
+   :alt: Diagram of the active response workflow between the monitored endpoint, the Wazuh manager, and the Wazuh indexer
    :align: center
    :width: 100%
 

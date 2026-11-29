@@ -6,17 +6,15 @@
 Wazuh indexer
 =============
 
-The Wazuh indexer is a scalable search and analytics engine that stores and indexes events forwarded by the Wazuh manager, enabling near real-time data analysis. It manages threat intelligence updates, including decoders, detection rules, vulnerability feeds, and Indicators of Compromise (IoCs) from the Wazuh Cyber Threat Intelligence (CTI) platform.
+The Wazuh indexer stores and indexes the events that the Wazuh manager forwards, so you can search and analyze them in the Wazuh dashboard.
 
 You can install the Wazuh indexer on a single host or distribute it across multiple nodes in a cluster configuration. The cluster configuration provides scalability, high availability, and improved performance.
 
-Check the requirements below and choose an installation method to start installing the Wazuh indexer.
+To install every component on one host, use the :doc:`Quickstart </quickstart>`, which does it with one command. Check the requirements below and choose an installation method to start installing the Wazuh indexer.
 
--  :ref:`All-in-one deployment <wazuh_indexer_all_in_one_deployment>`: Install the Wazuh indexer, Wazuh manager, and Wazuh dashboard on one host.
+-  :doc:`Assisted installation <installation-assistant>`: The Wazuh installation assistant installs and configures this component for you. It uses the certificates and passwords you create for every node at the start. Use it unless you need to place every file and setting yourself.
 
--  :doc:`Assisted installation <installation-assistant>`: Install this component by running an assistant that automates the installation and configuration process.
-
--  :doc:`Step-by-step installation <step-by-step>`: Install this component by following detailed step-by-step instructions.
+-  :doc:`Step-by-step installation <step-by-step>`: You add the Wazuh repository, install the package, and configure each setting yourself.
 
 .. raw:: html
 
@@ -74,7 +72,7 @@ Requirements
 
 Check the recommended operating systems and hardware requirements for the Wazuh indexer installation. Make sure that your system environment meets all requirements and that you have root user privileges.
 
-On Debian and Ubuntu, the Wazuh indexer package needs ``iproute2``, ``openssl``, and ``passwd``. On Red Hat Enterprise Linux and Amazon Linux, it needs ``iproute``, ``openssl``, and ``shadow-utils``. It opens no firewall port: open the ports in :ref:`Required ports <wazuh_indexer_required_ports>` yourself. You can't install it over a Wazuh indexer 4.x. The package refuses with ``Upgrade from Wazuh indexer versions prior to 5.x is not supported.`` To move from 4.x, see the :doc:`migration guide </migration-to-5x/index>`.
+The Wazuh indexer package opens no firewall port: open the ports in :ref:`Required ports <wazuh_indexer_required_ports>` yourself. You can't install the Wazuh indexer 5.0 over a Wazuh indexer 4.x. To move from 4.x, see the :doc:`migration guide </transitioning/index>`.
 
 Recommended operating systems
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -102,7 +100,7 @@ You can install the Wazuh indexer as a single-node or multi-node cluster.
 
    An all-in-one host runs the Wazuh indexer, Wazuh manager, and Wazuh dashboard together. For up to 25 agents, it needs 4 CPU cores and 8 GB of RAM, as in the :doc:`Quickstart </quickstart>`. Two or more Wazuh central components on one host need at least 8 GB of RAM and 4 CPU cores.
 
--  Disk space requirements: The amount of disk space required depends on the generated events per second (EPS). This table shows the disk space each agent needs on a Wazuh indexer server for 90 days of events, by type of monitored endpoint.
+-  Disk space requirements: The amount of disk space required depends on the generated events per second (EPS). This table shows the disk space each agent needs on a Wazuh indexer node for 90 days of events, by type of monitored endpoint.
 
    +-------------------------------------------------+-----+---------------------------+
    | Monitored endpoints                             | EPS || Storage in Wazuh indexer |
@@ -115,7 +113,7 @@ You can install the Wazuh indexer as a single-node or multi-node cluster.
    | Network devices                                 | 0.5 |           7.4             |
    +-------------------------------------------------+-----+---------------------------+
 
-   For example, 80 workstations, 10 servers, and 10 network devices need 231 GB on the Wazuh indexer server for 90 days of events.
+   For example, 80 workstations, 10 servers, and 10 network devices need 231 GB on the Wazuh indexer for 90 days of events.
 
 .. _wazuh_indexer_required_ports:
 
@@ -141,7 +139,7 @@ You can install the Wazuh indexer, Wazuh manager, and Wazuh dashboard on one hos
 
 The :doc:`Quickstart </quickstart>` is the fastest way to install them on one host. With the installation assistant, follow the assisted installation sections of the Wazuh indexer, Wazuh manager, and Wazuh dashboard on that host, in that order. :ref:`Initial configuration <wazuh_indexer_assisted_initial_configuration>` says which ``config.yml`` values to use and which step to skip for an all-in-one installation.
 
-With the step-by-step method, follow their step-by-step sections on that host, in the same order. Each section says which steps to skip when the components share a host. The install order doesn't matter on one host, but the Wazuh dashboard refuses to start until the Wazuh indexer and the Wazuh manager are installed. It then takes its passwords and CA certificates from them, and its ``url``, ``https://localhost``, is in the Wazuh manager API certificate. If the Wazuh dashboard already failed to start, run ``systemctl reset-failed wazuh-dashboard`` and start it again.
+With the step-by-step method, follow their step-by-step sections on that host, in the same order. Each section says which steps to skip when the components share a host. Install the Wazuh indexer first, then the Wazuh manager, then the Wazuh dashboard. The Wazuh dashboard takes its passwords and CA certificates from the other two.
 
 .. toctree::
    :hidden:

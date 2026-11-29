@@ -8,111 +8,145 @@
 wazuh-manager-resolve-credentials
 =================================
 
-The ``wazuh-manager-resolve-credentials`` tool sets up the passwords, the certificate authority (CA) and the certificates the Wazuh manager uses, and checks them before every start. It's located at ``/var/wazuh-manager/bin/wazuh-manager-resolve-credentials``. The package installation and ``wazuh-manager-control`` run it for you. Run it yourself to check the credentials, or to clear them from a container image.
+The ``wazuh-manager-resolve-credentials`` tool, the credential resolver, sets up and validates the passwords and certificates that the Wazuh manager owns or uses. The installer runs it at installation and upgrade, and :doc:`wazuh-manager-control </user-manual/reference/tools/wazuh-manager-control>` runs it on every start, restart, reload, and check. For the tasks that use it, see :doc:`Wazuh manager credentials and PKI </user-manual/manager/credentials>`.
 
-It handles:
+Synopsis
+--------
 
--  The passwords of the Wazuh manager API users ``wazuh`` and ``wazuh-internal-client``. A supplied password is used; otherwise one is generated. On a master node, it seeds them into the RBAC database and saves them in ``/etc/wazuh-manager/export/credentials.env``.
--  The password of the ``wazuh-manager`` user on the Wazuh indexer. It's never generated: it's supplied, or read from the Wazuh indexer on the same host, and stored in the keystore.
--  The Wazuh manager CA in ``/etc/wazuh-manager/ca``, published as ``/etc/wazuh-manager/export/ca.pem``.
--  The agent listener pair (``certs/remoted.pem``) and the Wazuh manager API pair (``certs/apid.pem``).
--  The Wazuh indexer CA and client pair (``certs/indexer-ca.pem``, ``certs/indexer-connector.pem``), imported from the Wazuh indexer on the same host or staged by you.
-
-It never replaces a file you staged, never issues a certificate again when one is in place, and never repairs an owner or a mode: an entry with the wrong owner or mode is refused.
+The resolver executable is ``/var/wazuh-manager/bin/wazuh-manager-resolve-credentials``. It runs as root and requires exactly one mode:
 
 .. code-block:: none
 
-   wazuh-manager-resolve-credentials [--install|--upgrade|--prestart|--check|--clear] [-q] [-H <home>]
+   /var/wazuh-manager/bin/wazuh-manager-resolve-credentials {--install|--upgrade|--prestart|--check|--clear} [-q] [-H <INSTALL_DIR>]
+
+Where:
+
+-  ``-q`` prints only problems.
+-  ``-H <INSTALL_DIR>`` names a non-default installation directory. The configuration directory is always ``/etc/wazuh-manager``.
 
 Modes
 -----
 
-+----------------+----------------------------------------------------------------------------------------------+
-| Mode           | Description                                                                                  |
-+================+==============================================================================================+
-| ``--install``  | Run by the package installation and by ``install.sh``. Seeds the passwords, stores the Wazuh |
-|                | indexer password, creates the CA when there is none, issues the two server pairs, and        |
-|                | imports the Wazuh indexer trust. Always exits with 0.                                        |
-+----------------+----------------------------------------------------------------------------------------------+
-| ``--upgrade``  | Run by the package upgrade. Completes the passwords, the keystore and the Wazuh indexer      |
-|                | trust, and validates the CA and the pairs. It never creates a CA or issues a pair. Always    |
-|                | exits with 0.                                                                                |
-+----------------+----------------------------------------------------------------------------------------------+
-| ``--prestart`` | The default. Run by ``wazuh-manager-control`` before the daemons start. Runs every           |
-|                | ``--check`` test, then does what ``--upgrade`` does. Exits with 1 when anything is missing,  |
-|                | invalid or unsafe, and the start is refused.                                                 |
-+----------------+----------------------------------------------------------------------------------------------+
-| ``--check``    | Read-only check, also run by ``wazuh-manager-control`` on ``start``, ``restart`` and         |
-|                | ``reload``. Writes nothing. Exits with 1 when it finds a problem.                            |
-+----------------+----------------------------------------------------------------------------------------------+
-| ``--clear``    | Removes what the resolver created, for example before you save a container image. It keeps a |
-|                | CA and Wazuh indexer files you staged, and ``local.env``. It refuses while a Wazuh manager   |
-|                | daemon is running.                                                                           |
-+----------------+----------------------------------------------------------------------------------------------+
+The resolver runs in one of five modes to check or configure credentials at the appropriate stage of installation, upgrade, or startup.
 
-Options
--------
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
+| **Mode**       | **When it runs**                                                                  | **What it does**                                                | **Exit codes**                                               |
++================+===================================================================================+=================================================================+==============================================================+
+| ``--install``  | Package installation (DEB ``postinst``, RPM ``%post``) and                        | Seeds the Wazuh manager API passwords, stores the Wazuh         | ``0`` whatever it reports, ``2`` for the errors listed below |
+|                | ``install.sh`` on a fresh install                                                 | indexer password, mints a CA when none exists, issues the       |                                                              |
+|                |                                                                                   | two server pairs, and imports the Wazuh indexer trust. On       |                                                              |
+|                |                                                                                   | material already in place, it only validates.                   |                                                              |
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
+| ``--upgrade``  | Package upgrade and ``install.sh`` on an update                                   | Completes the passwords, keystore, and Wazuh indexer trust,     | ``0`` whatever it reports, ``2`` for the errors listed below |
+|                |                                                                                   | and publishes the CA in ``export/ca.pem`` when that copy is     |                                                              |
+|                |                                                                                   | absent or differs. Never mints a CA or issues a server pair.    |                                                              |
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
+| ``--prestart`` | :doc:`wazuh-manager-control </user-manual/reference/tools/wazuh-manager-control>` | Runs every ``--check`` test, completes what ``--upgrade``       | ``0`` or ``1``                                               |
+|                | on ``start``, ``restart``, and ``reload``, after the stop                         | completes, then runs the ``--check`` tests again. Refuses       |                                                              |
+|                | and before the daemons start. Skipped while                                       | the start when anything is missing, invalid, or unsafe.         |                                                              |
+|                | ``wazuh-manager-modulesd`` runs.                                                  |                                                                 |                                                              |
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
+| ``--check``    | ``wazuh-manager-control`` on ``start``, ``restart``,                              | Read-only check. Writes nothing and takes no lock, so it is     | ``0`` or ``1``                                               |
+|                | ``reload``, and ``check``, before anything is stopped                             | safe while the Wazuh manager runs.                              |                                                              |
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
+| ``--clear``    | You, when building a container image                                              | Removes what the resolver made. See                             | ``0`` or ``1``                                               |
+|                |                                                                                   | :ref:`Container images <manager_credentials_container_images>`. |                                                              |
++----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------+--------------------------------------------------------------+
 
-+---------------+----------------------------------------------------------------------------------------------+
-| Option        | Description                                                                                  |
-+===============+==============================================================================================+
-| ``-q``        | Prints only problems.                                                                        |
-+---------------+----------------------------------------------------------------------------------------------+
-| ``-H <home>`` | Non-default Wazuh manager installation directory. The configuration directory is always      |
-|               | ``/etc/wazuh-manager``.                                                                      |
-+---------------+----------------------------------------------------------------------------------------------+
+Exit code 2 indicates a usage error, a non-root caller, a lock held by another resolver process for 60 seconds, or an internal error. Running the resolver without specifying a mode prints the usage information and exits with code 2.
 
-Exit status ``2`` means a usage error, a caller that isn't root, another run holding the lock for 60 seconds, or an internal error.
+The installer does not fail the package transaction when the resolver reports an error. Instead, the package output displays :ref:`Credential resolution is incomplete <manager_credentials_start_refusals_and_troubleshooting>`, followed by the recommended next step. The Wazuh manager checks the resolver's result before startup and does not start if credential resolution remains incomplete.
 
-Each problem is one line on standard error, in the form ``KIND <path or key>: <reason>``. No line includes a secret.
+Output
+------
 
-+---------+----------------------------------------------------------------------------------------------+
-| Kind    | Meaning                                                                                      |
-+=========+==============================================================================================+
-| MISSING | Something a start needs is absent.                                                           |
-+---------+----------------------------------------------------------------------------------------------+
-| INVALID | Something in place is wrong, for example an expired certificate or a password that breaks    |
-|         | the password rules.                                                                          |
-+---------+----------------------------------------------------------------------------------------------+
-| UNSAFE  | An entry root can't trust: a wrong owner or mode, a link, or a directory where a file        |
-|         | belongs.                                                                                     |
-+---------+----------------------------------------------------------------------------------------------+
-| WARNING | The Wazuh indexer CA or client pair is expired or not valid yet. The start goes on, and the  |
-|         | Wazuh indexer connection fails until the material is renewed.                                |
-+---------+----------------------------------------------------------------------------------------------+
+Progress messages are written to standard output and use the ``resolve-credentials:`` prefix. Each error is written as a separate line to standard error in the format ``<KIND> <SUBJECT>: <REASON>``, where ``<SUBJECT>`` is a file path or key name. The output never includes secret values.
 
-Values you supply
------------------
++-------------+--------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| **Kind**    | **Meaning**                                                  | **Example**                                                                               |
++=============+==============================================================+===========================================================================================+
+| ``MISSING`` | Something the start needs is absent.                         | ``MISSING WAZUH_INDEXER_MANAGER_PASSWORD: set it in /etc/wazuh-manager/local.env ...``    |
++-------------+--------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| ``INVALID`` | Something in place is wrong.                                 | ``INVALID /etc/wazuh-manager/certs/remoted.pem: expired``                                 |
++-------------+--------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| ``UNSAFE``  | An entry root can't trust: wrong owner or mode, a link, or a | ``UNSAFE /etc/wazuh-manager/local.env: group-writable``                                   |
+|             | directory where a file belongs.                              |                                                                                           |
++-------------+--------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| ``WARNING`` | Wazuh indexer material that only the clock refuses (expired  | ``resolve-credentials: WARNING: /etc/wazuh-manager/certs/indexer-ca.pem: expired on ...`` |
+|             | or not valid yet). It doesn't refuse the start, but the      |                                                                                           |
+|             | Wazuh indexer connection fails until you renew the material  |                                                                                           |
+|             | or fix the clock.                                            |                                                                                           |
++-------------+--------------------------------------------------------------+-------------------------------------------------------------------------------------------+
 
-Put the values in ``/etc/wazuh-manager/local.env``, owned by ``root:root`` with mode ``0600``, as ``NAME=value`` lines. For each key, the first value found wins: the environment of the installation command, then ``local.env``, then, for ``WAZUH_INDEXER_MANAGER_PASSWORD`` only, ``/etc/wazuh-indexer/export/credentials.env``. systemd starts the Wazuh manager with a clean environment, so a value needed at start belongs in ``local.env``. On a package installation, put the variable on the ``sudo`` command line: ``sudo`` drops exported variables.
+The ``--check`` mode reports ``MISSING`` only for what ``--prestart`` can't complete either. These entries are the CA, the agents' CA bundle, the server pairs, and Wazuh indexer files with nothing to import. It never reports the Wazuh indexer password as missing, because only ``--prestart`` reads the keystore.
 
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| Key                                 | Purpose                                                      | When it is not set                       |
-+=====================================+==============================================================+==========================================+
-| ``WAZUH_MANAGER_API_PASSWORD``      | Password of the Wazuh manager API user ``wazuh``.            | Generated.                               |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| ``WAZUH_MANAGER_WUI_PASSWORD``      | Password of ``wazuh-internal-client``, the user the Wazuh    | Generated.                               |
-|                                     | dashboard connects as.                                       |                                          |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| ``WAZUH_INDEXER_MANAGER_PASSWORD``  | Password of the ``wazuh-manager`` user on the Wazuh indexer. | Read from the Wazuh indexer on the same  |
-|                                     |                                                              | host. Otherwise, the start is refused    |
-|                                     |                                                              | (``MISSING``).                           |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| ``WAZUH_MANAGER_NODE_NAME``         | Common name of the CA and the pairs, and first DNS name of   | The host name up to its first dot.       |
-|                                     | both pairs. At most 64 characters.                           |                                          |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| ``WAZUH_MANAGER_REMOTED_CERT_SANS`` | Subject alternative names of the agent listener pair.        | The addresses of the host.               |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
-| ``WAZUH_MANAGER_APID_CERT_SANS``    | Subject alternative names of the Wazuh manager API pair.     | The addresses of the host.               |
-+-------------------------------------+--------------------------------------------------------------+------------------------------------------+
+Directory layout
+----------------
 
-A supplied password must be 12 to 64 characters long, use only ``A-Z a-z 0-9`` and ``. , _ + : @ % ^ = ~ -``, and contain a lowercase letter, an uppercase letter, a digit and one of those symbols.
+The following table lists the required owner and permissions for each entry. Every other entry under ``/etc/wazuh-manager`` that the resolver reads must be owned by root, must not be group- or world-writable, and must have exactly one hard link. Secrets, such as ``local.env``, private keys, and published password files, must not have any group or other permission bits set. Where the table specifies an exact mode, the permissions must match it precisely. The resolver rejects any entry that violates these requirements as ``UNSAFE`` and does not modify it.
 
-Examples
---------
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| **Path**                                         | **Owner:group**        | **Mode**                                                  | **Contents**                                                         |
++==================================================+========================+===========================================================+======================================================================+
+| ``/etc/wazuh-manager/``                          | ``root:wazuh-manager`` | ``0770`` (any mode that keeps the group ``rwx`` and isn't | The configuration directory                                          |
+|                                                  |                        | world-writable)                                           |                                                                      |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``/etc/wazuh-manager/local.env``                 | ``root:root``          | ``0600`` or ``0400``                                      | Values you supply                                                    |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``/etc/wazuh-manager/ca/``                       | ``root:root``          | ``0700`` exactly                                          | The Wazuh manager CA                                                 |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``ca/root-ca.pem``                               | ``root:root``          | ``0644``                                                  | The CA certificate                                                   |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``ca/root-ca.key``                               | ``root:root``          | ``0400``                                                  | The CA private key. Absent when you stage the certificate            |
+|                                                  |                        |                                                           | alone.                                                               |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``ca/.wazuh-manager-bootstrap-ca``               | ``root:root``          | ``0600``                                                  | Marker: this host minted the CA                                      |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``/etc/wazuh-manager/export/``                   | ``root:root``          | ``0700`` exactly                                          | What the Wazuh manager publishes for the                             |
+|                                                  |                        |                                                           | :doc:`Wazuh dashboard </getting-started/components/wazuh-dashboard>` |
+|                                                  |                        |                                                           | on the same host                                                     |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``export/credentials.env``                       | ``root:root``          | ``0600`` exactly                                          | The two Wazuh manager API passwords                                  |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``export/ca.pem``                                | ``root:root``          | ``0644``                                                  | Copy of ``ca/root-ca.pem``, used by clients to verify the            |
+|                                                  |                        |                                                           | Wazuh manager API                                                    |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``/etc/wazuh-manager/certs/``                    | ``root:wazuh-manager`` | ``0750`` exactly                                          | TLS material the daemons read                                        |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/root-ca.pem``                            | ``root:wazuh-manager`` | ``0640`` exactly                                          | The agents' CA bundle. Written only when absent.                     |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/remoted.pem``, ``certs/remoted-key.pem`` | ``root:wazuh-manager`` | ``0640`` exactly                                          | Agent listener pair, also used by agent enrollment                   |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/apid.pem``, ``certs/apid-key.pem``       | ``root:wazuh-manager`` | ``0640`` exactly                                          | Wazuh manager API pair                                               |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/indexer-ca.pem``                         | ``root:wazuh-manager`` | ``0640`` exactly                                          | The CA the Wazuh indexer connector trusts                            |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/indexer-connector.pem``,                 | ``root:wazuh-manager`` | ``0640`` exactly                                          | Client pair the Wazuh manager presents to the Wazuh indexer,         |
+| ``certs/indexer-connector-key.pem``              |                        |                                                           | only when ``<certificate>`` and ``<key>`` in the                     |
+|                                                  |                        |                                                           | ``<indexer>`` block name these files                                 |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
+| ``certs/.indexer-ca.imported``,                  | ``root:wazuh-manager`` | ``0640``                                                  | Markers: these files were imported, not staged                       |
+| ``certs/.indexer-connector.imported``            |                        |                                                           |                                                                      |
++--------------------------------------------------+------------------------+-----------------------------------------------------------+----------------------------------------------------------------------+
 
-Check the credentials without changing anything:
+The wazuh-manager service account accesses files in certs/ through its group membership. It cannot read files in ca/, export/, or local.env.
 
-.. code-block:: console
+The ``/etc/wazuh-manager`` directory must retain group read, write, and execute permissions. For example, the resolver rejects mode ``0750`` with the following error: ``UNSAFE /etc/wazuh-manager: mode is 0750, missing 0020``.
 
-   # /var/wazuh-manager/bin/wazuh-manager-resolve-credentials --check
+.. _resolve_credentials_local_env_format:
+
+local.env format
+----------------
+
+The resolver reads ``local.env`` with a strict grammar, so one malformed line rejects the whole file.
+
+The file holds ``NAME=value`` lines and follows these rules:
+
+-  The resolver trims whitespace at the start and end of each line.
+-  It skips blank lines and lines whose first non-blank character is ``#``. A ``#`` after a value is part of the value.
+-  It removes one pair of matching single or double quotes around the value.
+-  It doesn't expand or unescape anything.
+-  It doesn't allow whitespace before the ``=``. A line such as ``NAME = value`` or ``export NAME=value`` makes the resolver reject the whole file with ``INVALID /etc/wazuh-manager/local.env:<LINE>: not a NAME=value line``, where ``<LINE>`` is the line number. Whitespace after the ``=`` becomes part of the value, so a password written as ``NAME= value`` is reported as ``INVALID``.
+-  It also rejects the whole file for an unbalanced quote, a name given twice, or a line that isn't UTF-8.
+
+When the resolver rejects ``local.env`` as unsafe or malformed, it generates and seeds nothing in that run.

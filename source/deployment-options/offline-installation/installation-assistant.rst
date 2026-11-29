@@ -62,13 +62,13 @@ Install the following dependencies from your local package mirror, installation 
 
       # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation -a
 
-   If Wazuh agents reach this host through an address it doesn't have, add the address with ``-as``, once per address. Examples are a NAT address or a public DNS name. For example:
+   If Wazuh agents reach this host through an address it doesn't have, add the address with ``-as``. Examples are a NAT address or a public DNS name. Each ``-as`` takes one address. To add several, repeat it, as in this example:
 
    .. code-block:: console
 
       # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation -a -as 203.0.113.10 -as wazuh.example.com
 
-   If scripts or a Wazuh dashboard on other hosts will call the Wazuh manager API through an address this host can't detect, such as a public IP address or DNS name, add ``-ap|--api-san <MANAGER_API_ADDRESS>``. Replace ``<MANAGER_API_ADDRESS>`` with that address. The API then keeps listening on all network interfaces, and this address is added to its certificate. Repeat ``-ap`` for each address, for example, ``-ap 203.0.113.20 -ap api.example.com``. You can combine ``-as`` and ``-ap``.
+   If scripts or a Wazuh dashboard on other hosts call the Wazuh manager API through an address this host can't detect, add ``-ap|--api-san <MANAGER_API_ADDRESS>``. Replace ``<MANAGER_API_ADDRESS>`` with that address. The API then keeps listening on all network interfaces, and this address is added to its certificate. Repeat ``-ap`` for each address, for example, ``-ap 203.0.113.20 -ap api.example.com``. You can combine ``-as`` and ``-ap``.
 
    After the installation completes, the output shows the access credentials and a message confirming the installation was successful. There is one ``You can access`` line per address of the Wazuh dashboard certificate. In an interactive terminal, the ``Password:`` line shows the ``admin`` password, followed by the command that prints it again.
 
@@ -112,12 +112,21 @@ If a firewall is active on this host, allow incoming connections to 443/TCP for 
 
 Next, continue with :doc:`Securing your Wazuh installation <securing-installation>`, which removes the installation files, and then read :doc:`Running Wazuh offline <running-offline>`. It lists the log messages that are expected without Internet access and explains how to update the detection content.
 
+.. _offline_installation_multi_node:
+
 Multi-node offline installation
 -------------------------------
 
-Make sure that copies of ``wazuh-install-files.tar`` and ``wazuh-offline.tar.gz``, created in :ref:`Download the packages and configuration files <offline_installation_download>`, are in the working directory of every node.
+Make sure that copies of ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh``, ``wazuh-install-files.tar``, and ``wazuh-offline.tar.gz``, created in :ref:`Download the packages and configuration files <offline_installation_download>`, are in the working directory of every node.
 
-On every node, the assistant also needs ``systemd``, ``grep``, ``tar``, ``coreutils``, ``sed``, ``gawk``, ``curl``, and ``procps`` (``procps-ng`` on RPM systems). Install any that are missing, together with each component's dependencies below.
+If a firewall runs on the nodes, allow these incoming connections:
+
+-  9200/TCP on the Wazuh indexer nodes, from the Wazuh manager and Wazuh dashboard nodes.
+-  9300/TCP between the Wazuh indexer nodes.
+-  1516/TCP between the Wazuh manager nodes.
+-  55000/TCP on the Wazuh manager master node, from the Wazuh dashboard.
+-  1517/TCP on the Wazuh manager nodes, from the Wazuh agents.
+-  443/TCP on the Wazuh dashboard node, from the browsers.
 
 Installing the Wazuh indexer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -162,7 +171,7 @@ Install and configure the Wazuh indexer nodes on a 64-bit (x86_64/AMD64 or AARCH
 
    .. note::
 
-      You only have to initialize the cluster once; there is no need to run this command on every node. The assistant waits up to 300 seconds for the Wazuh indexer cluster to form, and names the Wazuh indexer nodes in ``config.yml`` that must be running. If the time runs out, start the Wazuh indexer service on those nodes and run ``--start-cluster`` again.
+      You only have to initialize the cluster once; there is no need to run this command on every node. The assistant waits up to 300 seconds for the Wazuh indexer cluster to form. It names the Wazuh indexer nodes in ``config.yml`` that must be running. If the time runs out, start the Wazuh indexer service on those nodes and run ``--start-cluster`` again.
 
 Testing the cluster installation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -243,7 +252,7 @@ Install the following dependencies on the Wazuh manager nodes, besides the :ref:
 
       # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --wazuh-manager manager
 
-   Your Wazuh manager is now successfully installed. Repeat this step on every Wazuh manager node.
+   Repeat this step on every Wazuh manager node. To check a node, run ``systemctl status wazuh-manager``. In a cluster, run ``/var/wazuh-manager/bin/cluster_control -l`` on the master node to list every node.
 
 Installing the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -273,8 +282,6 @@ Install the following dependencies on the Wazuh dashboard node, besides the :ref
    .. code-block:: console
 
       # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --wazuh-dashboard dashboard
-
-   The Wazuh dashboard uses port 443. The installation assistant has no option to change it.
 
    After the installation completes, the output shows where the access credentials are and a message that confirms that the installation was successful.
 

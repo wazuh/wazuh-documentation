@@ -8,9 +8,9 @@ Wazuh normalization engine
 
 The Wazuh normalization engine is the event processing pipeline of the Wazuh manager. It transforms raw events into structured documents, enriches them with contextual information, and evaluates them against configured security policies. It then forwards the resulting events to the Wazuh indexer and other configured destinations.
 
-The Wazuh normalization engine ingests events from monitored endpoints and from the vulnerability detection service for processing. During event processing, it retrieves resources such as decoders, integrations, policies, and key-value databases from the Wazuh indexer through its content synchronization module (CMSync). CMSync uses the :doc:`indexer connector <wazuh-indexer-connector>` connection to retrieve these resources. The indexer connector also serves as the only outbound path for sending processed events back to the Wazuh indexer.
+The Wazuh normalization engine ingests events from monitored endpoints and from the :ref:`vulnerability detection service <vulnerability_detection_service>` for processing. During event processing, it retrieves resources such as decoders, integrations, policies, and key-value databases from the Wazuh indexer through the indexer connector.
 
-The diagram below shows the Wazuh normalization engine and its relationships with other components. Refer to the references section for a description of each :ref:`module <normalization_engine_modules>` of the Wazuh normalization engine.
+The diagram below shows the Wazuh normalization engine and its relationships with other components.
 
 .. thumbnail:: /images/manual/wazuh-server/normalization-engine-architecture.png
    :title: Normalization engine architecture
@@ -23,7 +23,7 @@ The diagram below shows the Wazuh normalization engine and its relationships wit
 Event processing pipeline
 -------------------------
 
-The Wazuh normalization engine provides an :ref:`Orchestrator <orchestrator_module>`, which is the central runtime component that manages active security policies. A security policy is an operational graph that defines an ordered pipeline of stages applied to each event. Each :doc:`space </user-manual/data-analysis/space>`, a namespace that scopes content, has its own policy. The policy lists the integrations to evaluate, and each integration groups the decoders of one log source. A route is an entry in the routes table of the Orchestrator that maps a space to its active policy. The Orchestrator forwards an independent copy of every incoming event to each active policy, so a single incoming event can produce multiple output documents, one per active policy.
+A security policy is an ordered pipeline of stages applied to each event. Each :doc:`space </user-manual/data-analysis/space>`, a namespace that scopes content, has its own policy. The policy lists the :doc:`integrations </user-manual/data-analysis/integration>` to evaluate, and each integration groups the :doc:`decoders </user-manual/data-analysis/decoders>` of one log source. The engine sends a copy of every incoming event to each active policy, so one event can produce one document per active policy.
 
 The diagram below shows how an incoming event moves through the Wazuh normalization engine, including the modules involved at each stage until its output.
 
@@ -49,7 +49,7 @@ The following diagram shows the complete pipeline with all stages active. The op
    :align: center
    :width: 80%
 
-Wazuh provides a built-in ``standard`` policy that covers all supported :ref:`log sources <wazuh_manager_data_sources>` and enables all its components to work out of the box. It includes pre-configured decoders, enrichments, and outputs for every integration supported by Wazuh. You can additionally define a ``custom`` policy to extend or adapt the processing pipeline to your specific needs. Optional stages such as pre-filters, enrichment, and post-filters can be enabled or disabled per policy depending on the use case.
+Wazuh provides a built-in ``standard`` policy that covers all supported :ref:`log sources <wazuh_manager_data_sources>` and enables all its components to work out of the box. It includes pre-configured decoders, enrichments, and outputs for every integration supported by Wazuh. You can additionally define a ``custom`` policy to extend or adapt the processing pipeline to your specific needs.
 
 .. _decoding_process:
 
@@ -66,19 +66,15 @@ All events enter the decoder stage through the ``root`` decoder, which acts as t
    :align: center
    :width: 80%
 
-When a decoder evaluates an event, it checks whether the event satisfies its match conditions. If the conditions are not met, the event is passed to the next sibling decoder in the same hierarchy. This process continues until a decoder accepts the event or no more sibling decoders remain at that level. At that point, the evaluation at that level ends.
-
-Once a decoder accepts an event, it applies its transformations: normalizing fields, extracting values, or mapping data to schema fields. The transformed event is then forwarded to that decoder's child decoders for additional, more specialized processing. Each child decoder follows the same evaluation logic, making the overall process both hierarchical and iterative.
-
-This tree-based evaluation ensures that events are efficiently routed to the most specific applicable decoder based on their structure and content, without requiring explicit routing rules.
+Decoders form a tree. An event that a decoder accepts moves on to that decoder's children for more specific parsing. To write your own decoders, see :doc:`Data analysis </user-manual/data-analysis/index>`.
 
 Security enrichment process
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The security enrichment process is divided into two consecutive stages in the policy pipeline, which run between decoding and post-filtering:
+The security enrichment process is divided into two consecutive stages in the policy pipeline, which run between decoding and post-filtering.
 
 -  The :ref:`pre-enrichment <pre_enrichment>` stage performs preliminary event adjustments and filtering before the enrichment stage is executed. It takes care of event control decisions.
--  The :ref:`enrichment <enrichment>` stage applies the enrichments configured in the policy, such as geolocation and autonomous system number (Geo/ASN) or IOC enrichments. It is dedicated to contextual event augmentation based on predefined WCS-driven observation rules. Unclassified-event routing happens later, as part of :ref:`output <output_process>` selection.
+-  The :ref:`enrichment <enrichment>` stage applies the enrichments configured in the policy, such as geolocation and autonomous system number (Geo/ASN) or IOC enrichments.
 
 .. _pre_enrichment:
 
@@ -89,22 +85,22 @@ This stage prepares and filters the event before the configured :ref:`enrichment
 
 The pre-enrichment stage performs the following actions:
 
--  **Space enrichment**: The first pre-enrichment operation maps the policy space into the event. Its purpose is to annotate the event with the space from which the policy is being executed. This annotation allows the event to carry the policy space context as part of its own data before enrichment is applied.
+-  **Space enrichment**: Adds the name of the policy space to the event, in the ``wazuh.space.name`` field.
 
-   Conceptually, the event is enriched with the space context as shown:
+Conceptually, the event is enriched with the space context as shown:
 
-   .. code-block:: json
-      :emphasize-lines: 3-5
+.. code-block:: json
+   :emphasize-lines: 3-5
 
-      {
-        "wazuh": {
-          "space": {
-            "name": "standard|custom"
-          }
-        }
-      }
+   {
+     "wazuh": {
+       "space": {
+         "name": "standard|custom"
+       }
+     }
+   }
 
--  **Discarded events filter**: The discarded events filter decides whether discarded events continue through the pipeline. A discarded event is an event that a decoder marks with the ``discard_events`` :doc:`helper function </user-manual/data-analysis/helper-functions>`, which sets the ``wazuh.space.event_discarded`` field to ``true``. This behavior is controlled by the ``index_discarded_events`` setting of the policy.
+-  **Discarded events filter**: The discarded events filter decides whether discarded events continue through the pipeline. A discarded event is an event that a decoder marks with the ``discard_event`` :doc:`helper function </user-manual/data-analysis/helper-functions>`, which sets the ``wazuh.space.event_discarded`` field to ``true``. This behavior is controlled by the ``index_discarded_events`` setting of the policy.
 -  **Cleanup of decoder temporary variables**: Decoders can only map fields that belong to the WCS or to temporary variables. Temporary variables are used to store intermediate values that help decoders share information while processing an event. After decoding is complete, all temporary variables are automatically removed. This cleanup step always runs at the end of pre-enrichment and requires no user configuration. As a result, only WCS-compliant fields remain in the event, ensuring it can be successfully indexed by the Wazuh indexer.
 
 .. _enrichment:
@@ -112,9 +108,7 @@ The pre-enrichment stage performs the following actions:
 Enrichment
 ~~~~~~~~~~
 
-The enrichments to apply are defined as an array within the policy document. During event processing, each configured enrichment is evaluated sequentially and applied according to its configuration. The enrichment stage does not decide whether the event continues in the pipeline. Its sole purpose is to add context to the event when applicable.
-
-During installation, the Wazuh normalization engine generates enrichment source definition files for both ``Geo/ASN`` and ``IOC`` enrichments. These files define which event fields the normalization engine observes at runtime to decide whether to apply enrichment. Predefined rules indicate which WCS-compliant fields to observe for each type of enrichment, and the installation generates the files from these rules. As a result, the engine does not decide the set of inspected fields dynamically for every event. Instead, it is determined beforehand through these generated definitions, which ensures a controlled and consistent enrichment process.
+The enrichments to apply are defined as an array within the policy document. During event processing, each configured enrichment is evaluated sequentially and applied according to its configuration.
 
 The available enrichments include:
 
@@ -126,7 +120,7 @@ The available enrichments include:
 Geo enrichment
 """"""""""""""
 
-Geo enrichment evaluates the event fields defined for Geo/ASN observation and, when applicable, adds location and autonomous system context to the event. The observed fields are determined from the generated Geo enrichment definitions based on the WCS and typically include fields that might contain IP addresses relevant for enrichment.
+Geo enrichment evaluates the event fields defined for Geo/ASN observation and, when applicable, adds location and autonomous system context to the event.
 
 When a valid source value is found, Geo enrichment adds information such as:
 
@@ -163,7 +157,7 @@ Conceptually, the event is enriched with the following Geo/ASN context:
 IOC enrichment
 """"""""""""""
 
-IOC enrichment evaluates the event fields defined for IOC observation and checks whether their values match known indicators of compromise. The observed fields are determined from the generated IOC enrichment definitions based on the WCS and the predefined observation rules.
+IOC enrichment evaluates the event fields defined for IOC observation and checks whether their values match known indicators of compromise.
 
 Based on the observed field and the configured IOC types, IOC enrichment can evaluate values such as:
 
@@ -173,7 +167,7 @@ Based on the observed field and the configured IOC types, IOC enrichment can eva
 -  Hashes
 -  Other supported indicator values
 
-Network IOC matching is not limited to plain IP values. For connection-based enrichment, the observed value is built from the relevant event fields as a connection key, typically combining IP address and port. If a match is found, the event is enriched with threat-related context associated with the matched indicator.
+If a match is found, the event is enriched with threat-related context associated with the matched indicator.
 
 Conceptually, the event is enriched with the following threat context:
 
@@ -204,10 +198,10 @@ Output process
 
 Once an event completes the full processing pipeline, including decoding, optional enrichment, and optional post-filtering, it is forwarded to the output stage. Outputs are YAML definition files that deliver the decoded event to one or more configured destinations, such as the Wazuh indexer or a local file.
 
-Unlike decoders and enrichment assets, which are pulled from the Wazuh indexer, outputs are bundled with the Wazuh manager installation and stored locally on the Wazuh manager endpoint. They do not originate from the Wazuh indexer.
+Unlike decoders and enrichment assets, which are pulled from the Wazuh indexer, outputs are bundled with the Wazuh manager installation and stored locally on the Wazuh manager endpoint.
 
 Output directory structure
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Outputs are stored under ``/etc/wazuh-manager/outputs/`` and organized by space name.
 
@@ -227,21 +221,15 @@ Default outputs
 
 A default Wazuh manager installation includes the two outputs shown in the table below.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 35 45 20
++----------------------------------+--------------------------------------------------------------+-------------------+
+| **File**                         | **Description**                                              | **Default state** |
++==================================+==============================================================+===================+
+| ``indexer.yml``                  | Forwards processed events to the configured Wazuh indexer    | Enabled           |
++----------------------------------+--------------------------------------------------------------+-------------------+
+| ``file-output-integrations.yml`` | Writes processed events to a local file on the Wazuh manager | Disabled          |
++----------------------------------+--------------------------------------------------------------+-------------------+
 
-   * - File
-     - Description
-     - Default state
-   * - ``indexer.yml``
-     - Forwards processed events to the configured Wazuh indexer
-     - Enabled
-   * - ``file-output-integrations.yml``
-     - Writes processed events to a local file on the Wazuh manager
-     - Disabled
-
-The output stage operates as a broadcaster. It dispatches the processed event independently to every active output, allowing multiple destinations to receive the same processed event. The ``file-output-integrations.yml`` output writes each event to ``/var/wazuh-manager/logs/<SPACE>-wazuh-events-v5/<YEAR>/<MONTH>/wazuh-<SPACE>-wazuh-events-v5-<DAY>.json``, for example in the ``standard-wazuh-events-v5`` directory for the standard space. It compresses the files and keeps 90 files for each space.
+The output stage operates as a broadcaster. It dispatches the processed event independently to every active output, allowing multiple destinations to receive the same processed event. The ``file-output-integrations.yml`` output writes each event to ``/var/wazuh-manager/logs/<SPACE>-wazuh-events-v5/<YEAR>/<MONTH>/wazuh-<SPACE>-wazuh-events-v5-<DAY>.json``, for example in the ``standard-wazuh-events-v5`` directory for the standard space. It compresses rotated files and deletes the oldest ones beyond 90 files or 20 GiB for each space.
 
 .. thumbnail:: /images/manual/wazuh-server/event-flow-on-output.png
    :title: Event flow on output
@@ -252,27 +240,11 @@ The output stage operates as a broadcaster. It dispatches the processed event in
 Unclassified events
 ~~~~~~~~~~~~~~~~~~~
 
-An event is unclassified when its ``wazuh.integration.category`` field has the value ``unclassified``. This category comes from a catch-all integration whose decoder accepts events that no other integration decoder matches. The ``/etc/wazuh-manager/outputs/default/indexer.yml`` output sends unclassified events to the ``wazuh-events-v5-unclassified`` index only when the policy's ``index_unclassified_events`` setting is enabled. Otherwise, the Wazuh normalization engine does not index these events. The output sends other events to the ``wazuh-events-v5-<CATEGORY>`` index, where ``<CATEGORY>`` is the value of the ``wazuh.integration.category`` field.
+An event is unclassified when its ``wazuh.integration.category`` field has the value ``unclassified``. This category comes from a catch-all integration whose decoder accepts events that no other integration decoder matches.
 
-The ``index_unclassified_events`` setting is ``false`` by default. To enable it, set it to ``true`` in the policy of the standard space using the Content Manager API of the Wazuh indexer. The Content Manager API accepts only the ``draft`` and ``standard`` spaces. For custom content, set it in the policy of the ``draft`` space, and then promote the ``draft`` space to the ``test`` space and the ``test`` space to the ``custom`` space. For example, run the following request to update the policy for the standard space:
+The ``/etc/wazuh-manager/outputs/default/indexer.yml`` output sends unclassified events to the ``wazuh-events-v5-unclassified`` index only when the policy's ``index_unclassified_events`` setting is enabled. Otherwise, the Wazuh normalization engine does not index these events. The output sends other events to the ``wazuh-events-v5-<CATEGORY>`` index, where ``<CATEGORY>`` is the value of the ``wazuh.integration.category`` field.
 
-.. code-block:: bash
-   :emphasize-lines: 1,2,6,7
-
-   curl -sk -u admin:<ADMIN_PASSWORD> -X PUT \
-     "https://<WAZUH_INDEXER_IP_ADDRESS>:9200/_plugins/_content_manager/policy/standard" \
-     -H 'Content-Type: application/json' \
-     -d '{
-       "resource": {
-         "enrichments": [<CURRENT_ENRICHMENTS>],
-         "filters": [<CURRENT_FILTER_IDS>],
-         "enabled": true,
-         "index_unclassified_events": true,
-         "index_discarded_events": false
-       }
-     }'
-
-Replace ``<WAZUH_INDEXER_IP_ADDRESS>`` with the IP address of the Wazuh indexer and ``<ADMIN_PASSWORD>`` with the password of the Wazuh indexer ``admin`` user. The request also sets the ``enrichments``, ``filters``, ``enabled``, and ``index_discarded_events`` fields of the policy. Replace ``<CURRENT_ENRICHMENTS>`` and ``<CURRENT_FILTER_IDS>`` with the current values in the policy, because the request replaces the ``enrichments`` list and rejects a ``filters`` list that differs from the current one. Keep the current values of ``enabled`` and ``index_discarded_events``. In the ``draft`` space, the request also requires the ``author``, ``description``, ``documentation``, and ``references`` fields in ``resource.metadata``.
+The ``index_unclassified_events`` setting of the space policy is ``false`` by default. To turn it on, follow :ref:`Enabling unclassified events storage <wazuh_indexer_indices_enabling_unclassified_events_storage>` in the Wazuh indexer manual.
 
 To view these events in **Discover**, select an index pattern that matches ``wazuh-events-v5-unclassified*`` to view unclassified events, or ``wazuh-events-v5-*`` to view all indexed events.
 
@@ -313,45 +285,6 @@ The following sample logs illustrate the transformation process:
       "srcport":"8010",
       "transport":"UDP",
       "srcids":{}
-   }
-
-**Example event received by the Wazuh manager:**
-
-.. code-block:: json
-   :emphasize-lines: 2-29
-
-   {
-     "wazuh": {
-       "protocol": {
-         "queue": 49,
-         "location": "Wazuh-AWS"
-       },
-       "agent": {
-         "host": {
-           "os": {
-             "name": "Rocky Linux",
-             "version": "8.10",
-             "platform": "rocky",
-             "type": "linux"
-           },
-           "architecture": "x86_64",
-           "hostname": "wazuh-agent-50-rocky8"
-         },
-         "id": "002",
-         "name": "wazuh-agent-50-rocky8",
-         "version": "v5.0.0",
-         "groups": [
-           "default"
-         ]
-       },
-       "cluster": {
-         "name": "wazuh",
-         "node": "node01"
-       }
-     },
-     "event": {
-       "original": "{\"version\":\"1.100000\",\"account_id\":\"123456789023\",\"region\":\"us-east-1\",\"vpc_id\":\"vpc-0000000\",\"query_timestamp\":\"2025-12-11T22:22:22Z\",\"query_name\":\"amazonlinux-2-repos-us-east-1.s3.dualstack.us-east-1.amazonaws.com.\",\"query_type\":\"AAAA\",\"query_class\":\"IN\",\"rcode\":\"NOERROR\",\"answers\":[{\"Rdata\":\"s3-r-w.dualstack.us-east-1.amazonaws.com.\",\"Type\":\"CNAME\",\"Class\":\"IN\"},{\"Rdata\":\"2a02:cf40:add:4444:9191:a9a9:aaaa:cccc\",\"Type\":\"AAAA\",\"Class\":\"IN\"}],\"srcaddr\":\"203.0.113.10\",\"srcport\":\"8010\",\"transport\":\"UDP\",\"srcids\":{}}"
-     }
    }
 
 **Processed event:**
@@ -520,14 +453,7 @@ The following sample logs illustrate the transformation process:
 Wazuh Common Schema (WCS)
 -------------------------
 
-The Wazuh Common Schema (WCS) defines a structured format for data, ensuring consistency, interoperability, and efficient querying. It establishes a common set of field names, data types, and relationships that standardize log and event data across different sources.
-
-The Wazuh normalization engine ensures that all operations, including parsing, normalization, and enrichment, transform unstructured data into structured data that adheres to the schema. This structured approach provides:
-
--  **Consistency**: Standardized field names prevent discrepancies when integrating data from different sources.
--  **Interoperability**: Facilitates integration with multiple tools and analytics platforms.
--  **Efficient querying**: Optimizes indexing and search performance.
--  **Data enrichment**: Enables meaningful correlations by aligning logs with predefined categories, such as network, process, and user activity.
+The Wazuh Common Schema (WCS) is the set of field names and types that every Wazuh event uses, whatever its source. Because every source maps to the same fields, one query or dashboard covers events from all your sources. For the categories and their keys, see :doc:`Wazuh Common Schema </user-manual/wazuh-indexer/wazuh-common-schema>` in the Wazuh indexer manual.
 
 For example, a network event log structured according to the schema looks like this:
 
@@ -552,55 +478,18 @@ For example, a network event log structured according to the schema looks like t
      }
    }
 
-Schema configuration
-^^^^^^^^^^^^^^^^^^^^
-
-The schema configuration for the Wazuh normalization engine follows a structured format in which each field is defined. The WCS originates in the `wcs_flat.yml <https://raw.githubusercontent.com/wazuh/wazuh-indexer-plugins/refs/heads/main/wcs/stateless/events/main/docs/wcs_flat.yml>`__ file of the wazuh-indexer-plugins repository. The Wazuh manager build process downloads this YAML file and converts it into the engine schema, a JSON object that users must not modify. The engine schema consists of the following key elements:
-
--  **Fields definition**: The fields object contains a list of field names as keys.
-
-   -  Each field has a corresponding object defining its ``type``, which specifies the Wazuh indexer field type, such as date, keyword, text, or integer.
-
-The following JSON object provides an example of a WCS definition:
-
-.. code-block:: json
-
-   {
-     "name": "schema/engine-schema/0",
-     "fields": {
-       "@timestamp": {
-         "type": "date"
-       },
-       "agent.build.original": {
-         "type": "keyword"
-       },
-       "agent.ephemeral_id": {
-         "type": "keyword"
-       },
-       "agent.groups": {
-         "type": "keyword"
-       },
-       "agent.id": {
-         "type": "keyword"
-       },
-       "agent.name": {
-         "type": "keyword"
-       }
-     }
-   }
-
 .. _content_management:
 
 Content management
 ------------------
 
-Content management keeps the processing content of the Wazuh normalization engine in step with the Wazuh indexer. The content includes:
+Content management keeps the processing content of the Wazuh normalization engine in step with the Wazuh indexer. Decoders and filters are assets, the smallest units of a security policy. The content includes:
 
 -  **Policy configuration**: The list of integrations (ordered by evaluation priority) and policy-level settings.
 -  **Integrations**: Logical groups of decoders (and optionally key-value databases, or KVDBs) for each log source.
 -  **Decoders**: Normalization and field-extraction assets.
--  **Filters**: Pre-filter and post-filter assets.
--  **KVDBs**: Key-value databases used by decoders and filters during event processing.
+-  :doc:`Filters </user-manual/data-analysis/filters>`: Pre-filter and post-filter assets.
+-  :doc:`KVDBs </user-manual/data-analysis/key-value-databases>`: Key-value databases used by decoders and filters during event processing.
 
 The normalization engine pulls all content and policy configurations from the Wazuh indexer and stores them locally for runtime execution. The Wazuh indexer is the single source of truth for all content management. You create custom decoders and integrations, enable or disable them, and modify policy-related settings through the Wazuh indexer, not directly on the Wazuh normalization engine. For the steps, see :doc:`Data analysis </user-manual/data-analysis/index>`.
 
@@ -609,27 +498,61 @@ The normalization engine pulls all content and policy configurations from the Wa
 Synchronization process
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-Before building the security policy, the Wazuh normalization engine must ensure that its local state reflects the latest configuration available in the Wazuh indexer. The content synchronization module (CMSync) of the Engine Content Manager, the local mirror of the content managed in the Wazuh indexer, keeps the local state current. It periodically pulls content from the Wazuh indexer and applies any detected changes to the local store of the Wazuh normalization engine.
+The Wazuh normalization engine periodically pulls the content of the standard and custom spaces from the Wazuh indexer. When the content of a space changes, the engine applies the changes and rebuilds the affected policies.
 
-CMSync synchronizes content independently for the ``standard`` and ``custom`` :ref:`spaces <space>`, following the same two-step process for each:
+The engine synchronizes content independently for the ``standard`` and ``custom`` :ref:`spaces <space>`, following the same two-step process for each:
 
-#. **Hash comparison**: CMSync retrieves the content hash stored in the Wazuh indexer for the space and compares it against the locally stored hash. This check allows CMSync to determine quickly whether the space content has changed at all.
-#. **Content fetch**: If the hashes differ, CMSync downloads the full content for that space from the Wazuh indexer and applies it to the local store of the Wazuh normalization engine. The engine then rebuilds the affected operational graphs.
+#. **Hash comparison**: It retrieves the content hash stored in the Wazuh indexer for the space and compares it against the locally stored hash. This check allows the engine to determine quickly whether the space content has changed at all.
 
-.. note::
+#. **Content fetch**: If the hashes differ, the normalization engine downloads the full content for that space from the Wazuh indexer and applies it to the local store of the Wazuh normalization engine. The engine then rebuilds the affected operational graphs.
 
-   IOC and Geo/ASN databases are not part of this synchronization. They are shared across all spaces and are managed by a dedicated synchronization system, independent of the per-space content sync described above.
+   .. note::
+
+      IOC and Geo/ASN databases are not part of this synchronization. They are shared across all spaces and are managed by a dedicated synchronization system, independent of the per-space content sync described above.
 
 .. _space:
 
 Space
 ^^^^^
 
-A :doc:`space </user-manual/data-analysis/space>` is a content organization concept that originates in the Wazuh indexer. The Wazuh indexer has four spaces: ``draft``, ``test``, ``custom``, and ``standard``. You edit and test content in the draft and test spaces before you promote it to the custom space. CMSync synchronizes only the standard and custom spaces. When CMSync pulls content from the Wazuh indexer, the normalization engine stores each synchronized asset under the space it belongs to. In this way, the Wazuh manager mirrors the relevant Wazuh indexer spaces.
+A :doc:`space </user-manual/data-analysis/space>` is a content organization concept that originates in the Wazuh indexer. The Wazuh indexer has four spaces: ``draft``, ``test``, ``custom``, and ``standard``. You edit and test content in the draft and test spaces before you promote it to the custom space. The Wazuh manager synchronizes only the standard and custom spaces.
 
 The Wazuh normalization engine manages the following spaces:
 
--  **Standard**: Contains the default integrations curated and maintained by the `Wazuh CTI <https://cti.wazuh.com/>`__. The Wazuh indexer is responsible for downloading and hosting this content from the CTI feed. The Wazuh normalization engine never communicates with the Wazuh CTI directly. CMSync synchronizes the local copy from the Wazuh indexer.
--  **Custom**: An independent space for user-defined or user-modified content. Users manage this space through the Wazuh indexer, and CMSync propagates any changes to the Wazuh normalization engine.
+-  **Standard**: Contains the default integrations curated and maintained by the `Wazuh CTI <https://cti.wazuh.com/>`__. The Wazuh indexer is responsible for downloading and hosting this content from the CTI feed.
+-  **Custom**: An independent space for user-defined or user-modified content. Users manage this space through the Wazuh indexer, and the Wazuh normalization engine pulls the changes.
 
-When Wazuh starts, the normalization engine triggers an initial synchronization to pull both spaces from the Wazuh indexer. This initial synchronization makes all assets available before the engine builds security policies and defines routes. After this initial load, subsequent synchronization cycles run periodically to keep the local state up to date. When both spaces are available and synchronized, the Wazuh normalization engine processes all incoming events through each active operational graph.
+When Wazuh starts, the normalization engine triggers an initial synchronization to pull both spaces from the Wazuh indexer. After this initial load, subsequent synchronization cycles run periodically to keep the local state up to date.
+
+.. _event_queue:
+
+Event queue
+-----------
+
+The Wazuh normalization engine holds incoming events in an input queue until it can process them. When events arrive faster than the engine processes them, the queue fills up and the engine drops new events.
+
+To tune the queue, add the following :ref:`internal options <internal_options_manager_analysisd>` to the ``/etc/wazuh-manager/wazuh-manager-internal-options.conf`` file, one line each:
+
+.. code-block:: ini
+
+   analysisd.<OPTION>=<VALUE>
+
+Run ``/var/wazuh-manager/bin/wazuh-manager-control check``, then restart the Wazuh manager with ``systemctl restart wazuh-manager``.
+
+The following table lists the options, their default values, and their allowed values.
+
++-------------------------------------+------------------+-----------------------------------+--------------------------------------------------------------+
+| **Option**                          | **Default**      | **Allowed values**                | **Description**                                              |
++=====================================+==================+===================================+==============================================================+
+| ``analysisd.event_queue_size``      | 131072           | 8192 to 2147483647                | Maximum number of events waiting in the input queue. When    |
+|                                     |                  |                                   | the queue is full, the engine drops new events. A value      |
+|                                     |                  |                                   | outside the allowed range stops the engine at start.         |
++-------------------------------------+------------------+-----------------------------------+--------------------------------------------------------------+
+| ``analysisd.event_queue_eps``       | 0                | 0 or a positive integer           | Maximum number of events per second that the engine takes    |
+|                                     |                  |                                   | from the input queue. 0 means unlimited. Above this rate,    |
+|                                     |                  |                                   | the queue fills up and the engine drops new events.          |
++-------------------------------------+------------------+-----------------------------------+--------------------------------------------------------------+
+| ``analysisd.event_queue_max_bytes`` | 33554432 (32 MB) | 0 or a positive integer, in bytes | Maximum total size of the events waiting in the input queue. |
+|                                     |                  |                                   | 0 means unlimited. When the limit is reached, the engine     |
+|                                     |                  |                                   | drops new events.                                            |
++-------------------------------------+------------------+-----------------------------------+--------------------------------------------------------------+

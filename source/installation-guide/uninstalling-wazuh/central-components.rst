@@ -6,20 +6,28 @@
 Uninstalling the Wazuh central components
 =========================================
 
-Uninstalling deletes the components' data and configuration, including indexed events, findings, and certificates, and asks for no confirmation. It can also delete the root CA private keys in ``/etc/wazuh-manager/ca``, ``/etc/wazuh-indexer/ca``, and ``/etc/wazuh-dashboard/ca``, which you need to add nodes or renew certificates. The Wazuh agents trust the CA whose certificate is ``root-ca.pem`` in ``/etc/wazuh-manager/ca``. Back up anything you want to keep first, these directories included. After an assisted installation, the root CA key is also in the ``wazuh-ca`` directory beside the installation assistant, on the host where you ran ``--generate-config-files``. Uninstalling doesn't remove that directory.
+Uninstalling deletes the components' data and configuration, including indexed events, findings, and certificates, and asks for no confirmation. The Wazuh agents trust the CA whose certificate is ``root-ca.pem`` in ``/etc/wazuh-manager/ca``. Back up anything you want to keep first, including the ``ca`` directory of each component.
 
 You can remove the Wazuh central components in two ways. Use only one. The installation assistant removes every Wazuh central component on the host at once. The package manager removes one component at a time, as described in :ref:`Uninstall one component with the package manager <uninstall_one_component>`.
 
 Uninstall all central components with the installation assistant
 ----------------------------------------------------------------
 
-Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories first. Run the ``mkdir`` and ``cp`` commands at the start of :ref:`Uninstall one component with the package manager <uninstall_one_component>`.
+Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories and the ``wazuh-ca`` directory first. Replace ``<BACKUP_DIRECTORY>`` with a directory outside the Wazuh installation. Run only the lines for the directories that exist on the host, and the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``:
+
+.. code-block:: console
+
+   # mkdir -p <BACKUP_DIRECTORY>
+   # cp -a /etc/wazuh-manager/ca <BACKUP_DIRECTORY>/wazuh-manager-ca
+   # cp -a /etc/wazuh-indexer/ca <BACKUP_DIRECTORY>/wazuh-indexer-ca
+   # cp -a /etc/wazuh-dashboard/ca <BACKUP_DIRECTORY>/wazuh-dashboard-ca
+   # cp -a ./wazuh-ca <BACKUP_DIRECTORY>/wazuh-ca
 
 #. If you no longer have the Wazuh installation assistant script, download it:
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
 
 #. Run the Wazuh installation assistant with the option ``-u`` or ``--uninstall`` as follows:
 
@@ -29,7 +37,7 @@ Follow these steps to uninstall the Wazuh central components with the installati
 
    This removes the Wazuh indexer, Wazuh manager, and Wazuh dashboard packages installed on the host, with their data. It also removes their configuration directories, ``/etc/wazuh-indexer``, ``/etc/wazuh-manager``, and ``/etc/wazuh-dashboard``, including ``local.env``, ``ca/``, ``certs/``, and ``export/``. It also removes the ``wazuh-indexer``, ``wazuh-manager``, and ``wazuh-dashboard`` users.
 
-   On the host where you ran ``--generate-config-files``, the ``wazuh-ca`` directory beside the installation assistant remains. It holds the root CA private key and the passwords of all the Wazuh users. Remove it after the backup described at the start of this section, or if you won't add nodes or renew certificates:
+   On the host where you ran ``--generate-config-files``, the ``wazuh-ca`` directory beside the installation assistant remains. It holds the root CA private key and the passwords of all the Wazuh users. Remove it only after the backup described at the start of this section, which includes it, or if you won't add nodes or renew certificates:
 
    .. code-block:: console
 
@@ -51,13 +59,13 @@ Follow these steps to uninstall the Wazuh central components with the installati
 
             # dpkg -l 'wazuh-*'
 
-   No Wazuh central component package is listed. On Debian-based systems, ``dpkg`` prints ``dpkg-query: no packages found matching wazuh-*`` and exits with status 1 when no package matches.
+   No Wazuh central component package is listed. On Debian-based systems, a line that starts with ``un``, such as ``un wazuh-api``, names a package that is not installed.
 
-#. The ``wazuh-install-files.tar`` holds the passwords and every node's private key. Remove it along with ``/var/log/wazuh-install.log``, ``/var/log/wazuh-passwords-tool.log``, the assistant script, ``config.yml``, and the other generated files in your working directory:
+The ``wazuh-install-files.tar`` holds the passwords and every node's private key. Remove it along with ``/var/log/wazuh-install.log``, ``/var/log/wazuh-passwords-tool.log``, the assistant script, ``config.yml``, and the other generated files in your working directory:
 
-   .. code-block:: console
+.. code-block:: console
 
-      # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
+   # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
 
 If you installed the components step by step, also remove the Wazuh repository as described in :ref:`Removing the Wazuh repository <uninstall_wazuh_repository>`.
 
@@ -66,7 +74,7 @@ If you installed the components step by step, also remove the Wazuh repository a
 Uninstall one component with the package manager
 ------------------------------------------------
 
-Remove the components in any order. Removing a component can delete the root CA private key it created, which you need to add nodes or renew certificates. The Wazuh agents trust the CA whose certificate is ``root-ca.pem`` in ``/etc/wazuh-manager/ca``. Before you start, copy the CA directory of each component on the host to a safe place. Replace ``<BACKUP_DIRECTORY>`` with a directory outside ``/etc``, preferably on another host:
+Remove the components in any order. Removing a component can delete the root CA private key it created, which you need to add nodes or renew certificates. Before you start, copy the CA directory of each component on the host to a safe place. Replace ``<BACKUP_DIRECTORY>`` with a directory outside ``/etc``, preferably on another host:
 
 .. code-block:: console
 
@@ -74,8 +82,11 @@ Remove the components in any order. Removing a component can delete the root CA 
    # cp -a /etc/wazuh-manager/ca <BACKUP_DIRECTORY>/wazuh-manager-ca
    # cp -a /etc/wazuh-indexer/ca <BACKUP_DIRECTORY>/wazuh-indexer-ca
    # cp -a /etc/wazuh-dashboard/ca <BACKUP_DIRECTORY>/wazuh-dashboard-ca
+   # cp -a ./wazuh-ca <BACKUP_DIRECTORY>/wazuh-ca
 
-Run only the lines for the components installed on the host. Only a Wazuh dashboard whose package issued its own certificates, as in a step-by-step installation or on an all-in-one host, has ``/etc/wazuh-dashboard/ca``. If you lose its ``root-ca.key``, a reinstalled Wazuh dashboard issues its certificate from a new CA, and browsers must import the new ``/etc/wazuh-dashboard/export/ca.pem``. To keep the same CA, copy the backup back to ``/etc/wazuh-dashboard/ca`` before you reinstall. In a distributed deployment, the root CA private key is in ``/etc/wazuh-indexer/ca`` on the first Wazuh indexer node after a step-by-step installation. After an assisted installation, it's in the ``wazuh-ca`` directory beside the installation assistant, on the host where you ran ``--generate-config-files``. ``/etc/wazuh-manager/ca`` holds a key only where the Wazuh manager package issued its own certificates, for example on an all-in-one host. On the other nodes, ``/etc/wazuh-manager/ca`` and ``/etc/wazuh-indexer/ca`` hold only ``root-ca.pem``. To reinstall later with the same certificates and passwords, also copy the ``certs`` and ``export`` directories and the ``local.env`` file of each component.
+Run only the lines for the directories that exist on the host. Run the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``. To reinstall later with the same certificates and passwords, also copy the ``certs`` and ``export`` directories and the ``local.env`` file of each component.
+
+Then follow these sections:
 
 -  :ref:`Uninstalling the Wazuh dashboard <uninstall_dashboard>`
 -  :ref:`Uninstalling the Wazuh manager <uninstall_server>`
@@ -86,7 +97,7 @@ Run only the lines for the components installed on the host. Only a Wazuh dashbo
 .. _uninstall_dashboard:
 
 Uninstalling the Wazuh dashboard
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+--------------------------------
 
 Run the following commands to stop the Wazuh dashboard, remove its package, and delete its files:
 
@@ -123,12 +134,10 @@ Run the following commands to stop the Wazuh dashboard, remove its package, and 
             # rm -rf /etc/wazuh-dashboard/
             # rm -f /etc/default/wazuh-dashboard.rpmsave
 
-   On Debian-based systems, ``apt-get remove --purge`` removes ``/etc/wazuh-dashboard`` and the ``wazuh-dashboard`` user. On RPM-based systems, ``yum remove`` and ``dnf remove`` delete ``/etc/wazuh-dashboard/ca`` and ``/etc/wazuh-dashboard/export``, including the root CA private key, and keep the rest of ``/etc/wazuh-dashboard`` owned by ``root``. The ``rm -rf`` commands then remove it.
-
 .. _uninstall_server:
 
 Uninstalling the Wazuh manager
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+------------------------------
 
 Run the following commands to stop the Wazuh manager, remove its package, and delete its directories, including the CA private key:
 
@@ -163,7 +172,7 @@ Run the following commands to stop the Wazuh manager, remove its package, and de
 .. _uninstall_indexer:
 
 Uninstalling the Wazuh indexer
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+------------------------------
 
 Run the following commands to stop the Wazuh indexer, remove its package, and delete its data, logs, and configuration. To keep the configuration and data for a reinstall on a DEB system, run ``apt-get remove wazuh-indexer -y`` instead.
 
@@ -181,7 +190,7 @@ Run the following commands to stop the Wazuh indexer, remove its package, and de
             # rm -rf /etc/systemd/system/wazuh-indexer.service.d/
             # systemctl daemon-reload
 
-         ``dpkg`` may warn that some directories are not empty. The ``rm -rf`` command removes them.
+         ``dpkg`` may warn that some directories are ``not empty.`` The ``rm -rf`` command removes them.
 
       .. group-tab:: Yum
 
@@ -208,9 +217,9 @@ On RPM systems, ``yum`` and ``dnf`` may also warn that files were saved as ``.rp
 .. _uninstall_leftover_directories:
 
 Checking for leftover directories
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+---------------------------------
 
-The Wazuh central components don't share a directory. Each one keeps its configuration, certificates, and passwords in its own directory: ``/etc/wazuh-indexer``, ``/etc/wazuh-manager``, or ``/etc/wazuh-dashboard``. A package removal can leave that directory behind, as the uninstall steps of each component describe. After you uninstall the last Wazuh central component on a host, check which of these directories remain:
+Each Wazuh central component keeps its configuration, certificates, and passwords in its own directory: ``/etc/wazuh-indexer``, ``/etc/wazuh-manager``, or ``/etc/wazuh-dashboard``. A package removal can leave that directory behind. After you uninstall the last Wazuh central component on a host, check which of these directories remain:
 
 .. code-block:: console
 
@@ -231,7 +240,7 @@ Replace ``<COMPONENT>`` with indexer, manager, or dashboard.
 .. _uninstall_wazuh_repository:
 
 Removing the Wazuh repository
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-----------------------------
 
 If you removed the last Wazuh central component from a step-by-step host and no Wazuh agent runs on it, remove the Wazuh repository. Also remove its key and the cached packages:
 

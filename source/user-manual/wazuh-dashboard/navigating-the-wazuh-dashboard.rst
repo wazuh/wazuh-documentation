@@ -6,11 +6,7 @@
 Navigating the Wazuh dashboard
 ==============================
 
-The Wazuh dashboard is designed to provide an overview of security-related incidents and activities across your environment. It aggregates and visualizes data from multiple sources, enabling administrators and security analysts to identify, investigate, and respond to potential threats. The Wazuh dashboard features a user-friendly interface that provides dashboards for endpoint security, threat intelligence, security operations, ruleset management, and cloud security.
-
-The Wazuh dashboard provides an overview of the security posture of monitored environments. It summarizes Wazuh agent status, security findings, and MITRE ATT&CK activity, providing quick access to the corresponding dashboard sections for further investigation.
-
-It also presents information across Wazuh capabilities, including configuration assessment, file integrity monitoring, malware detection, threat hunting, vulnerability detection, IT hygiene, incident response, and regulatory compliance. It also provides information about available threat intelligence content and access to supported cloud and SaaS integrations.
+The Wazuh dashboard is the web interface where you monitor, investigate, and respond to the security data that Wazuh collects. It provides dashboards for endpoint security, threat intelligence, security operations, ruleset management, and cloud security. It also provides management views for Wazuh agents and the central components.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/dashboards.png
    :align: center
@@ -21,7 +17,7 @@ It also presents information across Wazuh capabilities, including configuration 
 Dashboards
 ----------
 
-The Wazuh dashboard provides prebuilt visualizations and reports that help users monitor, analyze, and investigate security events across their environment. These dashboards present security, operational, and compliance data collected and processed by Wazuh. The Wazuh dashboard includes interactive dashboards for endpoint security, threat intelligence, security operations, cloud security, and ruleset management. It also provides management interfaces for Wazuh agents and central components, including the Wazuh manager, indexer, and dashboard.
+Each dashboard presents prebuilt visualizations of the security, operational, and compliance data that Wazuh collects and processes.
 
 Click **☰** to open the menu. **Home** contains **Overview** and **AI Assistant**. **Explore** contains **Discover**, **Dashboards**, **Visualize**, **Reporting**, **Alerting**, **Maps**, **Notifications**, and **Active Responses**. The following sections describe the other menu groups.
 
@@ -29,6 +25,8 @@ Endpoint security
 ^^^^^^^^^^^^^^^^^
 
 This section of the Wazuh dashboard provides dashboards for endpoint security capabilities, including configuration assessment, malware detection, and file integrity monitoring.
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_configuration_assessment:
 
 Configuration Assessment
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,6 +66,8 @@ Threat intelligence
 
 This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, vulnerability detection, and case management. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh CTI delivers and its synchronization state.
 
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_threat_hunting:
+
 Threat Hunting
 ~~~~~~~~~~~~~~
 
@@ -78,6 +78,8 @@ This dashboard provides visibility into security events and suspicious activity 
    :width: 80%
    :title: Threat Hunting
    :alt: Threat Hunting
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_vulnerability_detection:
 
 Vulnerability Detection
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,10 +92,14 @@ This dashboard shows detected vulnerabilities, affected endpoints, severity leve
    :title: Vulnerability detection
    :alt: Vulnerability detection
 
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_case_management:
+
 Case Management
 ~~~~~~~~~~~~~~~
 
 This dashboard shows investigation cases by status, severity, and priority on its **Cases** tab.
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_mitre_att_ck:
 
 MITRE ATT\&CK
 ~~~~~~~~~~~~~
@@ -111,7 +117,7 @@ CTI Feed
 
 This page shows your Wazuh CTI subscription, the synchronization state of the ruleset, indicators of compromise, and vulnerability feeds, and the content delivered. Click **Check for updates** to request a synchronization.
 
-**CTI Feed** is always in the menu. The **Subscription** panel shows the registration state, such as **Not registered**, and a **Register** button. When ``wazuh_check_updates.ctiRegistrationUiEnabled`` is ``true`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, the Wazuh dashboard also shows a bar that invites users to register. Its default value is ``false``.
+**CTI Feed** is always in the menu. The **Subscription** panel shows the registration state, such as **Not registered**, and a **Register** button.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/threat-intelligence-cti-feed.png
    :align: center
@@ -154,6 +160,8 @@ This dashboard shows IT hygiene data, including system inventory information, in
    :title: IT Hygiene
    :alt: IT Hygiene
 
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_regulatory_compliance:
+
 Regulatory Compliance
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -164,6 +172,8 @@ This dashboard shows compliance monitoring data mapped to regulatory frameworks:
    :width: 80%
    :title: Regulatory compliance
    :alt: Regulatory compliance
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_incident_response:
 
 Incident Response
 ~~~~~~~~~~~~~~~~~
@@ -186,6 +196,8 @@ This section shows dashboards for monitoring cloud workloads, cloud service acti
    :width: 80%
    :title: Cloud security
    :alt: Cloud security
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_ruleset_management:
 
 Ruleset management
 ^^^^^^^^^^^^^^^^^^
@@ -223,7 +235,7 @@ The **Decoders** section allows users to query existing decoders and manage cust
 KVDBs
 ~~~~~
 
-The **KVDBs** section allows users to query existing Key-Value Databases and manage custom KVDBs. A KVDB is a lookup table that can be referenced in the decoder or rule logic to enrich events with additional context. KVDB lists can act as either allow or deny lists and replace the Constant database lists used in Wazuh 4.x.
+The **KVDBs** section allows users to query existing Key-Value Databases and manage custom KVDBs. A KVDB is a lookup table that can be referenced in the decoder or rule logic to enrich events with additional context. KVDB lists can act as either allow or deny lists.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/kvdb.png
    :align: center
@@ -293,7 +305,7 @@ Groups
 
 This section describes how to manage agent groups from the Wazuh dashboard. An agent group organizes Wazuh agents that share a common purpose, such as a platform, location, or workload. Each group has a shared configuration that applies to every agent in the group.
 
-You can create groups, assign agents to one or more groups, and edit each group's shared configuration. The Wazuh manager stores the shared configuration centrally, and each agent retrieves its group configuration through its connection to the Wazuh manager. In a Wazuh manager cluster, the master node distributes the shared configuration to worker nodes.
+You can create groups, assign agents to one or more groups, and edit each group's shared configuration. To learn how shared configuration works, see :doc:`Grouping agents </user-manual/agent/agent-management/grouping-agents>`.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/endpoint-groups.png
    :align: center
@@ -304,9 +316,9 @@ You can create groups, assign agents to one or more groups, and edit each group'
 Enrollment tokens
 ~~~~~~~~~~~~~~~~~
 
-This section describes how to manage enrollment tokens from the Wazuh dashboard. An enrollment token is a credential that a Wazuh 5.x agent uses to enroll with the Wazuh manager. It carries the Wazuh manager address, the pin of the certificate authority to trust, and an enrollment credential. By default, a token can enroll any number of agents. To limit it, set **Enrollments allowed** when you create the token.
+This section describes how to manage enrollment tokens from the Wazuh dashboard. An enrollment token is a credential that a Wazuh 5.x agent uses to enroll with the Wazuh manager. By default, a token can enroll any number of agents. To limit it, set **Enrollments allowed** when you create the token.
 
-The Wazuh dashboard manages tokens through the Wazuh manager API. You can create a token when deploying a new Wazuh agent, list active tokens, and revoke tokens that are no longer needed. Tokens expire after 30 days by default. In a Wazuh manager cluster, the master node creates, consumes, and revokes all tokens.
+You can create a token when deploying a new Wazuh agent, list active tokens, and revoke tokens that are no longer needed. To enroll a Wazuh agent with a token, see :doc:`Wazuh agent enrollment </user-manual/agent/agent-enrollment/index>`.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/enrollment-tokens.png
    :align: center
@@ -462,7 +474,7 @@ This section allows users to send queries using the Wazuh indexer API. It can be
 Settings
 ~~~~~~~~
 
-This section allows you to enable or disable indexing of raw events into the ``wazuh-events-raw-v5`` indices. These indices store all events received from the Wazuh manager regardless of whether they trigger an alert. In Wazuh 4.x, similar data was stored in the ``wazuh-archives-*`` indices.
+This section allows you to enable or disable indexing of raw events into the ``wazuh-events-raw-v5`` indices. These indices store all events received from the Wazuh manager regardless of whether they trigger an alert.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/settings-indexer.png
    :align: center

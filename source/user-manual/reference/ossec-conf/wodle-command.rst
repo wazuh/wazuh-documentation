@@ -90,7 +90,7 @@ timeout
 Timeout for each command to wait for the end of the execution. If this parameter is set to 0, it will wait indefinitely for the end of the process. However, if the timeout is other than 0, the execution will finish if it expires.
 
 +----------------------+-------------------------------+
-| **Default value**    | n/a                           |
+| **Default value**    | 0                             |
 +----------------------+-------------------------------+
 | **Allowed values**   | A positive number (seconds)   |
 +----------------------+-------------------------------+
@@ -150,6 +150,8 @@ Run command immediately when service is started.
 | **Allowed values**   | yes, no   |
 +----------------------+-----------+
 
+.. _wodle_command_interval:
+
 interval
 ^^^^^^^^
 
@@ -159,8 +161,11 @@ Time between commands executions.
 | **Default value**    | 2s                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days), M (months).                                     |
+|                      | (seconds), m (minutes), h (hours), d (days), w (weeks), M (months). A number without a       |
+|                      | suffix is in seconds.                                                                        |
 +----------------------+----------------------------------------------------------------------------------------------+
+
+.. _wodle_command_day:
 
 day
 ^^^
@@ -175,6 +180,8 @@ Day of the month to run the scan.
 
 .. note::
    When the ``day`` option is set, the interval value must be a multiple of months. By default, the interval is set to a month.
+
+.. _wodle_command_wday:
 
 wday
 ^^^^
@@ -196,6 +203,8 @@ Day of the week to run the scan. This option is **not compatible** with the day 
 
 .. note::
    When the ``wday`` option is set, the interval value must be a multiple of weeks. By default, the interval is set to a week.
+
+.. _wodle_command_time:
 
 time
 ^^^^
