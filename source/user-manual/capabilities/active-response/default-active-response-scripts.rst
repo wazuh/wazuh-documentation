@@ -64,5 +64,6 @@ The table below lists out-of-the-box scripts for Windows endpoints, located in t
 +----------------------+----------------------------------------------------------------------------------------------------------------------------------+
 | Name of script       | Description                                                                                                                      |
 +======================+==================================================================================================================================+
-| |block-ip-exe|       | Blocks or unblocks an IP address. It tries ``netsh advfirewall`` first, then falls back to a blackhole route if that fails.      |
+| |block-ip-exe|       | Blocks or unblocks an IP address. It adds Windows Firewall rules with ``netsh advfirewall``. It has no fallback, so              |
+|                      | Windows Firewall must be on for the networks in use.                                                                             |
 +----------------------+----------------------------------------------------------------------------------------------------------------------------------+

@@ -6,7 +6,7 @@
 Removing a malicious file with active response
 ====================================================
 
-In this use case, you download a malicious test file to a Windows 11 endpoint. Wazuh file integrity monitoring detects the file, and Wazuh matches its hash against known malicious indicators. Wazuh then evaluates the resulting ``Malicious hash detected`` finding against the configured Alerting monitor. When the finding meets the monitor conditions, Wazuh runs a custom ``remove-file`` script on the endpoint to delete the file.
+In this use case, you download a malicious test file to a Windows 11 endpoint. Wazuh file integrity monitoring detects the file, and Wazuh matches its hash against known malicious indicators. Wazuh then evaluates the resulting ``Malicious hash detected`` finding against the configured Active Response monitor. When the finding meets the monitor conditions, Wazuh runs a custom ``remove-file`` script on the endpoint to delete the file.
 
 Infrastructure
 -----------------
@@ -192,7 +192,7 @@ On the Wazuh dashboard, create the active response configuration as described in
    :align: center
    :width: 80%
 
-Then create an Alerting monitor that runs the active response when a finding matches your conditions. This use case uses the Extraction query editor to match findings whose rule title contains ``Malicious hash detected``. Wazuh generates these findings when file integrity monitoring detects a file whose hash matches a known malicious indicator. The active response then removes only those files.
+Then create an Active Response monitor that runs the active response when a finding matches your conditions. This use case uses the Extraction query editor to match findings whose rule title contains ``Malicious hash detected``. Wazuh generates these findings when file integrity monitoring detects a file whose hash matches a known malicious indicator. The active response then removes only those files.
 
 #. Navigate to **Explore** > **Alerting**, switch to the **Monitors** tab, then click **Create monitor**. Fill in the following parameters.
 
@@ -301,7 +301,7 @@ To see the findings, open the **Threat Hunting** module in the Wazuh dashboard a
    :align: center
    :width: 80%
 
-The ``remove-file`` active response triggers to remove the malicious file. Navigate to **Security operations** > **Incident Response**. Switch to the **Responses** tab to see details about the triggered Active response.
+The ``remove-file`` active response triggers to remove the malicious file. Navigate to **Security operations** > **Incident Response**. Switch to the **Responses** tab to see details about the triggered active response.
 
 .. thumbnail:: /images/manual/active-response/removing-malicious-file-incident-response.png
    :title: Triggered Active response in Incident Response
