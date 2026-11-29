@@ -6,7 +6,7 @@
 Wazuh Docker deployment
 =======================
 
-Wazuh consists of a multi-platform Wazuh agent and three central components: the Wazuh manager, the Wazuh indexer, and the Wazuh dashboard. For more information, refer to the :doc:`Wazuh components </getting-started/components/index>` documentation.
+You can deploy the Wazuh central components on Docker as a single-node or multi-node stack, and the Wazuh agent as a container. This guide covers the requirements and the deployment steps for each. Wazuh consists of a multi-platform Wazuh agent and three central components: the Wazuh manager, the Wazuh indexer, and the Wazuh dashboard. For more information, refer to the :doc:`Wazuh components </getting-started/components/index>` documentation.
 
 Deployment options
 ------------------
@@ -324,8 +324,8 @@ Run the credentials creation script:
 
 The script writes a random password for each account to ``config/credentials/indexer.env``, ``config/credentials/manager.env``, and ``config/credentials/dashboard.env``. The stack does not start without these files. If the files already exist, the script stops with ``credentials already exist`` and doesn't replace them. To replace them, add ``--force``, but only if you haven't started the stack yet. A started stack keeps the passwords it was first given. Keep them, because they are the only record of your passwords. Don't edit them after the first start: an edit doesn't change the passwords, and the files then no longer match your deployment. To change a password later, see :ref:`Changing a password <docker_changing_password>` in :doc:`Wazuh Docker utilities <container-usage>`.
 
-Deployment
-~~~~~~~~~~
+Starting the single-node or multi-node stack
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Start the Wazuh Docker deployment using the ``docker compose`` command:
 
@@ -406,8 +406,8 @@ Run a Wazuh agent as a container on any Docker host, with nothing installed on t
 
 .. _agent_deployment_docker:
 
-Deployment
-^^^^^^^^^^
+Deploying the Wazuh agent container
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Follow these steps to deploy the Wazuh agent using Docker.
 
