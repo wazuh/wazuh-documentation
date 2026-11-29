@@ -15,7 +15,6 @@ The following sections cover these configuration and management capabilities:
 -  :ref:`Notifications and alerts <dashboard_configurations_notifications>`: Send alerts to Slack, PagerDuty, Jira, Shuffle, and email through notification channels and alerting monitors.
 -  :ref:`AI Assistant <dashboard_configurations_ai_assistant>`: Explore security data with natural language questions in a conversational interface.
 -  :ref:`Multi-tenancy <dashboard_configurations_multitenancy>`: Create tenants to save and share index patterns, visualizations, and dashboards with other users.
--  :ref:`Installing OpenSearch Dashboards plugins <dashboard_configurations_plugins>`
 -  :ref:`Creating custom dashboards <creating_custom_dashboards>`: Build visualizations from Wazuh indices and combine them into custom dashboards.
 
 .. _dashboard_configurations_ruleset_management:
@@ -91,7 +90,7 @@ The Normalization section manages the following components:
 Integration
 ~~~~~~~~~~~
 
-An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a space policy, the settings that apply to all the content of that space. The space policy sets the root decoder, the first decoder that the Wazuh engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
+An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a space policy, the settings that apply to all the content of that space. The space policy sets the root decoder, the first decoder that the Wazuh normalization engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
 
 In the **Ruleset management** section of the Wazuh dashboard, click **Overview** to display the integrations in the space you select in **Space** (Draft, Test, Custom, or Standard), along with their status and associated metadata.
 
@@ -288,7 +287,7 @@ In the **Ruleset management** section of the Wazuh dashboard, click **Log test**
 Active Response
 ---------------
 
-The **Active Response** section on the Wazuh dashboard allows users to configure automated incident response actions triggered by security events detected by the Wazuh detection engine. When an Active Response monitor matches a finding, the Wazuh manager runs a script on the monitored endpoint through the Wazuh agent. The script can block an IP address, disable an account, or take another response action.
+The **Active Response** section on the Wazuh dashboard allows users to configure automated incident response actions triggered by security events that Wazuh indexer detectors match. When an Active Response monitor matches a finding, the Wazuh manager runs a script on the monitored endpoint through the Wazuh agent. The script can block an IP address, disable an account, or take another response action.
 
 Perform the following actions to create an active response.
 
@@ -833,7 +832,7 @@ The **Perform action** field controls how often Wazuh sends the notification:
 
    The **Monitor defining method** offers two options. The **Visual editor** lets you build the query with fields and values. The **Extraction query editor** lets you write the query in raw query syntax. Use the extraction query editor for conditions that the visual editor cannot express.
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/email-sample-alert.jpg
+.. thumbnail:: /images/wazuh-dashboard/configurations/email-sample-alert.png
    :align: center
    :width: 80%
    :title: Sample email alert notification
@@ -1037,105 +1036,6 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :width: 80%
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
-
-.. _dashboard_configurations_plugins:
-
-Installing OpenSearch Dashboards plugins
-----------------------------------------
-
-The Wazuh dashboard is based on OpenSearch Dashboards, and the Wazuh indexer is based on OpenSearch. You can add OpenSearch Dashboards plugins, such as Anomaly Detection, to the Wazuh dashboard.
-
-A plugin must be built for the exact OpenSearch Dashboards version of the Wazuh dashboard. Many plugins also need a matching OpenSearch plugin on every Wazuh indexer node. For example, Anomaly Detection needs the ``opensearch-anomaly-detection`` plugin.
-
-Run the following command on the Wazuh dashboard host to check the OpenSearch Dashboards version. The version follows the ``@`` sign, for example ``alertingDashboards@3.6.0.0`` for OpenSearch Dashboards 3.6.0:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin list --allow-root
-
-Run the following command to check the OpenSearch version of the Wazuh indexer. The ``number`` field of the output holds the version:
-
-.. code-block:: console
-
-   # curl -k -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> https://<WAZUH_INDEXER_IP_ADDRESS>:9200
-
-Replace ``<WAZUH_INDEXER_ADMIN_PASSWORD>`` with the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env`` on a Wazuh indexer node. Replace ``<WAZUH_INDEXER_IP_ADDRESS>`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
-
-The following steps install Anomaly Detection on Wazuh 5.0.0, which uses OpenSearch Dashboards 3.6.0 and OpenSearch 3.6.0. For another version, replace 3.6.0 in the commands.
-
-Installing the plugin on the Wazuh indexer
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Run the following commands on each Wazuh indexer node, one node at a time. Before you continue with the next node, wait until the cluster health is green.
-
-.. code-block:: console
-
-   # /usr/share/wazuh-indexer/bin/opensearch-plugin install --batch org.opensearch.plugin:opensearch-anomaly-detection:3.6.0.0
-   # systemctl restart wazuh-indexer
-
-The ``--batch`` option accepts the permissions that the plugin requests. Remove the option to review the permissions before you accept them.
-
-Installing the plugin on the Wazuh dashboard
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-OpenSearch publishes OpenSearch Dashboards plugins inside the OpenSearch Dashboards bundle, not as separate files. Run the following commands on the Wazuh dashboard host.
-
-#. Download the OpenSearch Dashboards bundle of the same version and extract the plugin from it:
-
-   .. code-block:: console
-
-      # curl -fsSo opensearch-dashboards-3.6.0-linux-x64.tar.gz https://artifacts.opensearch.org/releases/bundle/opensearch-dashboards/3.6.0/opensearch-dashboards-3.6.0-linux-x64.tar.gz
-      # tar -xzf opensearch-dashboards-3.6.0-linux-x64.tar.gz opensearch-dashboards-3.6.0/plugins/anomalyDetectionDashboards
-
-#. Package the plugin in the layout that the plugin tool expects. The ``zip`` command is in the ``zip`` package of your distribution.
-
-   .. code-block:: console
-
-      # mkdir -p plugin/opensearch-dashboards
-      # mv opensearch-dashboards-3.6.0/plugins/anomalyDetectionDashboards plugin/opensearch-dashboards/
-      # cd plugin && zip -qr ../anomalyDetectionDashboards-3.6.0.zip opensearch-dashboards && cd ..
-
-#. Install the plugin and restart the Wazuh dashboard. The ``/usr/share/wazuh-dashboard`` directory belongs to root, so the command needs the ``--allow-root`` option.
-
-   .. code-block:: console
-
-      # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin install file://$PWD/anomalyDetectionDashboards-3.6.0.zip --allow-root
-      # systemctl restart wazuh-dashboard
-
-#. On the Wazuh dashboard, open the menu and select **OpenSearch Plugins** > **Anomaly Detection**.
-
-   .. thumbnail:: /images/wazuh-dashboard/configurations/plugins-anomaly-detection.png
-      :align: center
-      :width: 80%
-      :title: Anomaly Detection
-      :alt: Anomaly Detection page on the Wazuh dashboard, showing the Detectors section
-
-.. note::
-
-   A plugin built for another OpenSearch Dashboards version stops the Wazuh dashboard from starting. The journal then shows ``Plugin "<PLUGIN_ID>" is version "<VERSION>", but used OpenSearch Dashboards version is "3.6.0"``. After an upgrade that changes the OpenSearch Dashboards version, install the matching version of each plugin.
-
-Removing a plugin
-^^^^^^^^^^^^^^^^^
-
-Delete the objects that the plugin created, such as Anomaly Detection detectors, before you remove it. Then remove the plugin from the Wazuh dashboard:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin remove anomalyDetectionDashboards --allow-root
-   # systemctl restart wazuh-dashboard
-
-Remove the plugin from each Wazuh indexer node, one node at a time:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-indexer/bin/opensearch-plugin remove opensearch-anomaly-detection
-   # systemctl restart wazuh-indexer
-
-The ``.opendistro-anomaly-detectors`` index stays after you remove Anomaly Detection. Delete it if you don't need it:
-
-.. code-block:: console
-
-   # curl -k -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> -X DELETE https://<WAZUH_INDEXER_IP_ADDRESS>:9200/.opendistro-anomaly-detectors
 
 .. _creating_custom_dashboards:
 
