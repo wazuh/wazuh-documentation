@@ -10,7 +10,7 @@ Adding Wazuh manager nodes
 
 You can scale the Wazuh manager cluster horizontally by adding worker nodes. Additional nodes share the event load of a larger Wazuh agent fleet. With a load balancer in front of the cluster, agents also keep reporting when one node fails.
 
-Every Wazuh 5.x manager is already a cluster node. A manager installed on its own is a master node with no workers. A new worker turns that master into a multi-node cluster.
+.. _wazuh_manager_cluster_requirements_for_a_new_node:
 
 Requirements for a new node
 ---------------------------

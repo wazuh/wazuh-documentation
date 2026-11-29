@@ -66,9 +66,12 @@ Run these commands before you install the Wazuh manager package. The package rea
 
 Replace ``<AGENT_FACING_NAME>`` with the load balancer name, ``<NODE_NAME>`` with the name of the node, and ``<NODE_IP_ADDRESS>`` with the IP address of the node. An explicit list replaces the discovered addresses, so include the names and addresses of the node itself. The package always adds ``localhost``, ``127.0.0.1``, and ``::1``.
 
-To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key, such as the all-in-one master node or a node added with the step-by-step variant.
+To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key. Such nodes include the all-in-one master node and a node added with the step-by-step variant.
 
-If the node holds ``root-ca.key``, run these commands to replace the list and issue the new pair:
+Change the list on a node that holds root-ca.key
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Run these commands to replace the list and issue the new pair:
 
 .. code-block:: console
 
@@ -79,9 +82,12 @@ If the node holds ``root-ca.key``, run these commands to replace the list and is
    # /var/wazuh-manager/bin/wazuh-manager-resolve-credentials --install
    # systemctl restart wazuh-manager
 
-An all-in-one node installed with the installation assistant has no ``local.env`` file, so the first command creates it with mode ``0600``. The Wazuh manager rejects a ``local.env`` file that sets a name twice, so the ``sed`` command removes the old list first. The resolver exits with status 0 even when it can't issue the pair. If its output has a line that starts with ``MISSING``, the node has no pair and the Wazuh manager doesn't start.
+An all-in-one node installed with the installation assistant has no ``local.env`` file, so the first command creates it with mode ``0600``. The Wazuh manager rejects a ``local.env`` file that sets a name twice, so the ``sed`` command removes the old list first. The resolver exits with status 0 even when it can't issue the pair. If its output has a line that starts with ``MISSING``, the node has no pair and the Wazuh manager doesn't start. Then check that the agent listener certificate lists the new addresses with ``openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName``.
 
-If the node doesn't hold ``root-ca.key``, don't delete the pair. On the endpoint that holds ``root-ca.key``, issue a new pair as in :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`, with the node in ``config.yml`` and ``--agent-san`` for any extra address, such as the load balancer address. Copy ``<NODE_NAME>-remoted.pem`` and ``<NODE_NAME>-remoted-key.pem`` to the node, and install them:
+Change the list on a node without root-ca.key
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Don't delete the pair. On the endpoint that holds ``root-ca.key``, issue a new pair as in :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`. List the node in ``config.yml`` and add ``--agent-san`` for any extra address, such as the load balancer address. Copy ``<NODE_NAME>-remoted.pem`` and ``<NODE_NAME>-remoted-key.pem`` to the node, and install them:
 
 .. code-block:: console
 
@@ -89,7 +95,7 @@ If the node doesn't hold ``root-ca.key``, don't delete the pair. On the endpoint
    # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-remoted-key.pem /etc/wazuh-manager/certs/remoted-key.pem
    # systemctl restart wazuh-manager
 
-Replace ``<NODE_NAME>`` with the name of the node in ``config.yml``.
+Replace ``<NODE_NAME>`` with the name of the node in ``config.yml``. Then check that the agent listener certificate lists the new addresses with ``openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName``.
 
 Options of the wazuh-certs-tool.sh script
 -----------------------------------------
@@ -98,30 +104,14 @@ The ``wazuh-certs-tool.sh`` script issues the certificates of every Wazuh centra
 
 The script reads the root CA from its CA directory, or from the directory in the ``WAZUH_CA_DIR`` variable. It never copies the CA private key to the output directory. The script must run as ``root``.
 
-The following table lists the options that control the Wazuh manager certificates.
-
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| **Option**                                | **Effect**                                                                                                                                                     |
-+===========================================+================================================================================================================================================================+
-| ``-A``, ``--all``                         | Creates the certificates for every node in ``config.yml`` and the admin certificates. Creates a root CA when the CA directory has none.                        |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-wm``, ``--wazuh-manager-certificates`` | Creates the Wazuh manager certificates only.                                                                                                                   |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-as``, ``--agent-san <ip|dns>``         | Adds an address to the agent listener certificate of every Wazuh manager node. Use it for a load balancer that passes TLS through. Requires ``-A`` or ``-wm``. |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-lb``, ``--load-balancer-certificates`` | Creates certificates for the ``load_balancer`` entries of ``config.yml``. Use it for a load balancer that terminates TLS.                                      |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-ap, --api-san <ip|dns>``               | Adds an address to the Wazuh manager API certificate of every Wazuh manager node. Requires ``-A`` or ``-wm``.                                                  |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``-ca, --root-ca-certificates``           | Creates a root CA in the CA directory when the directory has none.                                                                                             |
-+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+For every option of the script, see the :doc:`certificates tool reference </user-manual/reference/installation-utilities/certs-tools>`.
 
 .. _wazuh_manager_cluster_generate_the_wazuh_manager_certificates:
 
 Generate the Wazuh manager certificates
 ---------------------------------------
 
-When you issue all node certificates from one place, every node stays under the same root CA. Generate them before you install the Wazuh manager package on a new node.
+When you issue all node certificates from one place, every node stays under the same root CA. Generate them before you install the Wazuh manager package on a new node. To add one node to a running cluster, follow :ref:`Issue the certificates for the new node <wazuh_manager_cluster_issue_the_certificates_for_the_new_node>` instead.
 
 If the master node of a step-by-step deployment holds ``root-ca.key`` in ``/etc/wazuh-manager/ca``, the Wazuh manager certificates come from that CA instead. For those deployments, follow :ref:`Add a Wazuh manager node to distributed deployments <wazuh_manager_cluster_add_a_wazuh_manager_node_to_distributed_deployments>`.
 
@@ -136,12 +126,14 @@ On an endpoint without the Wazuh indexer, download the certificates tool and its
 .. code-block:: console
 
    # mkdir -p ~/certs-tool
-   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-   # curl -fsSo ~/certs-tool/config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
+   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
+   # curl -fsSo ~/certs-tool/config.yml https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|.yml
 
 The downloaded ``config.yml`` has the same placeholder entries as the packaged file. In the following steps, use ``~/certs-tool/config.yml``, ``~/certs-tool/wazuh-certs-tool.sh``, and ``~/certs-tool/wazuh-certificates/`` in place of the ``/usr/share/wazuh-indexer/tools/`` paths.
 
 Complete these steps on the endpoint that holds the root CA, then on each Wazuh manager node. To find that endpoint, see :ref:`Find the root CA of the deployment <wazuh_manager_cluster_find_the_root_ca_of_the_deployment>`.
+
+**On the endpoint that holds the root CA**:
 
 #. In the ``/usr/share/wazuh-indexer/tools/config.yml`` file, list every Wazuh manager node in the manager section and remove every placeholder address:
 
@@ -182,6 +174,8 @@ Complete these steps on the endpoint that holds the root CA, then on each Wazuh 
 
    -  Each node needs ``<NODE_NAME>-remoted.pem``, ``<NODE_NAME>-remoted-key.pem``, ``<NODE_NAME>-apid.pem``, and ``<NODE_NAME>-apid-key.pem``. ``<NODE_NAME>`` is the ``name`` value of the node in ``config.yml``.
    -  After you copy the files, remove the ``/usr/share/wazuh-indexer/tools/wazuh-certificates/`` directory. It holds the private keys of every node, and the script stops on its next run while the directory exists.
+
+**On each Wazuh manager node**:
 
 #. Install the files on the node, in the directory that holds them:
 
@@ -252,7 +246,7 @@ The following table lists where ``root-ca.key`` stays after each installation me
    * - **Deployment**
      - **Directory of root-ca.key**
    * - Distributed, installed with the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`
-     - The ``wazuh-ca`` directory next to ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh``, on the endpoint where you ran ``--generate-config-files``. If ``WAZUH_CA_DIR`` was set, the directory it names.
+     - The ``wazuh-ca`` directory next to ``wazuh-install-|WAZUH_CURRENT|.sh``, on the endpoint where you ran ``--generate-config-files``. If ``WAZUH_CA_DIR`` was set, the directory it names.
    * - Distributed, installed step by step
      - ``/etc/wazuh-indexer/ca`` on the first Wazuh indexer node. If ``/etc/wazuh-manager/ca`` on the master node also holds ``root-ca.key``, that directory holds the CA of the agent listener and Wazuh manager API certificates.
    * - All-in-one
@@ -371,3 +365,58 @@ Complete these steps on the new node.
 #. Configure the node as a worker and start it, as in :ref:`Configure the new node as a worker for all-in-one deployments <wazuh_manager_cluster_configure_the_new_node_as_a_worker>` or :ref:`for distributed deployments <wazuh_manager_cluster_configure_the_new_node_as_a_worker_2>`.
 
 In an all-in-one deployment, remove ``/etc/wazuh-manager/ca/root-ca.key`` from the new node afterwards, as the :ref:`all-in-one procedure <wazuh_manager_cluster_add_a_wazuh_manager_node_to_all_in_one_deployments>` does.
+
+.. _wazuh_manager_cluster_ca_rotation:
+
+CA rotation
+-----------
+
+A CA rotation replaces the root CA that signs the agent listener certificates without disconnecting the Wazuh agents. The Wazuh agents learn the new CA before any node presents a certificate from it. Run these steps in this order with the ``wazuh-manager-certs`` tool.
+
+Before you start, create the new CA in a new directory that only root can read, for example ``/root/new-ca``. Run the certificates tool on the endpoint where you issue certificates:
+
+.. code-block:: console
+
+   # WAZUH_CA_DIR=/root/new-ca bash /usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh -ca
+   # rm -rf /usr/share/wazuh-indexer/tools/wazuh-certificates
+
+The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-ca.key``. The second command removes the output directory of the tool, because the next run of the tool stops while that directory exists. Use ``/root/new-ca/root-ca.pem`` as ``<NEW_CA_FILE>`` in step 1.
+
+#. On the master node, add the new CA to the CA bundle that the Wazuh agents download:
+
+   .. code-block:: console
+
+      # /var/wazuh-manager/bin/wazuh-manager-certs add <NEW_CA_FILE>
+
+   The bundle then holds both CAs, and the old CA still signs every certificate the nodes present.
+
+#. On each worker node, download the bundle from the master node:
+
+   .. code-block:: console
+
+      # /var/wazuh-manager/bin/wazuh-manager-certs --from-master
+
+#. Wait until the Wazuh agents download the new bundle. Wait longer than the longest time one of your Wazuh agents stays disconnected, such as a laptop switched off for a weekend. A Wazuh agent that misses the new CA can't verify the nodes after the next step. To confirm that a Wazuh agent has the new bundle, look for ``CA bundle: trust store replaced at publication <GENERATION>`` in ``/var/ossec/logs/ossec.log`` on the agent. ``<GENERATION>`` is the number that step 1 prints.
+
+#. On every node, put the new CA and the new certificate pairs in place, then restart the node. Issue the agent listener and Wazuh manager API pairs of every node from the new CA, as in :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`, with ``WAZUH_CA_DIR`` set to the directory of the new CA. Copy ``root-ca.pem`` and the four files of each node to that node, and run these commands in the directory that holds them:
+
+   .. code-block:: console
+
+      # install -m 0644 -o root -g root root-ca.pem /etc/wazuh-manager/ca/root-ca.pem
+      # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-remoted.pem /etc/wazuh-manager/certs/remoted.pem
+      # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-remoted-key.pem /etc/wazuh-manager/certs/remoted-key.pem
+      # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-apid.pem /etc/wazuh-manager/certs/apid.pem
+      # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-apid-key.pem /etc/wazuh-manager/certs/apid-key.pem
+      # /var/wazuh-manager/bin/wazuh-manager-control check && systemctl restart wazuh-manager
+
+   On a node whose ``/etc/wazuh-manager/ca/`` holds ``root-ca.key``, such as an all-in-one node, also replace the key with the key of the new CA: ``install -m 0400 -o root -g root <NEW_CA_DIRECTORY>/root-ca.key /etc/wazuh-manager/ca/root-ca.key``. An old key beside the new CA stops the Wazuh manager. Don't overwrite ``/etc/wazuh-manager/certs/root-ca.pem`` or ``indexer-ca.pem``. The first is the CA bundle that ``wazuh-manager-certs`` maintains, and the second is the CA of the Wazuh indexer. On such a node, also remove the marker that says the node created its own CA: ``rm -f /etc/wazuh-manager/ca/.wazuh-manager-bootstrap-ca``. Otherwise ``wazuh-manager-resolve-credentials --clear`` deletes the new CA and its key.
+
+#. After step 4 is done on every node, remove the old CA on the master node:
+
+   .. code-block:: console
+
+      # /var/wazuh-manager/bin/wazuh-manager-certs remove <OLD_CA_IDENTITY>
+
+   To find ``<OLD_CA_IDENTITY>``, run ``/var/wazuh-manager/bin/wazuh-manager-certs inspect``. Then run step 2 again on each worker node.
+
+An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
