@@ -6,15 +6,11 @@
 Monitoring Google Cloud
 =======================
 
-Google Cloud provides infrastructure and application services to deploy, manage, and scale workloads in cloud environments.
-
-Wazuh monitors Google Cloud environments through Wazuh agents installed on Google Cloud instances and integrations with supported Google Cloud services. These monitoring methods provide visibility into security events and help detect suspicious activity across your Google Cloud environment.
-
-Wazuh monitors Google Cloud in two ways:
+Wazuh detects threats and suspicious activity in your Google Cloud environment and shows the results on the Wazuh dashboard. Wazuh monitors Google Cloud in two ways:
 
 -  :doc:`instances`: Install Wazuh agents on Google Cloud compute instances to monitor endpoint activity and security events.
 
--  :doc:`services`: Integrate supported Google Cloud services with Wazuh to collect and analyze security-related events.
+-  :doc:`services`: Collect Google Cloud logs through Pub/Sub or Cloud Storage to detect suspicious activity in your Google Cloud services.
 
 .. toctree::
    :maxdepth: 2
