@@ -6,7 +6,7 @@
 Detect when the Audit daemon starts
 ====================================
 
-This use case demonstrates how Wazuh detects when the Linux Audit daemon (auditd) starts. Monitoring Audit daemon startup events helps administrators verify that the auditing service is running and provides visibility into service restarts that may occur during system maintenance or after an unexpected interruption.
+This use case demonstrates how Wazuh detects when the Linux Audit daemon (``auditd``) starts.
 
 Ubuntu endpoint
 ---------------
@@ -25,7 +25,7 @@ Perform the following actions to test the configuration:
 
       # systemctl status auditd
 
-Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard to view the generated finding:
+Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard to view the Audit daemon started or resumed finding:
 
 .. thumbnail:: /images/manual/system-calls-monitoring/audit-daemon-started-finding.png
    :title: Audit daemon started finding
