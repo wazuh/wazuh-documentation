@@ -1,16 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to use the Wazuh FIM module to detect unauthorized creation, modification, or deletion of user accounts.
+   :description: Learn how to use the Wazuh FIM module to detect changes to SSH authorized_keys files and see which user made them.
 
 Detect account manipulation
 ============================
 
-Account manipulation refers to the creation, modification, or deletion of user accounts or credentials within an organization's IT infrastructure.
-
-To maintain persistence on a victim endpoint, adversaries can alter the SSH ``authorized_keys`` file in Linux. The ``.ssh`` directory within a user's home directory holds this file. For example, for a user named *smith*, you can find the ``authorized_keys`` file located at ``/home/smith/.ssh/authorized_keys``. This file defines the public keys the user can use to log in, with each line representing a single key.
-
-You can configure the Wazuh FIM module to monitor the ``authorized_keys`` file and trigger a finding whenever a user or process modifies its public keys.
+An attacker who adds a public key to a user's ``~/.ssh/authorized_keys`` file can log in as that user without a password. Monitor these files with the FIM module to get a finding each time one changes, with the user who changed it.
 
 Use case description
 ---------------------
@@ -70,7 +66,7 @@ Log in to the Red Hat Enterprise Linux 9 endpoint as the user whose ``authorized
 Visualize the finding
 ----------------------
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects changes to the ``authorized_keys`` file. The finding title is ``Wazuh FIM - File modified - /home/<USER_NAME>/.ssh/authorized_keys``, and ``user.name`` shows the user who changed the file.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. The finding title is ``Wazuh FIM - File modified - /home/<USER_NAME>/.ssh/authorized_keys``, and ``user.name`` shows the user who changed the file.
 
 .. thumbnail:: /images/manual/fim/changes-authorized-keys-file.png
    :title: Changes to the authorized_keys file

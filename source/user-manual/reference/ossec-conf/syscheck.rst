@@ -352,6 +352,8 @@ Example
 
    <disabled>no</disabled>
 
+.. _reference_ossec_syscheck_frequency:
+
 frequency
 ^^^^^^^^^
 
@@ -473,6 +475,8 @@ Example:
 
    <notify_first_scan>no</notify_first_scan>
 
+.. _reference_ossec_syscheck_process_priority:
+
 process_priority
 ^^^^^^^^^^^^^^^^^^
 
@@ -542,6 +546,8 @@ Example:
    <registry_ignore>HKEY_LOCAL_MACHINE\Security\Policy\Secrets</registry_ignore>
    <registry_ignore type="sregex">\Enum$</registry_ignore>
 
+.. _reference_ossec_syscheck_scan_day:
+
 scan_day
 ^^^^^^^^
 
@@ -579,6 +585,8 @@ Example:
 .. code-block:: xml
 
    <scan_on_start>yes</scan_on_start>
+
+.. _reference_ossec_syscheck_scan_time:
 
 scan_time
 ^^^^^^^^^
@@ -835,6 +843,8 @@ This option can be used to limit the size of the file which will report diff inf
 +----------------------+--------------------------------------------+
 | **Allowed values**   | Any positive number followed by KB/MB/GB   |
 +----------------------+--------------------------------------------+
+
+.. _reference_ossec_syscheck_nodiff:
 
 nodiff
 ~~~~~~~

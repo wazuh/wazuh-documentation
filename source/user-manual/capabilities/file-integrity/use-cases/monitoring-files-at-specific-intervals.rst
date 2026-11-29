@@ -6,14 +6,7 @@
 Monitor files at specific intervals
 ====================================
 
-Compliance with regulatory standards and laws, such as PCI DSS, requires monitoring access and detecting changes to:
-
--  Critical files
--  Configuration files
--  Content files
-
-
-You can run scheduled scans with the FIM module to detect file modifications. In this example, the file is ``user_details.txt``, and FIM is scheduled to scan it every 5 minutes.
+Standards such as PCI DSS require you to detect changes to critical, configuration, and content files. On macOS endpoints, the FIM module detects changes during scheduled scans. In this example, it scans every 5 minutes and reports changes to ``user_details.txt``. The ``<frequency>`` option is global, so the 5-minute interval applies to every monitored path on the endpoint.
 
 Use case description
 ---------------------
@@ -53,7 +46,7 @@ Test the configuration
 Visualize the finding
 ----------------------
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects changes to the ``user_details.txt`` file. The finding title is ``Wazuh FIM - File modified - /Users/<USER_NAME>/Documents/user_details.txt``.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. The finding title is ``Wazuh FIM - File modified - /Users/<USER_NAME>/Documents/user_details.txt``.
 
 .. thumbnail:: /images/manual/fim/changes-user-details-file.png
    :title: Changes to the user_details.txt file

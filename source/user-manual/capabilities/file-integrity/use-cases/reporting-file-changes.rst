@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how the Wazuh FIM module reports file changes, showing the state before and after each change.
+   :description: Learn how the Wazuh FIM module reports file changes, showing the content added or removed in each finding.
 
 Report file changes
 ====================
 
-The functionality to report file changes lets you confirm that changes to an application or system were implemented correctly. For example, if you modify an application configuration file, the FIM capability reports the specific changes and shows the file's state before and after.
+Use ``report_changes`` to see what changed inside a file, not only that it changed. For example, after you edit an application configuration file, the finding shows the content you added or removed.
 
 Use case description
 ---------------------
@@ -61,7 +61,7 @@ Test the configuration
 Visualize the findings
 -----------------------
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the findings. You can see four findings: a File created finding and a File modified finding for each of the ``appreport.conf`` and ``private-file.conf`` files.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. You can see four findings: a ``File created`` finding and a ``File modified`` finding for each of the ``appreport.conf`` and ``private-file.conf`` files.
 
 .. thumbnail:: /images/manual/fim/alerts-related-monitored-directory.png
    :title: Findings related to the monitored directory
