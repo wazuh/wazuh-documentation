@@ -8,9 +8,9 @@
 Decoders
 ========
 
-Decoders normalize raw events into structured documents that conform to the Wazuh Common Schema (WCS). When an event is accepted by a decoder, it applies a series of transformations to extract values, normalize fields, and map data to the appropriate schema fields.
+Decoders normalize raw events into structured documents that conform to the Wazuh Common Schema (WCS). When a decoder accepts an event, it runs a series of transformations that extract values, normalize fields, and map data to the correct schema fields.
 
-All events enter the decoder tree through the root decoder and then move through a branch of child decoders. Each child decoder performs a more specialized layer of parsing, field extraction, and normalization, progressively refining the event until it reaches its final structured form.
+Events enter the decoder tree through the root decoder, then move through a branch of child decoders. Each child decoder performs a more specialized layer of parsing, field extraction, and normalization, progressively refining the event until it reaches its final structured form.
 
 .. thumbnail:: /images/manual/data-analysis/decoder-tree-flow.png
    :title: Decoder tree
@@ -25,9 +25,9 @@ The above image shows a logical decoder tree.
 Custom decoders
 ---------------
 
-Custom decoders are managed through the draft, test, and custom spaces on the Wazuh Ruleset Management dashboard. They are organized within integrations, which serve as containers for grouping related decoders, rules, KVDBs, and supporting content. To create a decoder in an integration, test it with Log test, and promote it, see :ref:`Create a security analytics detection workflow <data_analysis_detection_workflow>`.
+Custom decoders are managed through the draft, test, and custom spaces on the Wazuh Ruleset Management dashboard. To create a decoder in an integration, test it with Log test, and promote it, see :ref:`Create a security analytics detection workflow <data_analysis_detection_workflow>`.
 
-A decoder is an asset that takes a raw event and normalizes it into the Wazuh Common Schema (WCS) using a small domain-specific language (DSL): ``check``, ``parse``, and ``normalize`` with map operations. Each operation in those stages is defined using literal values, field references, and :ref:`helper functions <data_analysis_helper_functions>`. Decoders are arranged in a tree, starting from a root decoder, and each decoder can accept or reject an event based on its conditions before mapping fields.
+A decoder is a YAML asset with three stages: ``check``, ``parse``, and ``normalize``. Each stage uses literal values, field references, and :ref:`helper functions <data_analysis_helper_functions>`. A decoder accepts or rejects an event in its ``check`` stage, before it maps any fields.
 
 Each decoder defines the:
 
@@ -35,7 +35,7 @@ Each decoder defines the:
 
 -  ``parse|<field>`` stage: An ordered list of parser patterns that the normalization engine tries against the value of ``<field>``. :ref:`Parser expressions <data_analysis_parser_expressions>` describes their syntax.
 
--  ``normalize`` stage: one or more blocks that run ``check/parse|/map`` in order to populate WCS fields. The ``map`` block is a transformation stage inside a decoder's normalize section that sets or modifies event fields (using literals, field references, or functions) without affecting whether the event is accepted.
+-  ``normalize`` stage: One or more blocks that run ``check/parse|/map`` in order to populate WCS fields. The ``map`` block is a transformation stage inside a decoder's normalize section that sets or modifies event fields (using literals, field references, or functions) without affecting whether the event is accepted.
 
 Conceptually, a decoder asset looks like this:
 
@@ -58,7 +58,7 @@ Conceptually, a decoder asset looks like this:
 Identifying the input field and format
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Most decoders start from ``event.original`` for raw log text or JSON, or some field a previous decoder has already created (e.g., ``_message``, ``_json``). You decide which helper function to use based on the event format, as described in the :ref:`Helper functions reference <reference_helper_functions>`:
+Most decoders start from ``event.original`` for raw log text or JSON, or from a field a previous decoder has already created (such as ``_message``, ``_json``). You decide which :ref:`helper function <reference_helper_functions>` to use based on the event format:
 
 -  ``parse_json()`` for JSON logs.
 
@@ -66,7 +66,7 @@ Most decoders start from ``event.original`` for raw log text or JSON, or some fi
 
 -  ``parse_csv()`` or ``parse_dsv()`` for delimited logs.
 
--  ``regex_extract()`` if you want custom regex capture into fields.
+-  ``regex_extract()`` to capture custom regex matches into fields.
 
 **Example:** Parse a JSON firewall log that arrives as a string in ``event.original``:
 
@@ -80,14 +80,12 @@ Most decoders start from ``event.original`` for raw log text or JSON, or some fi
      - map:
          - _json: parse_json($event.original)
 
-Here ``_json`` is a temporary variable used as scratch space during decoding and will later be cleaned in pre-enrichment. A scratch space refers to temporary fields (names starting with ``_``) that decoders use to store intermediate values during event processing, which are later cleaned up before indexing. Temporary variables are any fields whose names start with ``_``, like ``_raw_message`` or ``_parsed_ts``. They are not part of the Wazuh Common Schema. Decoders can read and write these fields as an event moves through the decoder tree, so different decoders can share intermediate parsing results or flags.
-
-At :ref:`pre-enrichment <data_analysis_pre_enrichment>`, there is a mandatory cleanup step that removes all temporary fields, ensuring the final event contains only WCS-compliant fields for indexing.
+Here ``_json`` is a temporary field. Fields whose names start with ``_``, such as ``_raw_message`` or ``_parsed_ts``, hold intermediate values during decoding, and Wazuh removes them before indexing. They are not part of the Wazuh Common Schema. Decoders can read and write these fields as an event moves through the decoder tree, so different decoders can share intermediate parsing results or flags.
 
 Adding a check stage to target the right events
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The ``check`` stage is used to target the right events. It uses check helpers such as ``contains()`` and ``starts_with()`` to determine whether the decoder should process the event.
+The ``check`` stage is used to target the right events. It uses check helpers such as ``contains()`` and ``starts_with()`` to determine whether the decoder processes the event.
 
 **Example:**
 
@@ -106,7 +104,7 @@ The above example shows that ``check`` lines use check helpers (``contains``, ``
 Normalizing parsed data into WCS fields
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The normalize stage maps parsed fields to Wazuh Common Schema fields using mapping helpers, transforms, or direct references.
+The normalize stage maps parsed fields to WCS fields using mapping helpers, transforms, or direct references.
 
 **Example:**
 
@@ -124,7 +122,7 @@ The normalize stage maps parsed fields to Wazuh Common Schema fields using mappi
          - destination.port: to_int($_json.dst_port)
          - event.outcome: $_json.action
 
-In the above example, we use:
+This example uses:
 
 -  Direct references, such as ``$_json.src_ip``.
 
@@ -198,17 +196,17 @@ The following decoder YAML parses the key-value fields from the log and maps the
        map:
          - event.outcome: "failure"
 
-In the above example:
+This example uses:
 
 -  ``parse|event.original`` is a parser stage that uses the pattern ``FW: conn <_kv_text>`` to capture the ``key=value`` text in the temporary field ``_kv_text``.
 
--  ``parse_kv`` is a map helper that splits the log's ``k=v`` pairs. In this context, "``k=v`` pairs" means the key=value fragments inside the log line, like ``src=10.0.0.5``, ``src_port=34567``, ``dst=192.168.1.10``, etc.
+-  ``parse_kv`` splits the ``key=value`` pairs of the log line, such as ``src=10.0.0.5`` and ``dst=192.168.1.10``.
 
 -  ``starts_with``, ``contains``, and ``string_eq`` are check helpers.
 
--  ``parse_long`` is a map helper that converts the port strings to integers, and ``lowercase`` is a map helper that normalizes casing.
+-  ``parse_long`` converts the port strings to integers, and ``lowercase`` normalizes the casing of the protocol name.
 
--  Scratch fields, ``_kv_text`` and ``_kv`` are temporary storage that is removed by the pre-enrichment cleanup.
+-  The pre-enrichment cleanup removes the temporary fields ``_kv_text`` and ``_kv``.
 
 .. _data_analysis_parser_expressions:
 

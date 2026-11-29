@@ -44,8 +44,6 @@ The following terms are used across the Wazuh 5.0 data analysis documentation:
 
 -  **Content Manager**: The Wazuh indexer plugin that stores all detection content, synchronizes the standard content from Wazuh CTI, provides the API for custom content, and runs promotions. See :ref:`Content management <data_analysis_content_management>`.
 
--  **Content synchronization (CMSync)**: The Wazuh manager service that pulls the policy and content of each space from the Wazuh indexer and loads them into the normalization engine.
-
 -  **CTI**: Wazuh Cyber Threat Intelligence, the service that publishes the standard detection content, vulnerability data, and indicators of compromise (IOCs).
 
 -  **WCS**: Wazuh Common Schema, the field schema of normalized events and findings.
