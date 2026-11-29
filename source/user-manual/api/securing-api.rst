@@ -78,7 +78,7 @@ Alternatively, change the passwords with the Wazuh manager API request :api-ref:
 
 #. List the users to confirm the user IDs of ``wazuh-internal-client`` and ``wazuh``:
 
-   .. code-block:: console
+   .. code-block:: bash
 
       curl -s -k -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users?pretty=true" -H "Authorization: Bearer $TOKEN"
 

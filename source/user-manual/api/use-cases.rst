@@ -216,8 +216,6 @@ Follow these steps to generate a key for enrolling a new Wazuh agent:
       :align: center
       :width: 80%
 
-   The command output looks similar to this:
-
    .. code-block:: json
       :class: output
 
@@ -229,9 +227,9 @@ Follow these steps to generate a key for enrolling a new Wazuh agent:
         "error": 0
       }
 
-   The preceding output shows the ID and client key of the new Wazuh agent. To enroll a new Wazuh agent without a key, use an enrollment token instead, as the next section shows.
+The preceding output shows the ID and client key of the new Wazuh agent. To enroll a new Wazuh agent without a key, use an enrollment token instead, as the next section shows.
 
-   Follow these steps as root on a Linux endpoint with the Wazuh agent package installed but not enrolled:
+Follow these steps as root on a Linux endpoint with the Wazuh agent package installed but not enrolled:
 
 #. Start the ``manage_agents`` tool:
 
@@ -549,29 +547,31 @@ Using the Wazuh manager API, you can delete specific Wazuh agents, or every Wazu
 
       # curl -k -X DELETE "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/agents?agents_list=<AGENT_ID>&status=all&older_than=1&pretty=true" -H "Authorization: Bearer $TOKEN"
 
-**Warning**: This request deletes every Wazuh agent that matches the filters. Check the ``agents_list`` value before you run it, because ``all`` deletes every Wazuh agent.
+   .. warning::
 
-Where:
+      This request deletes every Wazuh agent that matches the filters. Check the ``agents_list`` value before you run it, because ``all`` deletes every Wazuh agent.
 
--  ``<AGENT_ID>`` is the ID of the Wazuh agent. You can also pass a comma-separated list of Wazuh agent IDs, or ``all``. ``status=all`` deletes the Wazuh agents, regardless of their connection status. This parameter is required. ``older_than=1`` includes Wazuh agents whose last keepalive is older than one second. Without it, only Wazuh agents whose last keepalive is older than seven days are deleted.
+   Where:
 
-A response similar to the following is expected when the command runs:
+   -  ``<AGENT_ID>`` is the ID of the Wazuh agent. You can also pass a comma-separated list of Wazuh agent IDs, or ``all``. ``status=all`` deletes the Wazuh agents, regardless of their connection status. This parameter is required. ``older_than=1`` includes Wazuh agents whose last keepalive is older than one second. Without it, only Wazuh agents whose last keepalive is older than seven days are deleted.
 
-.. code-block:: json
-   :class: output
+   A response similar to the following is expected when the command runs:
 
-   {
-     "data": {
-       "affected_items": [
-         "001"
-       ],
-       "total_affected_items": 1,
-       "total_failed_items": 0,
-       "failed_items": []
-     },
-     "message": "All selected agents were deleted",
-     "error": 0
-   }
+   .. code-block:: json
+      :class: output
+
+      {
+        "data": {
+          "affected_items": [
+            "001"
+          ],
+          "total_affected_items": 1,
+          "total_failed_items": 0,
+          "failed_items": []
+        },
+        "message": "All selected agents were deleted",
+        "error": 0
+      }
 
 The preceding output shows the deleted Wazuh agent. The Wazuh agent on the endpoint keeps running and retries enrollment. Stop or uninstall the Wazuh agent on the endpoint, or enroll it again with an enrollment token and ``--force-enroll``.
 
@@ -586,28 +586,28 @@ You can use the ``/agents/summary`` endpoint to return a summary of the availabl
 
       # curl -k -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/agents/summary?pretty=true" -H "Authorization: Bearer $TOKEN"
 
-A response similar to the following is expected when the command runs:
+   A response similar to the following is expected when the command runs:
 
-.. code-block:: json
-   :class: output
+   .. code-block:: json
+      :class: output
 
-   {
-     "data": {
-       "status": {
-         "active": 2,
-         "disconnected": 0,
-         "never_connected": 0,
-         "pending": 0
-       },
-       "os": {
-         "ubuntu": 1,
-         "windows": 1
-       },
-       "groups": {
-         "default": 2
-       }
-     },
-     "error": 0
-   }
+      {
+        "data": {
+          "status": {
+            "active": 2,
+            "disconnected": 0,
+            "never_connected": 0,
+            "pending": 0
+          },
+          "os": {
+            "ubuntu": 1,
+            "windows": 1
+          },
+          "groups": {
+            "default": 2
+          }
+        },
+        "error": 0
+      }
 
 The preceding output shows the number of Wazuh agents by status, operating system, and group.
