@@ -265,7 +265,6 @@ newUrls['5.0'] = [
   '/user-manual/wazuh-indexer-cluster/troubleshooting.html',
   '/user-manual/wazuh-server-cluster/troubleshooting.html',
   '/getting-started/components/wazuh-manager.html',
-  '/getting-started/use-cases/case-management.html',
   '/installation-guide/wazuh-manager/index.html',
   '/installation-guide/wazuh-manager/installation-assistant.html',
   '/installation-guide/wazuh-manager/step-by-step.html',

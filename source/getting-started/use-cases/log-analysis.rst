@@ -160,7 +160,7 @@ Wazuh uses multiple :ref:`stateful indices <wazuh_indexer_indices_stateful_indic
       :align: center
       :width: 80%
 
--  **Raw events**: Stores the raw events that the Wazuh manager receives, including events that don't generate findings. Wazuh uses this data for long-term log retention and analysis. Raw event indexing is disabled by default because storing every collected event requires significant storage capacity.
+-  **Raw events**: Stores the raw events that the Wazuh manager receives, including events that don't generate findings. Wazuh uses this data for long-term log retention and analysis. Raw event indexing is disabled by default because storing every collected event requires significant storage capacity. To learn how to enable it, see :ref:`Wazuh indexer indices <wazuh_indexer_indices_event_data_streams>`.
 
    .. thumbnail:: /images/getting-started/use-cases/log-data-analysis/raw-events.png
       :title: Discover section showing raw events from the wazuh-events-raw-v5* data stream
