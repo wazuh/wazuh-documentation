@@ -108,7 +108,9 @@ Perform the following steps to configure the Wazuh module for Google Cloud Stora
 Visualizing the events on the Wazuh dashboard
 -----------------------------------------------
 
-Navigate to **Cloud Security** > **Google Cloud**, and click the **Findings** tab. Apply the following filter to view findings generated from Google Cloud Storage bucket events.
+Findings for Cloud Storage come from Cloud Storage Data Access audit logs, which Wazuh collects through Pub/Sub. To collect them, see :ref:`Enabling Cloud Audit Logs (Data Access) <gcp_enabling_cloud_audit_logs_data_access>`.
+
+Navigate to **Cloud security** > **Google Cloud**, and click the **Findings** tab. Apply the following filter to view findings generated from Cloud Storage Data Access audit logs.
 
 #. Click **+ Add filter**. Then filter by ``service.name``.
 #. In the Operator field, select ``is``.
