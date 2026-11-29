@@ -321,12 +321,10 @@ To clean up the endpoint, remove the ``<sca>`` block added to ``/Library/Ossec/e
 Detecting a running process
 ---------------------------
 
-This use case shows how to detect running processes with the Wazuh SCA module.
+This use case detects a running Netcat process on Ubuntu and macOS, and a PowerShell process on Windows. Attackers often use both after they compromise an endpoint.
 
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
-
-Netcat is a networking utility that can open connections, transfer data, and listen on TCP and UDP ports. Because it can be used to establish backdoor access or unauthorized network listeners, threat actors often abuse it after compromising a system.
 
 The following steps show how to configure the Wazuh SCA module to detect running Netcat processes and simulate this activity:
 
@@ -508,8 +506,6 @@ To clean up the endpoint, remove the ``<sca>`` block added to ``C:\Program Files
 
 macOS endpoint
 ^^^^^^^^^^^^^^
-
-Netcat is a networking utility that can open connections, transfer data, and listen on TCP and UDP ports. Because it can be used to establish backdoor access or unauthorized network listeners, threat actors often abuse it after compromising a system.
 
 The following steps show how to configure the Wazuh SCA module to detect running Netcat processes and simulate this activity:
 

@@ -6,7 +6,7 @@
 Configuring Security Configuration Assessment
 =============================================
 
-The Wazuh SCA module is enabled by default on Wazuh agents.
+The Wazuh SCA module is enabled by default on Wazuh agents. Change its configuration only to adjust the scan schedule, synchronization, or the policies it runs.
 
 The SCA module is configured in the Wazuh agent configuration file under the ``<sca>`` section. By default, the configuration file is located in the following paths:
 
@@ -34,7 +34,7 @@ Where:
 
 - ``<enabled>``: Enables or disables the Wazuh SCA module. The default value is yes.
 - ``<scan_on_start>``: Runs an SCA scan immediately after the Wazuh agent starts. The default value is yes.
-- ``<interval>``: Specifies how often the Wazuh agent performs SCA scans. The value is a number followed by s, m, h, or d. The default value is 1d, and the installed Wazuh agent configuration file sets 12h.
+- ``<interval>``: Specifies how often the Wazuh agent performs SCA scans. The value is a number followed by s, m, h, or d. The installed configuration sets ``12h``. Without the option, the interval is ``1d``.
 - ``<synchronization>``: Configures how the Wazuh agent synchronizes SCA state with the Wazuh manager.
 
   - ``<enabled>``: Enables or disables SCA state synchronization between the Wazuh agent and the Wazuh manager. The default value is ``yes``.
@@ -333,7 +333,7 @@ Requirements decide whether a policy runs on an endpoint. If the requirements ar
 Variables section
 ^^^^^^^^^^^^^^^^^^
 
-The variables section defines values that you can reuse across the policy. There's no limit on the number of variables in a rule.
+The variables section defines values that you can reuse across the policy. You can use any number of variables in a rule.
 
 .. _sca_policy_file_variables_section:
 .. table:: Variables section
@@ -362,7 +362,7 @@ Checks section
 
 .. _sca_check_overview:
 
-The checks section contains the security checks performed during policy evaluation. Each check defines the condition to verify, the expected result, and the remediation guidance presented when a check fails. Each check is composed of several fields as described in the table below:
+Each check in the checks section sets what to verify, how to combine its rules, and the remediation to show when it fails. The table below lists its fields:
 
 .. _sca_policy_file_checks_section:
 .. table:: Checks section

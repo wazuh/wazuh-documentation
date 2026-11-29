@@ -27,7 +27,7 @@ The following diagram shows the integrity and findings flow.
 Understanding SCA scan results
 -------------------------------
 
-Wazuh generates a finding when the result of a check changes between scans. The exception is a policy update, described in :ref:`Integrity mechanisms <sca_integrity_mechanisms>`.
+Wazuh generates a finding when the result of a check changes between scans. After you change a policy file, the next scan records new baseline results for its checks. Findings resume with the following scan.
 
 Each check has one of three results:
 
