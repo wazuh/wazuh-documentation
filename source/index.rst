@@ -33,7 +33,6 @@ Index
    compliance/index
    proof-of-concept-guide/index
    Integrations guide <integrations-guide/index>
-   transitioning/index
 
 ..
    upgrade-guide/index
