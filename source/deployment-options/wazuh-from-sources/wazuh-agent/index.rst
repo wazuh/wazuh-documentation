@@ -32,7 +32,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
                .. code-block:: console
 
                   # apt-get update
-                  # apt-get install gcc g++ make cmake curl procps policycoreutils
+                  # apt-get install gcc g++ make cmake curl procps policycoreutils autoconf automake libtool pkg-config libexpat1-dev
 
             .. group-tab:: Yum
 
@@ -71,7 +71,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
       #. Set up the Windows build environment. To generate the installer, the following dependencies must be in place on the Windows machine:
 
-         -  `WIX Toolset v3.11 <http://wixtoolset.org/>`__
+         -  `WiX Toolset v3.11 <http://wixtoolset.org/>`__
 
             .. note::
 
@@ -206,7 +206,7 @@ Installing the Wazuh agent
 
    .. group-tab:: Windows
 
-      #. Download the Wazuh source code on the Ubuntu machine and unzip it:
+      #. Download the Wazuh source code on the Ubuntu machine and extract it:
 
          .. code-block:: console
 
@@ -264,11 +264,12 @@ Installing the Wazuh agent
 
             > start /wait msiexec.exe /i wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /q WAZUH_ENROLLMENT_TOKEN="<TOKEN>"
 
-      #. Run the following command to start the Wazuh agent.
+      #. Run the following commands to start the Wazuh agent and, after a few seconds, check that it's connected. The output must be ``status='connected'``:
 
          .. code-block:: doscon
 
             > NET START WazuhSvc
+            > findstr /b status "C:\Program Files (x86)\ossec-agent\wazuh-agent.state"
 
          For more installation options, see the :doc:`installation guide </installation-guide/wazuh-agent/wazuh-agent-package-windows>`.
 
@@ -324,13 +325,14 @@ Installing the Wazuh agent
 
       #. Create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management > Enrollment tokens**.
 
-      #. Save the token created on the Wazuh manager to a file, for example, ``/var/root/token``. Then enroll the Wazuh agent, delete the token file, and start the Wazuh agent:
+      #. Save the token created on the Wazuh manager to a file, for example, ``/var/root/token``. Then enroll the Wazuh agent, delete the token file, start the Wazuh agent, and check that it's connected. Wait a few seconds before the last command. Its output must be ``status='connected'``:
 
          .. code-block:: console
 
             # /Library/Ossec/bin/wazuh-agent-auth --token-file /var/root/token
             # rm -f /var/root/token
             # /Library/Ossec/bin/wazuh-control start
+            # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
 
 Next steps
 ----------
@@ -344,7 +346,7 @@ Uninstall
 
    .. group-tab:: Linux
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path, ``/var/ossec`` by default:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. Replace ``/WAZUH/INSTALLATION/PATH`` with that path, ``/var/ossec`` by default:
 
          .. code-block:: console
 
@@ -417,7 +419,7 @@ Uninstall
 
    .. group-tab:: macOS
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The installation steps above use ``/Library/Ossec``:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The installation steps above use ``/Library/Ossec``. Replace ``/WAZUH/INSTALLATION/PATH`` with that path:
 
          .. code-block:: console
 
