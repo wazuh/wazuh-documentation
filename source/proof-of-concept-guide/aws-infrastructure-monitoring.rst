@@ -112,7 +112,7 @@ Generate a CloudTrail event, for example by `creating a new IAM user <https://do
 View the findings
 -----------------
 
-You see findings such as ``New user account <TEST_USER> created``, where ``<TEST_USER>`` is the IAM user you created. CloudTrail delivers events to the bucket a few minutes after the API call.
+You see findings such as ``New user account created`` for the IAM user you created. CloudTrail delivers events to the bucket a few minutes after the API call.
 
 In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and select **Findings**.
 

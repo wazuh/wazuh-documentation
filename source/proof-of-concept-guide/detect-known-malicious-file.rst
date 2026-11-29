@@ -26,7 +26,7 @@ Endpoints
 Configuration
 -------------
 
-A restored lab snapshot no longer has the FIM configuration from earlier use cases. Complete the Configuration steps of the :doc:`File integrity monitoring <poc-file-integrity-monitoring>` use case on both endpoints, then wait for the ``(6009)`` message in the Wazuh agent log.
+A restored lab snapshot no longer has the FIM configuration from earlier use cases. Complete the Configuration steps of the :doc:`File integrity monitoring <poc-file-integrity-monitoring>` use case on both endpoints, so FIM monitors the directories in the table above. Then wait for the ``(6009)`` message, ``File integrity monitoring scan ended``, in the Wazuh agent log.
 
 Test the configuration
 ----------------------
@@ -45,8 +45,8 @@ Ubuntu endpoint
 
 The hash is ``275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f``.
 
-Windows endpoint
-^^^^^^^^^^^^^^^^
+Windows Server endpoint
+^^^^^^^^^^^^^^^^^^^^^^^
 
 Microsoft Defender removes the EICAR file within seconds. Add a Defender exclusion for the monitored folder first.
 
@@ -114,7 +114,7 @@ Clean up
 
       $ sudo rm /root/eicar.com
 
-#. On the Windows endpoint, in PowerShell with administrator privileges:
+#. On the Windows Server endpoint, in PowerShell with administrator privileges:
 
    .. code-block:: ps1con
 
