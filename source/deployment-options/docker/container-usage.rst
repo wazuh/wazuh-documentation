@@ -193,41 +193,45 @@ The Wazuh manager nodes of the multi-node stack share their cluster key through 
    # chmod 600 .env
    # docker compose up -d
 
-To use your own ``opensearch.yml`` or ``opensearch_dashboards.yml``, start from the file that the running container uses. A file written from scratch lacks settings that the container needs, such as its TLS paths and security plugin settings. From the directory of your stack, copy the file out of the container. For the Wazuh dashboard, run:
+To use your own ``opensearch.yml`` or ``opensearch_dashboards.yml``, start from the file that the running container uses. A file written from scratch lacks settings that the container needs, such as its TLS paths and security plugin settings.
 
-.. code-block:: console
+#. From the directory of your stack, copy the file out of the container. For the Wazuh dashboard, run:
 
-   # docker compose cp wazuh.dashboard:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml ./opensearch_dashboards.yml
+   .. code-block:: console
 
-For the Wazuh indexer, run:
+      # docker compose cp wazuh.dashboard:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml ./opensearch_dashboards.yml
 
-.. code-block:: console
+   For the Wazuh indexer, run:
 
-   # docker compose cp wazuh.indexer:/usr/share/wazuh-indexer/config/opensearch.yml ./opensearch.yml
+   .. code-block:: console
 
-These commands use the service names of the single-node stack. The container uses the file only if it's owned by ``root``, with group ``101`` and mode ``0640``. A copy from ``docker compose cp`` has group ``root``. Run the following commands on the Docker host. Replace ``<FILE>`` with the path of your file:
+      # docker compose cp wazuh.indexer:/usr/share/wazuh-indexer/config/opensearch.yml ./opensearch.yml
 
-.. code-block:: console
+   These commands use the service names of the single-node stack.
 
-   # chown 0:101 <FILE>
-   # chmod 640 <FILE>
+#. Set the owner and mode of the file. The container uses the file only if it's owned by ``root``, with group ``101`` and mode ``0640``. A copy from ``docker compose cp`` has group ``root``. Run the following commands on the Docker host. Replace ``<FILE>`` with the path of your file:
 
-Edit the file, then mount it: add its line to the ``volumes`` section of the service, the first line for ``wazuh.dashboard``, the second one for ``wazuh.indexer``:
+   .. code-block:: console
 
-.. code-block:: yaml
+      # chown 0:101 <FILE>
+      # chmod 640 <FILE>
 
-   - ./opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml
-   - ./opensearch.yml:/usr/share/wazuh-indexer/config/opensearch.yml
+#. Edit the file, then mount it: add its line to the ``volumes`` section of the service, the first line for ``wazuh.dashboard``, the second one for ``wazuh.indexer``:
 
-Settings in the ``environment`` section of the service take precedence over the same settings in the file. When a setting has no variable in that section, the container keeps the value in the file. The container always writes ``opensearch.ssl.verificationMode``, from ``OPENSEARCH_SSL_VERIFICATION_MODE``, or as ``full`` when that variable isn't set. At every start, the Wazuh dashboard container writes these values into your file on the Docker host. To change one of these settings, set its variable in the ``environment`` section, not in the file.
+   .. code-block:: yaml
 
-The container keeps the owner and mode of the mounted file. With another owner, group, or mode, the container doesn't start, and Docker restarts it in a loop. ``docker compose logs <SERVICE>`` then shows ``UNSAFE <PATH>: <REASON>``. With group ``root``, the Wazuh indexer shows ``AccessDeniedException[/usr/share/wazuh-indexer/config/opensearch.yml]`` instead.
+      - ./opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml
+      - ./opensearch.yml:/usr/share/wazuh-indexer/config/opensearch.yml
 
-To apply the change, run the following command from the directory of your stack:
+   Settings in the ``environment`` section of the service take precedence over the same settings in the file. When a setting has no variable in that section, the container keeps the value in the file. The container always writes ``opensearch.ssl.verificationMode``, from ``OPENSEARCH_SSL_VERIFICATION_MODE``, or as ``full`` when that variable isn't set. At every start, the Wazuh dashboard container writes these values into your file on the Docker host. To change one of these settings, set its variable in the ``environment`` section, not in the file.
 
-.. code-block:: console
+   The container keeps the owner and mode of the mounted file. With another owner, group, or mode, the container doesn't start, and Docker restarts it in a loop. ``docker compose logs <SERVICE>`` then shows ``UNSAFE <PATH>: <REASON>``. With group ``root``, the Wazuh indexer shows ``AccessDeniedException[/usr/share/wazuh-indexer/config/opensearch.yml]`` instead.
 
-   # docker compose up -d
+#. To apply the change, run the following command from the directory of your stack:
+
+   .. code-block:: console
+
+      # docker compose up -d
 
 .. _docker_changing_password:
 
