@@ -62,11 +62,11 @@ All responses are in JSON format, and most of them follow this structure:
 | Field       | Optional Sub-fields      | Description                                                                                                         |
 +=============+==========================+=====================================================================================================================+
 | ``data``    | ``affected_items``       | List each of the successfully affected items in the request.                                                        |
-|             +--------------------------+---------------------------------------------------------------------------------------------------------------------+
++-------------+--------------------------+---------------------------------------------------------------------------------------------------------------------+
 |             | ``total_affected_items`` | Total number of successfully affected items.                                                                        |
-|             +--------------------------+---------------------------------------------------------------------------------------------------------------------+
++-------------+--------------------------+---------------------------------------------------------------------------------------------------------------------+
 |             | ``failed_items``         | List containing each of the failed items in the request.                                                            |
-|             +--------------------------+---------------------------------------------------------------------------------------------------------------------+
++-------------+--------------------------+---------------------------------------------------------------------------------------------------------------------+
 |             | ``total_failed_items``   | Total number of failed items.                                                                                       |
 +-------------+--------------------------+---------------------------------------------------------------------------------------------------------------------+
 | ``message`` |                          | Result description.                                                                                                 |
@@ -90,12 +90,6 @@ Most responses follow this standard structure:
      "message": "Operation completed successfully",  // Human-readable result description
      "error": 0                                  // 0 = complete success, 1 = failed, 2 = partial
    }
-
-**Error field meanings** (in HTTP ``200`` responses):
-
--  0: Full success
--  1: Complete failure
--  2: Partial success (at least one item succeeded and at least one failed)
 
 Common HTTP status codes
 ------------------------
@@ -130,26 +124,22 @@ Useful query parameters
 
 These parameters are accepted by most list-type endpoints. The Wazuh manager API limits their values: ``q`` and ``search`` accept up to 1024 characters, ``select`` up to 100 fields, ``limit`` up to 100000, and ``offset`` up to 2147483647. A value over a limit returns HTTP ``400`` with a message that names the parameter.
 
-.. |PUT_AGENTS_UPGRADE| replace:: :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>`
-
-+----------------------------+--------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-| Parameter                  | Description                                                              | Recommended Use                                                                             |
-+============================+==========================================================================+=============================================================================================+
-| ``pretty=true``            | Formats JSON output with indentation (human-readable)                    | Always use during testing/debugging                                                         |
-+----------------------------+--------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-| ``limit=N``                | Maximum number of items returned (default: 500, max: 100,000)            | Use with caution for large values                                                           |
-+----------------------------+--------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-| ``offset=N``               | Skip the first N items (for pagination)                                  | Combine with ``limit`` for large result sets                                                |
-+----------------------------+--------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-| ``wait_for_complete=true`` | Disable request timeout (useful for long operations like agent upgrades) | For requests that can take longer than the request timeout, such as |PUT_AGENTS_UPGRADE|    |
-+----------------------------+--------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-
--  By default, responses that contain data collections return a maximum of 500 elements. You can use the ``offset`` and ``limit`` parameters to iterate through large collections. The ``limit`` parameter allows for up to 100,000 items. However, we recommend not exceeding the default limit of 500 items to avoid unexpected behaviors like timeouts and excessively large responses. Use with caution.
++----------------------------+--------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Parameter                  | Description                                                              | Recommended Use                                                                                                                                                    |
++============================+==========================================================================+====================================================================================================================================================================+
+| ``pretty=true``            | Formats JSON output with indentation (human-readable)                    | Always use during testing/debugging                                                                                                                                |
++----------------------------+--------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``limit=N``                | Maximum number of items returned (default: 500, max: 100,000)            | Use with caution for large values                                                                                                                                  |
++----------------------------+--------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``offset=N``               | Skip the first N items (for pagination)                                  | Combine with ``limit`` for large result sets                                                                                                                       |
++----------------------------+--------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``wait_for_complete=true`` | Disable request timeout (useful for long operations like agent upgrades) | For requests that can take longer than the request timeout, such as :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` |
++----------------------------+--------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Logging and timeouts
 --------------------
 
--  The Wazuh manager API writes its log to ``/var/wazuh-manager/logs/api.log``\ **,** or to ``/var/wazuh-manager/logs/api.json`` when the log format is JSON (you can change the verbosity level in the Wazuh manager API configuration file ``/var/wazuh-manager/api/configuration/api.yaml``). The Wazuh manager API logs are rotated daily, compressed using Gzip, and stored in ``/var/wazuh-manager/logs/api/<YEAR>/<MONTH>/``. The log masks sensitive values in each request, such as passwords, keys, credentials, and the Authorization header, at any depth.
+-  The Wazuh manager API writes its log to ``/var/wazuh-manager/logs/api.log``, or to ``/var/wazuh-manager/logs/api.json`` when the log format is JSON (you can change the verbosity level in the Wazuh manager API configuration file ``/var/wazuh-manager/api/configuration/api.yaml``). The Wazuh manager API logs are rotated daily, compressed using Gzip, and stored in ``/var/wazuh-manager/logs/api/<YEAR>/<MONTH>/``. The log masks sensitive values in each request, such as passwords, keys, credentials, and the Authorization header, at any depth.
 -  The Wazuh manager API aborts a request that has not completed within the time set in the ``intervals.request_timeout`` setting (10 seconds by default) of ``/var/wazuh-manager/api/configuration/api.yaml``. Use the ``wait_for_complete`` parameter to disable this timeout for calls that might take longer, such as ``PUT /agents/upgrade``.
 
 .. note::
@@ -162,8 +152,6 @@ Example responses
 The following samples show a complete, a failed, and a partial HTTP ``200`` response, then HTTP ``401`` and HTTP ``403`` error responses.
 
 Success response (HTTP ``200``, complete):
-
-The command output looks similar to this:
 
 .. code-block:: json
    :class: output
@@ -183,8 +171,6 @@ The command output looks similar to this:
    }
 
 Example response with errors (HTTP ``200``, error ``1``):
-
-The command output looks similar to this:
 
 .. code-block:: json
    :class: output
@@ -223,8 +209,6 @@ This error occurs when the targeted Wazuh agent runs a version earlier than Wazu
 
 Example of partial response (HTTP ``200``, error ``2``):
 
-The command output looks similar to this:
-
 .. code-block:: json
    :class: output
 
@@ -261,8 +245,6 @@ The command output looks similar to this:
 
 Example response to report an unauthorized request (HTTP ``401``):
 
-The command output looks similar to this:
-
 .. code-block:: json
    :class: output
 
@@ -272,8 +254,6 @@ The command output looks similar to this:
    }
 
 Example response to report a permission denied error (HTTP ``403``):
-
-The command output looks similar to this:
 
 .. code-block:: json
    :class: output
