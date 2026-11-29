@@ -8,16 +8,16 @@
 Security Configuration Assessment
 =================================
 
-Security Configuration Assessment (SCA) checks that your endpoints follow a set of rules for configuration settings and approved application usage. It identifies weaknesses that you can fix to reduce your attack surface.
+Security Configuration Assessment (SCA) checks your monitored endpoints for misconfigurations, such as weak password settings, unneeded services, or a disabled firewall. Each check reports **Passed**, **Failed**, or **Not applicable**, and a failed check includes remediation guidance.
 
-The Wazuh SCA module scans monitored endpoints for misconfigurations and recommends remediation actions. It uses policy files that contain rules to test against the endpoint configuration. SCA policies can check the following:
+SCA runs by default on every Wazuh agent, with the policy for the endpoint's operating system. You can see the results under **Endpoint security** > **Configuration Assessment** on the Wazuh dashboard. SCA policies can check the following:
 
 - The existence of files, directories, registry keys, and registry values
 - Files inside directories, tested recursively
 - Running processes
 - The contents of files, command output, and registry value data
 
-For example, the SCA module can check password settings, unwanted software and services, and the TCP/IP stack configuration. Wazuh provides policies based mostly on the CIS benchmarks. You can also write your own policies in YAML or extend existing ones.
+The built-in policies are based mostly on the CIS benchmarks. You can also write your own policies or extend the built-in ones.
 
 .. toctree::
    :maxdepth: 2
