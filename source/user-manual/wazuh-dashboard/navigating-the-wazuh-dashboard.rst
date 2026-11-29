@@ -66,7 +66,7 @@ This dashboard shows file activity over time, monitored file inventory, and even
 Threat intelligence
 ^^^^^^^^^^^^^^^^^^^
 
-This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, vulnerability detection, and case management. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh CTI delivers and its synchronization state.
+This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, vulnerability detection, and case management.
 
 Threat Hunting
 ~~~~~~~~~~~~~~
@@ -105,38 +105,6 @@ This dashboard maps detected security events and techniques to the MITRE ATT\&CK
    :width: 80%
    :title: MITRE ATT&CK
    :alt: MITRE ATT&CK
-
-CTI Feed
-~~~~~~~~
-
-This page shows your Wazuh CTI subscription, the synchronization state of the ruleset, indicators of compromise, and vulnerability feeds, and the content delivered. Click **Check for updates** to request a synchronization.
-
-**CTI Feed** is always in the menu. The **Subscription** panel shows the registration state, such as **Not registered**, and a **Register** button. When ``wazuh_check_updates.ctiRegistrationUiEnabled`` is ``true`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, the Wazuh dashboard also shows a bar that invites users to register. Its default value is ``false``.
-
-.. thumbnail:: /images/wazuh-dashboard/navigating/threat-intelligence-cti-feed.png
-   :align: center
-   :width: 80%
-   :title: CTI Feed
-   :alt: Threat intelligence > CTI Feed page with the Subscription panel showing Not registered and a Register button, the Feed sync panel, and the Feed content counts
-
-CTI Explorer
-~~~~~~~~~~~~
-
-This page shows the threat intelligence content that Wazuh CTI delivers to the Wazuh indexer. The **Overview** tab shows counts of indicator of compromise (IOC) records, providers, and CVE records, plus the number of rules, decoders, integrations, and KVDBs. The **IOCs** tab breaks down the IOC catalog by malware family, tag, provider, and type. The **Vulnerabilities** tab lists the CVE records.
-
-.. thumbnail:: /images/wazuh-dashboard/navigating/threat-intelligence-cti-explorer.png
-   :align: center
-   :width: 80%
-   :title: CTI Explorer
-   :alt: Threat intelligence > CTI Explorer Overview tab with the Check input and the IOC, provider, and CVE counts
-
-To check one value, type a domain, URL, IP address, ``host:port``, file hash, or CVE ID, and click **Check**. A match means that the value is in the feed. To find the events that match an IOC, click **Hunt in Threat Hunting** in the result. For a CVE, the result offers **Open the record** and **Full advisory on cti.wazuh.com**.
-
-.. thumbnail:: /images/wazuh-dashboard/navigating/threat-intelligence-cti-explorer-check.png
-   :align: center
-   :width: 80%
-   :title: CTI Explorer check result
-   :alt: Threat intelligence > CTI Explorer with a CVE ID typed in the Check input and the matching record in the result
 
 Security operations
 ^^^^^^^^^^^^^^^^^^^
