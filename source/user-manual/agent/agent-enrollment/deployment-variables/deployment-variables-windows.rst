@@ -6,7 +6,7 @@
 Deployment variables for Windows
 ================================
 
-Pass the variables as properties to the MSI package, then start the Wazuh agent. The installer doesn't start it. Replace ``<WAZUH_AGENT_MSI>`` with the file name of the package you downloaded. For more variables, such as ``WAZUH_AGENT_GROUP``, see the :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` table.
+Pass the variables as properties to the MSI package, then start the Wazuh agent. The installer doesn't start it. Replace ``<TOKEN>`` with the enrollment token that you created on the Wazuh manager, as :ref:`Wazuh agent enrollment with a token <agent_enrollment_with_token>` describes. Replace ``<WAZUH_AGENT_MSI>`` with the file name of the package you downloaded. For more variables, such as ``WAZUH_AGENT_GROUP``, see the :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` table.
 
 .. code-block:: pwsh-session
 

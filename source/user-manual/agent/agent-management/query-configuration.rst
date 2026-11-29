@@ -6,7 +6,7 @@
 Query the Wazuh agent configuration
 ===================================
 
-You can query the actual configuration of a Wazuh agent or the Wazuh manager on demand. Navigate to **Server management** > **Settings** in the Wazuh dashboard. From here, you will be able to fetch the active configuration for the Wazuh manager in real-time. The image below shows details about the Wazuh manager configuration.
+You can query the actual configuration of a Wazuh agent or the Wazuh manager on demand. Navigate to **Server management** > **Settings** in the Wazuh dashboard. The page shows the active configuration of the Wazuh manager.
 
 .. thumbnail:: /images/manual/agent/query-manager-configuration.png
    :title: Query the Wazuh manager configuration
@@ -14,7 +14,7 @@ You can query the actual configuration of a Wazuh agent or the Wazuh manager on 
    :align: center
    :width: 80%
 
-Navigate to the **Agents management** > **Summary** tab in the Wazuh dashboard. Select an agent and click on **Configuration**. The image below shows the configuration the Wazuh agent last reported and when it reported it.
+Navigate to the **Agents management** > **Summary** tab in the Wazuh dashboard. Select an agent and click on **Configuration**. The image below shows the configuration the Wazuh agent last reported and when it reported it. Click **Refresh** to request the current configuration from the Wazuh agent.
 
 .. thumbnail:: /images/manual/agent/query-agent-configuration.png
    :title: Query the Wazuh agent configuration
@@ -22,7 +22,7 @@ Navigate to the **Agents management** > **Summary** tab in the Wazuh dashboard. 
    :align: center
    :width: 80%
 
-Navigate to the **Agents management** > **Summary** tab in the Wazuh dashboard. Select an agent and click on **Configuration**. Scroll down to the **Log data analysis** section and click on the **Log collection** configuration. The active configuration is shown. The image below shows the log files that will be analyzed.
+To see the log files that the Wazuh agent monitors, scroll down to **Log data analysis** and click **Log collection**.
 
 .. thumbnail:: /images/manual/agent/query-log-collection.png
    :title: Log collection configuration

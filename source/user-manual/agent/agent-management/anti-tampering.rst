@@ -38,7 +38,7 @@ For example, add the following to the ``/etc/wazuh-manager/shared/default/agent.
      </anti_tampering>
    </agent_config>
 
-Once the agent group configuration file is saved, the Wazuh manager will automatically distribute the updated configuration to all Linux agents in the ``default`` group.
+After you save the file, the Wazuh manager sends the configuration to all Linux agents in the ``default`` group.
 
 Enable anti-tampering via local configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -62,7 +62,7 @@ Perform the following steps on the monitored Linux endpoint to enable the Wazuh 
 
       # systemctl restart wazuh-agent
 
-After completing these steps, the anti-tampering feature will be active.
+To check that anti-tampering is active, try to remove the package without validation, for example with ``apt-get remove wazuh-agent``. The removal stops with ``ERROR: Validation host not provided. Uninstallation cannot be continued.``
 
 .. _uninstalling_an_agent_with_anti_tampering_enabled:
 
@@ -83,12 +83,7 @@ You can authenticate the agent removal using any of the following methods:
 
 After the Quickstart, and after an offline all-in-one installation with the installation assistant, the Wazuh manager API listens only on ``127.0.0.1`` and ``::1``, so the Wazuh agent can't reach it. Before you uninstall with validation, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` on the Wazuh manager master node to an address the Wazuh agents can reach, for example ``host: ['0.0.0.0', '::']``, and run ``systemctl restart wazuh-manager``. Allow port 55000/TCP only from trusted endpoints.
 
-The uninstall reads ``/var/ossec/etc/uninstall_validation.env`` only if it is a regular file, not a link, owned by ``root``, and only ``root`` can write it. Otherwise it logs the following line and uses the ``VALIDATION_*`` environment variables instead. Both methods below set the owner and permissions after creating the file.
-
-.. code-block:: none
-   :class: output
-
-   WARNING: /var/ossec/etc/uninstall_validation.env is not a regular file owned by root and writable only by it; ignoring it and using environment variables.
+The uninstall reads ``/var/ossec/etc/uninstall_validation.env`` only if it is a regular file, not a link, owned by ``root``, and only ``root`` can write it. Otherwise it ignores the file, logs a warning (see :ref:`Troubleshooting agent removal <troubleshooting_agent_removal>`), and uses the ``VALIDATION_*`` environment variables instead. Both methods below set the owner and permissions after creating the file.
 
 With ``VALIDATION_SSL_VERIFY="true"``, or when the variable isn't set, the Wazuh agent checks the Wazuh manager API certificate against the system trust store of the endpoint before it sends the token or the credentials. ``VALIDATION_HOST`` must use a name or IP address in the Wazuh manager API certificate. To add the Wazuh manager CA to that store, copy ``/etc/wazuh-manager/export/ca.pem`` from the Wazuh manager master node to the endpoint, then run the commands for its distribution:
 
@@ -136,7 +131,7 @@ You need to generate an authentication token on a trusted administrator endpoint
 
       # echo $TOKEN
 
-   Copy the token, as you will use it to authenticate when removing agents. You can reuse the same token for multiple agents until it expires, 900 seconds (15 minutes) after you generate it by default. Generate it right before you uninstall the Wazuh agents.
+   Copy the token. You use it to authenticate when you remove agents. You can reuse the same token for multiple agents until it expires, 900 seconds (15 minutes) after you generate it by default. Generate it right before you uninstall the Wazuh agents.
 
 #. Create the file ``/var/ossec/etc/uninstall_validation.env`` on the monitored endpoint you want to remove the Wazuh agent from and add the following content to it:
 
@@ -150,12 +145,12 @@ You need to generate an authentication token on a trusted administrator endpoint
 
    Replace ``<AUTHENTICATION_TOKEN>`` with the authentication token you generated earlier, and ``<WAZUH_MANAGER_ADDRESS>`` with the Wazuh manager IP address or FQDN.
 
-#. Make ``root`` the owner and the only user who can write the file:
+   -  Make ``root`` the owner and the only user who can write the file:
 
-   .. code-block:: console
+      .. code-block:: console
 
-      # chown root:root /var/ossec/etc/uninstall_validation.env
-      # chmod 600 /var/ossec/etc/uninstall_validation.env
+         # chown root:root /var/ossec/etc/uninstall_validation.env
+         # chmod 600 /var/ossec/etc/uninstall_validation.env
 
 You can now proceed to :ref:`uninstall the Wazuh agent <uninstalling_the_wazuh_agent>`.
 
@@ -208,7 +203,7 @@ Perform the following steps on the endpoint you want to remove the agent from:
 
             # apt-get remove wazuh-agent
 
-         Some files are marked as configuration files. Due to this designation, the package manager does not remove these files from the filesystem. Run the following command to remove all files.
+         The package manager keeps the configuration files. To remove them too, run:
 
          .. code-block:: console
 
@@ -220,7 +215,7 @@ Perform the following steps on the endpoint you want to remove the agent from:
 
             # yum remove wazuh-agent
 
-         Some files are marked as configuration files. Due to this designation, the package manager does not remove these files from the filesystem. Delete the ``/var/ossec/`` folder to remove all files completely.
+         The package manager keeps the configuration files. To remove all files, delete the ``/var/ossec/`` folder.
 
       .. group-tab:: DNF
 
@@ -228,7 +223,7 @@ Perform the following steps on the endpoint you want to remove the agent from:
 
             # dnf remove wazuh-agent
 
-         Some files are marked as configuration files. Due to this designation, the package manager does not remove these files from the filesystem. Delete the ``/var/ossec/`` folder to remove all files completely.
+         The package manager keeps the configuration files. To remove all files, delete the ``/var/ossec/`` folder.
 
       .. group-tab:: ZYpp
 
@@ -236,7 +231,7 @@ Perform the following steps on the endpoint you want to remove the agent from:
 
             # zypper remove wazuh-agent
 
-         Some files are marked as configuration files. Due to this designation, the package manager does not remove these files from the filesystem. Delete the ``/var/ossec/`` folder to remove all files completely.
+         The package manager keeps the configuration files. To remove all files, delete the ``/var/ossec/`` folder.
 
    After removing the package, delete the validation file, as it contains the Wazuh manager API token or credentials:
 
@@ -244,7 +239,9 @@ Perform the following steps on the endpoint you want to remove the agent from:
 
       # rm -f /var/ossec/etc/uninstall_validation.env
 
-The Wazuh agent is now completely removed from your Linux endpoint.
+The Wazuh agent is now removed from your Linux endpoint.
+
+.. _troubleshooting_agent_removal:
 
 Troubleshooting agent removal
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

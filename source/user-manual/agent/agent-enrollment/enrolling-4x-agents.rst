@@ -6,78 +6,18 @@
 Enrolling Wazuh 4.x agents
 ==========================
 
-Wazuh 5.0 managers accept Wazuh 4.x agents for compatibility. Wazuh 4.x agents enroll on 1515/TCP and connect to the Wazuh manager on 1514/TCP.
+The Wazuh manager accepts Wazuh 4.x agents for compatibility. They enroll on port ``1515`` and connect on port ``1514``.
 
-Some agent-side components are not fully supported until the agent is upgraded to Wazuh 5.0. This affects File Integrity Monitoring (FIM), Security Configuration Assessment (SCA), System Inventory, Active Response, and Vulnerability Detection.
+After enrollment, upgrade them to Wazuh 5.0 to get full support for FIM, SCA, system inventory, Active Response, and vulnerability detection. For more information, see :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
-We recommend upgrading Wazuh ``4.x`` agents to Wazuh ``5.0`` after enrollment to ensure full compatibility with Wazuh ``5.0`` functionality. For more information, see :ref:`Upgrade agents remotely <upgrade_agents_remotely>`.
+.. _enroll_4x_agent_configuration:
 
 Enroll through the agent configuration
 --------------------------------------
 
 Follow the steps in :doc:`Enrollment through agent configuration </user-manual/agent/agent-enrollment/enrollment-methods/via-agent-configuration/index>`, but set the Wazuh manager address and the optional enrollment parameters in the ``<client>`` section of the Wazuh agent configuration file.
 
-On Linux/Unix endpoints, add the Wazuh manager IP address or fully qualified domain name (FQDN) to ``/var/ossec/etc/ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 4
-
-   <ossec_config>
-     <client>
-       <server>
-         <address><WAZUH_MANAGER_ADDRESS></address>
-         ...
-       </server>
-     </client>
-   </ossec_config>
-
-(Optional) Add enrollment parameters:
-
-.. code-block:: xml
-   :emphasize-lines: 5,6
-
-   <ossec_config>
-     <client>
-       ...
-       <enrollment>
-         <agent_name>EXAMPLE_NAME</agent_name>
-         <groups>GROUP1,GROUP2,GROUP3</groups>
-         ...
-       </enrollment>
-     </client>
-   </ossec_config>
-
-On Windows endpoints, add the Wazuh manager IP address or FQDN to ``C:\Program Files (x86)\ossec-agent\ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 4
-
-   <ossec_config>
-     <client>
-       <server>
-         <address><WAZUH_MANAGER_ADDRESS></address>
-         ...
-       </server>
-     </client>
-   </ossec_config>
-
-(Optional) Add enrollment parameters:
-
-.. code-block:: xml
-   :emphasize-lines: 5,6
-
-   <ossec_config>
-     <client>
-       ...
-       <enrollment>
-         <agent_name>EXAMPLE_NAME</agent_name>
-         <groups>GROUP1,GROUP2,GROUP3</groups>
-         ...
-       </enrollment>
-     </client>
-   </ossec_config>
-
-On macOS endpoints, add the Wazuh manager IP address or FQDN to ``/Library/Ossec/etc/ossec.conf``:
+Add the Wazuh manager IP address or FQDN to the Wazuh agent configuration file. It's ``/var/ossec/etc/ossec.conf`` on Linux/Unix, ``C:\Program Files (x86)\ossec-agent\ossec.conf`` on Windows, and ``/Library/Ossec/etc/ossec.conf`` on macOS:
 
 .. code-block:: xml
    :emphasize-lines: 4
@@ -110,43 +50,7 @@ On macOS endpoints, add the Wazuh manager IP address or FQDN to ``/Library/Ossec
 Import the client key
 ---------------------
 
-After you import the client key as described in :doc:`Importing the client key to the Wazuh agent </user-manual/agent/agent-enrollment/enrollment-methods/via-manager-API/importing-the-key>`, add the Wazuh manager IP address or FQDN to the Wazuh agent configuration file. Replace ``<WAZUH_MANAGER_ADDRESS>`` with the Wazuh manager IP address or FQDN.
-
-On Linux/Unix endpoints, add the following to ``/var/ossec/etc/ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 3
-
-   <client>
-     <server>
-       <address><WAZUH_MANAGER_ADDRESS></address>
-       ...
-     </server>
-   </client>
-
-On Windows endpoints, add the following to ``C:\Program Files (x86)\ossec-agent\ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 3
-
-   <client>
-     <server>
-       <address><WAZUH_MANAGER_ADDRESS></address>
-       ...
-     </server>
-   </client>
-
-On macOS endpoints, add the following to ``/Library/Ossec/etc/ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 3
-
-   <client>
-     <server>
-       <address><WAZUH_MANAGER_ADDRESS></address>
-       ...
-     </server>
-   </client>
+Import the client key as described in :doc:`Importing the client key to the Wazuh agent </user-manual/agent/agent-enrollment/enrollment-methods/via-manager-API/importing-the-key>`. Then add the Wazuh manager address in the ``<client>`` section. :ref:`Enroll through the agent configuration <enroll_4x_agent_configuration>` shows the block.
 
 Password authentication
 -----------------------
@@ -154,48 +58,6 @@ Password authentication
 Password authentication is used by Wazuh 4.x agents. Set the enrollment password as described in :doc:`Enroll Wazuh agents with password authentication </user-manual/agent/agent-enrollment/security-options/using-password-authentication>`, and add the Wazuh manager address in the ``<client>`` section of the Wazuh agent configuration file.
 
 If the password file is not in the default location, set ``authorization_pass_path`` as that section shows. For Wazuh 4.x agents, use ``<client>`` instead of ``<agent>``.
-
-On Linux/Unix endpoints, add the following to ``/var/ossec/etc/ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 4
-
-   <ossec_config>
-     <client>
-       <server>
-         <address><WAZUH_MANAGER_ADDRESS></address>
-         ...
-       </server>
-     </client>
-   </ossec_config>
-
-On Windows endpoints, add the following to ``C:\Program Files (x86)\ossec-agent\ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 4
-
-   <ossec_config>
-     <client>
-       <server>
-         <address><WAZUH_MANAGER_ADDRESS></address>
-         ...
-       </server>
-     </client>
-   </ossec_config>
-
-On macOS endpoints, add the following to ``/Library/Ossec/etc/ossec.conf``:
-
-.. code-block:: xml
-   :emphasize-lines: 4
-
-   <ossec_config>
-     <client>
-       <server>
-         <address><WAZUH_MANAGER_ADDRESS></address>
-         ...
-       </server>
-     </client>
-   </ossec_config>
 
 Wazuh manager identity verification
 -----------------------------------
@@ -336,7 +198,7 @@ Wazuh 4.x agents use 1515/TCP for enrollment and 1514/TCP for agent communicatio
    # nc -zv <WAZUH_MANAGER_ADDRESS> 1514
    # nc -zv <WAZUH_MANAGER_ADDRESS> 1515
 
-If there is connectivity, the output should be a connection success message:
+If there is connectivity, the output is a connection success message:
 
 .. code-block:: none
    :class: output
@@ -387,4 +249,4 @@ Unable to read CA certificate file
 Upgrade Wazuh 4.x agents
 ------------------------
 
-Upgrade Wazuh 4.x agents as described in :doc:`Upgrading the Wazuh agent </user-manual/agent/agent-management/remote-upgrading/upgrading-agent>`. A Wazuh agent earlier than 5.0 receives the task from the Wazuh manager at a fixed interval, every 15 minutes by default, so its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.
+Upgrade Wazuh 4.x agents as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. A Wazuh agent earlier than 5.0 receives the task every 15 minutes by default. Its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.

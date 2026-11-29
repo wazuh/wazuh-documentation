@@ -18,7 +18,7 @@ To obtain the client key from the Wazuh dashboard, follow these steps:
       :align: center
       :width: 80%
 
-#. Send a **POST** request to the ``/agents`` endpoint. Replace ``<AGENT_NAME>`` with the name of the new Wazuh agent.
+#. Send ``POST /agents`` with the body ``{"name": "<AGENT_NAME>"}``, where ``<AGENT_NAME>`` is the name of the new Wazuh agent. The ``key`` field of the response is the client key.
 
    .. thumbnail:: /images/manual/agent/api-post-agents.png
       :title: POST /agents request
@@ -142,7 +142,6 @@ Follow these steps to send a Wazuh agent enrollment request from a Windows endpo
 
          > $AgentName = @{"name"="<AGENT_NAME>"} | ConvertTo-Json
 
-   These PowerShell variables will be used in subsequent requests made to the Wazuh manager.
 
 #. Request the client key and agent ID. Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or fully qualified domain name (FQDN) of the Wazuh manager.
 
