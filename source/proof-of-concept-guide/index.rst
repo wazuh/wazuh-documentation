@@ -38,7 +38,7 @@ The first character of each command indicates where and how to run it. Do not ty
 +--------+---------------------------------------------------------------------------------------------------------+
 | ``#``  | Run the command on a Linux endpoint as the root user.                                                   |
 +--------+---------------------------------------------------------------------------------------------------------+
-| ``>``  | Run the command in a PowerShell terminal with administrator privileges on the Windows endpoint.         |
+| ``>``  | Run the command in a PowerShell terminal with administrator privileges on the Windows Server endpoint.  |
 +--------+---------------------------------------------------------------------------------------------------------+
 
 Placeholders
@@ -46,19 +46,19 @@ Placeholders
 
 Replace these placeholders with the values from your lab. Placeholders used in only one use case are explained where they appear.
 
-+--------------------+-------------------------------------------------------------+
-| Placeholder        | Value                                                       |
-+====================+=============================================================+
-| ``<UBUNTU_IP>``    | IP address of the Ubuntu endpoint.                          |
-+--------------------+-------------------------------------------------------------+
-| ``<WINDOWS_IP>``   | IP address of the Windows endpoint.                         |
-+--------------------+-------------------------------------------------------------+
-| ``<RHEL_IP>``      | IP address of the Red Hat Enterprise Linux (RHEL) endpoint. |
-+--------------------+-------------------------------------------------------------+
-| ``<WEBSERVER_IP>`` | IP address of the Ubuntu or Windows web server.             |
-+--------------------+-------------------------------------------------------------+
-| ``<USER_NAME>``    | Name of the user on the Windows endpoint.                   |
-+--------------------+-------------------------------------------------------------+
++-------------------------+-------------------------------------------------------------+
+| Placeholder             | Value                                                       |
++=========================+=============================================================+
+| ``<UBUNTU_IP>``         | IP address of the Ubuntu endpoint.                          |
++-------------------------+-------------------------------------------------------------+
+| ``<WINDOWS_SERVER_IP>`` | IP address of the Windows Server endpoint.                  |
++-------------------------+-------------------------------------------------------------+
+| ``<RHEL_IP>``           | IP address of the Red Hat Enterprise Linux (RHEL) endpoint. |
++-------------------------+-------------------------------------------------------------+
+| ``<WEBSERVER_IP>``      | IP address of the Ubuntu or Windows web server.             |
++-------------------------+-------------------------------------------------------------+
+| ``<USER_NAME>``         | Name of the user on the Windows Server endpoint.            |
++-------------------------+-------------------------------------------------------------+
 
 Preparing your lab environment
 ------------------------------
@@ -91,14 +91,14 @@ Install all the Wazuh central components on a single system. A single-node deplo
 Endpoints
 ^^^^^^^^^
 
-The use cases use three endpoints. The Wazuh agent monitors the Ubuntu and Windows endpoints, which act as the victims of the simulated attacks. The RHEL endpoint acts as the attacker and doesn't need a Wazuh agent.
+The use cases use three endpoints. The Wazuh agent monitors the Ubuntu and Windows Server endpoints, which act as the victims of the simulated attacks. The RHEL endpoint acts as the attacker and doesn't need a Wazuh agent.
 
 +----------+------------------------------+--------+------+-------+--------------------+
 | Endpoint | Operating system (64-bit)    | CPU    | RAM  | Disk  | Role               |
 +==========+==============================+========+======+=======+====================+
 | Ubuntu   | Ubuntu 24.04 LTS             | 1 vCPU | 2 GB | 10 GB | Monitored endpoint |
 +----------+------------------------------+--------+------+-------+--------------------+
-| Windows  | Windows 11                   | 2 vCPU | 4 GB | 25 GB | Monitored endpoint |
+| Windows  | Windows Server 2022          | 2 vCPU | 4 GB | 25 GB | Monitored endpoint |
 +----------+------------------------------+--------+------+-------+--------------------+
 | RHEL     | Red Hat Enterprise Linux 9.0 | 1 vCPU | 2 GB | 10 GB | Attacker           |
 +----------+------------------------------+--------+------+-------+--------------------+
@@ -108,7 +108,7 @@ Prerequisites
 
 Complete the following before you start the use cases:
 
-#. Install the Wazuh agent on the Ubuntu and Windows endpoints. Follow the :doc:`installation guide </installation-guide/index>`.
+#. Install the Wazuh agent on the Ubuntu and Windows Server endpoints. Follow the :doc:`installation guide </installation-guide/index>`.
 
 #. In the Wazuh dashboard, go to **Agents management** > **Summary** and check that both agents are **Active**.
 
@@ -120,7 +120,7 @@ Complete the following before you start the use cases:
 
 #. Make sure all the endpoints have internet access. Multiple use cases download software or connect to external services.
 
-#. Make sure the RHEL endpoint can reach the Ubuntu and Windows endpoints. The web attack use cases send HTTP requests from it.
+#. Make sure the RHEL endpoint can reach the Ubuntu and Windows Server endpoints. The web attack use cases send HTTP requests from it.
 
 #. In **Ruleset management** > **Overview**, check that these integrations are enabled: ``apache-http``, ``wazuh-fim``, ``wazuh-ioc``, ``wazuh-rootcheck``, ``wazuh-sca``, ``wazuh-vd``, and ``windows``. They're enabled by default. The Docker, AWS, and Network IDS use cases enable the integration they need in their own steps. If an integration is off, Wazuh drops its events without any message.
 

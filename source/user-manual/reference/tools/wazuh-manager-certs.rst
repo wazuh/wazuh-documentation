@@ -300,9 +300,13 @@ The commands fit together as follows:
 
 #. On each node, install the new CA certificate as ``/etc/wazuh-manager/ca/root-ca.pem``, owned by ``root:root`` with mode ``0644``. On a node that issues its own pairs, also install the new CA private key as ``/etc/wazuh-manager/ca/root-ca.key`` with mode ``0400``. On other nodes, remove the old key. Then reissue both server pairs with the steps in :ref:`Reissue a server certificate pair <manager_credentials_reissue_pair>`. The new CA then signs the agent listener pair and the Wazuh manager API pair. If ``ca/`` holds only the CA certificate, stage pairs signed by the new CA instead. The start refuses a Wazuh manager API pair that the CA in ``ca/`` didn't issue.
 
-#. After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node. Don't remove the old CA from a node whose ``/etc/wazuh-manager/ca/root-ca.pem`` is still the old CA. The start check then reports ``INVALID /etc/wazuh-manager/certs/root-ca.pem: does not contain /etc/wazuh-manager/ca/root-ca.pem``, and the Wazuh manager refuses every start, restart, and reload.
+#. After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node.
 
 #. ``prune-expired`` removes expired CAs at any time.
+
+.. warning::
+
+   In step 5, don't remove the old CA from a node whose ``/etc/wazuh-manager/ca/root-ca.pem`` is still the old CA. The start check then reports ``INVALID /etc/wazuh-manager/certs/root-ca.pem: does not contain /etc/wazuh-manager/ca/root-ca.pem``, and the Wazuh manager refuses every start, restart, and reload.
 
 Wazuh agents learn about each new generation from the ``ca_generation`` field of the Wazuh manager keepalive response. An agent that sees a generation higher than the one it holds downloads the bundle from ``GET /cacerts``. Agents only adopt a strictly greater generation.
 

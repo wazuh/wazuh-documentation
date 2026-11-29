@@ -11,7 +11,7 @@ In this use case, you block a malicious IP address from accessing web servers mo
 How it works
 ------------
 
-#. The Wazuh agents on the Ubuntu and Windows endpoints forward Apache access logs to the Wazuh manager.
+#. The Wazuh agents on the Ubuntu and Windows Server endpoints forward Apache access logs to the Wazuh manager.
 
 #. A custom decoder parses each request and checks whether its source IP address exists in the ``malicious_IPs`` KVDB.
 
@@ -84,8 +84,8 @@ Ubuntu endpoint
 
       $ sudo systemctl restart wazuh-agent
 
-Windows endpoint
-^^^^^^^^^^^^^^^^
+Windows Server endpoint
+^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Install the latest `Visual C++ Redistributable package <https://aka.ms/vs/17/release/vc_redist.x64.exe>`__.
 
@@ -103,7 +103,7 @@ Windows endpoint
 
 #. Click **Allow Access**. This creates an inbound firewall rule that allows incoming traffic on port 80.
 
-#. Open ``http://<WINDOWS_IP>`` in a browser to check that the Apache landing page loads. Also check that the RHEL endpoint can reach this URL.
+#. Open ``http://<WINDOWS_SERVER_IP>`` in a browser to check that the Apache landing page loads. Also check that the RHEL endpoint can reach this URL.
 
 #. Append the following lines to ``C:\Program Files (x86)\ossec-agent\ossec.conf`` so that the Wazuh agent monitors the Apache access logs:
 
@@ -261,8 +261,8 @@ Create the decoders
       enabled: true
 
    .. thumbnail:: /images/poc/block-malicious-actor-block-ip-decoder-config.png
-      :title: Active Response block-ip decoder
-      :alt: Wazuh dashboard Create decoder page in the YAML editor with the block-ip Active Response decoder for the custom_http integration
+      :title: Decoders in the Draft space
+      :alt: Wazuh dashboard Decoders page in the Draft space listing the three custom_http decoders
       :align: center
       :width: 80%
 
@@ -373,11 +373,11 @@ Create the rules
 Set the root decoder and promote the content
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#. Go to **Ruleset management** > **Overview**, select the **Draft** space, and select **Space actions** > **Edit**. Turn on **Status**, select ``decoder/core-wazuh-message/0`` in the **Root Decoder** field, and click **Save**.
+#. Go to **Ruleset management** > **Overview**, select the **Draft** space, and select **Space actions** > **Edit**. Check that **Status** is on, select ``decoder/core-wazuh-message/0`` in the **Root Decoder** field, and click **Save**.
 
    .. thumbnail:: /images/poc/block-malicious-actor-root-decoder-config.png
       :title: Root decoder configuration
-      :alt: Wazuh dashboard Draft space Overview page with the Space actions menu open and the Edit option
+      :alt: Wazuh dashboard Edit Draft panel with Status enabled and the Wazuh message decoder selected as the root decoder
       :align: center
       :width: 80%
 
@@ -422,7 +422,7 @@ Create the detector
 
    .. thumbnail:: /images/poc/block-malicious-actor-detector-config.png
       :title: Detector configuration
-      :alt: Wazuh dashboard http_detector page showing the detector details and its two active rules
+      :alt: Wazuh dashboard Create detector page with the http_detector details, the custom_http integration rules, and the detector schedule
       :align: center
       :width: 80%
 
@@ -468,7 +468,7 @@ Create the Active Response monitor
 
 The monitor needs at least one ``custom_http`` finding, because its **Field** list offers ``service.type`` only after such a finding exists.
 
-#. From the RHEL endpoint, send one request to a web server. Replace ``<WEBSERVER_IP>`` with the IP address of the Ubuntu or Windows endpoint:
+#. From the RHEL endpoint, send one request to a web server. Replace ``<WEBSERVER_IP>`` with the IP address of the Ubuntu or Windows Server endpoint:
 
    .. code-block:: console
 
@@ -592,11 +592,11 @@ In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, sele
       :align: center
       :width: 80%
 
--  Windows endpoint
+-  Windows Server endpoint
 
    .. thumbnail:: /images/poc/block-malicious-actor-windows-findings.png
       :title: Findings for the Windows endpoint
-      :alt: Wazuh dashboard Threat Hunting Findings tab showing the Apache: Successful HTTP connection from malicious IP and Active response blocked IP findings for the Windows 11 agent
+      :alt: Wazuh dashboard Threat Hunting Findings tab showing the Apache: Successful HTTP connection from malicious IP and Active response blocked IP findings for the Windows Server agent
       :align: center
       :width: 80%
 
@@ -624,6 +624,6 @@ Each block expires 60 seconds after the last Active Response command.
 
 To stop blocking the RHEL endpoint, delete the ``apache_malicious_ip_monitor`` monitor in **Explore** > **Alerting** > **Monitors**.
 
-To stop Apache on the Windows endpoint, press **Ctrl** + **C** in the PowerShell terminal where it runs.
+To stop Apache on the Windows Server endpoint, press **Ctrl** + **C** in the PowerShell terminal where it runs.
 
 To remove the detection content you created, such as the ``custom_http`` integration, the ``http_detector`` detector, and the ``block_traffic`` Active Response, restore your lab snapshot of the Wazuh server.

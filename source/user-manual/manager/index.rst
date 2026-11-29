@@ -1,24 +1,26 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh manager is one of the central components of the Wazuh platform that analyzes data from agents and external APIs. Learn more in this section of the documentation.
+   :description: The Wazuh manager is one of the central components of the Wazuh platform that processes data collected by Wazuh agents. Learn more in this section of the documentation.
 
 Wazuh manager
 =============
 
-The Wazuh manager is one of the central components of the Wazuh platform. It transforms event data received from :doc:`Wazuh agents </getting-started/components/wazuh-agent>` and external APIs into standardized schema documents using the :ref:`Wazuh Common Schema (WCS) <wazuh_common_schema>`. It then enriches this data with threat intelligence and contextual information, such as GeoIP data and indicators of compromise (IOCs). The Wazuh manager forwards the enriched data to the Wazuh indexer and other configured destinations for security monitoring and analysis.
+The Wazuh manager processes data collected by :doc:`Wazuh agents </getting-started/components/wazuh-agent>`. It decodes and normalizes event data into documents that follow the :ref:`Wazuh Common Schema (WCS) <wazuh_common_schema>`. It then enriches these documents with threat intelligence, including indicators of compromise (IOCs), and contextual information, such as geolocation data. The Wazuh manager forwards the enriched documents to the :doc:`Wazuh indexer </getting-started/components/wazuh-indexer>` and other configured destinations for security monitoring and analysis. It also manages agent enrollment and configuration distribution, and analyzes agent software inventories to detect vulnerabilities.
 
-The Wazuh manager enriches events with contextual data to enhance detection accuracy and security visibility. It also detects vulnerabilities using CVE data from the `Wazuh Cyber Threat Intelligence (CTI) <https://cti.wazuh.com/>`__ service. The Wazuh indexer downloads this data, and the Wazuh manager reads it from the Wazuh indexer. The Wazuh indexer evaluates the processed events against detection rules that map findings to the MITRE ATT&CK framework. These rules also map findings to regulatory standards such as PCI DSS, GDPR, HIPAA, CIS benchmarks, and NIST 800-53.
+The Wazuh indexer then evaluates the events against Sigma rules and stores the resulting findings. Findings map to MITRE ATT&CK and to compliance standards such as PCI DSS, GDPR, HIPAA, and NIST 800-53. You search events and findings in the Wazuh dashboard.
 
-For installation and configuration steps, refer to the :doc:`Wazuh manager installation </installation-guide/wazuh-manager/index>` guide.
+To install the Wazuh manager, see the :doc:`Wazuh manager installation guide </installation-guide/wazuh-manager/index>`.
 
 .. note::
 
-   By default, the Wazuh manager does not monitor its own endpoint. To monitor it for security events and collect its logs, install and enroll a Wazuh 5.x agent on the same endpoint.
+   By default, the Wazuh manager does not monitor its own endpoint. To monitor the Wazuh manager endpoint itself, :doc:`install and enroll a Wazuh 5.x agent </installation-guide/wazuh-agent/index>` on it.
 
 .. warning::
 
    Wazuh 4.x agent packages conflict with the ``wazuh-manager`` package. Use a Wazuh 5.x agent when monitoring a Wazuh 5.x manager endpoint. Installing a Wazuh 4.x agent on this endpoint fails or removes the Wazuh manager.
+
+This manual shows how the Wazuh manager processes events, how to configure its services, and where to find its logs.
 
 .. topic:: Contents
 

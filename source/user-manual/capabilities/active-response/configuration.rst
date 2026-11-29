@@ -403,4 +403,4 @@ When the Wazuh agent skips an active response because of an excluded address, it
 Changing the active response retention
 --------------------------------------
 
-The default ``stream-active-responses-policy`` Index State Management (ISM) policy deletes each rolled-over active response index 3 days after the rollover. Wazuh restores this policy on every restart, so make your change in its setup files. Edit ``/etc/wazuh-indexer/wazuh-indexer-setup/stream-active-responses-policy.json``, and set ``policies.stream-active-responses-policy.custom`` to ``true`` in ``setup.yml`` in the same directory. Then restart the Wazuh indexer. In a cluster, make the same change on every cluster-manager-eligible node.
+The default ``stream-active-responses-policy`` Index State Management (ISM) policy deletes each rolled-over active response index 3 days after the rollover. To create a custom policy, follow the steps in :ref:`creating a custom policy <wazuh_indexer_indices_creating_custom_retention_policy>`.

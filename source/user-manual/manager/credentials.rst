@@ -289,7 +289,7 @@ Run these steps as root on the Wazuh manager node, after installing the package 
 
    The output includes ``resolve-credentials: check: no problem found``. A ``(<N> warnings)`` suffix means that the check found only warnings, which refuse nothing. A warning reports Wazuh indexer material that the clock refuses, or a malformed line in ``export/credentials.env`` before ``rbac.db`` is seeded. In the suffix, ``<N>`` is the number of warnings.
 
-Then start the Wazuh manager with ``systemctl start wazuh-manager``, and confirm the connection: ``/var/wazuh-manager/logs/wazuh-manager.log`` shows ``The indexer is reachable; inventory documents can be delivered.``
+#. Start the Wazuh manager with ``systemctl start wazuh-manager``, and confirm the connection: ``/var/wazuh-manager/logs/wazuh-manager.log`` shows ``The indexer is reachable; inventory documents can be delivered.``
 
 When the Wazuh indexer on the same host publishes its CA but no client pair, as after a deployment with the installation assistant, the resolver imports the CA and the Wazuh manager starts. A client pair is required only if you configure one. If you do, stage it as in step 1, then start the Wazuh manager.
 
