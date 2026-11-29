@@ -88,11 +88,11 @@ The above SCA scan result shows a **Failed** status because the ``ClientAliveInt
 Implementing SCA remediation steps
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In the previous example, the remediation sets the ``ClientAliveInterval`` and ``ClientAliveCountMax`` options in the ``/etc/ssh/sshd_config`` file, which improves the endpoint security. The image below shows that check ID ``28653`` now has a **Passed** status.
+In the previous example, the remediation sets the ``ClientAliveInterval`` and ``ClientAliveCountMax`` options in the ``/etc/ssh/sshd_config`` file, which improves the endpoint security. The image below shows that check ID ``35646`` now has a **Passed** status.
 
 .. thumbnail:: /images/getting-started/use-cases/sca/sca-check-28653-passed.png
-   :title: SCA check 28653 showing a Passed result after the remediation is applied
-   :alt: SCA check 28653 showing a Passed result after the remediation is applied
+   :title: SCA check 35646 showing a Passed result after the remediation is applied
+   :alt: SCA check 35646 showing a Passed result after the remediation is applied
    :align: center
    :width: 80%
 

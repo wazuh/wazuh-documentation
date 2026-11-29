@@ -47,6 +47,8 @@ The following table lists the Wazuh data streams and the type of information eac
 | ``security-auditlogs``           | Stores the security plugin's audit events, such as failed logins, denied requests, and changes to the security configuration.                |
 +----------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------+
 
+.. _wazuh_indexer_indices_event_data_streams:
+
 Event data streams
 ^^^^^^^^^^^^^^^^^^
 
