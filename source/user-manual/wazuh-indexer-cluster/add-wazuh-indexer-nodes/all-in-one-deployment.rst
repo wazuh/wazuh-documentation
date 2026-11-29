@@ -11,7 +11,7 @@ All-in-one deployment
 Certificates creation and deployment
 ------------------------------------
 
-In an all-in-one deployment, the Wazuh indexer package created the root CA of the deployment in ``/etc/wazuh-indexer/ca``, and that directory holds the root CA private key, ``root-ca.key``. Issue the certificate for the new node with this root CA, so the certificates of the existing components remain valid.
+Where ``root-ca.key`` is depends on how you installed the all-in-one deployment. With the installation assistant, it is in the ``wazuh-ca`` directory beside the installation assistant. With the step-by-step guide, it is in ``/etc/wazuh-indexer/ca``. Issue the certificate for the new node with this root CA, so the certificates of the existing components remain valid.
 
 Perform the following steps on the existing all-in-one node.
 
@@ -33,21 +33,21 @@ Perform the following steps on the existing all-in-one node.
           - name: <NEW_WAZUH_INDEXER_NODE_NAME>
             ip: "<NEW_WAZUH_INDEXER_IP>"
 
-#. Download the certificates tool to this directory and run it to create the certificate for the new Wazuh indexer node. The tool reads ``config.yml`` from its own directory, and signs the certificate with the root CA in the directory set in ``WAZUH_CA_DIR``. Without this variable, the tool creates a new root CA, and the certificate of the new node doesn't chain to the root CA of the cluster:
+#. Copy the certificates tool, ``/usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh``, from the Wazuh indexer package to this directory and run it to create the certificate for the new Wazuh indexer node. The tool reads ``config.yml`` from its own directory, and signs the certificate with the root CA in the directory set in ``WAZUH_CA_DIR``. Without this variable, the tool creates a new root CA, and the certificate of the new node doesn't chain to the root CA of the cluster:
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-      # WAZUH_CA_DIR=/etc/wazuh-indexer/ca bash wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -A
+      # cp /usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh .
+      # WAZUH_CA_DIR=/etc/wazuh-indexer/ca bash wazuh-certs-tool.sh -A
 
-#. Pack the certificates of the new node with the root CA certificate and the Wazuh indexer passwords, and copy the archive to the new Wazuh indexer node. You can use the ``scp`` utility to copy the archive securely:
+#. Pack the certificates of the new node with the root CA certificate and private key, and the Wazuh indexer passwords. Copy the archive to the new Wazuh indexer node. You can use the ``scp`` utility to copy the archive securely:
 
    .. code-block:: console
       :emphasize-lines: 3,4,5
 
       # install -m 0600 /dev/null wazuh-certificates/credentials.env
       # grep '^WAZUH_INDEXER_' /etc/wazuh-indexer/export/credentials.env > wazuh-certificates/credentials.env
-      # tar -cvf ./wazuh-certificates-<NEW_WAZUH_INDEXER_NODE_NAME>.tar -C ./wazuh-certificates/ ./<NEW_WAZUH_INDEXER_NODE_NAME>.pem ./<NEW_WAZUH_INDEXER_NODE_NAME>-key.pem ./admin.pem ./admin-key.pem ./root-ca.pem ./credentials.env
+      # tar -cvf ./wazuh-certificates-<NEW_WAZUH_INDEXER_NODE_NAME>.tar -C ./wazuh-certificates/ ./<NEW_WAZUH_INDEXER_NODE_NAME>.pem ./<NEW_WAZUH_INDEXER_NODE_NAME>-key.pem ./admin.pem ./admin-key.pem ./root-ca.pem ./credentials.env -C /etc/wazuh-indexer/ca ./root-ca.key
       # chmod 600 ./wazuh-certificates-<NEW_WAZUH_INDEXER_NODE_NAME>.tar
       # scp ./wazuh-certificates-<NEW_WAZUH_INDEXER_NODE_NAME>.tar <TARGET_USERNAME>@<TARGET_IP>:
 
@@ -56,9 +56,10 @@ Perform the following steps on the existing all-in-one node.
    Replace:
 
    -  ``<TARGET_USERNAME>`` with the SSH login username on the new Wazuh indexer node.
+
    -  ``<TARGET_IP>`` with the IP address of the new Wazuh indexer node.
 
-   The archive holds the private key of the new node and the Wazuh indexer passwords. Remove it from both hosts after the new node is installed.
+   The archive holds the private keys of the new node and of the root CA, and the Wazuh indexer passwords. Remove it from both hosts after the new node is installed.
 
 Configuring existing components to connect with the new node
 ------------------------------------------------------------
@@ -88,16 +89,20 @@ In this section, we configure the Wazuh components of your existing all-in-one d
    Replace the following values:
 
    -  ``<EXISTING_WAZUH_INDEXER_NODE_NAME>`` with the node name of the pre-existing Wazuh indexer.
+
    -  ``<NEW_WAZUH_INDEXER_NODE_NAME>`` with the node name of the new Wazuh indexer.
+
    -  ``<EXISTING_WAZUH_INDEXER_IP>`` with the IP address of the pre-existing Wazuh indexer node.
+
    -  ``<NEW_WAZUH_INDEXER_IP>`` with the IP address of the new Wazuh indexer node.
+
    -  ``<EXISTING_WAZUH_INDEXER_DN>`` with the line that the package wrote in ``plugins.security.nodes_dn`` on the existing node. Keep it as it is. Its CN is the host name of the existing node.
 
    .. note::
 
       The ``cluster.initial_cluster_manager_nodes`` setting is only used the first time a cluster starts. For consistency, keep it aligned with the list across all Wazuh indexer nodes. Still, the settings that allow the new node to join a running cluster are ``discovery.seed_hosts`` and ``plugins.security.nodes_dn``.
 
-#. Edit the ``<indexer>`` block of the Wazuh manager configuration file ``/etc/wazuh-manager/wazuh-manager.conf`` to connect to the new Wazuh indexer node. In Wazuh 5.0, the Wazuh manager reports to the Wazuh indexer directly through its indexer connector.
+#. Edit the ``<indexer>`` block of the Wazuh manager configuration file ``/etc/wazuh-manager/wazuh-manager.conf`` to connect to the new Wazuh indexer node.
 
    .. code-block:: xml
       :emphasize-lines: 2,3
