@@ -6,7 +6,7 @@
 How it works
 ============
 
-The Wazuh File Integrity Monitoring (FIM) module runs on the Wazuh agent, enabled and preconfigured by default. It monitors files and directories using scheduled scans or real-time monitoring, detecting changes at fixed intervals or the moment they occur. Although the default configuration provides basic monitoring, review and customize it to meet your environment's requirements.
+The FIM module is enabled by default on every Wazuh agent, with a :ref:`default list of monitored paths <default_syscheck_configuration>` for each operating system. Review the list and add the files that matter in your environment.
 
 The detection rules for FIM events belong to the ``wazuh-fim`` integration, which is enabled by default. Wazuh generates FIM findings only while this integration is enabled. To check it, go to **Ruleset management** → **Overview** on the Wazuh dashboard and search for ``wazuh-fim``.
 

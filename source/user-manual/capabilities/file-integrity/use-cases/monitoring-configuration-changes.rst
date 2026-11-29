@@ -1,14 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to use the Wazuh FIM module to monitor configuration changes and establish accountability for them.
+   :description: Learn how to use the Wazuh FIM module with who-data monitoring and report_changes to record each change to a configuration file and who made it.
 
 Monitor configuration changes
 ==============================
 
-Monitoring configuration changes establishes accountability for changes made to systems and applications. By maintaining a record of changes and who made them, organizations can identify responsible parties and ensure changes are properly authorized and documented.
-
-Configure the FIM module to monitor configuration files and report changes. It uses the :ref:`whodata <who-data-monitoring>` and :doc:`report_changes <reporting-file-changes>` options to log the following about such changes:
+Combine :ref:`who-data monitoring <who-data-monitoring>` and :doc:`report_changes <reporting-file-changes>` on a configuration file to keep a record of each change and who made it. The finding shows the following:
 
 -  The login user that made the changes.
 -  The time of the changes.
@@ -68,7 +66,7 @@ Test the configuration
 Visualize the finding
 ----------------------
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects modification of the configuration file.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Look for the finding for the modified configuration file.
 
 .. thumbnail:: /images/manual/fim/modification-of-the-configuration-file.png
    :title: Modification of the configuration file

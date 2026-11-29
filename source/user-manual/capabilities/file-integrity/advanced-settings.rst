@@ -13,24 +13,24 @@ This section describes advanced configuration options that provide greater contr
 Who-data monitoring
 ---------------------
 
-The who-data functionality lets the FIM module identify who modified a monitored file, capturing the user and the program or process responsible.
+Who-data monitoring adds the user and the process behind each change to the finding. It works on Linux and Windows endpoints and reports changes in real time. Use it on files where you need to know who made a change, such as configuration files and SSH keys.
 
 .. _file_integrity_advanced_settings_who_data_monitoring_on_linux:
 
 Who-data monitoring on Linux
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh supports two modes for who-data monitoring on Linux endpoints:
+On Linux, who-data monitoring uses one of two providers:
 
--  :ref:`The audit mode <the_audit_mode>`
--  :ref:`The eBPF mode <the_ebpf_mode>`
+-  :ref:`The audit mode <the_audit_mode>`, the default, uses the Linux Audit system and needs the audit daemon.
+-  :ref:`The eBPF mode <the_ebpf_mode>` needs no audit daemon. It needs a kernel that supports the BPF ring buffer and BTF.
 
 .. _the_audit_mode:
 
 The audit mode
 ~~~~~~~~~~~~~~~~
 
-Who-data monitoring in audit mode uses the Linux Audit subsystem to identify who makes changes in a monitored directory. These changes produce audit events, which the FIM module processes and reports to the Wazuh manager. Audit mode extends the :ref:`real-time monitoring <real_time_monitoring>` by adding who-data information.
+Audit mode uses the Linux Audit system to record who changes files in a monitored directory. It adds who-data to :ref:`real-time monitoring <real_time_monitoring>`.
 
 .. _who_data_audit_requirements:
 
@@ -179,7 +179,7 @@ Perform the following steps to configure the FIM module to get the information a
 
 .. rubric:: Visualize the finding
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the monitored file is modified.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Look for the finding for the modified file.
 
 .. thumbnail:: /images/manual/fim/monitor-changes-finding.png
   :title: Monitor changes finding
@@ -200,9 +200,7 @@ Expand the finding to view more information. In the finding fields below, you ca
 The eBPF mode
 ~~~~~~~~~~~~~~~
 
-Who-data monitoring in eBPF mode extracts FIM events directly from eBPF programs, eliminating the need for external dependencies such as ``auditd``, for faster event extraction.
-
-In eBPF mode, the ``process.name``, ``process.executable``, ``process.parent.name``, and ``process.parent.executable`` fields hold the task name that the Linux kernel keeps for each process, for example, ``bash``. The kernel limits this name to 15 characters and truncates longer program names. To match these fields in rules or searches, use the first 15 characters of the program name. In audit mode, these fields hold the full program name and path.
+eBPF mode collects who-data through eBPF programs in the Linux kernel, so the endpoint needs no audit daemon. In eBPF mode, the ``process.name``, ``process.executable``, ``process.parent.name``, and ``process.parent.executable`` fields hold the task name that the Linux kernel keeps for each process, for example, ``bash``. The kernel limits this name to 15 characters and truncates longer program names. To match these fields in rules or searches, use the first 15 characters of the program name. In audit mode, these fields hold the full program name and path.
 
 .. note::
 
@@ -284,7 +282,7 @@ Log in to the Ubuntu endpoint as a user with sudo privileges and switch to the `
 
 .. rubric:: Visualize the finding
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects changes in the monitored file.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Look for the finding for the change to the monitored file.
 
 .. thumbnail:: /images/manual/fim/fim-detects-changes-2.png
   :title: FIM detects changes 2
@@ -306,7 +304,7 @@ Who-data monitoring on Windows
 How it works
 ~~~~~~~~~~~~~~
 
-The who-data monitoring functionality uses the Microsoft Windows auditing subsystem to identify who modifies a monitored directory. These changes produce audit events, which the FIM module processes and reports to the Wazuh manager. This feature works on every Windows version that the Wazuh agent supports.
+On Windows, who-data monitoring uses the Windows auditing system to identify who changes files in a monitored directory. It works on every Windows version that the Wazuh agent supports.
 
 Configuration
 ~~~~~~~~~~~~~~~
@@ -327,7 +325,7 @@ Other services can change the audit policies and SACLs and stop who-data from re
 
 Periodically, Wazuh checks that the Audit Policies and the SACLs are configured as expected. You can modify the frequency of this verification with :ref:`windows_audit_interval <reference_ossec_syscheck_windows_audit_interval>`.
 
-If the system doesn't configure the audit policies automatically, configure them manually. See :ref:`Manual configuration of the Windows Audit Policies <manual_configuration_of_the_windows_audit_policies>`.
+If the Wazuh agent can't set the audit policies, configure them manually. See :ref:`Manual configuration of the Windows Audit Policies <manual_configuration_of_the_windows_audit_policies>`.
 
 The following table establishes a correspondence between audit fields and their equivalent Wazuh Common Schema (WCS) fields in a finding when who-data is enabled:
 
@@ -379,7 +377,7 @@ Test the configuration
 Visualize the finding
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard and find the finding generated when the FIM module detects changes in the monitored directory.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Look for the finding for the change in the monitored directory.
 
 .. thumbnail:: /images/manual/fim/windows-whodata-finding.png
   :title: Windows whodata finding
@@ -464,14 +462,7 @@ If there is no *Success* entry, click **Add** to create it with these **advanced
 Windows installation directory monitoring
 --------------------------------------------
 
-In 64-bit architecture systems, you can specifically locate 32-bit and 64-bit DLLs.
-
--  ``System32`` is reserved for 64-bit DLLs.
--  ``SysWOW64`` is reserved for all 32-bit DLLs.
-
-Monitoring ``%WINDIR%/System32`` and ``%WINDIR%/Sysnative`` directories is equivalent, and Wazuh shows the path ``%WINDIR%/System32`` in the findings. ``SysWOW64`` is a different directory. To monitor ``%WINDIR%/SysWOW64``, you must add it to the ``C:\Program Files (x86)\ossec-agent\ossec.conf`` configuration file.
-
-You can monitor the Windows special directories ``%WINDIR%/System32`` and ``%WINDIR%/SysWOW64`` by configuring them with any of the FIM modes. For example, add ``<directories whodata="yes">%WINDIR%/SysWOW64</directories>`` to monitor SysWOW64 in who-data mode.
+On 64-bit Windows, ``System32`` holds 64-bit system files and ``SysWOW64`` holds 32-bit ones. Monitoring ``%WINDIR%/System32`` or ``%WINDIR%/Sysnative`` covers the same directory, and Wazuh shows its path as ``c:\windows\system32``. ``SysWOW64`` is a separate directory, so add it to ``C:\Program Files (x86)\ossec-agent\ossec.conf`` with any FIM mode if you need it. For example, add ``<directories whodata="yes">%WINDIR%/SysWOW64</directories>`` to monitor SysWOW64 in who-data mode.
 
 .. _recursion_level_directories:
 
@@ -524,11 +515,7 @@ If you don't set ``recursion_level``, the FIM module uses ``256``.
 Process priority
 -------------------
 
-To adjust the CPU usage of the FIM module on a monitored endpoint, use the ``process_priority`` option in the agent configuration. This works on Windows, Linux, and macOS.
-
-The process priority scale for the Wazuh FIM module ranges from -20 to 19 for each Wazuh agent. The default ``process_priority`` value is set to 10. Increasing this value lowers the priority of the FIM process, reducing its access to CPU resources and potentially slowing its execution.
-
-You need to edit the Wazuh agent ``/var/ossec/etc/ossec.conf`` configuration file to configure the process priority of the Wazuh FIM module.
+Use the :ref:`process_priority <reference_ossec_syscheck_process_priority>` option to change how much CPU time the FIM module gets on an endpoint. It works on Windows, Linux, and macOS. Values range from ``-20``, the highest priority, to ``19``, the lowest, and the default is ``10``. A higher value lowers the priority, so scans use less CPU time and can take longer.
 
 In the configuration example below, the FIM module on the Wazuh agent is set to run with the minimum process priority:
 
@@ -552,12 +539,10 @@ In the configuration example below, the FIM module on the Wazuh agent is set to 
 
 To check the value on Linux, run ``ps -eLo pid,tid,ni,comm | grep wazuh-syscheckd``. The NI column shows the configured value on the ``wazuh-syscheckd`` threads that run the scans.
 
-Setting the ``process_priority`` value lower than the default gives the FIM module higher priority, more CPU resources, and makes it run faster.
-
 Database storage
 -------------------
 
-Wazuh uses a SQLite database to store information about FIM events, such as the creation, modification, and deletion of regular files. When the Wazuh agent starts, the FIM module performs a first scan and generates the agent's database. The Wazuh agent saves this database to disk at ``/var/ossec/queue/fim/db`` on Linux, ``C:\Program Files (x86)\ossec-agent\queue\fim\db`` on Windows, and ``/Library/Ossec/queue/fim/db`` on macOS.
+Wazuh uses a SQLite database to store the checksums and attributes of monitored files. When the Wazuh agent starts, the FIM module performs a first scan and generates the agent's database. The Wazuh agent saves this database to disk at ``/var/ossec/queue/fim/db`` on Linux, ``C:\Program Files (x86)\ossec-agent\queue\fim\db`` on Windows, and ``/Library/Ossec/queue/fim/db`` on macOS.
 
 The location is fixed. The ``database`` option of earlier versions is deprecated and has no effect. The Wazuh agent logs a warning when it finds it: ``The <database> option is deprecated and no longer has any effect.``
 

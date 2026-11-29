@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh includes out-of-the-box rules that trigger findings on the creation, modification, or deletion of monitored files. Learn more about it in this section.
+   :description: Wazuh includes default rules that generate a finding when someone creates, modifies, or deletes a monitored file. Learn more about it in this section.
 
 Creating custom FIM rules
 ==========================
 
-Wazuh includes out-of-the-box rules that trigger findings when monitored files are created, modified, or deleted. The image below shows findings for file addition, modification, and deletion.
+Wazuh includes default rules that generate a finding when someone creates, modifies, or deletes a monitored file. The image below shows one of each.
 
 .. thumbnail:: /images/manual/fim/fim-findings.png
   :title: FIM findings
@@ -14,9 +14,7 @@ Wazuh includes out-of-the-box rules that trigger findings when monitored files a
   :align: center
   :width: 80%
 
-You can use custom Wazuh FIM rules to monitor changes to files and directories based on specific criteria such as filename, permissions, and content. For example, you can create a custom rule to detect changes to a critical system file or configuration file. Whenever a user or process modifies the file, Wazuh triggers a specific finding indicating the change and the details of the modification.
-
-This section shows how to use fields decoded from FIM events in custom rules, explaining what each decoded field represents in the Wazuh Common Schema.
+Write a custom rule when you need your own finding, such as one for deletions in one folder that names the user and process. You create the rule in **Ruleset management**, promote it from the Draft space through Test to Custom, and run it with a detector. The table below lists the FIM fields a rule can match.
 
 Mapping FIM fields to Wazuh findings
 --------------------------------------
@@ -109,7 +107,7 @@ Custom FIM rules example
 Trigger file deletion findings
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh includes an out-of-the-box rule that generates a finding when a monitored file or a file in a monitored directory is deleted. This example creates a custom FIM rule that triggers a finding and shows the user and application that deleted a file in the rule title.
+Wazuh includes a default rule that generates a finding when a monitored file or a file in a monitored directory is deleted. This example creates a custom FIM rule that triggers a finding and shows the user and application that deleted a file in the rule title.
 
 Use case description
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,7 +124,7 @@ Wazuh dashboard
 Create custom integration
 """"""""""""""""""""""""""""
 
-An integration is a logical grouping of decoders, KVDBs, and rules that belong to a common log source or product. Perform the following steps on the Wazuh dashboard in **Ruleset management**.
+An integration is a logical grouping of decoders, key-value databases (KVDBs), and rules that belong to a common log source or product. Perform the following steps on the Wazuh dashboard in **Ruleset management**.
 
 #. Go to **Ruleset management** → **Overview** → **Integrations** → **Actions** → **Create**. Make sure the :doc:`space </user-manual/data-analysis/space>` selector reads Draft.
 
@@ -145,7 +143,7 @@ An integration is a logical grouping of decoders, KVDBs, and rules that belong t
 Create a custom rule
 """"""""""""""""""""""
 
-Wazuh rules define the detection logic for identifying relevant security activity in normalized events. Make sure the space selector reads **Draft** and then follow these steps to create a custom rule.
+Wazuh rules define the detection logic for identifying relevant security activity in decoded events. Make sure the space selector reads **Draft** and then follow these steps to create a custom rule.
 
 #. Go to **Ruleset management** → **Detection** → **Rules**, and click **Actions** → **Create**.
 
@@ -188,7 +186,7 @@ Wazuh rules define the detection logic for identifying relevant security activit
      :align: center
      :width: 80%
 
-The rule title uses two fields that the FIM module fills only in who-data mode: ``process.real_user.name``, the user who ran the process, and ``process.name``, the process that deleted the file. For this reason, the Windows endpoint configuration below monitors ``C:\test`` with ``whodata="yes"``. On Linux, ``process.real_user.name`` holds the real user of the process, which is ``root`` when a user runs the command with ``sudo``. The login user is in ``user.name``. The ``file.path`` condition limits the rule to deletions in the ``C:\test`` directory. Write the path in lowercase, because Windows paths in findings are lowercase.
+The rule title uses two fields that the FIM module fills only in who-data mode: ``process.real_user.name``, the user who ran the process, and ``process.name``, the process that deleted the file. For this reason, the Windows endpoint configuration below monitors ``C:\test`` with ``whodata="yes"``. The ``file.path`` condition limits the rule to deletions in the ``C:\test`` directory. Write the path in lowercase, because Windows paths in findings are lowercase.
 
 .. note::
 
@@ -321,7 +319,7 @@ Test the configuration
 Visualize the findings
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. The custom rule generates the finding ``Wazuh FIM - Monitored file deleted by test with powershell.exe``. The out-of-the-box rule also generates ``Wazuh FIM - File deleted - c:\test\hello.txt``.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. The custom rule generates the finding ``Wazuh FIM - Monitored file deleted by test with powershell.exe``. The default rule also generates ``Wazuh FIM - File deleted - c:\test\hello.txt``.
 
 .. thumbnail:: /images/manual/fim/deleted-file-finding.png
   :title: Deleted file finding

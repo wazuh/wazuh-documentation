@@ -6,16 +6,12 @@
 Windows Registry monitoring
 ===========================
 
-The Windows Registry is a vital part of the Windows operating system. It is a database that stores configuration information for programs and hardware installed on Microsoft Windows operating systems. When you install a program, Windows creates a new subkey in the registry. This subkey contains information such as the program location, version, and startup instructions.
-
-An unauthorized or unexpected change to the registry might result in system instability, application failures, and security breaches. Attackers might modify registry keys to execute malicious code or to maintain persistence on the system.
-
-The Wazuh FIM module scans the Windows Registry periodically and triggers a finding when it detects changes in the entries.
+On Windows endpoints, the FIM module also monitors registry keys and values. It reports new, changed, and deleted entries, such as a new value in a ``Run`` key, which attackers use to start malware at sign-in. The FIM module checks the registry during scheduled scans. The default configuration already monitors the ``Run`` and ``RunOnce`` keys and other system keys.
 
 How it works
 ------------
 
-The FIM module stores checksums and other attributes of monitored Windows Registry entries in a dedicated database on the endpoint. During scans, it compares current values against previously stored ones to identify changes, then reports them to the Wazuh manager, which processes and forwards them to the Wazuh indexer. If an event matches a detection rule, Wazuh generates a security finding.
+During each scheduled scan, the FIM module compares the monitored entries with the checksums and attributes it saved, and reports what changed. Wazuh generates a finding when a change matches a detection rule.
 
 The Wazuh agent also synchronizes the current state of the monitored Windows Registry entries with the Wazuh manager, which stores it in the ``wazuh-states-fim-registry-keys`` and ``wazuh-states-fim-registry-values`` indices of the Wazuh indexer.
 
@@ -191,7 +187,7 @@ Follow these steps to configure the FIM module to report changes made to ``HKEY_
 
 #. Wait for *5* minutes, which is the time configured for the FIM scan.
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects a modification of the monitored registry value.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Look for the finding for the modified registry value.
 
 .. thumbnail:: /images/manual/fim/modification-of-the-monitored-registry-value.png
    :title: Modification of the monitored registry value
@@ -232,9 +228,7 @@ Follow these steps to configure the FIM module to ignore the ``HKEY_LOCAL_MACHIN
 Use case: Detect malware persistence in Windows Registry
 --------------------------------------------------------
 
-Malware persistence in the Windows Registry is a technique attackers use to ensure their malicious program runs every time the system starts or restarts. The malicious program is commonly added to the "``Run``" and "``RunOnce``" keys in the Registry.
-
-With the Wazuh FIM module, you can detect suspicious or unknown programs added to the startup registry keys and remove them before they cause harm to your system.
+Attackers often add their program to the ``Run`` or ``RunOnce`` registry keys, so Windows starts it each time a user signs in. The FIM module reports new values in these keys, so you can find and remove an unknown program.
 
 Use case description
 ^^^^^^^^^^^^^^^^^^^^
@@ -286,7 +280,7 @@ Test the configuration
 Visualize the finding
 ^^^^^^^^^^^^^^^^^^^^^
 
-Navigate to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard to view the finding generated when the FIM module detects changes in the Windows startup registries. Wazuh generates a ``Wazuh FIM - Registry created`` finding for each new value, such as ``Wazuh FIM - Registry created - HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run\DemoValue``, and a ``Wazuh FIM - Registry modified`` finding for each key that changed. The ``registry.path`` field shows the key path and the value name.
+Go to **Endpoint security** > **File Integrity Monitoring** > **Findings** on the Wazuh dashboard. Wazuh generates a ``Wazuh FIM - Registry created`` finding for each new value, such as ``Wazuh FIM - Registry created - HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run\DemoValue``, and a ``Wazuh FIM - Registry modified`` finding for each key that changed. The ``registry.path`` field shows the key path and the value name.
 
 .. thumbnail:: /images/manual/fim/changed-windows-startup-registries.png
    :title: Changes in the Windows startup registries

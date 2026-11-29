@@ -40,7 +40,7 @@ The image below shows the **Dashboard** tab for an Ubuntu endpoint.
 Inventory
 ---------
 
-This section displays an inventory of all files the FIM module has indexed, including each file's path, modification date, owner, UID, and size. For Windows endpoints, the **Registry keys** and **Registry values** tabs list the monitored registry entries.
+The **Inventory** tab lists the files the FIM module monitors, including each file's path, modification date, owner, UID, and size. For Windows endpoints, the **Registry keys** and **Registry values** tabs list the monitored registry entries.
 
 The image below shows the file inventory of an Ubuntu endpoint.
 
@@ -63,9 +63,7 @@ Click a file entry to view its attributes and other details. The image below sho
 Findings
 --------
 
-This section displays the Wazuh FIM findings. A finding is generated when a FIM event matches a Wazuh detection rule. It provides details such as the Wazuh agent name, the monitored file path, the type of FIM event, the rule title, and the rule level associated with the finding.
-
-Each FIM event that a default rule of the ``wazuh-fim`` integration matches generates one finding. The finding title names the event type and the file path:
+The **Findings** tab lists FIM findings with the time, Wazuh agent, rule title and level, event type, and file path of each. Each FIM event that a default rule of the ``wazuh-fim`` integration matches generates one finding. The finding title names the event type and the file path:
 
 -  ``Wazuh FIM - File created - <FILE_PATH>``: low level, MITRE ATT&CK techniques T1105 and T1036.
 -  ``Wazuh FIM - File modified - <FILE_PATH>``: medium level, MITRE ATT&CK techniques T1565 and T1036.
