@@ -189,7 +189,7 @@ Then check that **Dashboard management** > **Server API** shows the API as onlin
 Uninstall
 ---------
 
-#. To uninstall the Wazuh manager, set ``WAZUH_HOME`` to the installation path, ``/var/wazuh-manager`` by default. The configuration is in ``/etc/wazuh-manager``, which the last step removes:
+#. To uninstall the Wazuh manager, set ``WAZUH_HOME`` to the installation path. In the first command, replace ``/WAZUH/INSTALLATION/PATH`` with that path, ``/var/wazuh-manager`` by default. The configuration is in ``/etc/wazuh-manager``, which the last step removes:
 
    .. code-block:: console
 
