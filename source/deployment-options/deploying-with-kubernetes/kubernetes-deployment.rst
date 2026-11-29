@@ -9,7 +9,7 @@ Deploying Wazuh on Kubernetes
 Deploying the Wazuh central components
 --------------------------------------
 
-This section covers steps for deploying Wazuh central components on Kubernetes for Amazon EKS and local Kubernetes clusters, and to verify the deployment.
+Follow the Amazon EKS deployment for a cluster on AWS, or the local cluster deployment for a single-machine cluster such as Minikube. Then verify the result.
 
 -  :ref:`amazon-eks-deployment`
 -  :ref:`local-cluster-deployment`
@@ -253,6 +253,12 @@ You can adjust cluster resources by editing patch files in ``envs/eks/``. These 
    .. code-block:: console
 
       $ kubectl apply -k envs/eks/
+
+   Wait until every pod in the wazuh namespace is ready. The first deployment can take several minutes while the images are pulled.
+
+   .. code-block:: console
+
+      $ kubectl -n wazuh wait --for=condition=Ready pod --all --timeout=600s
 
    See the :ref:`verifying the deployment <verifying-the-deployment>` section to confirm the deployment is successful.
 
@@ -574,7 +580,7 @@ The command output looks similar to this:
 Pods
 ~~~~
 
-Run the command below to view the pods' status in the Wazuh namespace:
+Run the command below to view the pods' status in the Wazuh namespace. On Amazon EKS, the output shows seven pods: ``wazuh-indexer-0`` to ``wazuh-indexer-2``, ``wazuh-manager-master-0``, ``wazuh-manager-worker-0``, ``wazuh-manager-worker-1``, and the Wazuh dashboard pod. The following output is from a local cluster:
 
 .. code-block:: console
 
@@ -636,7 +642,7 @@ Log in with the username ``admin`` and the password you read in the Generate cre
 Deploying a Wazuh agent
 -----------------------
 
-This section provides steps to enroll a Wazuh agent in a Wazuh manager running in a Kubernetes environment and to deploy a Wazuh agent on Kubernetes.
+Create an enrollment token first. Then install the Wazuh agent on endpoints outside the cluster, or run it in the cluster as a DaemonSet or a sidecar.
 
 -  :ref:`kubernetes-creating-enrollment-token`
 -  :ref:`kubernetes-enrolling-wazuh-agent`
@@ -726,7 +732,7 @@ There are two main deployment models for Wazuh agents in Kubernetes:
 Allow agent traffic to the Wazuh manager
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``wazuh`` namespace denies all ingress traffic by default (``default-deny-all``). Perform the following steps to allow Wazuh agents that run in other namespaces of the cluster to reach the Wazuh manager on port ``1517``. Wazuh agents outside the cluster are not affected: on EKS they arrive through Traefik, which is already allowed, and ``kubectl port-forward`` traffic is not subject to network policies.
+The ``wazuh`` namespace denies all ingress traffic by default (``default-deny-all``). Perform the following steps to allow Wazuh agents that run in other namespaces of the cluster to reach the Wazuh manager on port ``1517``. Skip these steps for Wazuh agents outside the cluster. On Amazon EKS, they arrive through Traefik, which the policies already allow, and ``kubectl port-forward`` traffic is not subject to network policies.
 
 #. Create the network policy manifest ``allow-agents-to-manager-np.yaml``.
 
@@ -759,7 +765,7 @@ The ``wazuh`` namespace denies all ingress traffic by default (``default-deny-al
 Deploying the Wazuh agent as a DaemonSet
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-This is the most common approach for full-cluster monitoring. Each node runs one Wazuh agent, and new nodes get one automatically. The example manifest mounts the node's ``/var/log`` directory. To collect the logs of the node and its containers, add ``<localfile>`` entries for the paths under ``/var/log`` to the Wazuh agent configuration.
+Use a DaemonSet to monitor every node of the cluster. Each node runs one Wazuh agent, and new nodes get one automatically. The example manifest mounts the node's ``/var/log`` directory. To collect the logs of the node and its containers, add ``<localfile>`` entries for the paths under ``/var/log`` to the Wazuh agent configuration.
 
 #. Create the Wazuh agent DaemonSet manifest ``wazuh-agent-daemonset.yaml``:
 
@@ -906,7 +912,7 @@ This is the most common approach for full-cluster monitoring. Each node runs one
 Deploying the Wazuh agent as a Sidecar
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The sidecar approach is ideal for targeted monitoring of sensitive applications or workloads that require isolated log collection. Perform the steps below to deploy the Wazuh agent as a sidecar:
+Use a sidecar to monitor one application. The Wazuh agent runs as a second container in the application's pod and reads that application's logs. Perform the steps below to deploy the Wazuh agent as a sidecar:
 
 #. Modify your application’s deployment to include the Wazuh agent container. In the example below, the Wazuh agent runs alongside the Apache Tomcat application from the ``wazuh-agent-sidecar.yaml`` deployment file:
 
@@ -1064,6 +1070,7 @@ The sidecar approach is ideal for targeted monitoring of sensitive applications 
    Replace:
 
    -  ``<ENROLLMENT_TOKEN>`` with the Wazuh agent enrollment token generated in the previous :ref:`section <kubernetes-creating-enrollment-token>`.
+   -  On Amazon EKS, or on any cluster without a default StorageClass, also uncomment both ``storageClassName`` lines and set them to a StorageClass of your cluster. Run ``kubectl get sc`` to list them, for example, ``gp2`` on Amazon EKS.
 
 #. Deploy the sidecar setup:
 
@@ -1084,6 +1091,8 @@ The sidecar approach is ideal for targeted monitoring of sensitive applications 
 
       NAME                           READY   STATUS     RESTARTS   AGE
       tomcat-wazuh-agent-0           2/2     Running    0          18s
+
+   If the pod stays ``Pending`` and ``kubectl get pvc -n wazuh-sidecar`` shows the claims as ``Pending``, set ``storageClassName``, run ``kubectl delete namespace wazuh-sidecar``, and apply the manifest again. You can't change the volume claims of a StatefulSet in place.
 
    Check that the Wazuh agent is enrolled. On the Wazuh dashboard, go to **Agents management** > **Summary** and confirm that the Wazuh agent appears as **Active**. If the pod is running but the Wazuh agent doesn't appear, check the Wazuh agent log:
 

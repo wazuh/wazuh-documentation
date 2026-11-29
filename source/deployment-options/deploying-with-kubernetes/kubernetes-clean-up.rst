@@ -22,6 +22,14 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
 
       $ minikube ssh -- sudo rm -rf /var/lib/wazuh
 
+   On other clusters, such as Amazon EKS, run the following command for each node. Get the node names with ``kubectl get nodes``. You can skip this step if you delete the nodes.
+
+   .. code-block:: console
+
+      $ kubectl debug node/<NODE_NAME> --profile=sysadmin --image=busybox:1.36 -- rm -rf /host/var/lib/wazuh
+
+   The command creates a debug pod in your current namespace. Delete it with ``kubectl delete pod <DEBUG_POD_NAME>``.
+
 #. Remove the Wazuh deployment.
 
    To delete the Wazuh deployment, run the following command from the repository directory.
@@ -96,6 +104,25 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
    Replace ``<PV_NAME>`` with the name of the persistent volume, for example, ``pvc-b3226ad3-f7c4-11e8-b9b8-022ada63b4ac``.
 
    Repeat the ``kubectl delete`` command to delete all Wazuh-related persistent volumes.
+
+   On Amazon EKS, deleting a persistent volume with the Retain policy doesn't delete its EBS volume. The EBS volume stays in AWS with the Wazuh data on it, and AWS keeps billing it. If you no longer need the data, change the reclaim policy of each persistent volume to ``Delete`` before you delete it. Kubernetes then deletes the EBS volume too:
+
+   .. code-block:: console
+
+      $ kubectl patch pv <PV_NAME> -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'
+      $ kubectl delete persistentvolume <PV_NAME>
+
+   If you already deleted the persistent volumes, delete their EBS volumes in AWS. To find the EBS volume IDs, run the following command before you delete the persistent volumes:
+
+   .. code-block:: console
+
+      $ kubectl get persistentvolume -o custom-columns=PV:.metadata.name,EBS:.spec.awsElasticBlockStore.volumeID,CSI:.spec.csi.volumeHandle
+
+   Then delete each EBS volume with the following command, or from the Amazon EC2 console under **Elastic Block Store** > **Volumes**:
+
+   .. code-block:: console
+
+      $ aws ec2 delete-volume --region <REGION> --volume-id <VOLUME_ID>
 
    Stop the port-forwards and remove the local files. Keep ``wazuh/wazuh-ca/`` if you plan to redeploy with the same CA. In that case, skip the last command. These local files hold the passwords, the cluster key, and the private keys in clear text, so delete them unless you plan to restore the volumes. ``wazuh/wazuh-ca/`` is owned by ``root`` with mode ``0700``, so removing it needs ``sudo``.
 
