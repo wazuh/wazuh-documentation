@@ -94,8 +94,8 @@ The Traefik ingress controller exposes the Wazuh services outside the EKS cluste
 
 .. _kubernetes_ssl_certificates:
 
-Set up SSL certificates
-~~~~~~~~~~~~~~~~~~~~~~~
+Set up SSL certificates for Amazon EKS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Perform the steps below to generate the required certificates for the deployment:
 
@@ -182,8 +182,8 @@ Perform the steps below to generate the required certificates for the deployment
 
    To keep the root CA in another directory, set ``WAZUH_CA_DIR`` to its absolute path on the ``sudo`` command line, for example, ``sudo WAZUH_CA_DIR=<CA_DIRECTORY> bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <EXTERNAL-IP>``. A ``WAZUH_CA_DIR`` exported in your shell doesn't reach the script because ``sudo`` drops it.
 
-Generate credentials
-~~~~~~~~~~~~~~~~~~~~
+Generate credentials for Amazon EKS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The Wazuh images ship with no default passwords. Generate them before the first deployment.
 
@@ -313,8 +313,8 @@ The storage class provisioner varies by cluster.
 
    On other clusters, set ``provisioner:`` to the value in the ``PROVISIONER`` column.
 
-Set up SSL certificates
-~~~~~~~~~~~~~~~~~~~~~~~
+Set up SSL certificates for a local cluster
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Perform the steps below to generate the required certificates for the deployment:
 
@@ -389,8 +389,8 @@ Perform the steps below to generate the required certificates for the deployment
 
    To keep the root CA in another directory, set ``WAZUH_CA_DIR`` to its absolute path on the ``sudo`` command line, for example ``sudo WAZUH_CA_DIR=<CA_DIRECTORY> bash ../tools/utils/deployment/certificates-conf.sh --cert --copy --priv --agent-san <KUBERNETES_HOST_IP_ADDRESS>``. A ``WAZUH_CA_DIR`` exported in your shell doesn't reach the script because ``sudo`` drops it.
 
-Generate credentials
-~~~~~~~~~~~~~~~~~~~~
+Generate credentials for a local cluster
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The Wazuh images ship with no default passwords. Generate them before the first deployment.
 
@@ -1070,7 +1070,7 @@ Use a sidecar to monitor one application. The Wazuh agent runs as a second conta
    Replace:
 
    -  ``<ENROLLMENT_TOKEN>`` with the Wazuh agent enrollment token generated in the previous :ref:`section <kubernetes-creating-enrollment-token>`.
-   -  On Amazon EKS, or on any cluster without a default StorageClass, also uncomment both ``storageClassName`` lines and set them to a StorageClass of your cluster. Run ``kubectl get sc`` to list them, for example, ``gp2`` on Amazon EKS.
+   -  On Amazon EKS, or on any cluster without a default StorageClass, also uncomment both ``storageClassName`` lines and set them to a StorageClass of your cluster. Run ``kubectl get sc`` to list them; for example, ``gp2`` on Amazon EKS.
 
 #. Deploy the sidecar setup:
 
