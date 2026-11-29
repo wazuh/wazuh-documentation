@@ -6,7 +6,7 @@
 Deploying Wazuh agents on Linux endpoints
 =========================================
 
-The Wazuh agent runs on the endpoint you want to monitor. It sends data to the Wazuh manager in near real time through an encrypted and authenticated channel. For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 
 Install the Wazuh agent from the Wazuh repository. The ``WAZUH_ENROLLMENT_TOKEN`` and ``WAZUH_AGENT_NAME`` variables in the install command enroll the agent with the Wazuh manager when it first starts. To download the package instead, see :doc:`Packages list </installation-guide/packages-list>`.
 
@@ -14,7 +14,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
 .. note::
 
-   Run the commands below as root. If you use ``sudo``, put the variables after it, because ``sudo`` doesn't pass your environment variables to the command. For example, ``sudo WAZUH_ENROLLMENT_TOKEN='<ENROLLMENT_TOKEN>' WAZUH_AGENT_NAME='<AGENT_NAME>' apt-get install -y wazuh-agent``. A token in the command also stays in the shell history. To keep it out, install without the variables, then enroll the agent from a token file as the end of this section describes.
+   Run the commands below as root. If you use ``sudo``, put the variables after it, because ``sudo`` doesn't pass your environment variables to the command. For example, ``sudo WAZUH_ENROLLMENT_TOKEN='<ENROLLMENT_TOKEN>' WAZUH_AGENT_NAME='<AGENT_NAME>' apt-get install -y wazuh-agent``. To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_linux>` describes.
 
 .. _agent-installation-add-wazuh-repository:
 
@@ -23,7 +23,7 @@ Add the Wazuh repository
 
 Add the Wazuh repository to download the official packages.
 
-Use the tab of your system's package manager: Use DNF on Red Hat Enterprise Linux 8 or later and compatible systems, and Yum on systems without DNF. Use ZYpp on SUSE, and APT on Debian and Ubuntu.
+Use the tab of your system's package manager. Use DNF on Red Hat Enterprise Linux 8 or later and compatible systems, and Yum on systems without DNF. Use ZYpp on SUSE, and APT on Debian and Ubuntu.
 
 Run the following command to import the GPG key and add the Wazuh repository. On APT and ZYpp, the command also updates the package information.
 
@@ -72,7 +72,7 @@ Deploy a Wazuh agent
 
 Follow these steps to deploy the Wazuh agent on your Linux endpoint.
 
-#. Select your package manager and run the following command. Replace ``<ENROLLMENT_TOKEN>`` with the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>`. Replace ``<AGENT_NAME>`` with a name that no other agent uses, for example, the endpoint's host name. If you omit ``WAZUH_AGENT_NAME``, the agent enrolls under the host name. The Wazuh manager refuses a name that another agent already uses. To set other options, such as the agent group, add more variables to this command. See :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>`.
+#. Select your package manager and run the following command. Replace ``<ENROLLMENT_TOKEN>`` with the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>`. Replace ``<AGENT_NAME>`` with a name that no other agent uses, for example, the endpoint's host name. If you omit ``WAZUH_AGENT_NAME``, the agent enrolls under the host name. To set other options, such as the agent group, add more variables to this command. See :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>`.
 
    .. tabs::
 
@@ -149,6 +149,8 @@ Follow these steps to deploy the Wazuh agent on your Linux endpoint.
 
 The deployment process is now complete, and the Wazuh agent is successfully running on your Linux endpoint.
 
+.. _troubleshooting_agent_installation_linux:
+
 Troubleshooting Wazuh agent installation and startup
 -----------------------------------------------------
 
@@ -156,15 +158,18 @@ Right after enrolling, the Wazuh agent can be refused once and log ``credential 
 
 If ``systemctl start wazuh-agent`` failed or the agent didn't enroll, the cause is one of these:
 
--  The install command printed ``no manager configured [INFO_NO_MANAGER]``: the token didn't reach the installer, for example because ``sudo`` dropped it.
+-  The install command printed ``No manager configured [INFO_NO_MANAGER]``: the token didn't reach the installer, for example because ``sudo`` dropped it.
 -  The install command printed ``deployment variables refused [ERR_BAD_TOKEN]``: the token changed when you copied it.
--  ``/var/ossec/logs/ossec.log`` shows ``Enrollment-token bootstrap failed``. The Wazuh manager refused the enrollment. For example, the token was revoked, expired, or used up, or another agent already uses the name.
+-  ``/var/ossec/logs/ossec.log`` shows ``Enrollment-token bootstrap failed``. The Wazuh manager refused the enrollment. For example, the token was revoked, expired, or used up, or another agent already uses the name. With a name that another agent uses, ``ossec.log`` shows ``Duplicate name`` instead, and the agent keeps running and retries.
 
-In each case, save a valid token to a file, enroll the agent, delete the file, and start the agent. In the first two cases, the installer kept no agent name, so the agent enrolls under the endpoint's host name. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example, ``/root/wazuh-token``. The first command waits for the token. Paste it, press **Enter**, and then press **Ctrl+D**.
+In each case, stop the agent, save a valid token to a file, enroll the agent, delete the file, and start the agent. In the first two cases, the installer kept no agent name, so the agent enrolls under the endpoint's host name. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example, ``/root/wazuh-token``. The first command waits for the token. Paste it, press **Enter**, and then press **Ctrl+D**.
+
+If the manager refused the name (``Duplicate name``), either remove the other agent from the Wazuh manager, as :doc:`Remove agents </user-manual/agent/agent-management/remove-agents>` describes, or give this agent another name first: edit ``<agent_name>`` inside ``<enrollment>`` in ``/var/ossec/etc/ossec.conf``, then run the steps below.
 
 .. code-block:: console
-   :emphasize-lines: 1,2,3
+   :emphasize-lines: 2,3,4
 
+   # systemctl stop wazuh-agent
    # (umask 077 && cat > <TOKEN_FILE_PATH>)
    # /var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE_PATH>
    # rm -f <TOKEN_FILE_PATH>
@@ -173,7 +178,7 @@ In each case, save a valid token to a file, enroll the agent, delete the file, a
 Disable Wazuh updates
 ---------------------
 
-Compatibility between the Wazuh agent and the Wazuh manager is guaranteed when the Wazuh manager version is later than or equal to that of the Wazuh agent. Therefore, we recommend disabling the Wazuh repository to prevent accidental upgrades. To do so, use the following command:
+The Wazuh agent works with a Wazuh manager of the same version or later. To keep an upgrade from taking the Wazuh agent past the Wazuh manager version, disable the Wazuh repository:
 
 .. tabs::
 

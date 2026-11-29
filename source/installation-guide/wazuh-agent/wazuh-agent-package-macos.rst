@@ -6,7 +6,7 @@
 Deploying Wazuh agents on macOS endpoints
 =========================================
 
-The Wazuh agent runs on the endpoint you want to monitor. It sends data to the Wazuh manager in near real time through an encrypted and authenticated channel. For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 
 Before you start, create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. The endpoint must reach the Wazuh manager on port 1517/TCP.
 
@@ -19,7 +19,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
 #. To start the installation process, download the Wazuh agent according to your architecture:
 
-   -  Intel: |macOS_intel_64|. Suitable for macOS Sonoma (14), Sequoia (15), Tahoe (26), and macOS 27 on Intel.
+   -  Intel: |macOS_intel_64|. Suitable for macOS Sonoma (14), Sequoia (15), and Tahoe (26) on Intel.
    -  Apple Silicon: |macOS_arm64|. Suitable for macOS Sonoma (14), Sequoia (15), Tahoe (26), and macOS 27 on Apple Silicon.
 
 #. Select the installation method you want to follow: command line interface (CLI) or graphical user interface (GUI).
@@ -58,13 +58,22 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
             .. note::
 
-               Alternatively, if you want to install an agent without enrolling it, omit the deployment variables. To learn more about the different enrollment methods, see the :doc:`Wazuh agent enrollment </user-manual/agent/agent-enrollment/index>` section. Installing without the variables also keeps the token out of the shell history. Then enroll the agent from a token file, as the GUI tab describes.
+               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as the GUI tab describes.
 
          #. Start the Wazuh agent to complete the installation process:
 
             .. code-block:: console
 
                # launchctl bootstrap system /Library/LaunchDaemons/com.wazuh.agent.plist
+
+            Check that the Wazuh agent is enrolled and connected:
+
+            .. code-block:: console
+
+               # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
+               # grep 'Token bootstrap: enrollment succeeded' /Library/Ossec/logs/ossec.log
+
+            The first command prints ``status='connected'``.
 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment.
 
@@ -79,7 +88,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
                :title: macOS agent installer
                :alt: macOS agent installer
 
-         #. Enroll the Wazuh agent before you start it. An agent installed without an enrollment token doesn't start until you enroll it. Save the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>` to a file, enroll the agent, and delete the file. Paste the token when the first command waits for it, then press Ctrl+D:
+         #. Enroll the Wazuh agent before you start it. An agent installed without an enrollment token doesn't start until you enroll it. Save the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>` to a file, enroll the agent, and delete the file. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example ``/var/root/wazuh-token``. Paste the token when the first command waits for it, then press Ctrl+D:
 
             .. code-block:: console
 
@@ -93,6 +102,38 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
                # launchctl bootstrap system /Library/LaunchDaemons/com.wazuh.agent.plist
 
+            Check that the Wazuh agent is enrolled and connected:
+
+            .. code-block:: console
+
+               # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
+               # grep 'Token bootstrap: enrollment succeeded' /Library/Ossec/logs/ossec.log
+
+            The first command prints ``status='connected'``.
+
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment. The installation process is now complete, and the Wazuh agent is successfully running on your macOS endpoint.
 
 By default, all agent files are stored in ``/Library/Ossec/`` after the installation.
+
+.. _troubleshooting_agent_installation_macos:
+
+Troubleshooting Wazuh agent installation and startup
+----------------------------------------------------
+
+If the Wazuh agent didn't enroll, check ``/Library/Ossec/logs/ossec.log``. The installer doesn't show the enrollment messages, but the Wazuh agent also writes them to this file. The cause is one of these:
+
+-  ``No manager configured [INFO_NO_MANAGER]``: the token didn't reach the installer.
+-  ``Deployment variables refused [ERR_BAD_TOKEN]``: the token changed when you copied it.
+-  ``Enrollment-token bootstrap failed``: the Wazuh manager refused the enrollment. For example, the token was revoked, expired, or used up.
+-  ``Duplicate name``: another agent already uses the name. The Wazuh agent keeps running and retries. Remove the other agent from the Wazuh manager, or edit ``<agent_name>`` inside ``<enrollment>`` in ``/Library/Ossec/etc/ossec.conf``, before the steps below.
+
+In each case, stop the Wazuh agent, save a valid token to a file, enroll the agent, delete the file, and start the agent. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example, ``/var/root/wazuh-token``. The second command waits for the token. Paste it, press **Enter**, and then press **Ctrl+D**.
+
+.. code-block:: console
+   :emphasize-lines: 2,3,4
+
+   # launchctl bootout system /Library/LaunchDaemons/com.wazuh.agent.plist
+   # (umask 077 && cat > <TOKEN_FILE_PATH>)
+   # /Library/Ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE_PATH>
+   # rm -f <TOKEN_FILE_PATH>
+   # launchctl bootstrap system /Library/LaunchDaemons/com.wazuh.agent.plist

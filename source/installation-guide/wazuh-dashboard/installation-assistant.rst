@@ -6,8 +6,6 @@
 Installing the Wazuh dashboard using the assisted installation method
 =====================================================================
 
-Install and configure the Wazuh dashboard on a 64-bit (x86_64/AMD64 or AARCH64/ARM64) architecture using the assisted installation method.
-
 .. note::
 
    To install every component on one host, use the :doc:`Quickstart </quickstart>`, which does it with one command.
@@ -19,7 +17,7 @@ Wazuh dashboard installation
 
    .. code-block:: console
 
-      # curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
 
 #. Run the Wazuh installation assistant with the option ``--wazuh-dashboard`` and the node name to install and configure the Wazuh dashboard. The node name must be the same one used in ``config.yml`` for the initial configuration, for example, ``dashboard``:
 
@@ -252,4 +250,4 @@ All the Wazuh central components are successfully installed.
     </div>
   </div>
 
-The Wazuh environment is now ready, and you can proceed with installing the Wazuh agent on the endpoints to be monitored. To perform this action, see the :doc:`Wazuh agent </installation-guide/wazuh-agent/index>` section.
+Next, install the :doc:`Wazuh agent </installation-guide/wazuh-agent/index>` on the endpoints you want to monitor, as described in Wazuh agent.

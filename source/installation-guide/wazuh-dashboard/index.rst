@@ -6,14 +6,12 @@
 Wazuh dashboard
 ===============
 
-This Wazuh central component is a flexible and intuitive web interface for mining, analyzing, and visualizing security data. It provides out-of-the-box dashboards, allowing you to seamlessly navigate through the user interface. It also enables centralized management of the Wazuh manager and Wazuh agents, giving you full control from a single unified console.
-
-The Wazuh dashboard shows security events, detected vulnerabilities, file integrity monitoring data, and configuration assessment results. It also shows cloud infrastructure monitoring events and regulatory compliance status. If you want to learn more about the Wazuh components, see the :doc:`Getting started </getting-started/index>` section.
+The Wazuh dashboard is the web interface where you search, analyze, and visualize your security data and manage your Wazuh agents.
 
 Check the requirements below and choose an installation method to start installing the Wazuh dashboard.
 
--  :doc:`Assisted installation <installation-assistant>`: Install this component by running an assistant that automates the installation and configuration process.
--  :doc:`Step-by-step installation <step-by-step>`: Install this component following detailed step-by-step instructions.
+-  :doc:`Assisted installation <installation-assistant>`: The Wazuh installation assistant installs and configures this component for you. It uses the certificates and passwords you create for every node at the start. Use it unless you need to place every file and setting yourself.
+-  :doc:`Step-by-step installation <step-by-step>`: You add the Wazuh repository, install the package, and configure each setting yourself.
 
 .. raw:: html
 
@@ -72,16 +70,9 @@ Requirements
 
 Check the recommended operating systems and hardware requirements for the Wazuh dashboard installation. Make sure that your system environment meets all requirements and that you have root user privileges.
 
-The Wazuh dashboard package opens no port. To open 443/TCP on a host with ``firewalld``, run:
+The Wazuh dashboard supports only systemd.
 
-.. code-block:: console
-
-   # firewall-cmd --permanent --add-port=443/tcp
-   # firewall-cmd --reload
-
-Use another port number if you changed ``server.port``. The Wazuh dashboard supports only systemd.
-
-A Wazuh dashboard on its own host needs these files before you install its package: the ``WAZUH_INDEXER_KIBANASERVER_PASSWORD`` and ``WAZUH_MANAGER_WUI_PASSWORD`` passwords, the CA certificate that issued the Wazuh indexer certificates, and the CA certificate that issued the Wazuh manager API certificate of the master node. Both installation methods describe how to place them. The Wazuh dashboard reaches the Wazuh manager API only through an address in that certificate, ``apid.pem``.
+A Wazuh dashboard on its own host needs two passwords and two CA certificates before you install its package. Both installation methods describe how to place them.
 
 Recommended operating systems
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
