@@ -404,6 +404,8 @@ The command output looks similar to this:
    Aug 9 14:22:47 hostname log line four
    Aug 9 14:22:47 hostname log line five
 
+.. _ossec_localfile_out_format:
+
 out_format
 ^^^^^^^^^^^
 

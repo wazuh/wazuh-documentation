@@ -146,7 +146,7 @@ In addition to this, the *last keep alive* checks on the cluster nodes have been
 Advanced API filtering using queries
 ------------------------------------
 
-In this version, the Wazuh API includes a new filtering system. The ``q`` parameter allows requesting information using advanced queries with logical operators and separators. Find a more detailed explanation of this feature in the `API queries <https://documentation.wazuh.com/4.14/user-manual/api/queries.html>`__ section.
+In this version, the Wazuh API includes a new filtering system. The ``q`` parameter allows requesting information using advanced queries with logical operators and separators. Find a more detailed explanation of this feature in the :ref:`API queries <queries>` section.
 
 New features for Kibana plugin
 ------------------------------
