@@ -41,17 +41,9 @@ CTI content synchronization
 
 The Wazuh Content Manager synchronizes each CTI content category independently. The state of each category shows whether it's synchronized, synchronizing, or whether the last attempt failed. You can check it through the :ref:`Wazuh indexer API <wazuh_indexer_api>` or on the :ref:`Wazuh dashboard <wazuh_cti_trigger_sync_dashboard>`. The status can have the following values:
 
-+-------------+---------------------------------------------------------+
-| Status      | Description                                             |
-+=============+=========================================================+
-| ``ready``   | Synchronization is complete, and the content is         |
-|             | available for use.                                      |
-+-------------+---------------------------------------------------------+
-| ``running`` | Synchronization is in progress.                         |
-+-------------+---------------------------------------------------------+
-| ``failed``  | The previous synchronization attempt was interrupted by |
-|             | an error.                                               |
-+-------------+---------------------------------------------------------+
+-  ``Ready``
+-  ``Running``
+-  ``Failed``
 
 The Content Manager sets the status to ``running`` when a synchronization cycle begins. After it applies the required content changes and completes the synchronization process, the status changes to ``ready``. If an unexpected error interrupts the process, the status changes to ``failed``. A failed scheduled synchronization does not prevent subsequent synchronization attempts. The Content Manager records the failure and attempts synchronization again during the next scheduled cycle.
 
@@ -191,7 +183,7 @@ Wazuh CTI content categories
 The Wazuh Content Manager groups Wazuh CTI content into three content categories, based on how Wazuh uses it.
 
 +----------------------------+----------------------------------------------+
-| Categories                 | Content                                      |
+| Content category           | Content                                      |
 +============================+==============================================+
 | Detection content          | Rules, decoders, integrations, key-value     |
 |                            | databases (KVDBs), routing policies, and     |
@@ -232,7 +224,7 @@ The detection content includes the following:
 -  Routing policies determine how events are routed to the appropriate integrations for processing.
 -  Filters evaluate incoming events against defined conditions and decide whether an event continues through normalization and detection.
 
-To view the out-of-the-box decoders on the Wazuh dashboard, navigate to **Ruleset Management** > **Decoders**.
+To view the out-of-the-box decoders on the Wazuh dashboard, navigate to **Ruleset management** > **Normalization** > **Decoders**.
 
 .. thumbnail:: /images/wazuh-cti/out-of-the-box-wazuh-decoders.png
    :title: Out-of-the-box Wazuh decoders
