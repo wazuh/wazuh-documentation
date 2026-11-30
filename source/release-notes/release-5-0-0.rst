@@ -28,7 +28,7 @@ Wazuh manager
 -  `#35579 <https://github.com/wazuh/wazuh/issues/35579>`__ Added manager watermarks.
 -  `#37706 <https://github.com/wazuh/wazuh/issues/37706>`__ `#1927 <https://github.com/wazuh/wazuh-indexer/issues/1927>`__ Added default API role mappings for the user names ``wazuh-admin``, ``wazuh-readonly`` and ``wazuh-demo``.
 
-   .. Corrected from the upstream changelog: wazuh/wazuh-indexer#1922 and #1938 removed these users from the indexer before 5.0.0-rc1, so the entry no longer calls them indexer users.
+   .. Corrected from the upstream changelog: wazuh/wazuh-indexer#1922 and #1938 (for wazuh/wazuh-indexer#1927) removed these users from the indexer before 5.0.0-rc1, so the entry no longer calls them indexer users.
 
 -  `#38157 <https://github.com/wazuh/wazuh/issues/38157>`__ Added installation-time variables to customize the default ``<remote>`` configuration on source, DEB, and RPM manager installations.
 -  `#38553 <https://github.com/wazuh/wazuh/issues/38553>`__ Added the ``PUT /agents/scan/vulnerability`` endpoint to trigger an on-demand vulnerability scan for one agent, a list of agents, or all agents.
@@ -353,9 +353,11 @@ Wazuh dashboard
 Plugins
 ~~~~~~~
 
--  `#7464 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7464>`__ Added sample data generators for agent monitoring and server statistics.
 -  `#7680 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7680>`__ Added prompts to some views related to problems with the Server API and the alerts index pattern.
--  `#7741 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7741>`__ Added "Not applicable" status to the SCA ``CheckResult`` enum, with corresponding color mapping (``#B9A888``) and sample data support.
+-  `#7741 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7741>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Added "Not applicable" status to the SCA ``CheckResult`` enum, with corresponding color mapping (``#B9A888``).
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so the entry no longer lists the sample data.
+
 -  `#7920 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7920>`__ Added the default ``wazuh-events-v5*`` index pattern.
 -  `#8002 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8002>`__ Added SSL certificate support for Wazuh API connections, allowing the dashboard to use client certificates and CA certificate validation when connecting to Wazuh Manager APIs configured with custom SSL certificates. The ``verify_ca`` value is automatically calculated based on whether certificate paths (``key``, ``cert``, ``ca``) are configured.
 -  `#8002 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8002>`__ Added "Verify CA" column in the API Connections table to display whether CA certificate verification is enabled for each API host. The value is automatically determined based on certificate configuration.
@@ -392,7 +394,10 @@ Plugins
    .. Corrected from the upstream changelog: #9170 removed the Comms tab from Server management > Statistics, so the entry no longer lists the relabeled Comms "Queue usage" Y-axis.
 
 -  `#8789 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8789>`__ Added the Wazuh AI Assistant plugin.
--  `#8846 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8846>`__ Added the ``wazuh-agent-stats`` index pattern and a sample data generator for the agent statistics index.
+-  `#8846 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8846>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Added the ``wazuh-agent-stats`` index pattern.
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so the entry no longer lists the sample data.
+
 -  `#8856 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8856>`__ Added a success notification when an agent upgrade completes in Agent management > Summary, based on polling the agent's reported version instead of the removed upgrade task tracking.
 -  `#8961 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8961>`__ Added the ``dispatched`` and ``failed`` task counters to the agent Stats tab.
 -  `#9067 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9067>`__ Added a ``wazuh_ai_assistant.settingsReadOnly`` configuration key to lock AI Assistant settings and providers to their current configuration, rejecting write requests regardless of the caller's own indexer permissions.
@@ -413,7 +418,10 @@ Plugins
 -  `#9431 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9431>`__ Added an empty state and an **About Malware Detection** flyout that explain what Malware Detection checks and how to start, plus info tooltips for IOCs, feed types and enrichments on the Home card and the dashboard panels.
 -  `#9444 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9444>`__ Added a **Findings** tab to ``IT Hygiene`` that lists the IT hygiene findings (items created, deleted or modified) with the endpoint and the time they were detected.
 -  `#9439 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9439>`__ Explained the agent ``Configuration`` > ``Commands`` section in plain words, and its empty state now says how to add a command, with links to the agent's group and the command monitoring guide.
--  `#9440 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9440>`__ Added an **About Incident Response** flyout that explains active responses and the location and type terms and links to create one, and sample data.
+-  `#9440 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9440>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Added an **About Incident Response** flyout that explains active responses and the location and type terms and links to create one.
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so the entry no longer lists the sample data.
+
 -  `#9443 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9443>`__ Added an **About IT Hygiene** flyout, titles for all the dashboard panels, and a link to the System inventory documentation in the Help menu.
 -  `#9437 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9437>`__ Added an **About File Integrity Monitoring** flyout and a Help menu link to its documentation to ``File Integrity Monitoring``, empty states that list the monitored directories and how to add more, and renamed the ``mtime`` column to "Last modified" and the home card count to "Monitored files fleet-wide".
 -  `#9531 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9531>`__ Added an **About centralized configuration** flyout to the group ``agent.conf`` editor in ``Agent management`` > ``Groups``, with a short guide and a link to the centralized configuration documentation.
@@ -441,21 +449,25 @@ Plugins
 -  `#9053 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9053>`__ Adapted the agent Communication view and the Deploy new agent wizard to the unified agent ``<endpoint>``: the view renders the single reported endpoint instead of the ``address``/``port`` table, and the wizard collects the address, port, and path prefix separately and generates ``WAZUH_MANAGER_ENDPOINT``. Removed the ``WAZUH_PROTOCOL`` parameter.
 -  `#8641 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8641>`__ Reduced peak resource usage during plugin startup by processing index-pattern initialization tasks in small batches instead of all at once.
 -  `#1090 <https://github.com/wazuh/wazuh-dashboard/issues/1090>`__ Changed default index pattern settings key from ``defaultIndex`` to ``wazuh-events-v5*``.
--  `#7839 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7839>`__ Adapted alerts sample data to the Wazuh Common Schema.
 -  `#7688 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7688>`__ Set cluster mode as the default for all Wazuh installations, including single-node deployments, and updated RBAC permissions to ``cluster:*`` actions.
--  `#7578 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7578>`__ `#7728 <https://github.com/wazuh/wazuh-dashboard-plugins/pull/7728>`__ Reworked SCA module visualizations, added global detail for all agents without pinning, replaced the ``/sca`` endpoint with the ``wazuh-states-sca*`` index pattern, and added a sample data section.
+-  `#7578 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7578>`__ `#7728 <https://github.com/wazuh/wazuh-dashboard-plugins/pull/7728>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Reworked SCA module visualizations, added global detail for all agents without pinning, and replaced the ``/sca`` endpoint with the ``wazuh-states-sca*`` index pattern.
 
-   .. Corrected from the upstream changelog: #7728 renamed the wazuh-states-sca-* index pattern to wazuh-states-sca* before 5.0.0-rc1, so the entry names the new pattern.
+   .. Corrected from the upstream changelog: #7728 renamed the wazuh-states-sca-* index pattern to wazuh-states-sca* before 5.0.0-rc1, so the entry names the new pattern, and #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so it no longer lists the sample data section.
 
--  `#7601 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7601>`__ Split the FIM registry inventory into two index patterns and updated fields in FIM file and registry sample data.
+-  `#7601 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7601>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Split the FIM registry inventory into two index patterns.
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so the entry no longer lists the sample data.
+
 -  `#7610 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7610>`__ Reworked the health check.
 -  `#7610 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7610>`__ Reworked several view components to use data sources.
 -  `#7740 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7740>`__ Fixed date and more format errors.
--  `#7808 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7808>`__ Upgraded the ``brace-expansion`` dependency to versions ``1.1.12`` and ``2.0.2``.
+-  `#7808 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7808>`__ `#8250 <https://github.com/wazuh/wazuh-dashboard-plugins/pull/8250>`__ Upgraded the ``brace-expansion`` dependency.
+
+   .. Corrected from the upstream changelog: #8250 and later dependency updates raised brace-expansion past 1.1.12 and 2.0.2 during the 5.0.0 cycle, so the entry no longer names versions.
+
 -  `#7808 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7808>`__ Upgraded the ``tar-fs`` dependency to version ``2.1.4``.
 -  `#985 <https://github.com/wazuh/wazuh-dashboard/issues/985>`__ Migrated ``wazuh.yml`` settings to ``opensearch_dashboards.yml`` and advanced settings.
 -  `#9678 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9678>`__ Grouped the plugin settings in **Advanced settings**: enrollment and request timeout under **Server management**, ``reports.csv.maxRows`` under **Reporting**.
--  `#985 <https://github.com/wazuh/wazuh-dashboard/issues/985>`__ Changed sample data index names.
 -  `#7895 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7895>`__ Reworked the **Generate report** button.
 -  `#7815 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7815>`__ Changed the dashboard renderer to use saved objects.
 -  `#7925 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7925>`__ Changed the ``rule.groups`` filter to ``wazuh.integration.decoders``.
@@ -467,7 +479,10 @@ Plugins
 -  `#8055 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8055>`__ Updated Amazon web services dashboard to use new index pattern.
 -  `#8056 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8056>`__ Updated Microsoft Graph API dashboard to use new index pattern.
 -  `#8042 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8042>`__ Updated the Threat Hunting dashboard with the new index pattern definition.
--  `#8123 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8123>`__ Upgraded the ``axios`` dependency to ``1.15.2``.
+-  `#8123 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8123>`__ `#9666 <https://github.com/wazuh/wazuh-dashboard-plugins/pull/9666>`__ Upgraded the ``axios`` dependency to ``1.18.1``.
+
+   .. Corrected from the upstream changelog: #9666 raised the axios pin from 1.15.2 to 1.18.1 after 5.0.0-rc2, so the entry names the version that ships.
+
 -  `#8123 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8123>`__ Upgraded loglovel to 1.9.2.
 -  `#8057 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8057>`__ Updated Docker module under Cloud Security, with new index pattern definition.
 -  `#8134 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8134>`__ Changed Ossec references to wazuh-manager.
@@ -535,7 +550,10 @@ Plugins
 -  `#9356 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9356>`__ Moved the agent Configuration Assessment settings out of Policy monitoring into their own section.
 -  `#9402 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9402>`__ Renamed the "Registration Service" settings category in ``Server management`` > ``Settings`` to "Agents Registration Service".
 -  `#9388 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9388>`__ Changed Enrollment tokens to show how many agents enrolled with a token that has no enrollment limit: the Uses column and the token details show the count, as ``3 / Unlimited``.
--  `#9411 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9411>`__ Adapted IT Hygiene > System and its sample data to the new ``host.os`` fields of the system inventory: ``host.os.kernel`` is a keyword, ``host.os.display_version`` replaces ``host.os.distribution.release`` and ``host.os.full`` is always filled.
+-  `#9411 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9411>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Adapted IT Hygiene > System to the new ``host.os`` fields of the system inventory: ``host.os.kernel`` is a keyword, ``host.os.display_version`` replaces ``host.os.distribution.release`` and ``host.os.full`` is always filled.
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app and disabled its endpoints before 5.0.0-rc1, so the entry no longer lists the sample data.
+
 -  `#9363 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9363>`__ Changed the case creation form to prefill the title with the finding rule title instead of ``Case_<document _id>``.
 -  `#9434 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9434>`__ Changed the Home "Agents by status" panel to show the missing agent permissions instead of "This instance has no agents registered".
 -  `#9433 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9433>`__ Changed the ``Server management`` > ``Security`` menu entry to ``Wazuh API access``, explained run as and role mapping in place, and linked it to ``Users and data access``.
@@ -588,7 +606,10 @@ Plugins
 -  `#8123 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8123>`__ Removed ``needle`` dependency.
 -  `#8123 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8123>`__ Removed ``read-last-lines`` dependency.
 -  `#8192 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8192>`__ Removed Key Request configuration options from the Registration Service view.
--  `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Removed Sample Data app and related endpoints to manage.
+-  `#7464 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7464>`__ `#7839 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7839>`__ `#985 <https://github.com/wazuh/wazuh-dashboard/issues/985>`__ `#8213 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8213>`__ Removed Sample Data app and related endpoints to manage.
+
+   .. Corrected from the upstream changelog: #8214 (for #8213) hid the Sample Data app before 5.0.0-rc1, so #7464's sample data generators, #7839's alerts sample data adaptation and wazuh/wazuh-dashboard#985's sample data index names are listed here instead of as changes of their own.
+
 -  `#1169 <https://github.com/wazuh/wazuh-dashboard/issues/1169>`__ Removed some options of the manager and agent configuration.
 -  `#8305 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8305>`__ Removed the GPG13 option in the Compliance panel in the agent overview.
 -  `#8836 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8836>`__ Removed the agents table ``Synced`` column and the agent configuration synchronization badge, deprecated with the ``group_config_status`` and ``mergedSum`` properties of the ``/agents`` endpoint.
