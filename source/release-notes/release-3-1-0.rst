@@ -101,7 +101,7 @@ In large environments, the alerts file may take up a large amount of disk space.
 
 Until this release, alert files were rotated once a day. With this release, you now have the ability to set a more frequent rotation interval (maximum one day) and specify a maximum file size that will trigger the rotation procedure. Rotated files are compresses and signed and stored in the same way they were previously.
 
-In the ``<global>`` section of the `Local configuration <https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/global.html>`__ you will find information on how to configure this feature.
+In the ``<global>`` section of the `Local configuration <https://documentation.wazuh.com/3.1/user-manual/reference/ossec-conf/global.html>`__ you will find information on how to configure this feature.
 
 Wazuh API
 ---------

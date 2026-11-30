@@ -22,7 +22,7 @@ It has been created an input buffer in the manager side, this queue will act as 
 
 Between other features of this queue, it dispatches events as fast as possible avoiding any delay in the communication process, and it warns when gets full stopping to ingest more events.
 
-In addition, the capacity of the buffer is configurable in the ``remote`` section of the `Local configuration <https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/remote.html>`__.
+In addition, the capacity of the buffer is configurable in the ``remote`` section of the `Local configuration <https://documentation.wazuh.com/3.2/user-manual/reference/ossec-conf/remote.html>`__.
 
 Wazuh modules
 -------------

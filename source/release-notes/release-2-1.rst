@@ -25,21 +25,21 @@ Anti-flooding mechanism
 
 The Anti-flooding mechanism is designed to prevent large bursts of events on an agent from negatively impacting the network or the manager. It uses a leaky bucket queue that collects all generated events and sends them to the manager at a rate below a specified events per second threshold.
 
-Learn more about this new mechanism at `Anti-flooding mechanism <https://documentation.wazuh.com/4.14/user-manual/agent/agent-management/antiflooding.html>`__.
+Learn more about this new mechanism at `Anti-flooding mechanism <https://documentation.wazuh.com/2.1/user-manual/capabilities/antiflooding.html>`__.
 
 Labels for agent alerts
 -----------------------
 
 This feature allows agent-specific attributes to be included in each alert. These labels provide a simple way of adding valuable metadata to alert records and can include data points like who is in charge of a particular agent or the agent's installation date and .
 
-For more details about this new feature see our `Labels section <https://documentation.wazuh.com/4.14/user-manual/agent/agent-management/labels.html>`__.
+For more details about this new feature see our `Labels section <https://documentation.wazuh.com/2.1/user-manual/capabilities/labels.html>`__.
 
 Improved Authd performance
 --------------------------
 
 The Authd program has been improved in this version such that the Wazuh API and the ``manage_agents`` tools can now register an agent while ``ossec-authd`` is running.
 
-Additionally, ``ossec-authd`` now runs in the background and can be enabled using the command ``ossec-control enable auth``. See the `auth section <https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/auth.html>`__ of ``ossec.conf`` for configuration options and sample configuration.
+Additionally, ``ossec-authd`` now runs in the background and can be enabled using the command ``ossec-control enable auth``. See the `auth section <https://documentation.wazuh.com/2.1/user-manual/reference/ossec-conf/auth.html>`__ of ``ossec.conf`` for configuration options and sample configuration.
 
 Finally, the new ``force_insert`` and ``force_time`` options in Authd (``-F<time>`` from the ``ossec-authd`` command line) allow for the automatic deletion of agents that match the name or IP address of a new agent you are attempting to register.
 
