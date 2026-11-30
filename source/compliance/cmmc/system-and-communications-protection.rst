@@ -33,7 +33,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Click the inspect icon of the check to open its details, including the rationale and the remediation. The ``check.compliance.cmmc`` field shows AC.L1-3.1.20, CM.L2-3.4.7, SC.L1-3.13.1, and SC.L2-3.13.6.
+#. Click the inspect icon of the check to open its details, including the rationale and the remediation. The ``check.compliance.cmmc`` field shows AC.L2-3.1.20, CM.L2-3.4.7, SC.L2-3.13.1, and SC.L2-3.13.6.
 
    .. thumbnail:: /images/compliance/cmmc/sca-check-35622-details.png
       :title: Details of SCA check 35622
