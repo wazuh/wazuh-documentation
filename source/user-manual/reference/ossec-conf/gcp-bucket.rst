@@ -17,7 +17,7 @@ Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Pytho
       <gcp-bucket>
       </gcp-bucket>
 
-This configuration section is used to configure the Google Cloud Storage bucket module.
+Configures the Google Cloud Storage bucket module, which reads access logs from Cloud Storage buckets.
 
 Options
 -------
@@ -133,7 +133,7 @@ Bucket path or prefix.
 only_logs_after
 ^^^^^^^^^^^^^^^^^
 
-Parse logs from a specific date onwards. It must follow the YYYY-MMM-DD format (for example, ``2021-Jun-01``). The month is the three-letter English abbreviation and isn't case-sensitive; a numeric month is not accepted.
+Parse logs from a specific date onwards. It must follow the YYYY-MMM-DD format, for example ``2021-Jun-01``. The month is the three-letter English abbreviation and isn't case-sensitive. Use letters for the month, not numbers.
 
 +----------------------+--------------------------------------+
 | **Default value**    | Date of execution at ``00:00:00``    |
@@ -181,8 +181,8 @@ Time interval between module executions.
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 1h                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as s   |
-|                      | (seconds), m (minutes), h (hours), d (days), w (weeks), M (months)                           |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as s (seconds), m     |
+|                      | (minutes), h (hours), d (days), w (weeks), M (months)                                        |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 day

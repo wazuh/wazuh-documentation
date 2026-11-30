@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Learn about the rootcheck configuration section of ossec.conf, which configures policy monitoring and anomaly detection.
+   :description: Learn about the rootcheck configuration section of ossec.conf, which configures the anomaly detection checks of the Wazuh agent.
 
 .. _reference_ossec_rootcheck:
 
@@ -15,7 +15,7 @@ rootcheck
       <rootcheck>
       </rootcheck>
 
-Configuration options for policy monitoring and anomaly detection.
+The ``<rootcheck>`` section configures the anomaly detection checks of the Wazuh agent: hidden files and processes, hidden ports, network interfaces in promiscuous mode, and unexpected files in ``/dev``.
 
 Options
 -------

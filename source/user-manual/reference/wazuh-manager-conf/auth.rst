@@ -83,7 +83,7 @@ Registers agents with the source IP address of their enrollment request instead 
 purge
 ^^^^^
 
-Controls whether a deleted or replaced agent's old entry is kept as an audit trail. When an agent is removed - including the implicit removal when another agent forces it out via re-enrollment - the active ``client.keys`` entry is always deleted regardless of this setting. ``purge`` decides whether that deleted entry is also retained as a ``!``-prefixed placeholder line in ``client.keys`` (for example ``001 !oldname 1.2.3.4 <key>``), which keeps a record of the old ID/name/IP so it isn't reused. By default, the placeholder is kept; ``yes`` suppresses it, removing the entry with no trace.
+Controls whether the Wazuh manager keeps a record of a removed agent in ``client.keys``. An agent is removed when you delete it or when a re-enrollment replaces it. With ``no``, the Wazuh manager keeps a placeholder line that starts with ``!``, so the old ID, name, and IP address aren't reused. With ``yes``, it removes the entry completely.
 
 +----------------------+-------------------------------------+
 | **Default value**    | no (the installer sets it to yes)   |
@@ -97,7 +97,7 @@ use_password
 Require agents to provide a shared enrollment password.
 
 +----------------------+-------------------------------------+
-| **Default value**    | no (the installer sets it to yes)   |
+| **Default value**    | yes                                 |
 +----------------------+-------------------------------------+
 | **Allowed values**   | yes, no                             |
 +----------------------+-------------------------------------+
@@ -106,9 +106,9 @@ When enabled, the password is read from ``/etc/wazuh-manager/authd.pass``. If th
 
 In a Wazuh manager cluster, the enrollment password is maintained on the master node and distributed to worker nodes. A worker node rejects enrollment until it receives the file.
 
-Agent-side setup: Wazuh 5.0 agents enroll with an enrollment token by default. The token carries its own credential, so ``use_password`` doesn't apply to token enrollment. See :ref:`Generate the enrollment token <generate_enrollment_token>`.
+Agent-side setup: Wazuh 5.x agents enroll with an enrollment token by default. The token carries its own credential, so ``use_password`` doesn't apply to token enrollment. See :ref:`Generate the enrollment token <generate_enrollment_token>`.
 
-A Wazuh 5.0 agent still sends the enrollment password when the file set in ``<enrollment><authorization_pass_path>`` exists. By default, this is ``etc/authd.pass`` in the agent installation directory (``/var/ossec/etc/authd.pass`` on Linux), or ``authd.pass`` on Windows. The Wazuh agent installer doesn't create this file: the ``WAZUH_REGISTRATION_PASSWORD`` install variable was removed and has no effect, and upgrading a Wazuh 4.x agent to 5.0 deletes the file at the default path. To enroll an agent with the password, first retrieve it from the Wazuh manager:
+A Wazuh 5.x agent still sends the enrollment password when the file set in ``<enrollment><authorization_pass_path>`` exists. The Wazuh agent installer doesn't create this file, and upgrading a Wazuh 4.x agent to 5.0 deletes it from the default path. To enroll an agent with the password, first retrieve it from the Wazuh manager:
 
 .. code-block:: console
 
@@ -124,12 +124,12 @@ Then, on the Wazuh agent, write it to the agent's password file. The Wazuh agent
 
 For the full procedure, including Windows and macOS agents, see :doc:`Using password authentication </user-manual/agent/agent-enrollment/security-options/using-password-authentication>`.
 
-**Password rotation**: The generated password persists across restarts. To rotate it (for example after a security incident), delete ``/etc/wazuh-manager/authd.pass`` on the :ref:`master node <reference_wazuh_manager_conf_cluster_node_type>` and restart the Wazuh manager with ``systemctl restart wazuh-manager``. ``wazuh-manager-authd`` generates a new random password, persists it, and distributes it to workers automatically. It logs the reuse of an existing password at ``INFO`` level on every start.
+**Password rotation**: The generated password persists across restarts. To rotate it, delete ``/etc/wazuh-manager/authd.pass`` on the :ref:`master node <reference_wazuh_manager_conf_cluster_node_type>` and restart the Wazuh manager with ``systemctl restart wazuh-manager``. ``wazuh-manager-authd`` generates a new password and distributes it to the worker nodes.
 
 remote_enrollment
 ^^^^^^^^^^^^^^^^^^
 
-Master switch for all remote (network) self-enrollment - both this daemon's own TCP/TLS listener on port 1515 and the HTTPS ``POST /enroll`` endpoint, which ``wazuh-manager-remoted`` serves on the ``<remote><https>`` port and forwards to ``wazuh-manager-authd``. Disabling it turns off both at once; use ``legacy_enrollment`` to turn off only port 1515 while keeping ``/enroll``. Either way, the local socket (``queue/sockets/auth.sock``) used by ``manage_agents``/the API stays available regardless of this setting.
+Turns network enrollment on or off. It covers the enrollment service on port 1515 and the HTTPS enrollment endpoint of the agent listener, port 1517 by default. To turn off only port 1515, use ``legacy_enrollment``. Enrollment through the Wazuh manager API and ``manage_agents`` keeps working either way.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -140,7 +140,7 @@ Master switch for all remote (network) self-enrollment - both this daemon's own 
 legacy_enrollment
 ^^^^^^^^^^^^^^^^^^
 
-Narrows ``remote_enrollment`` further, without affecting it: when ``remote_enrollment`` is ``yes``, this flag controls whether port 1515's TCP/TLS listener specifically starts. Set to ``no`` to retire legacy 1515 while keeping ``/enroll`` available. Has no effect when ``remote_enrollment`` is ``no`` (both paths are already off).
+Turns the enrollment service on port 1515 on or off while the HTTPS enrollment endpoint keeps working. It applies only when ``remote_enrollment`` is ``yes``.
 
 +--------------+-----------------------+-----------------------+-----------+------------------+
 | ``disabled`` | ``remote_enrollment`` | ``legacy_enrollment`` | Port 1515 | ``POST /enroll`` |
@@ -164,7 +164,7 @@ Narrows ``remote_enrollment`` further, without affecting it: when ``remote_enrol
 ciphers
 ^^^^^^^
 
-Colon-separated list of TLS 1.3 cipher suites (via OpenSSL's ``SSL_CTX_set_ciphersuites``). ``wazuh-manager-authd`` requires TLS 1.3 as the minimum protocol version — legacy OpenSSL cipher-list strings (for example ``HIGH:!ADH:...``) are rejected at startup with an error.
+Colon-separated list of TLS 1.3 cipher suites. ``wazuh-manager-authd`` requires TLS 1.3 and rejects legacy OpenSSL cipher-list strings, such as ``HIGH:!ADH:...``, at startup.
 
 +--------------------+--------------------------------------------------------------------------------+
 | **Default value**  | TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256     |
@@ -298,7 +298,7 @@ Accept enrollment from agents running a newer Wazuh version than the manager. It
 +----------------------+-----------+
 
 .. note::
-   This option controls the enrollment gate (authd, port 1515, and HTTPS ``POST /enroll``). There is an independent option with the same name under ``<remote><agents>`` that controls the connection gate (remoted, ports 1514 and 1517). Both options must be set to ``yes`` for a higher-version agent to enroll and connect. If enrollment is allowed but connection is not, the agent can obtain an authentication key but cannot establish communication with the Wazuh manager.
+   ``<remote><agents><allow_higher_versions>`` must also be ``yes`` so that the agent can connect after it enrolls. See the :doc:`remote section <remote>`.
 
 .. code-block:: xml
 

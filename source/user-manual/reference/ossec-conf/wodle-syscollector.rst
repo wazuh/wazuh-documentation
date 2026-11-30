@@ -15,7 +15,7 @@ wodle name="syscollector"
       <wodle name="syscollector">
       </wodle>
 
-Configuration options of the Syscollector wodle for :doc:`system inventory </user-manual/capabilities/system-inventory/index>`.
+Configures :doc:`system inventory </user-manual/capabilities/system-inventory/index>` on the Wazuh agent: the hardware, operating system, network, software, and user data it collects, and how often.
 
 Options
 -------
@@ -64,7 +64,7 @@ Time between system scans.
 scan_on_start
 ^^^^^^^^^^^^^^
 
-Run a system scan immediately when the service is started
+Runs a system scan as soon as the Wazuh agent starts.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -149,7 +149,7 @@ Enables the ports scan.
 | **Allowed values**   | yes, no   |
 +----------------------+-----------+
 
-With option ``all='no'`` it will only scan listening ports.
+With ``all="no"``, the default, the scan reports listening ports only. The shipped configuration sets ``all="yes"`` to report every port in use.
 
 +-----------+------------------+
 | Options   | Allowed values   |
@@ -187,7 +187,7 @@ Enables the hotfixes scan. It reports the Windows updates installed. Vulnerabili
 users
 ^^^^^
 
-Enables the user account information scan
+Enables the user account information scan.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -198,7 +198,7 @@ Enables the user account information scan
 groups
 ^^^^^^
 
-Enables the user account groups scan
+Enables the user account groups scan.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -209,7 +209,7 @@ Enables the user account groups scan
 services
 ^^^^^^^^
 
-Enables the services scan
+Enables the services scan.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -220,7 +220,7 @@ Enables the services scan
 browser_extensions
 ^^^^^^^^^^^^^^^^^^^^
 
-Enables the browser extensions scan
+Enables the browser extensions scan.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -243,7 +243,7 @@ The database synchronization settings are configured inside this tag.
      </synchronization>
    </wodle>
 
-``enabled`` — Enables periodic inventory synchronization.
+``enabled``: Enables periodic inventory synchronization.
 
 +--------------------+---------+
 | **Default value**  | yes     |
@@ -251,7 +251,7 @@ The database synchronization settings are configured inside this tag.
 | **Allowed values** | yes, no |
 +--------------------+---------+
 
-``interval`` — Time between inventory synchronizations.
+``interval``: Time between inventory synchronizations.
 
 +--------------------+--------------------------------------------------------------------------+
 | **Default value**  | 5m (300 seconds)                                                         |
@@ -259,7 +259,7 @@ The database synchronization settings are configured inside this tag.
 | **Allowed values** | Positive time value with optional suffix s, m, h or d. 0 is not allowed. |
 +--------------------+--------------------------------------------------------------------------+
 
-``integrity_interval`` — Sets the time interval for periodic database integrity validation.
+``integrity_interval``: Sets the time interval for periodic database integrity validation.
 
 +--------------------+------------------------------------------------------------+
 | **Default value**  | 24h                                                        |

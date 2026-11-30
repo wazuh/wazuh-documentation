@@ -199,8 +199,8 @@ The options most often changed at installation time are:
 +------------------------------------+------------------------------------------------------------------+------------------------------------------+--------------------+
 | Variable                           | Description                                                      | Default                                  | Allowed values     |
 +====================================+==================================================================+==========================================+====================+
-| ``WAZUH_REMOTE_HTTPS_PORT``        | Port of the HTTPS listener used by 5.0 agents for enrollment and | 1517                                     | 1-65535            |
-|                                    | communication.                                                   |                                          |                    |
+| ``WAZUH_REMOTE_HTTPS_PORT``        | Port of the HTTPS listener used by Wazuh 5.x agents for          | 1517                                     | 1-65535            |
+|                                    | enrollment and communication.                                    |                                          |                    |
 +------------------------------------+------------------------------------------------------------------+------------------------------------------+--------------------+
 | ``WAZUH_REMOTE_HTTPS_BIND_ADDR``   | Address the HTTPS listener binds to. 127.0.0.1 only accepts      | 0.0.0.0                                  | A valid IP address |
 |                                    | local connections.                                               |                                          |                    |
