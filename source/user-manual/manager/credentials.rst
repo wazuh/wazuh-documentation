@@ -397,6 +397,23 @@ Back up the credentials of every node with that node, because the cluster doesn'
 
 The backup holds the CA private key and the Wazuh indexer credentials. Restrict access to it, for example with ``chmod -R go-rwx`` on the backup directory. After a restore, return ``local.env`` to ``root:root`` ``0600`` and run ``--check`` before you start the Wazuh manager.
 
+To back up the whole Wazuh manager, including its configuration and agent registrations, stop it and archive its state. Besides the credentials above, the archive holds ``client.keys`` and the agent registry in ``queue/db/global.db``. Run these commands as root:
+
+.. code-block:: console
+
+   # systemctl stop wazuh-manager
+   # tar -cpzf wazuh-manager-backup.tar.gz -C / etc/wazuh-manager var/wazuh-manager/api/configuration var/wazuh-manager/queue/db var/wazuh-manager/queue/tasks var/wazuh-manager/queue/keystore var/wazuh-manager/queue/authd var/wazuh-manager/data
+   # systemctl start wazuh-manager
+
+To restore the archive on the same Wazuh manager version, stop the Wazuh manager, extract the archive, and check the configuration and credentials before you start it:
+
+.. code-block:: console
+
+   # systemctl stop wazuh-manager
+   # tar -xpzf wazuh-manager-backup.tar.gz -C /
+   # /var/wazuh-manager/bin/wazuh-manager-control check
+   # systemctl start wazuh-manager
+
 .. _manager_credentials_container_images:
 
 Container images
