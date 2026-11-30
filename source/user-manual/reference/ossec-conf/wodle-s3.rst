@@ -726,7 +726,7 @@ discard_regex
 A regular expression to determine if an event must be discarded. JSON and CSV logs require the field attribute. The regex applies to that field when the event has it. The field path is case-sensitive and uses dots for nested keys, for example ``userIdentity.principalId`` in a CloudTrail record.
 
 .. note::
-   The field path refers to the raw log fetched from the AWS bucket.
+   For the ``buckets`` type, the field path refers to each event the module extracts from the log file: for example a CloudTrail record, or the ``detail`` object of an event in a custom bucket. For the ``security_hub`` type, it refers to the event the module forwards, with keys such as ``source``, ``detail_type``, and ``finding``.
 
 +----------------------+----------------------------------+
 | **Default value**    | N/A                              |
@@ -749,6 +749,14 @@ Usage example for CloudTrail fetched events:
 .. code-block:: xml
 
    <discard_regex field="userIdentity.principalId">EXAMPLE6E4XEGITWATV6R</discard_regex>
+
+The ``field`` attribute is mandatory in ``<bucket>``: a ``<discard_regex>`` without it makes ``wazuh-modulesd`` stop with ``Required attribute 'field' is missing in 'discard_regex'``. Only the CloudWatch Logs ``<service>`` accepts it without ``field``.
+
+Usage example for Security Hub events:
+
+.. code-block:: xml
+
+   <discard_regex field="detail_type">Security Hub Findings - Imported</discard_regex>
 
 sts_endpoint
 ~~~~~~~~~~~~~

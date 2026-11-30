@@ -141,7 +141,7 @@ Toggles on and off the automatic restart of agents when a new valid configuratio
 disable-active-response
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Disables active response on the Wazuh agent. When set to ``yes``, the Wazuh agent doesn't run active response commands.
+Deprecated. Linux and macOS agents ignore this option. On Windows agents, ``yes`` drops every active response that the Wazuh manager sends. To turn off active response, set ``<disabled>`` to ``yes`` in the ``<active-response>`` section.
 
 +--------------------+---------+
 | **Default value**  | no      |

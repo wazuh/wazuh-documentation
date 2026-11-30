@@ -107,7 +107,7 @@ The ``analysisd.*`` internal options configure the Wazuh normalization engine (`
 | **analysisd.ioc_indexer_connector_sync_batch_size**          | Maximum number of IoC documents streamed per Wazuh indexer page while synchronizing IoC      | 1000                                                       |
 |                                                              | databases.                                                                                   |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
-| **analysisd.geo_sync_interval**                              | Interval, in seconds, between GeoIP database synchronization cycles. A value of 0 disables   | 360                                                        |
+| **analysisd.geo_sync_interval**                              | Interval, in seconds, between GeoIP database synchronization cycles. A value of 0 disables   | 86400                                                      |
 |                                                              | GeoIP synchronization.                                                                       |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.orchestrator_threads**                           | Number of orchestrator worker threads. A value of 0 uses one thread per CPU core. Allowed    | 0                                                          |
@@ -189,7 +189,7 @@ The ``analysisd.*`` internal options configure the Wazuh normalization engine (`
 |                                                              | enabled.                                                                                     |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.geo_manifest_url**                               | URL of the GeoIP database manifest used to check for updates:                                | See description                                            |
-|                                                              | https://api.pre.cloud.wazuh.com/maxmind_geoip/manifest.json.                                 |                                                            |
+|                                                              | https://api.cloud.wazuh.com/maxmind_geoip/manifest.json.                                     |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.pid_path**                                       | Directory of the engine PID file. Don't change it: wazuh-manager-control looks for the PID   | /var/wazuh-manager/var/run/                                |
 |                                                              | file only in the default directory, and the start fails without it.                          |                                                            |
@@ -982,7 +982,9 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 | **logcollector.max_lines**                | Maximum number of lines read from one file during a single iteration. A value of 0 disables  | 10000           | 0 or integer from 100 to 1000000       |
 |                                           | the limit.                                                                                   |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.max_files**                | Maximum number of files that Logcollector can monitor simultaneously.                        | 1000            | Integer from 1 to 100000               |
+| **logcollector.max_files**                | Maximum number of files that Logcollector can monitor simultaneously. On Linux and macOS, it | 1000            | Integer from 1 to 100000               |
+|                                           | must be at most ``logcollector.rlimit_nofile`` minus 100, or ``wazuh-logcollector`` doesn't  |                 |                                        |
+|                                           | start. On Windows, Logcollector caps it at 200.                                              |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.sock_fail_time**           | Wait time, in seconds, before retrying a failed socket connection.                           | 300             | Integer from 1 to 3600                 |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
@@ -1007,7 +1009,8 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 |                                           | state-file creation and updates.                                                             |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.ip_update_interval**       | Interval, in seconds, for refreshing the host IP address that Logcollector uses in output    | 60              | Integer from 0 to 3600                 |
-|                                           | formats (``$(host_ip)``). A value of 0 disables the refresh.                                 |                 |                                        |
+|                                           | formats (``$(host_ip)``). A value of 0 means Logcollector never resolves the address, so     |                 |                                        |
+|                                           | ``$(host_ip)`` is always ``0.0.0.0``.                                                        |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.debug**                    | Debug logging level for the Logcollector module.                                             | 0               | 0 (disabled), 1 (basic), 2 (verbose)   |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+

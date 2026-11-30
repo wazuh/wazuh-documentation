@@ -32,14 +32,18 @@ Options
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -h, --help                                                           | Displays the help message and exits.                                                       |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
-| --http                                                               | Uses HTTP instead of HTTPS to download the upgrade package.                                |
+| --http                                                               | Accepted only when ``task-manager.wpk_repository`` starts with ``http://`` or              |
+|                                                                      | ``https://``. The scheme in that value sets the download protocol. Otherwise, the upgrade  |
+|                                                                      | fails for every Wazuh agent in the request.                                                |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -l, --list_outdated                                                  | Lists all outdated agents.                                                                 |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | --package_type <type>                                                | Specifies the Linux package type to use (rpm or deb).                                      |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -r <repository>, --repository <repository>                           | Specifies the repository URL used to download upgrade packages. The default is the value   |
-|                                                                      | of task-manager.wpk_repository when set, otherwise packages.wazuh.com/<major>.x/wpk/.      |
+|                                                                      | of ``task-manager.wpk_repository`` when set, otherwise                                     |
+|                                                                      | ``packages.wazuh.com/<major>.x/wpk/``. Any other value fails the upgrade. To use another   |
+|                                                                      | repository, set ``task-manager.wpk_repository`` instead.                                   |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -s, --silent                                                         | Suppresses command output.                                                                 |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
