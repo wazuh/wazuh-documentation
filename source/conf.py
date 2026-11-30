@@ -146,16 +146,6 @@ exclude_patterns = [
     'transitioning/**',
 ]
 
-# While the branch previews an upcoming release (is_prerelease), the release
-# notes section shows only the notes of that release: the notes of every other
-# version stay out of the build, and hide_old_release_notes() trims
-# release-notes/index.rst to the previewed release.
-if is_prerelease:
-    exclude_patterns += [
-        'release-notes/release-[0-4]-*.rst',
-        'release-notes/index-[234]x.rst',
-    ]
-
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
 #default_role = None
@@ -589,18 +579,6 @@ todo_include_todos = False
 
 # -- Versions -------------------------------------------------------------------
 
-def hide_old_release_notes(app, docname, source):
-    # On a preview branch, drop from the release notes index the rows and
-    # toctree entries of the versions excluded in exclude_patterns.
-    if docname != 'release-notes/index':
-        return
-    old_row = re.compile(r':doc:`[^<`]*</release-notes/release-[0-4]-')
-    old_index = re.compile(r'^\s+index-[234]x\s*$')
-    source[0] = '\n'.join(
-        line for line in source[0].split('\n')
-        if not old_row.search(line) and not old_index.match(line))
-
-
 def customReplacements(app, docname, source):
     result = source[0]
     for key in app.config.custom_replacements:
@@ -775,8 +753,6 @@ def setup(app):
 
     app.add_config_value('custom_replacements', {}, True)
     app.connect('source-read', customReplacements)
-    if is_prerelease:
-        app.connect('source-read', hide_old_release_notes)
 
     # List of compiled documents
     app.connect('html-page-context', collect_compiled_pagename)
