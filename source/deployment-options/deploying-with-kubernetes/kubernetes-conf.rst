@@ -21,7 +21,7 @@ Kubernetes cluster
 
 .. note::
 
-   When using Minikube, start the Kubernetes cluster with Calico CNI enabled by running the command below.
+   When using Minikube, start the Kubernetes cluster with Calico CNI enabled by running the command below. The machine that runs Minikube needs at least 4 CPUs and more than 6 GB of memory.
 
    .. code-block:: console
 
@@ -62,7 +62,7 @@ Local cluster
 
 -  4 CPU units
 -  6 Gi of memory
--  2.5 Gi of storage for volumes (12 GB of disk for the container images)
+-  3 Gi of storage for volumes (12 GB of disk for the container images)
 
 Overview
 --------
