@@ -16,13 +16,15 @@ You can deploy the Wazuh central components in different ways, depending on scal
 
 Visit the :doc:`installation guide </installation-guide/index>` to learn how to deploy the Wazuh central components and the Wazuh agent.
 
-The diagram below shows a multi-node Wazuh deployment, with the Wazuh manager and Wazuh indexer nodes configured as clusters for load balancing and high availability. The numbered markers match the steps in Data flow.
+The diagram below shows a multi-node Wazuh deployment, with the Wazuh manager and Wazuh indexer nodes configured as clusters for load balancing and high availability. The numbered markers match the steps in :ref:`Data flow <getting_started_data_flow>`.
 
 .. thumbnail:: /images/getting-started/architecture.png
    :title: Deployment architecture
    :alt: Deployment architecture
    :align: center
    :width: 80%
+
+.. _getting_started_data_flow:
 
 Data flow
 ---------
@@ -56,7 +58,7 @@ Between Wazuh manager nodes
 
 In a multi-node deployment, Wazuh manager nodes form a cluster and communicate with each other over port ``1516/TCP`` by default. A Wazuh manager cluster consists of one master node and one or more worker nodes. All nodes share a key that encrypts cluster communication.
 
-The master node coordinates cluster operations. It handles Wazuh agent enrollment and synchronizes the Wazuh agent keys and shared configuration with the worker nodes.
+The master node coordinates cluster operations. It handles Wazuh agent enrollment and synchronizes the client keys of the Wazuh agents and the shared configuration with the worker nodes.
 
 Wazuh dashboard to Wazuh manager API
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -106,13 +108,13 @@ Wazuh CTI content, GeoIP updates, remote agent upgrades, and package installatio
 +------------------------+-----------------------------+---------+-------------------------------------------------+
 | Source                 | Destination                 | Port    | Purpose                                         |
 +========================+=============================+=========+=================================================+
-| Wazuh indexer          | ``api.pre.cloud.wazuh.com`` | 443/TCP | Wazuh CTI content updates (ruleset, IoCs, and   |
+| Wazuh indexer          | ``api.cloud.wazuh.com``     | 443/TCP | Wazuh CTI content updates (ruleset, IoCs, and   |
 |                        |                             |         | vulnerability data), the update check, and a    |
 |                        |                             |         | daily telemetry ping                            |
 +------------------------+-----------------------------+---------+-------------------------------------------------+
-| Wazuh manager          | ``api.pre.cloud.wazuh.com`` | 443/TCP | GeoIP database updates for event enrichment     |
+| Wazuh manager          | ``api.cloud.wazuh.com``     | 443/TCP | GeoIP database updates for event enrichment     |
 +------------------------+-----------------------------+---------+-------------------------------------------------+
-| Wazuh dashboard        | ``api.pre.cloud.wazuh.com`` | 443/TCP | Wazuh CTI registration of the environment       |
+| Wazuh dashboard        | ``api.cloud.wazuh.com``     | 443/TCP | Wazuh CTI registration of the environment       |
 +------------------------+-----------------------------+---------+-------------------------------------------------+
 | Wazuh manager          | ``packages.wazuh.com``      | 443/TCP | Wazuh Package Kit (WPK) files for remote Wazuh  |
 |                        |                             |         | agent upgrades                                  |
