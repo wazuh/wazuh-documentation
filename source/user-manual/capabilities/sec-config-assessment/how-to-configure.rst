@@ -341,10 +341,10 @@ The variables section defines values that you can reuse across the policy. You c
    +--------------------+----------------+-------------------+------------------------+
    | Field              | Mandatory      | Type              | Allowed values         |
    +====================+================+===================+========================+
-   | variable_name      | Yes            | Array of strings  | Any string             |
+   | variable_name      | Yes            | String            | Any string             |
    +--------------------+----------------+-------------------+------------------------+
 
-Variable names start with ``$``. For example:
+Variable names start with ``$``. The Wazuh agent ignores a variable whose value isn't a string. To use a list, write the values in one string, separated by commas. For example:
 
 - ``$list_of_files``: ``/etc/ssh/sshd_config``, ``/etc/sysctl.conf``, ``/var/log/dmesg``
 - ``$list_of_folders``: ``/etc``, ``/var``, ``/tmp``
@@ -448,6 +448,8 @@ A condition can also return **Not applicable**:
    +------------------------------+-------------+-------------+-------------------+--------------------+
 
 \*: This result doesn't affect the final result.
+
+A check returns **Not run** instead of **Not applicable** when no rule settles it and a rule can't run, such as a timed-out command.
 
 Rules
 ~~~~~
@@ -609,6 +611,7 @@ For complete examples, see the default policies in ``/var/ossec/ruleset/sca/`` o
 - Check command output for an exact match: ``c:<COMMAND> -> <OUTPUT>``
 - Check the output of a command using regex: ``c:<COMMAND> -> r:<REGEX>``
 - Check whether a numeric value in command output meets a specified condition: ``c:<COMMAND> -> n:<REGEX_WITH_A_CAPTURE_GROUP> compare >= <NUMBER>``
+- On Linux and macOS, the Wazuh agent runs the command directly, without a shell. To use pipes, redirections, or several commands, run them through a shell with ``c:sh -c "<COMMANDS>"``.
 
 .. rubric:: Rule syntax for Windows Registry
 
