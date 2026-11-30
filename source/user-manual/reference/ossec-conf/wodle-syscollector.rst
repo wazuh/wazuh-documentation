@@ -75,7 +75,7 @@ Runs a system scan as soon as the Wazuh agent starts.
 max_eps
 ^^^^^^^
 
-Maximum number of events per second the Syscollector wodle sends.
+Maximum number of events per second the Syscollector wodle sends. A value of 0 applies the default, 50.
 
 +--------------------+---------------------------+
 | **Default value**  | 50                        |

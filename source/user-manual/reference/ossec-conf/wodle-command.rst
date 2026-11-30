@@ -65,7 +65,7 @@ Descriptive name for the command.
 command
 ^^^^^^^
 
-Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``.
+Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``. The Wazuh agent runs the command directly, so pipes, redirections, and ``$VARIABLES`` reach the program as literal arguments. To use them, put them in a script, or call a shell, as in ``/bin/sh -c "<COMMAND>"``.
 
 +----------------------+--------------------------------------------------------------------------------------+
 | **Default value**    | N/A                                                                                  |

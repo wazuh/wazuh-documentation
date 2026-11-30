@@ -118,6 +118,8 @@ The following table lists the configuration sections available in ``wazuh-manage
 
 The ``<indexer>`` and ``<cluster>`` sections are required. ``<hosts>`` in ``<indexer>`` and ``<key>`` in ``<cluster>`` have no default value. The Wazuh manager validates the file when it starts: an unknown option, or a boolean value other than ``yes`` or ``no``, stops the start with a validation error.
 
+After you change ``<remote>``, ``<global>``, ``<auth>``, ``<logging>``, or ``<cluster>``, restart the Wazuh manager. A reload keeps ``wazuh-manager-remoted`` running with the configuration it read when it started. Changes to the other sections take effect on a restart or a reload.
+
 .. toctree::
    :hidden:
    :maxdepth: 1

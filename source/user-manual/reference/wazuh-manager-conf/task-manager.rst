@@ -88,7 +88,7 @@ Enables or disables remote Wazuh agent upgrades requested through the Wazuh mana
 wpk_repository
 ^^^^^^^^^^^^^^
 
-Repository from which WPK upgrade packages are downloaded, as ``host/path``. If the value starts with ``http://`` or ``https://``, it is used as given. Otherwise, ``https://`` is prepended, or ``http://`` when the upgrade request asks for HTTP.
+Repository from which WPK upgrade packages are downloaded, as ``host/path``. If the value starts with ``http://`` or ``https://``, it is used as given. Otherwise, ``https://`` is prepended. Upgrade requests always use this repository and its scheme. In a Wazuh manager cluster, set the same value on every node, because each node checks requests against its own value.
 
 +--------------------+-----------------------------------------------------------------------------------+
 | **Default value**  | None. When not set, the repository is chosen from the target Wazuh agent version. |

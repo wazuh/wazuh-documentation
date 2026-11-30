@@ -126,12 +126,14 @@ Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill 
 Environment variables are expanded when the Wazuh agent loads its configuration. On Windows use the ``%VARIABLE%`` form, and on Linux and macOS the ``$VARIABLE`` form. The variable must be set in the Wazuh agent service environment.
 
 +----------------------+--------------------------------------------+
-| **Default value**    | /etc,/usr/bin,/usr/sbin,/bin,/sbin         |
+| **Default value**    | None. The ``ossec.conf`` file installed    |
+|                      | with the Wazuh agent sets the directories  |
+|                      | for each operating system.                 |
 +----------------------+--------------------------------------------+
 | **Allowed values**   | Any directory. Any environment variable.   |
 +----------------------+--------------------------------------------+
 
-On macOS agents, the default value is ``/private/etc,/usr/bin,/usr/sbin,/bin,/sbin``, because ``/etc`` is a symbolic link to ``/private/etc``.
+On macOS agents, the installed ``ossec.conf`` monitors ``/private/etc`` instead of ``/etc``, because ``/etc`` is a symbolic link to that directory.
 
 Attributes
 
@@ -515,7 +517,7 @@ Example:
 registry_ignore
 ^^^^^^^^^^^^^^^^
 
-List of registry entries to be ignored. One entry per line. Multiple lines may be entered to include multiple registry entries.
+List of registry keys to ignore, one entry per line. To ignore single registry values instead, use ``<registry_ignore_value>``, which takes the same ``arch`` and ``type`` attributes.
 
 +----------------------+-------------------------------------------------------------------------+
 | **Default value**    | The default configuration may vary depending on the operating system.   |
@@ -606,7 +608,7 @@ Example:
    <scan_time>8:30</scan_time>
 
 .. note::
-   Setting ``scan_time`` can delay the start of real-time monitoring.
+   Setting ``scan_time`` or ``scan_day`` replaces ``frequency`` with one week, ``604800`` seconds. FIM still runs the first scan when the Wazuh agent starts.
 
 skip_dev
 ^^^^^^^^
