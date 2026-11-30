@@ -194,7 +194,7 @@ A ``502`` has two different causes. Rule out an oversized batch before you decla
 **Resolution**:
 
 #. Correlate the errors with batch size before you look at the nodes.
-#. On HAProxy, check the backend status on the statistics page, if you enabled it:
+#. On HAProxy, check the backend status on the `HAProxy statistics page <https://www.haproxy.com/documentation/haproxy-configuration-tutorials/alerts-and-monitoring/statistics/>`__, if you enabled it:
 
    .. code-block:: console
 

@@ -398,7 +398,38 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
 #. Wait until the Wazuh agents download the new bundle. Wait longer than the longest time one of your Wazuh agents stays disconnected, such as a laptop switched off for a weekend. A Wazuh agent that misses the new CA can't verify the nodes after the next step. To confirm that a Wazuh agent has the new bundle, look for ``CA bundle: trust store replaced at publication <GENERATION>`` in ``/var/ossec/logs/ossec.log`` on the agent. ``<GENERATION>`` is the number that step 1 prints.
 
-#. On every node, put the new CA and the new certificate pairs in place, then restart the node. Issue the agent listener and Wazuh manager API pairs of every node from the new CA, as in :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`, with ``WAZUH_CA_DIR`` set to the directory of the new CA. Copy ``root-ca.pem`` and the four files of each node to that node, and run these commands in the directory that holds them:
+   Before step 4, make the load balancer and the Wazuh dashboard trust both CAs. Otherwise they reject each node as soon as it presents a certificate from the new CA. A load balancer in TLS passthrough needs no change. Copy ``/root/new-ca/root-ca.pem`` to each of these endpoints as ``new-ca.pem``, and run the commands in the directory that holds it.
+
+   On an NGINX load balancer that terminates TLS:
+
+   .. code-block:: console
+
+      # cat /etc/nginx/certs/root-ca.pem new-ca.pem > both-ca.pem
+      # install -m 0644 both-ca.pem /etc/nginx/certs/root-ca.pem
+      # rm -f both-ca.pem
+      # nginx -t && systemctl reload nginx
+
+   On an HAProxy load balancer that terminates TLS:
+
+   .. code-block:: console
+
+      # cat /etc/haproxy/certs/root-ca.pem new-ca.pem > both-ca.pem
+      # install -m 0644 both-ca.pem /etc/haproxy/certs/root-ca.pem
+      # rm -f both-ca.pem
+      # haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl reload haproxy
+
+   On a Wazuh dashboard endpoint that doesn't run a Wazuh manager node:
+
+   .. code-block:: console
+
+      # cat /etc/wazuh-dashboard/certs/manager-ca.pem new-ca.pem > both-ca.pem
+      # install -m 0640 -o root -g wazuh-dashboard both-ca.pem /etc/wazuh-dashboard/certs/manager-ca.pem
+      # rm -f both-ca.pem
+      # systemctl restart wazuh-dashboard
+
+   Each file then holds both CAs, so the load balancer and the Wazuh dashboard accept every node before, during, and after step 4. When the Wazuh dashboard runs on a Wazuh manager node, skip its commands. At every start, it copies the CA of that node from ``/etc/wazuh-manager/export/ca.pem``. Instead, restart it with ``systemctl restart wazuh-dashboard`` after step 4 is done on that node and on the master node.
+
+#. On every node, put the new CA and the new certificate pairs in place, then restart the node. Issue the agent listener and Wazuh manager API pairs of every node from the new CA, as in :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`, with ``WAZUH_CA_DIR`` set to the directory of the new CA. If the Wazuh agents connect through a load balancer, keep its address in the agent listener pairs, for example with ``--agent-san``, as in :ref:`Certificates for a load-balanced cluster <wazuh_manager_cluster_certificates_for_a_load_balanced_cluster>`. Copy ``root-ca.pem`` and the four files of each node to that node, and run these commands in the directory that holds them:
 
    .. code-block:: console
 
@@ -409,7 +440,9 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
       # install -m 0640 -o root -g wazuh-manager <NODE_NAME>-apid-key.pem /etc/wazuh-manager/certs/apid-key.pem
       # /var/wazuh-manager/bin/wazuh-manager-control check && systemctl restart wazuh-manager
 
-   On a node whose ``/etc/wazuh-manager/ca/`` holds ``root-ca.key``, such as an all-in-one node, also replace the key with the key of the new CA: ``install -m 0400 -o root -g root <NEW_CA_DIRECTORY>/root-ca.key /etc/wazuh-manager/ca/root-ca.key``. An old key beside the new CA stops the Wazuh manager. Don't overwrite ``/etc/wazuh-manager/certs/root-ca.pem`` or ``indexer-ca.pem``. The first is the CA bundle that ``wazuh-manager-certs`` maintains, and the second is the CA of the Wazuh indexer. On such a node, also remove the marker that says the node created its own CA: ``rm -f /etc/wazuh-manager/ca/.wazuh-manager-bootstrap-ca``. Otherwise ``wazuh-manager-resolve-credentials --clear`` deletes the new CA and its key.
+   On a node whose ``/etc/wazuh-manager/ca/`` holds ``root-ca.key``, such as an all-in-one node, also replace the key with the key of the new CA before you run the last command, which fails while the old key is in place: ``install -m 0400 -o root -g root <NEW_CA_DIRECTORY>/root-ca.key /etc/wazuh-manager/ca/root-ca.key``. An old key beside the new CA stops the Wazuh manager. Don't overwrite ``/etc/wazuh-manager/certs/root-ca.pem`` or ``indexer-ca.pem``. The first is the CA bundle that ``wazuh-manager-certs`` maintains, and the second is the CA of the Wazuh indexer. On such a node, also remove the marker that says the node created its own CA: ``rm -f /etc/wazuh-manager/ca/.wazuh-manager-bootstrap-ca``. Otherwise ``wazuh-manager-resolve-credentials --clear`` deletes the new CA and its key.
+
+   If your load balancer terminates TLS, issue its certificate from the new CA after step 4 is done on every node, and before step 5. Run the certificates tool with ``-lb`` and ``WAZUH_CA_DIR`` set to the directory of the new CA, as in :ref:`Certificates for a load-balanced cluster <wazuh_manager_cluster_certificates_for_a_load_balanced_cluster>`. Then install the files as in :ref:`Configure NGINX <wazuh_manager_cluster_configure_nginx>` or :ref:`Configure HAProxy <wazuh_manager_cluster_configure_haproxy>`, with ``root-ca.pem`` from the new CA, and reload the load balancer. After step 5, the Wazuh agents don't trust a load balancer certificate from the old CA.
 
 #. After step 4 is done on every node, remove the old CA on the master node:
 
@@ -417,6 +450,6 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
       # /var/wazuh-manager/bin/wazuh-manager-certs remove <OLD_CA_IDENTITY>
 
-   To find ``<OLD_CA_IDENTITY>``, run ``/var/wazuh-manager/bin/wazuh-manager-certs inspect``. Then run step 2 again on each worker node.
+   To find ``<OLD_CA_IDENTITY>``, run ``/var/wazuh-manager/bin/wazuh-manager-certs inspect``. Then run step 2 again on each worker node. After that, on a Wazuh dashboard endpoint that doesn't run a Wazuh manager node, you can also replace ``/etc/wazuh-dashboard/certs/manager-ca.pem`` with ``/etc/wazuh-manager/export/ca.pem`` of the master node, which holds the new CA after step 4.
 
 An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.

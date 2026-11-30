@@ -65,13 +65,13 @@ These rules come from the agent protocol, so they apply to NGINX, HAProxy, a clo
 -  **Allow 10 MiB request bodies.** Set the proxy limit at or above ``<remote><https><max_body_size>``, 10 MiB by default. NGINX defaults to 1 MB. A Wazuh manager node closes the connection on a larger body instead of answering 413.
 -  **Wait more than 30 seconds for an answer.** The Wazuh manager gives each request 30 seconds. A shorter proxy timeout cuts off requests in progress.
 -  **Keep idle backend connections under 10 seconds.** The Wazuh manager closes an idle connection after 10 seconds. A request on a closed connection fails with ``502``.
--  **Use the health endpoint to check a node.** Send ``GET /wazuh-manager/`` to it. Each node answers ``200`` without authentication.
+-  **Use the health endpoint to check a node.** Send ``GET /wazuh-manager/`` to it. Each node answers ``200`` without authentication. If ``<verification_mode>`` in ``<remote><https>`` is certificate or full, a TLS health probe needs a client certificate that the Wazuh manager trusts. Without one, the load balancer marks every node down.
 -  **Retry only undelivered requests.** Retries on responses can deliver the same events to two nodes. Never retry ``400``, ``401``, or ``413``.
 -  **Register agents without a fixed address.** Use the address ``any``. The Wazuh manager sees the address of the load balancer, not of the agent, and ignores ``X-Forwarded-For``.
 
 .. note::
 
-   The health check reports that the process is alive, not that every dependency works. A node whose database or analysis engine is down still answers ``200``. See :ref:`Troubleshooting a load-balanced cluster <wazuh_manager_cluster_troubleshooting_a_load_balanced_cluster>`.
+   The health check reports that the process is alive, not that every dependency works. A node whose database or normalization engine is down still answers ``200``. See :ref:`Troubleshooting a load-balanced cluster <wazuh_manager_cluster_troubleshooting_a_load_balanced_cluster>`.
 
 .. _wazuh_manager_cluster_certificates_for_a_load_balanced_cluster:
 
@@ -158,6 +158,8 @@ Check the effective prefix on each node:
 .. code-block:: console
 
    # /var/wazuh-manager/bin/wazuh-manager-conf get remote.https.global_prefix
+
+.. _wazuh_manager_cluster_configure_nginx:
 
 Configure NGINX
 ---------------
@@ -261,6 +263,8 @@ Before you start, `install NGINX <https://nginx.org/en/linux_packages.html>`__ f
       # nginx -s reload
 
 NGINX Open Source has passive health checks only. It removes a node after a real agent request fails on it.
+
+.. _wazuh_manager_cluster_configure_haproxy:
 
 Configure HAProxy
 -----------------
