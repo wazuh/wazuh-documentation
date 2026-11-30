@@ -35,7 +35,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Click the inspect icon of the check to open its details, including the rationale and the remediation. The ``check.compliance.cmmc`` field shows AC.L1-3.1.1, AC.L1-3.1.2, AC.L2-3.1.3, AC.L2-3.1.5, and MP.L2-3.8.2.
+#. Click the inspect icon of the check to open its details, including the rationale and the remediation. The ``check.compliance.cmmc`` field shows AC.L2-3.1.1, AC.L2-3.1.2, AC.L2-3.1.3, AC.L2-3.1.5, and MP.L2-3.8.2.
 
    .. thumbnail:: /images/compliance/cmmc/sca-check-35600-details.png
       :title: Details of SCA check 35600
@@ -51,7 +51,7 @@ Ubuntu endpoint
    .. code-block:: console
 
       $ sudo touch /etc/cron.allow
-      $ sudo chown root:root /etc/cron.allow
+      $ sudo chown root:crontab /etc/cron.allow
       $ sudo chmod 640 /etc/cron.allow
 
    With an empty ``/etc/cron.allow`` file, only the root user can use ``crontab``. Add one user name per line to allow other users.

@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on Okta and map them with 
 Set up Okta single sign-on with administrator role
 --------------------------------------------------
 
-Follow these steps to integrate Okta IdP with Wazuh for single sign-on and grant administrator role to the authenticated Okta users on the Wazuh platform:
+Follow these steps to give Okta users the administrator role in Wazuh:
 
 #. :ref:`configuration_okta_admin`
 #. :ref:`indexer_configuration_okta_admin`
@@ -129,7 +129,7 @@ Okta configuration
 
 #. Add the new app to the new group.
 
-   Navigate to **Directory** > **Groups** and select your group. Click on **Applications**, and select **Assign Applications**. From here, assign the app created in step 5 and click on **Done** to save the changes.
+   Navigate to **Directory** > **Groups** and select your group. Click **Applications**, and select **Assign Applications**. From here, assign the app created in step 5 and click **Done** to save the changes.
 
    .. thumbnail:: /images/single-sign-on/okta/13-group-applications-tab-assign.png
       :title: Select Assign Applications
@@ -166,7 +166,7 @@ Okta configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -222,7 +222,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -311,7 +311,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -324,10 +324,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-#. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+#. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
    .. thumbnail:: /images/single-sign-on/okta/16-wazuh-role-mapping-page.png
       :title: Wazuh role mapping
+      :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
       :align: center
       :width: 80%
 
@@ -343,6 +344,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/okta/17-create-wazuh-role-mapping-admin.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -364,12 +366,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Okta account. Okta might ask the user to set up an additional security method, such as Okta Verify or a passkey, at the first login.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Okta account. Okta might ask the user to set up an additional security method, such as Okta Verify or a passkey, at the first login.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up Okta single sign-on with read-only role
 ----------------------------------------------
 
-Follow these steps to integrate Okta IdP with Wazuh for single sign-on and grant read-only role to the authenticated Okta users on the Wazuh platform:
+Follow these steps to give Okta users the read-only role in Wazuh:
 
 #. :ref:`configuration_okta_ro`
 #. :ref:`indexer_configuration_okta_ro`
@@ -423,7 +427,7 @@ Okta configuration
       :align: center
       :width: 80%
 
-#. Create a new app. Configure the SAML settings while you create the app. If you already created the app while setting up the administrator role, skip this step and assign the same app to the read-only group in step 6.
+#. Create a new app. Configure the SAML settings while you create the app. If you created the app for the administrator role, skip this step. Assign the same app to the read-only group in step 6.
 
    #. Navigate to **Applications and Resources** > **Applications** and click **Create App Integration**.
 
@@ -480,10 +484,11 @@ Okta configuration
 
 #. Add the new app to the new group.
 
-   Navigate to **Directory** > **Groups** and select your group. Click on **Applications**, and select **Assign Applications**. From here, assign the app created in step 5 and click on **Done** to save the changes.
+   Navigate to **Directory** > **Groups** and select your group. Click **Applications**, and select **Assign Applications**. From here, assign the app created in step 5 and click **Done** to save the changes.
 
    .. thumbnail:: /images/single-sign-on/okta/22-group-applications-tab-readonly.png
       :title: Select Assign Applications
+      :alt: Okta wazuh-readonly group page, Applications tab with the Assign applications button
       :align: center
       :width: 80%
 
@@ -517,7 +522,7 @@ Okta configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -573,7 +578,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -621,7 +626,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -633,7 +638,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the name of the read-only group you created in Okta and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
 
@@ -645,10 +650,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
       .. thumbnail:: /images/single-sign-on/okta/16-wazuh-role-mapping-page.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -664,6 +670,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/okta/24-create-wazuh-role-mapping-readonly.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -685,4 +692,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Okta account. Okta might ask the user to set up an additional security method, such as Okta Verify or a passkey, at the first login.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Okta account. Okta might ask the user to set up an additional security method, such as Okta Verify or a passkey, at the first login.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

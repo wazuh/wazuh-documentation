@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on JumpCloud and map them 
 Set up JumpCloud single sign-on with administrator role
 -------------------------------------------------------
 
-Follow these steps to integrate JumpCloud IdP with Wazuh for single sign-on and grant administrator role to the authenticated JumpCloud users on the Wazuh platform:
+Follow these steps to give JumpCloud users the administrator role in Wazuh:
 
 #. :ref:`configuration_jumpcloud_admin`
 #. :ref:`indexer_configuration_jumpcloud_admin`
@@ -30,12 +30,13 @@ JumpCloud configuration
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Create an account in JumpCloud. Request a free trial if you don't have a paid license.
-#. Create a new user. This step can be skipped if you are just testing, you can use your JumpCloud ``admin`` user for example.
+#. Create a new user. To test, you can skip this step and use your JumpCloud ``admin`` user.
 
-   #. Go to **User Management**, click on **Users** > **+ Users** >  **Manual User Creation**, fill in the user information, activate the user and click on **Save user**.
+   #. Go to **User Management** and click **Users** > **+ Users** > **Manual User Creation**. Fill in the user information, activate the user, and click **Save user**.
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/01-go-user-management-users.png
          :title: Go to User Management and click on Users
+         :alt: JumpCloud Users page with the Users menu open and Manual User Creation highlighted
          :align: center
          :width: 80%
 
@@ -45,6 +46,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/02-user-groups-page.png
          :title: Go to User Management - User Groups
+         :alt: JumpCloud admin console, User Management > User Groups page
          :align: center
          :width: 80%
 
@@ -54,6 +56,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/03-users-tab-select-user.png
          :title: Go to the Users tab and select the newly created user
+         :alt: JumpCloud user group, Users tab with the newly created user selected
          :align: center
          :width: 80%
 
@@ -63,11 +66,13 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/04-add-sso-application.png
          :title: Add new SSO application
+         :alt: JumpCloud SSO Applications page with the Get Started button to add the first application
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/05-select-custom-application.png
          :title: Select custom application
+         :alt: JumpCloud Create New Application Integration page with the Custom Application tile highlighted
          :align: center
          :width: 80%
 
@@ -80,21 +85,25 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/06-custom-application-selected.png
          :title: Custom application selected
+         :alt: JumpCloud Create New Application Integration, Custom Application selected with the Next button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/07-configure-sso-options.png
          :title: Configure SSO options
+         :alt: JumpCloud Select Options step with Manage Single Sign-On (SSO) and Configure SSO with SAML selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/08-enter-general-info.png
          :title: Enter general info
+         :alt: JumpCloud Create New Application Integration, Enter General Info step with the wazuh-sso display label
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/09-confirm-application-integration.png
          :title: Confirm new application integration
+         :alt: JumpCloud Create New Application Integration, Review step with wazuh-sso added and Configure Application button
          :align: center
          :width: 80%
 
@@ -110,11 +119,13 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/10-sso-tab-entity-ids-acs.png
          :title: Complete the SSO tab
+         :alt: JumpCloud custom application, SSO tab with the IdP Entity ID, SP Entity ID, and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/11-sso-tab-sign-assertion-group.png
          :title: Complete the SSO tab
+         :alt: JumpCloud custom application, SSO tab with the Sign Assertion, Declare Redirect Endpoint, and group attribute options
          :align: center
          :width: 80%
 
@@ -122,6 +133,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/12-user-groups-tab-select-group.png
          :title: On the User Groups tab, select the Group created previously
+         :alt: JumpCloud custom application, User Groups tab with the previously created group selected
          :align: center
          :width: 80%
 
@@ -139,6 +151,7 @@ JumpCloud configuration
 
    .. thumbnail:: /images/single-sign-on/jumpcloud/13-export-metadata.png
       :title: Go to the SSO tab and select Export Metadata
+      :alt: JumpCloud SAML2.0 app, SSO tab with the Export Metadata and Copy Metadata URL buttons
       :align: center
       :width: 80%
 
@@ -147,7 +160,7 @@ JumpCloud configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -205,7 +218,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
       - ``idp.metadata_url``
       - ``idp.entity_id``
@@ -293,7 +306,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -306,10 +319,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/jumpcloud/14-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/jumpcloud/14-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -325,6 +339,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/15-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -346,12 +361,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your JumpCloud account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your JumpCloud account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up JumpCloud single sign-on with read-only role
 ---------------------------------------------------
 
-Follow these steps to integrate JumpCloud IdP with Wazuh for single sign-on and grant read-only role to the authenticated JumpCloud users on the Wazuh platform:
+Follow these steps to give JumpCloud users the read-only role in Wazuh:
 
 #. :ref:`configuration_jumpcloud_ro`
 #. :ref:`indexer_configuration_jumpcloud_ro`
@@ -363,12 +380,13 @@ JumpCloud configuration
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Create an account in JumpCloud. Request a free trial if you don't have a paid license.
-#. Create a new user. This step can be skipped if you are just testing, you can use your JumpCloud ``admin`` user for example.
+#. Create a new user. To test, you can skip this step and use your JumpCloud ``admin`` user.
 
-   #. Go to **User Management**, click on **Users** > **+ Users** >  **Manual User Creation**, fill in the user information, activate the user and click on **Save user**.
+   #. Go to **User Management** and click **Users** > **+ Users** > **Manual User Creation**. Fill in the user information, activate the user, and click **Save user**.
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/01-go-user-management-users.png
          :title: Go to User Management and click on Users
+         :alt: JumpCloud Users page with the Users menu open and Manual User Creation highlighted
          :align: center
          :width: 80%
 
@@ -378,6 +396,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/02-user-groups-page.png
          :title: Go to User Management - User Groups
+         :alt: JumpCloud admin console, User Management > User Groups page
          :align: center
          :width: 80%
 
@@ -387,6 +406,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/16-users-tab-select-user-read-only.png
          :title: Go to the Users tab and select the newly created user
+         :alt: JumpCloud wazuh-readonly user group, Users tab with a member selected and the Save Group button.
          :align: center
          :width: 80%
 
@@ -396,11 +416,13 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/04-add-sso-application.png
          :title: Add new SSO application
+         :alt: JumpCloud SSO Applications page with the Get Started button to add the first application
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/05-select-custom-application.png
          :title: Select custom application
+         :alt: JumpCloud Create New Application Integration page with the Custom Application tile highlighted
          :align: center
          :width: 80%
 
@@ -413,21 +435,25 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/06-custom-application-selected.png
          :title: Custom application selected
+         :alt: JumpCloud Create New Application Integration, Custom Application selected with the Next button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/07-configure-sso-options.png
          :title: Configure SSO options
+         :alt: JumpCloud Select Options step with Manage Single Sign-On (SSO) and Configure SSO with SAML selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/08-enter-general-info.png
          :title: Enter general info
+         :alt: JumpCloud Create New Application Integration, Enter General Info step with the wazuh-sso display label
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/09-confirm-application-integration.png
          :title: Confirm new application integration
+         :alt: JumpCloud Create New Application Integration, Review step with wazuh-sso added and Configure Application button
          :align: center
          :width: 80%
 
@@ -443,11 +469,13 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/10-sso-tab-entity-ids-acs.png
          :title: Complete the SSO tab
+         :alt: JumpCloud custom application, SSO tab with the IdP Entity ID, SP Entity ID, and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/11-sso-tab-sign-assertion-group.png
          :title: Complete the SSO tab
+         :alt: JumpCloud custom application, SSO tab with the Sign Assertion, Declare Redirect Endpoint, and group attribute options
          :align: center
          :width: 80%
 
@@ -455,6 +483,7 @@ JumpCloud configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/17-user-groups-tab-read-only-group.png
          :title: On the User Groups tab, select the Group created previously
+         :alt: JumpCloud custom application, User Groups tab with the read-only group selected
          :align: center
          :width: 80%
 
@@ -472,6 +501,7 @@ JumpCloud configuration
 
    .. thumbnail:: /images/single-sign-on/jumpcloud/13-export-metadata.png
       :title: Go to the SSO tab and select Export Metadata
+      :alt: JumpCloud SAML2.0 app, SSO tab with the Export Metadata and Copy Metadata URL buttons
       :align: center
       :width: 80%
 
@@ -480,7 +510,7 @@ JumpCloud configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -538,7 +568,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
       - ``idp.metadata_url``
       - ``idp.entity_id``
@@ -586,7 +616,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -597,7 +627,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the name of the group you created in JumpCloud and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -610,10 +640,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/jumpcloud/14-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/jumpcloud/14-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -629,6 +660,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/jumpcloud/18-create-wazuh-role-mapping-read-only.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -650,4 +682,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your JumpCloud account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your JumpCloud account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

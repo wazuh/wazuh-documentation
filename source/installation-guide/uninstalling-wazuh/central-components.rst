@@ -13,7 +13,7 @@ You can remove the Wazuh central components in two ways. Use only one. The insta
 Uninstall all central components with the installation assistant
 ----------------------------------------------------------------
 
-Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories and the ``wazuh-ca`` directory first. Replace ``<BACKUP_DIRECTORY>`` with a directory outside the Wazuh installation. Run only the lines for the directories that exist on the host, and the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``:
+Follow these steps to uninstall the Wazuh central components with the installation assistant. Back up the CA directories and the ``wazuh-ca`` directory first. To reinstall later with the same certificates and passwords, also copy the ``certs`` and ``export`` directories and the ``local.env`` file of each component. Replace ``<BACKUP_DIRECTORY>`` with a directory outside the Wazuh installation. Run only the lines for the directories that exist on the host, and the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``:
 
 .. code-block:: console
 
@@ -21,6 +21,15 @@ Follow these steps to uninstall the Wazuh central components with the installati
    # cp -a /etc/wazuh-manager/ca <BACKUP_DIRECTORY>/wazuh-manager-ca
    # cp -a /etc/wazuh-indexer/ca <BACKUP_DIRECTORY>/wazuh-indexer-ca
    # cp -a /etc/wazuh-dashboard/ca <BACKUP_DIRECTORY>/wazuh-dashboard-ca
+   # cp -a /etc/wazuh-manager/certs <BACKUP_DIRECTORY>/wazuh-manager-certs
+   # cp -a /etc/wazuh-manager/export <BACKUP_DIRECTORY>/wazuh-manager-export
+   # cp -a /etc/wazuh-manager/local.env <BACKUP_DIRECTORY>/wazuh-manager-local.env
+   # cp -a /etc/wazuh-indexer/certs <BACKUP_DIRECTORY>/wazuh-indexer-certs
+   # cp -a /etc/wazuh-indexer/export <BACKUP_DIRECTORY>/wazuh-indexer-export
+   # cp -a /etc/wazuh-indexer/local.env <BACKUP_DIRECTORY>/wazuh-indexer-local.env
+   # cp -a /etc/wazuh-dashboard/certs <BACKUP_DIRECTORY>/wazuh-dashboard-certs
+   # cp -a /etc/wazuh-dashboard/export <BACKUP_DIRECTORY>/wazuh-dashboard-export
+   # cp -a /etc/wazuh-dashboard/local.env <BACKUP_DIRECTORY>/wazuh-dashboard-local.env
    # cp -a ./wazuh-ca <BACKUP_DIRECTORY>/wazuh-ca
 
 #. If you no longer have the Wazuh installation assistant script, download it:
@@ -82,6 +91,15 @@ Remove the components in any order. Removing a component can delete the root CA 
    # cp -a /etc/wazuh-manager/ca <BACKUP_DIRECTORY>/wazuh-manager-ca
    # cp -a /etc/wazuh-indexer/ca <BACKUP_DIRECTORY>/wazuh-indexer-ca
    # cp -a /etc/wazuh-dashboard/ca <BACKUP_DIRECTORY>/wazuh-dashboard-ca
+   # cp -a /etc/wazuh-manager/certs <BACKUP_DIRECTORY>/wazuh-manager-certs
+   # cp -a /etc/wazuh-manager/export <BACKUP_DIRECTORY>/wazuh-manager-export
+   # cp -a /etc/wazuh-manager/local.env <BACKUP_DIRECTORY>/wazuh-manager-local.env
+   # cp -a /etc/wazuh-indexer/certs <BACKUP_DIRECTORY>/wazuh-indexer-certs
+   # cp -a /etc/wazuh-indexer/export <BACKUP_DIRECTORY>/wazuh-indexer-export
+   # cp -a /etc/wazuh-indexer/local.env <BACKUP_DIRECTORY>/wazuh-indexer-local.env
+   # cp -a /etc/wazuh-dashboard/certs <BACKUP_DIRECTORY>/wazuh-dashboard-certs
+   # cp -a /etc/wazuh-dashboard/export <BACKUP_DIRECTORY>/wazuh-dashboard-export
+   # cp -a /etc/wazuh-dashboard/local.env <BACKUP_DIRECTORY>/wazuh-dashboard-local.env
    # cp -a ./wazuh-ca <BACKUP_DIRECTORY>/wazuh-ca
 
 Run only the lines for the directories that exist on the host. Run the ``wazuh-ca`` line only on the host where you ran ``--generate-config-files``. To reinstall later with the same certificates and passwords, also copy the ``certs`` and ``export`` directories and the ``local.env`` file of each component.

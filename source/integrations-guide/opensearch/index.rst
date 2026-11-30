@@ -6,17 +6,16 @@
 OpenSearch integration
 ======================
 
-The OpenSearch integration exports the Wazuh findings and events from the Wazuh indexer to the data streams of
-another OpenSearch cluster through Logstash, and provides OpenSearch Dashboards dashboards to explore them.
-Before you start, read the :doc:`overview </integrations-guide/index>` at the beginning of this guide. It describes what the integrations export,
-the export window, and the settings that all integrations share.
+The OpenSearch integration exports Wazuh findings and events from the Wazuh indexer to data streams in another
+OpenSearch cluster through Logstash. OpenSearch Dashboards dashboards let you explore them. Before you start,
+read the :doc:`overview </integrations-guide/index>` at the beginning of this guide. It describes what the
+integrations export, the export window, and the settings that all integrations share.
 
 Architecture
 ------------
 
-Logstash reads the ``wazuh-findings-v5-*`` data streams and, optionally, the ``wazuh-events-v5-*`` data
-streams from the Wazuh indexer with the ``wazuh-export`` user. It writes every source data stream to its own
-OpenSearch data stream, ``logs-wazuh.findings.*-default`` or ``logs-wazuh.events.*-default``, with the
+Logstash reads the ``wazuh-findings-v5-*`` and ``wazuh-events-v5-*`` data streams from the Wazuh indexer with
+the ``wazuh-export`` user. It writes every source data stream to its own OpenSearch data stream, ``logs-wazuh.findings.*-default`` or ``logs-wazuh.events.*-default``, with the
 ``wazuh-logstash`` user. See :ref:`integrations_destination_of_every_source`. The ``wazuh`` index template
 maps the WCS fields of all these data streams, the ``wazuh-logs`` Index State Management (ISM) policy rolls
 them over, and OpenSearch Dashboards shows them in the Wazuh dashboards.
@@ -32,6 +31,8 @@ Prerequisites
 
 The commands in this section use ``opensearch-ca.pem`` for the CA certificate of the destination OpenSearch
 cluster, and ``root-ca.pem`` for the CA certificate of the Wazuh indexer.
+
+.. _opensearch_preparing_opensearch:
 
 Preparing OpenSearch
 --------------------
@@ -218,16 +219,26 @@ Dashboards 3.9.0 stops when it receives that header with the dashboards file.
 Validating the integration
 --------------------------
 
-After the export delay (5 minutes by default) plus one minute, check that the Wazuh data streams exist and
-that the ISM policy manages their backing indices:
+After the export delay (5 minutes by default) plus one minute, check that the Wazuh data streams exist.
+The first command lists one ``logs-wazuh.*`` data stream per source data stream with documents. The second
+shows the ``wazuh-logs`` policy on their backing indices:
 
 .. code-block:: bash
 
    curl --cacert opensearch-ca.pem -u admin "https://<OPENSEARCH_IP>:9200/_data_stream/logs-wazuh.*?filter_path=data_streams.name"
    curl --cacert opensearch-ca.pem -u admin "https://<OPENSEARCH_IP>:9200/_plugins/_ism/explain/.ds-logs-wazuh*?filter_path=*.policy_id"
 
-Compare the document count of a closed time range with the source, as described in
-:ref:`elastic_validating_integration` for Elasticsearch.
+Compare the document count of a closed time range with the source. For example, count the findings of an hour
+that ended more than the export delay ago:
+
+.. code-block:: bash
+   :emphasize-lines: 2,3
+
+   range='{"query":{"range":{"@timestamp":{"gte":"2026-10-22T08:00:00Z","lt":"2026-10-22T09:00:00Z"}}}}'
+   curl --cacert root-ca.pem -u wazuh-export "https://<WAZUH_INDEXER_IP>:9200/wazuh-findings-v5-*/_count" -H 'Content-Type: application/json' -d "$range"
+   curl --cacert opensearch-ca.pem -u admin "https://<OPENSEARCH_IP>:9200/logs-wazuh.findings.*-*/_count" -H 'Content-Type: application/json' -d "$range"
+
+Both commands return the same ``count``.
 
 Troubleshooting
 ---------------

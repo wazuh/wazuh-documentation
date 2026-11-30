@@ -168,6 +168,8 @@ Enables the scan of the processes.
 | **Allowed values**   | yes, no   |
 +----------------------+-----------+
 
+.. _reference_ossec_wodle_syscollector_hotfixes:
+
 hotfixes
 ^^^^^^^^
 
