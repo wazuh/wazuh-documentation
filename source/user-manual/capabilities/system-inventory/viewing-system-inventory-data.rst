@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: View the system inventory data of your monitored endpoints in the IT Hygiene section of the Wazuh dashboard, and query it with the Wazuh indexer API.
+   :description: View the system inventory data of your monitored endpoints in the IT Hygiene section of the Wazuh dashboard, and query it through the Wazuh indexer API.
 
 Viewing system inventory data
 =============================
@@ -70,7 +70,7 @@ Contains an overview of software packages, Windows KBs, and browser extensions o
       :align: center
       :width: 80%
 
--  The **Browser extensions** tab displays top browsers and packages, and a summary data table containing the browser and extension details.
+-  The **Browser extensions** tab displays top browsers and packages, and a summary data table containing the browser and extension details. Local users can add PyPI packages in their home directories and browser extensions in their own browser profiles. Treat the names and descriptions of these entries as user-supplied.
 
    .. thumbnail:: /images/manual/system-inventory/system-inventory-browser-extension.png
       :title: System inventory - Browser extensions
@@ -81,7 +81,7 @@ Contains an overview of software packages, Windows KBs, and browser extensions o
 Processes
 ---------
 
-Displays running processes, process start times, and a summary data table containing process details for the monitored endpoints.
+Displays running processes, process start times, and a summary data table containing process details for the monitored endpoints. On Linux and Windows, process command lines include their arguments, which can hold passwords. Restrict read access to the ``wazuh-states-inventory-processes`` index to the users who need it.
 
 .. thumbnail:: /images/manual/system-inventory/system-inventory-processes.png
    :title: System inventory - Processes
@@ -158,7 +158,7 @@ Provides a detailed breakdown of the users and groups in your environment.
 Services
 --------
 
-Displays top running services, total unique services, and a summary data table containing service details for the monitored endpoints.
+Displays top running services, total unique services, and a summary data table containing service details for the monitored endpoints. On macOS, the services include the property lists in ``~/Library/LaunchAgents`` of each user, which local users can create. Treat their names and program arguments as user-supplied.
 
 .. thumbnail:: /images/manual/system-inventory/system-inventory-services.png
    :title: System inventory - Services
@@ -180,7 +180,7 @@ Lists the findings generated when the system inventory of a monitored endpoint c
 Querying the inventory data
 ---------------------------
 
-Each data type has its own index in the Wazuh indexer, such as ``wazuh-states-inventory-packages``. You can query these indices with the Wazuh indexer API, from the Wazuh dashboard, or with cURL. The following examples find the endpoints that have the ``openssl`` package installed.
+Each data type has its own index in the Wazuh indexer, such as ``wazuh-states-inventory-packages``. You can query these indices through the Wazuh indexer API, from the Wazuh dashboard, or with cURL. The following examples find the endpoints that have the ``openssl`` package installed.
 
 .. tabs::
 

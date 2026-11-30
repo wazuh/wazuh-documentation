@@ -22,7 +22,7 @@ The Syscollector module is enabled by default on all endpoints where the Wazuh a
 - ``C:\Program Files (x86)\ossec-agent\ossec.conf`` for Windows endpoints.
 - ``/Library/Ossec/etc/ossec.conf`` for macOS endpoints.
 
-To change the Syscollector module on every endpoint of an agent group, edit the group's centralized configuration file. For example, the ``default`` group uses the ``agent.conf`` centralized configuration file at ``/etc/wazuh-manager/shared/default/agent.conf`` on the Wazuh manager. Settings applied with the centralized configuration take precedence over the local Wazuh agent configuration.
+To change the Syscollector module on every endpoint of an agent group, edit the centralized configuration file of the group. For example, the ``default`` group uses the ``agent.conf`` centralized configuration file at ``/etc/wazuh-manager/shared/default/agent.conf`` on the Wazuh manager. Settings applied with the centralized configuration take precedence over the local Wazuh agent configuration.
 
 The following block shows the default Syscollector configuration on a Wazuh agent:
 
@@ -54,7 +54,7 @@ The following block shows the default Syscollector configuration on a Wazuh agen
 
 Where:
 
-- ``<disabled>`` specifies whether the Wazuh Syscollector module is enabled or not. The default value is ``no``, which means the module is enabled.
+- ``<disabled>`` specifies whether the Wazuh Syscollector module is enabled or not. The default value is ``no``, which means the module is enabled. Setting it to ``yes`` removes the inventory data and vulnerabilities of the agent from the Wazuh indexer.
 
 .. _interval_syscollector:
 
@@ -74,6 +74,8 @@ Where:
 - ``<enabled>`` specifies whether synchronization is active. The default value is ``yes``.
 - ``<interval>`` specifies the time between synchronization operations. The default value is ``5m`` (five minutes).
 - ``<integrity_interval>`` specifies the time between full integrity checks of the synchronized inventory data. The default value is ``24h`` (24 hours).
+
+Setting a scan option to ``no`` removes the data of that scan from the Wazuh indexer. Setting it back to ``yes`` fills the data again at the next scan.
 
 On Windows endpoints, the ``<hotfixes>`` option enables or disables the collection of installed updates. The default value is ``yes``. To change it, add ``<hotfixes>`` inside the ``<wodle name="syscollector">`` block on the Windows endpoint.
 

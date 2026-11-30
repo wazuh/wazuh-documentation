@@ -6,7 +6,7 @@
 Use cases
 =========
 
-The following use cases show practical applications of visualizing system inventory data for security operations on the Wazuh dashboard. They need Wazuh agents enrolled with the Syscollector module enabled, which is the default. The inventory fills after the first scan, which runs when the Wazuh agent starts.
+The following use cases show practical applications of visualizing system inventory data for security operations on the Wazuh dashboard. They need Wazuh agents enrolled with the Syscollector module enabled, which is the default. The inventory fills after the first scan, which runs when the Wazuh agent starts. Package and operating system data appear once the Wazuh manager has loaded the vulnerability feed. On a new deployment, the first feed load takes from a few minutes to about 2 hours.
 
 Use case 1: Resource monitoring
 --------------------------------
