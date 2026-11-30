@@ -22,15 +22,30 @@ You can install a Wazuh agent in two ways:
 Installing from the Wazuh dashboard
 -----------------------------------
 
-Go to **Agents management** > **Summary** and click **Deploy new agent**.
+#. Go to **Agents management** > **Summary** and click **Deploy new agent**.
 
-.. thumbnail:: /images/installation/deploy-new-agent-from-ui.png
-   :align: center
-   :width: 80%
-   :title: Deploy new agent button
-   :alt: Deploy new agent button
+   .. thumbnail:: /images/installation/deploy-new-agent-from-ui.png
+      :align: center
+      :width: 80%
+      :title: Deploy new agent button
+      :alt: Deploy new agent button
 
-Then follow the steps on the Wazuh dashboard. The wizard creates the enrollment token for you. Enter a Wazuh manager address that the Wazuh agents can reach. It must be in the agent listener certificate of the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. For any other address, the Wazuh dashboard shows ``API error: ERR_BAD_REQUEST - Enrollment token refused: address not in certificate SAN``. To fix it, see :ref:`Enrollment token refused: address not in certificate SAN <enrollment_token_refused_address_not_in_certificate_san>`. When the Wazuh agent starts, **Agents management** > **Summary** lists it as **Active**.
+#. Select the package for your endpoint. Under **Server address**, select an address that the Wazuh agents can reach. The list shows the addresses in the agent listener certificate of the Wazuh manager.
+
+#. Click **Generate token**. Optionally, set the agent name and groups.
+
+#. Run the commands that the wizard shows on the endpoint. When the Wazuh agent starts, **Agents management** > **Summary** lists it as **Active**.
+
+.. raw:: html
+
+   <details>
+   <summary><b>The address isn't in the list, or the dashboard refuses it</b></summary>
+
+The address must be in the agent listener certificate of the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. For any other address, the Wazuh dashboard shows ``API error: ERR_BAD_REQUEST - Enrollment token refused: address not in certificate SAN``. To fix it, see :ref:`Enrollment token refused: address not in certificate SAN <enrollment_token_refused_address_not_in_certificate_san>`.
+
+.. raw:: html
+
+   </details>
 
 .. thumbnail:: /images/installation/deploy-new-agent-from-ui-options.png
    :align: center
@@ -43,7 +58,7 @@ Then follow the steps on the Wazuh dashboard. The wizard creates the enrollment 
 Installing from the command line
 --------------------------------
 
-To install a Wazuh agent from the command line, first generate an enrollment token on the Wazuh manager. Then install the Wazuh agent on the endpoint. In a cluster, create the token on the master node. The endpoint must reach the Wazuh manager on port 1517/TCP.
+To install a Wazuh agent from the command line, first generate an enrollment token on the Wazuh manager. Then install the Wazuh agent on the endpoint. In a cluster, create the token on the master node.
 
 .. _generate_enrollment_token:
 

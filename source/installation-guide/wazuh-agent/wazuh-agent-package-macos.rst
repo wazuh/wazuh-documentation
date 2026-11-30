@@ -6,21 +6,16 @@
 Deploying Wazuh agents on macOS endpoints
 =========================================
 
-For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+Before you start, make sure you have:
 
-Before you start, create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. The endpoint must reach the Wazuh manager on port 1517/TCP.
-
-.. note::
-
-   You need root user privileges to run all the commands described below.
+-  An enrollment token. Create it on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`, or in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**.
+-  A Mac that reaches the Wazuh manager on port 1517/TCP and runs a supported macOS version: Sonoma (14), Sequoia (15) or Tahoe (26), and also macOS 27 on Apple Silicon. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+-  Root user privileges to run the commands below.
 
 .. |macOS_intel_64| replace:: `wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg>`__
 .. |macOS_arm64| replace:: `wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.arm64.pkg <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.arm64.pkg>`__
 
-#. To start the installation process, download the Wazuh agent according to your architecture:
-
-   -  Intel: |macOS_intel_64|. Suitable for macOS Sonoma (14), Sequoia (15), and Tahoe (26) on Intel.
-   -  Apple Silicon: |macOS_arm64|. Suitable for macOS Sonoma (14), Sequoia (15), Tahoe (26), and macOS 27 on Apple Silicon.
+#. Check the Mac's processor with ``uname -m``. ``arm64`` means Apple Silicon, and ``x86_64`` means Intel.
 
 #. Select the installation method you want to follow: command line interface (CLI) or graphical user interface (GUI).
 
@@ -28,7 +23,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
       .. group-tab:: CLI
 
-         #. Run the following command to deploy the Wazuh agent on your endpoint.
+         #. Run the following command to download and deploy the Wazuh agent on your endpoint.
 
             Replace ``<ENROLLMENT_TOKEN>`` with the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>`. Replace ``<AGENT_NAME>`` with a name that no other agent uses, for example, the endpoint's host name. If you omit ``WAZUH_AGENT_NAME``, the agent enrolls under the endpoint's host name.
 
@@ -73,7 +68,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
                # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
                # grep 'Token bootstrap: enrollment succeeded' /Library/Ossec/logs/ossec.log
 
-            The first command prints ``status='connected'``.
+            The first command prints ``status='connected'``. If it prints ``status='pending'`` or ``status='disconnected'``, wait 30 seconds and run it again.
 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment.
 
@@ -81,7 +76,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
       .. group-tab:: GUI
 
-         #. To install the Wazuh agent on your system, run the downloaded file and follow the steps in the installation wizard. If you are not sure how to answer some of the prompts, use the default answers.
+         #. Download the package for your Mac: |macOS_intel_64| (Intel) or |macOS_arm64| (Apple Silicon). Run the downloaded file and follow the steps in the installation wizard. If you are not sure how to answer some of the prompts, use the default answers.
 
             .. thumbnail:: /images/installation/macos-agent.png
                :align: center
@@ -109,7 +104,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
                # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
                # grep 'Token bootstrap: enrollment succeeded' /Library/Ossec/logs/ossec.log
 
-            The first command prints ``status='connected'``.
+            The first command prints ``status='connected'``. If it prints ``status='pending'`` or ``status='disconnected'``, wait 30 seconds and run it again.
 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment. The installation process is now complete, and the Wazuh agent is successfully running on your macOS endpoint.
 
