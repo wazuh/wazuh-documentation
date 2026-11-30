@@ -24,7 +24,7 @@ Commands
 +=================+==============================================================================================+
 | change-password | Changes the password for one or more default RBAC users. Without options, the tool prompts   |
 |                 | for the new password of each default user, and empty values leave the current password       |
-|                 | unchanged. See the change-password options.                                                  |
+|                 | unchanged. See the `change-password options`_.                                               |
 +-----------------+----------------------------------------------------------------------------------------------+
 | seed            | Creates the RBAC database and seeds the default users with the supplied passwords. If the    |
 |                 | RBAC database already exists, it is left unchanged. A default user with no supplied password |

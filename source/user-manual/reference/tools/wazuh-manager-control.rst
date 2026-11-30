@@ -10,7 +10,7 @@ wazuh-manager-control
 
 The ``wazuh-manager-control`` tool manages the Wazuh manager services.
 
-Use this tool to start, stop, ``restart,`` reload, enable, disable, or check the status of the Wazuh manager services. It can also display information about the current Wazuh manager installation.
+Use this tool to start, stop, ``restart``, reload, enable, disable, or check the status of the Wazuh manager services. It can also display information about the current Wazuh manager installation.
 
 Options
 -------
