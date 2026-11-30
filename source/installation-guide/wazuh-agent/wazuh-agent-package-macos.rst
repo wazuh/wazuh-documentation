@@ -53,7 +53,7 @@ Before you start, make sure you have:
 
             .. note::
 
-               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as the GUI tab describes.
+               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_macos>` describes.
 
          #. Start the Wazuh agent to complete the installation process:
 
