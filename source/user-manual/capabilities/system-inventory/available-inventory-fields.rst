@@ -124,7 +124,7 @@ This scan collects system-level details about each monitored endpoint, including
 Packages
 --------
 
-This scan collects details about the currently installed software on a monitored endpoint, including the package name, installation date, and version. The Vulnerability Detection module uses information from this data to detect vulnerable software. The data is stored in the ``wazuh-states-inventory-packages`` index on the Wazuh indexer.
+This scan collects details about the currently installed software on a monitored endpoint, including the package name, installation date, and version. The Vulnerability Scanner module on the Wazuh manager uses this data for :doc:`vulnerability detection </user-manual/capabilities/vulnerability-detection/index>`. The data is stored in the ``wazuh-states-inventory-packages`` index on the Wazuh indexer.
 
 +--------------------------+---------+---------------------------------------------------------+----------------------------+------------------------------------------+
 | Field                    | Type    | Description                                             | Example (Windows)          | Example (Linux)                          |
@@ -279,7 +279,7 @@ This scan retrieves information about the open ports on a monitored endpoint, in
 Processes
 ---------
 
-The processes scan collects details about processes running on monitored endpoints, including the process name, process ID (PID), and the associated user. The data is stored in the ``wazuh-states-inventory-processes`` index on the Wazuh indexer.
+The processes scan collects details about processes running on monitored endpoints, including the process name, process ID (PID), and command line. The data is stored in the ``wazuh-states-inventory-processes`` index on the Wazuh indexer.
 
 +--------------------------+---------+------------------------------------------------------------------+----------------------------------------------+--------------------------+
 | Field                    | Type    | Description                                                      | Example (Windows)                            | Example (Linux)          |
@@ -310,7 +310,7 @@ The processes scan collects details about processes running on monitored endpoin
 Windows updates
 ---------------
 
-This scan collects details about the updates installed on Windows endpoints. The Vulnerability Detection module uses the hotfix identifier to discover what vulnerabilities exist on Windows endpoints and the patches you have applied. The data is stored in the ``wazuh-states-inventory-hotfixes`` index on the Wazuh indexer.
+This scan collects details about the updates installed on Windows endpoints. The :doc:`Vulnerability Scanner module </user-manual/capabilities/vulnerability-detection/how-it-works>` on the Wazuh manager uses the hotfix identifiers to find the vulnerabilities that installed updates already resolve. The data is stored in the ``wazuh-states-inventory-hotfixes`` index on the Wazuh indexer.
 
 +-------------------------+---------+--------------------+-------------------+-----------------+
 | Field                   | Type    | Description        | Example (Windows) | Example (Linux) |
