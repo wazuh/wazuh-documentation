@@ -64,7 +64,7 @@ certificate_authorities
 
 Path to one or more CA certificates used to verify the Wazuh indexer TLS certificate. Each CA is listed with a ``<ca>`` child element.
 
-``ca`` — CA certificate file path. The path must exist on disk at startup time.
+ca: CA certificate file path. The path must exist on disk at startup time.
 
 +----------------------+---------------------------------------------------------------------------------------------+
 | **Default value**    | None (The installer sets this automatically to /etc/wazuh-manager/certs/indexer-ca.pem, the |
@@ -142,7 +142,7 @@ The Wazuh manager authenticates to the Wazuh indexer with the username and passw
 #. ``/etc/wazuh-manager/local.env``.
 #. ``/etc/wazuh-indexer/export/credentials.env``, when the Wazuh indexer is installed on the same host.
 
-When the Wazuh indexer is on the same host, the resolver also imports its CA into ``/etc/wazuh-manager/certs/indexer-ca.pem``. When the Wazuh indexer is on another host, copy the CA there yourself.
+When the Wazuh indexer is on the same host, the resolver also imports its CA into ``/etc/wazuh-manager/certs/indexer-ca.pem``. When the Wazuh indexer is on another host, copy ``/etc/wazuh-indexer/export/ca.pem`` from a Wazuh indexer node to ``/etc/wazuh-manager/certs/indexer-ca.pem``. Set its owner to ``root:wazuh-manager`` and its mode to ``0640``.
 
 If the password or the CA is missing, the Wazuh manager doesn't start, and ``wazuh-manager-control`` prints a ``MISSING`` line that names the missing item, then ``Unresolved credentials. Exiting``. With ``-j``, its JSON output has error 21. See :doc:`wazuh-manager-control </user-manual/reference/tools/wazuh-manager-control>` in Tools.
 

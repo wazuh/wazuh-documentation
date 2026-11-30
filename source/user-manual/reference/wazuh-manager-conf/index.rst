@@ -10,7 +10,7 @@ Wazuh manager local configuration (wazuh-manager.conf)
 
 The ``/etc/wazuh-manager/wazuh-manager.conf`` file is the main local configuration file for the Wazuh manager. In Wazuh 5.0 and later, this file replaces the manager-side ``/var/ossec/etc/ossec.conf`` file from earlier versions.
 
-We recommend that you back up the file before editing it. An invalid configuration might prevent Wazuh manager services from starting.
+Back up the file before you edit it. An invalid file stops the Wazuh manager from starting, so validate it as described in Applying configuration changes.
 
 The ``wazuh-manager.conf`` file uses XML syntax. Enclose all Wazuh manager configuration sections within the ``<wazuh_config>`` element.
 

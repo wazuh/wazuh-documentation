@@ -17,7 +17,7 @@ Prerequisite: the Docker listener module needs Python 3 and the Python Docker pa
       <wodle name="docker-listener">
       </wodle>
 
-Configuration options of the Docker wodle.
+Configures the Docker listener module, which collects Docker events on the Wazuh agent host. Add this section to the Wazuh agent configuration to enable it.
 
 Options
 -------
@@ -60,7 +60,7 @@ Disable the Docker wodle.
 run_on_start
 ^^^^^^^^^^^^^
 
-Run command immediately when service is started.
+Runs the Docker listener as soon as the Wazuh agent starts.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -76,14 +76,14 @@ Waiting time to rerun the wodle in case it fails.
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 1m                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days), M (months).                                     |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, s (seconds), m    |
+|                      | (minutes), h (hours), d (days), M (months).                                                  |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 day
 ^^^
 
-Day of the month to run the scan.
+Day of the month to start the Docker listener.
 
 +----------------------+----------------------------+
 | **Default value**    | n/a                        |
@@ -97,7 +97,7 @@ Day of the month to run the scan.
 wday
 ^^^^
 
-Day of the week to run the scan. This option is **not compatible** with the day option.
+Day of the week to start the Docker listener. This option is **not compatible** with the day option.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | n/a                                                                                          |
@@ -118,7 +118,7 @@ Day of the week to run the scan. This option is **not compatible** with the day 
 time
 ^^^^
 
-Time of the day to run the scan. It must be represented in the format *hh:mm*.
+Time of the day to start the Docker listener, in the hh:mm format.
 
 +----------------------+-----------------------+
 | **Default value**    | n/a                   |

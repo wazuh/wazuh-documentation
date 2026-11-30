@@ -8,8 +8,6 @@
 sca
 ===
 
-This section covers the configuration for the :doc:`Security Configuration Assessment </user-manual/capabilities/sec-config-assessment/index>` module.
-
 .. topic:: XML section name
 
    .. code-block:: xml
@@ -17,7 +15,7 @@ This section covers the configuration for the :doc:`Security Configuration Asses
       <sca>
       </sca>
 
-Settings to run Security Configuration Assessment scans.
+The ``<sca>`` section configures :doc:`Security Configuration Assessment </user-manual/capabilities/sec-config-assessment/index>` (SCA) scans on the Wazuh agent.
 
 Options
 -------

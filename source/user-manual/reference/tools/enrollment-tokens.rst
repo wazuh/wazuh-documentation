@@ -332,7 +332,7 @@ The Wazuh manager API offers the same operations as the command line.
 |                | ``?status=all``                                     |
 +----------------+-----------------------------------------------------+
 
-The :ref:`role-based access control (RBAC) actions <api_rbac_reference_enrollment_token>` are ``enrollment_token:create``, ``enrollment_token:read``, and ``enrollment_token:delete``. The API returns the token text once and never lists it again. The API has no ``GET /agents/enrollment-tokens/<TOKEN_ID>`` endpoint. An unknown ID in the ``q`` filter returns an empty list.
+The API needs the ``enrollment_token:create``, ``enrollment_token:read``, and ``enrollment_token:delete`` :ref:`RBAC actions <api_rbac_reference_enrollment_token>`. It returns the token text only once. To get one token, filter with ``q=id=<TOKEN_ID>``: there is no ``GET /agents/enrollment-tokens/<TOKEN_ID>`` endpoint, and an unknown ID returns an empty list.
 
 The API applies the same limits as the command line, except that ``max_uses`` accepts up to ``4294967295``. A request over the ``address``, ``prefix``, ``description``, or ``max_uses`` limit gets HTTP ``400`` naming the field. A ``ttl`` that isn't a positive duration of at most 3650 days gets error ``1411``. The API reports Wazuh manager errors with its own codes.
 

@@ -8,7 +8,7 @@
 WCS field reference
 ===================
 
-This section lists the fields of each WCS module. You can learn how the schema is organized in :doc:`How WCS works <how-wcs-works>`, how Wazuh fills the fields in :doc:`How Wazuh uses WCS fields <how-wazuh-uses-wcs-fields>`, and which fields to use first in :doc:`Key WCS fields <key-wcs-fields>`.
+This page lists the fields of each WCS module. You can learn how the schema is organized in :doc:`How WCS works <how-wcs-works>`, how Wazuh fills the fields in :doc:`How Wazuh uses WCS fields <how-wazuh-uses-wcs-fields>`, and which fields to use first in :doc:`Key WCS fields <key-wcs-fields>`.
 
 -  :doc:`Event fields <wcs-field-reference/event-fields>`: The fields of the normalized events in the ``wazuh-events-v5-<CATEGORY>`` data streams, grouped by field set.
 -  :doc:`Findings fields <wcs-field-reference/findings-fields>`: The fields that findings add to the event fields, in the ``wazuh-findings-v5-*`` data streams.
@@ -19,7 +19,7 @@ The field set pages, the *Findings fields* page, and the four state index pages 
 Table columns
 -------------
 
-Every table in this section describes one field per row. Each field set table lists its fields with the following columns:
+Every table on this page describes one field per row. Each field set table lists its fields with the following columns:
 
 -  ``Field``: The full name of the field as it appears in an event, including its field set prefix. For example, ``file.path`` or ``wazuh.agent.id``.
 -  ``Type``: The data type the Wazuh indexer uses to store the field's value. For example, ``keyword`` for text such as ``user.name``, ``long`` for whole numbers such as ``file.size``, ``date`` for timestamps such as ``@timestamp``, and ``ip`` for IP addresses.

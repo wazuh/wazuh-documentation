@@ -8,7 +8,7 @@
 Tools
 =====
 
-The following command-line tools are available in Wazuh 5.0. The ``agent_control`` tool was removed in Wazuh 5.0: use the Wazuh manager API, for example ``GET /agents``, or the Wazuh dashboard to list and manage agents.
+The following command-line tools are available in Wazuh 5.0. The ``agent_control`` tool was removed in Wazuh 5.0. To list and manage Wazuh agents, use the Wazuh dashboard or the Wazuh manager API, for example GET /agents.
 
 +------------------------------------------------------------------------------+--------------------------------------------------------------------------------+------------------------+
 | Tool                                                                         | Description                                                                    | Supported installation |

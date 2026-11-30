@@ -8,87 +8,87 @@
 Wazuh Installation Assistant
 ===============================
 
-The Wazuh Installation Assistant is a tool designed to simplify the deployment of Wazuh. It guides users through the process of installing Wazuh components. The Installation Assistant is used by executing the ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` script.
+The Wazuh Installation Assistant, ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh``, installs and configures the Wazuh components.
 
-You can download the Wazuh Installation Assistant here: `wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__.
+Download it here: `wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__.
 
 Options list
 --------------
 
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| Option                                              | Description                                                                                  |
-+=====================================================+==============================================================================================+
-| -a, --all-in-one                                    | Install and configure Wazuh manager, Wazuh indexer, Wazuh dashboard.                         |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -as, --agent-san <ip|dns>                           | Adds an extra address to the subject alternative name of the agent listener certificate of   |
-|                                                     | every Wazuh manager node. Repeat it for more than one. Must be used along with -a or -g.     |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -ap, --api-san <ip|dns>                             | Adds an extra address to the subject alternative name of the Wazuh manager API certificate   |
-|                                                     | of every Wazuh manager node. Repeat it for more than one. With ``-a``, the Wazuh manager API |
-|                                                     | also listens on all network interfaces instead of only on the local host. Must be used along |
-|                                                     | with -a or -g.                                                                               |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -d [pre-release|local], --development               | Use development repositories. By default, it uses the pre-release package repository. If     |
-|                                                     | local is specified, it will use a local artifact_urls.yaml file located in the same          |
-|                                                     | directory as the installation assistant script.                                              |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| --skip-signature-check                              | Install packages that are not signed with the Wazuh key. Only for development packages, must |
-|                                                     | be used along with -d.                                                                       |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -dw, --download-wazuh <deb|rpm>                     | Download all the packages necessary for offline installation. Allowed package types:         |
-|                                                     | ``deb``, ``rpm``.                                                                            |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -da, --download-arch <amd64|arm64|x86_64|aarch64>   | Define the architecture of the packages to download for offline installation.                |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -g, --generate-config-files                         | Generate wazuh-install-files.tar file containing the files that will be needed for           |
-|                                                     | installation from config.yml. In distributed deployments, you will need to copy this file to |
-|                                                     | all hosts.                                                                                   |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -h, --help                                          | Display this help and exit.                                                                  |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -id, --install-dependencies                         | Installs the necessary dependencies for the installation automatically.                      |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -o, --overwrite                                     | Overwrites previously installed components. This will erase all the existing configuration   |
-|                                                     | and data. On a Wazuh dashboard host, this removes ``/etc/wazuh-dashboard``, including the    |
-|                                                     | Wazuh dashboard CA in ``ca/`` and the keystore. With ``-a``, the Wazuh indexer, Wazuh        |
-|                                                     | manager, and Wazuh dashboard create new CAs and new passwords. Browsers must trust the new   |
-|                                                     | ``/etc/wazuh-dashboard/export/ca.pem``, and every Wazuh agent must enroll again with a new   |
-|                                                     | token. With ``-wd``, the assistant places the pair from ``wazuh-install-files.tar`` again,   |
-|                                                     | so browsers keep trusting ``root-ca.pem``.                                                   |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -of, --offline-installation                         | Performs an offline installation. This option must be used with -a, -wm, -s, -wi, or -wd.    |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -s, --start-cluster                                 | Initializes the Wazuh indexer cluster security settings. Run it once, on one Wazuh indexer   |
-|                                                     | node, after the Wazuh indexer service is running on all the Wazuh indexer nodes in           |
-|                                                     | ``config.yml``.                                                                              |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -u, --uninstall                                     | Uninstalls all Wazuh components. This will erase all the existing configuration and data.    |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -v, --verbose                                       | Shows the complete installation output.                                                      |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -V, --version                                       | Shows the version of the script and Wazuh packages.                                          |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wd, --wazuh-dashboard <dashboard-node-name>        | Install and configure Wazuh dashboard, used for distributed deployments.                     |
-|                                                     | ``<dashboard-node-name>`` is the name of a dashboard node in ``config.yml``, and             |
-|                                                     | ``wazuh-install-files.tar`` must be in the same directory as the script. Before it installs  |
-|                                                     | the package, the assistant writes ``WAZUH_INDEXER_KIBANASERVER_PASSWORD`` and                |
-|                                                     | ``WAZUH_MANAGER_WUI_PASSWORD`` from the tar file to ``/etc/wazuh-dashboard/local.env``. It   |
-|                                                     | also places the node's certificate pair as ``certs/dashboard.pem`` and                       |
-|                                                     | ``certs/dashboard-key.pem``, and the tar's ``root-ca.pem`` as ``certs/indexer-ca.pem`` and   |
-|                                                     | ``certs/manager-ca.pem``. It stops if one of these files already exists with different       |
-|                                                     | content. After the installation, it points ``opensearch.hosts`` to the Wazuh indexer nodes   |
-|                                                     | and ``wazuh_core.hosts.default.url`` to the Wazuh manager master node. Browsers trust        |
-|                                                     | ``root-ca.pem`` from ``wazuh-install-files.tar``.                                            |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wi, --wazuh-indexer <indexer-node-name>            | Install and configure Wazuh indexer, used for distributed deployments.                       |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wm, --wazuh-manager <manager-node-name>            | Install and configure Wazuh manager, used for distributed deployments.                       |
-+-----------------------------------------------------+----------------------------------------------------------------------------------------------+
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| Option                                                    | Description                                                                                               |
++===========================================================+===========================================================================================================+
+| -a, ``--all-in-one``                                      | Install and configure Wazuh manager, Wazuh indexer, Wazuh dashboard.                                      |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-as``, ``--agent-san <ip|dns>``                         | Adds an extra address to the subject alternative name of the agent listener certificate of                |
+|                                                           | every Wazuh manager node. Repeat it for more than one. Must be used along with -a or -g.                  |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-ap``, ``--api-san <ip|dns>``                           | Adds an extra address to the subject alternative name of the Wazuh manager API certificate                |
+|                                                           | of every Wazuh manager node. Repeat it for more than one. With ``-a``, the Wazuh manager API              |
+|                                                           | also listens on all network interfaces instead of only on the local host. Must be used along              |
+|                                                           | with -a or -g.                                                                                            |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-d [pre-release|local]``, ``--development``             | Use development repositories. By default, it uses the pre-release package repository. If                  |
+|                                                           | local is specified, it will use a local ``artifact_urls.yaml`` file located in the same                   |
+|                                                           | directory as the installation assistant script.                                                           |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| --skip-signature-check                                    | Install packages that are not signed with the Wazuh key. Only for development packages, must              |
+|                                                           | be used along with -d.                                                                                    |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-dw``, ``--download-wazuh <deb|rpm>``                   | Download all the packages necessary for offline installation. Allowed package types:                      |
+|                                                           | ``deb``, ``rpm``.                                                                                         |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-da``, ``--download-arch <amd64|arm64|x86_64|aarch64>`` | Define the architecture of the packages to download for offline installation.                             |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-g``, ``--generate-config-files``                       | Generate ``wazuh-install-files.tar`` file containing the files that will be needed for                    |
+|                                                           | installation from ``config.yml``. In distributed deployments, you will need to copy this file to          |
+|                                                           | all hosts.                                                                                                |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-h``, ``--help``                                        | Display this help and exit.                                                                               |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-id``, ``--install-dependencies``                       | Installs the necessary dependencies for the installation automatically.                                   |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-o``, ``--overwrite``                                   | Overwrites previously installed components. This will erase all the existing configuration                |
+|                                                           | and data. On a Wazuh dashboard host, this removes ``/etc/wazuh-dashboard``, including the                 |
+|                                                           | Wazuh dashboard CA in ``ca/`` and the keystore. With ``-a``, the Wazuh indexer, Wazuh                     |
+|                                                           | manager, and Wazuh dashboard create new CAs and new passwords. Browsers must trust the new                |
+|                                                           | ``/etc/wazuh-dashboard/export/ca.pem``, and every Wazuh agent must enroll again with a new                |
+|                                                           | token. With ``-wd``, the assistant places the pair from ``wazuh-install-files.tar`` again,                |
+|                                                           | so browsers keep trusting ``root-ca.pem``.                                                                |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-of``, ``--offline-installation``                       | Performs an offline installation. This option must be used with -a, ``-wm``, ``-s``, ``-wi``, or ``-wd``. |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-s``, ``--start-cluster``                               | Initializes the Wazuh indexer cluster security settings. Run it once, on one Wazuh indexer                |
+|                                                           | node, after the Wazuh indexer service is running on all the Wazuh indexer nodes in                        |
+|                                                           | ``config.yml``.                                                                                           |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-u``, ``--uninstall``                                   | Uninstalls all Wazuh components. This will erase all the existing configuration and data.                 |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-v``, ``--verbose``                                     | Shows the complete installation output.                                                                   |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-V``, ``--version``                                     | Shows the version of the script and Wazuh packages.                                                       |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-wd``, ``--wazuh-dashboard <dashboard-node-name>``      | Install and configure Wazuh dashboard, used for distributed deployments.                                  |
+|                                                           | ``<dashboard-node-name>`` is the name of a dashboard node in ``config.yml``, and                          |
+|                                                           | ``wazuh-install-files.tar`` must be in the same directory as the script. Before it installs               |
+|                                                           | the package, the assistant writes ``WAZUH_INDEXER_KIBANASERVER_PASSWORD`` and                             |
+|                                                           | ``WAZUH_MANAGER_WUI_PASSWORD`` from the tar file to ``/etc/wazuh-dashboard/local.env``. It                |
+|                                                           | also places the node's certificate pair as ``certs/dashboard.pem`` and                                    |
+|                                                           | ``certs/dashboard-key.pem``, and the tar's ``root-ca.pem`` as ``certs/indexer-ca.pem`` and                |
+|                                                           | ``certs/manager-ca.pem``. It stops if one of these files already exists with different                    |
+|                                                           | content. After the installation, it points ``opensearch.hosts`` to the Wazuh indexer nodes                |
+|                                                           | and ``wazuh_core.hosts.default.url`` to the Wazuh manager master node. Browsers trust                     |
+|                                                           | ``root-ca.pem`` from ``wazuh-install-files.tar``.                                                         |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-wi``, ``--wazuh-indexer <indexer-node-name>``          | Install and configure Wazuh indexer, used for distributed deployments.                                    |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
+| ``-wm``, ``--wazuh-manager <manager-node-name>``          | Install and configure Wazuh manager, used for distributed deployments.                                    |
++-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 
 Install Wazuh using development packages
 ---------------------------------------------
 
-The official Wazuh packages are downloaded by default when you install Wazuh with the installation assistant. However, if you are developing or testing new features or want to try the pre-release version instead of the official ones, you can do so by specifying the ``-d [pre-release|local], --development`` option to the installation command.
+The ``-d`` option installs pre-release or development packages instead of the official ones. Use it only to test builds that aren't released yet.
 
 Use pre-release packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

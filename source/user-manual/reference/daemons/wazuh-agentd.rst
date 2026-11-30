@@ -17,7 +17,8 @@ For more information about the Wazuh agent and its communication with the Wazuh 
 +----------------------------------------+----------------------------------------------------------------------------------------------+
 | Option                                 | Description                                                                                  |
 +========================================+==============================================================================================+
-| -c <config>                            | Specifies the configuration file to use. The default is etc/ossec.conf.                      |
+| -c <config>                            | Specifies the configuration file to use. The default is ``etc/ossec.conf`` in the Wazuh      |
+|                                        | agent installation directory, ``/var/ossec/etc/ossec.conf`` on Linux.                        |
 +----------------------------------------+----------------------------------------------------------------------------------------------+
 | -d                                     | Runs the daemon in debug mode. Repeat the option to increase the debug level.                |
 +----------------------------------------+----------------------------------------------------------------------------------------------+

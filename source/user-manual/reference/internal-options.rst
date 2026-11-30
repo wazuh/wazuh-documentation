@@ -221,7 +221,7 @@ The ``remoted.*`` internal options configure the agent connection service (``waz
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.worker_pool**                          | Number of worker threads used to process agent messages.                                       | 4                        | Integer from 1 to 16                 |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
-| **remoted.sender_pool**                          | Number of threads that deliver ``merged.mg`` to legacy (Wazuh 4.x) agents by push. Wazuh 5.0   | 8                        | Integer from 1 to 64                 |
+| **remoted.sender_pool**                          | Number of threads that deliver ``merged.mg`` to legacy (Wazuh 4.x) agents by push. Wazuh 5.x   | 8                        | Integer from 1 to 64                 |
 |                                                  | agents download it themselves.                                                                 |                          |                                      |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.control_msg_queue_size**               | Queue capacity for agent keepalive and control messages.                                       | 16384                    | Integer from 4096 to 1048576         |
@@ -400,7 +400,7 @@ The ``remoted.*`` internal options configure the agent connection service (``waz
 Agent module limits
 ^^^^^^^^^^^^^^^^^^^
 
-Remoted also reads the ``fim.*_limit``, ``syscollector.*_limit`` and ``sca.checks_limit`` internal options. They are the inventory limits the Wazuh manager sends to every Wazuh 5.0 agent, which applies them. Remoted reads them when it starts. Set the same values on every cluster node.
+Remoted also reads the ``fim.*_limit``, ``syscollector.*_limit`` and ``sca.checks_limit`` internal options. They are the inventory limits the Wazuh manager sends to every Wazuh 5.x agent, which applies them. Remoted reads them when it starts. Set the same values on every cluster node.
 
 +----------------------------------------------+-----------------+--------------------------------+
 | Setting                                      | Default value   | Allowed values                 |
@@ -882,7 +882,7 @@ The ``agent.*`` internal options configure the Wazuh agent daemon. The ``monitor
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **monitord.size_rotate**                 | Maximum log-file size, in megabytes, before rotation. A value of 0 means unlimited.          | 512             | Integer from 0 to 4096                                            |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
-| **monitord.daily_rotations**             | Number of daily log rotations to retain.                                                     | 12              | Positive integer                                                  |
+| **monitord.daily_rotations**             | Number of daily log rotations to retain.                                                     | 12              | Integer from 1 to 256                                             |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **monitord.rotate_log**                  | Controls whether automatic log rotation is enabled.                                          | 1               | 0 (disabled), 1 (enabled)                                         |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
@@ -969,9 +969,9 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | Setting                                   | Description                                                                                  | Default value   | Allowed values                         |
 +===========================================+==============================================================================================+=================+========================================+
-| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes.                          | 2               | Positive integer                       |
+| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes.                          | 2               | Integer from 1 to 120                  |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.open_attempts**            | Number of attempts to open a log file before stopping retries. A value of 0 means unlimited  | 0               | 0 or integer from 2 to 998             |
+| **logcollector.open_attempts**            | Number of attempts to open a log file before stopping retries. A value of 0 means unlimited  | 0               | 0 or integer from 1 to 998             |
 |                                           | retries.                                                                                     |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.remote_commands**          | Controls whether Logcollector accepts commands, sockets, and socket targets from centralized | 0               | 0 (disabled), 1 (enabled)              |
@@ -986,7 +986,7 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.sock_fail_time**           | Wait time, in seconds, before retrying a failed socket connection.                           | 300             | Integer from 1 to 3600                 |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.input_threads**            | Number of threads used to read log files.                                                    | 4               | Positive integer                       |
+| **logcollector.input_threads**            | Number of threads used to read log files.                                                    | 4               | Integer from 1 to 128                  |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.queue_size**               | Size of the internal output queue for collected log events.                                  | 1024            | Integer from 128 to 220000             |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+

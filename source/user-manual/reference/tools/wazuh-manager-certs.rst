@@ -163,7 +163,7 @@ The ``stamp`` command rebuilds the publication block from the certificates actua
 How the writing commands publish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The four writing commands publish the bundle the same way, so a concurrent or refused write never leaves a partial bundle.
+The writing commands replace the bundle in one step, so a concurrent, refused, or interrupted write never leaves a partial bundle. They don't create a missing bundle: provision it, then run ``stamp``.
 
 They share the following behavior:
 
@@ -290,11 +290,11 @@ CA rotation
 
 A CA rotation uses the commands in a fixed order, so Wazuh agents trust the new CA before the listener certificate changes.
 
-The commands fit together as follows:
+Follow these steps in order:
 
-#. ``add`` on the master node adds the new CA, so the bundle carries both the old and new CAs.
+#. On the master node, add the new CA with ``wazuh-manager-certs add <NEW_CA_FILE>``. The bundle now carries both CAs.
 
-#. ``--from-master`` on each worker node installs the same bundle and generation.
+#. On each worker node, run ``wazuh-manager-certs --from-master``.
 
 #. An overlap window follows, so every Wazuh agent can download the new bundle before any listener certificate changes. It lasts longer than the longest disconnection your Wazuh agents tolerate.
 

@@ -17,12 +17,8 @@ task-manager
 
 The ``<task-manager>`` section configures the task manager module. It tracks the status of agent tasks, applies execution timeouts, removes expired task records, and serves remote Wazuh agent upgrades.
 
-The task manager handles two kinds of tasks:
+Agent tasks, such as a remote upgrade, an active response, or a restart, wait in the task manager until the Wazuh agent asks for them. Wazuh 4.x agents receive remote upgrade tasks only. The task manager also tracks the jobs that the Wazuh manager runs itself, such as log rotation.
 
-- An agent task is work for a Wazuh agent, such as a remote upgrade, an active response, or an agent restart or reload. The task manager stores the task until the agent fetches it.
-- A manager task is work that the Wazuh manager runs itself, such as removing a deleted agent's data from the Wazuh indexer, the agent disconnection sweep, or the daily log rotation.
-
-A poll is a request for an agent's pending agent tasks. Wazuh 5.0 agents poll through ``wazuh-manager-remoted``. For Wazuh agents earlier than 5.0, ``wazuh-manager-remoted`` polls on the agent's behalf and delivers only remote upgrade tasks.
 
 Options
 -------
@@ -70,7 +66,7 @@ Maximum accepted size of a single task payload after JSON serialization.
 max_tasks_per_poll
 ^^^^^^^^^^^^^^^^^^^
 
-Maximum tasks returned by a single poll; remaining pending tasks are returned on later polls.
+Maximum number of tasks that a Wazuh agent receives in one request. The agent gets the remaining tasks in later requests.
 
 +--------------------+----------------------------------------------------------------+
 | **Default value**  | 100                                                            |
@@ -81,7 +77,7 @@ Maximum tasks returned by a single poll; remaining pending tasks are returned on
 upgrade_enabled
 ^^^^^^^^^^^^^^^
 
-Enables or disables remote Wazuh agent upgrades requested through the Wazuh manager API. These upgrades use Wazuh signed package (WPK) files. See :ref:`upgrade_agents_remotely`.
+Enables or disables remote Wazuh agent upgrades requested through the Wazuh manager API. These upgrades use Wazuh signed package (WPK) files. See :ref:`Upgrade agents remotely <upgrade_agents_remotely>`.
 
 +--------------------+---------+
 | **Default value**  | yes     |

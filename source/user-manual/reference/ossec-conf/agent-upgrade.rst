@@ -15,7 +15,7 @@ agent-upgrade
       <agent-upgrade>
       </agent-upgrade>
 
-The ``<agent-upgrade>`` section configures the remote upgrade behavior of the Wazuh agent. It controls whether the agent accepts remote upgrade requests, how it retries upgrade notifications, and how it validates Wazuh signed package (WPK) files. Define this section only when you need to override the default settings. See :ref:`upgrade_agents_remotely`.
+The ``<agent-upgrade>`` section sets whether the Wazuh agent accepts remote upgrades and how it validates Wazuh signed package (WPK) files. Define it only to change the default settings. See :ref:`Upgrade agents remotely <upgrade_agents_remotely>`.
 
 Options
 -------
@@ -41,7 +41,7 @@ ca_verification
 
 Configures CA certificate validation for WPK packages.
 
-``enabled`` — This option enables or disables validation of WPK packages using the configured root CA certificate. If this parameter is set to ``no`` the agent will accept any WPK package coming from the Wazuh manager.
+``enabled``: This option enables or disables validation of WPK packages using the configured root CA certificate. If this parameter is set to ``no`` the agent will accept any WPK package coming from the Wazuh manager.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -49,7 +49,7 @@ Configures CA certificate validation for WPK packages.
 | **Allowed values**   | yes, no   |
 +----------------------+-----------+
 
-``ca_store`` — Path to a CA certificate file used to verify the WPK signature. The tag can be repeated to accept multiple CAs. Only effective when ``ca_verification`` is enabled.
+``ca_store``: Path to a CA certificate file used to verify the WPK signature. The tag can be repeated to accept multiple CAs. Only effective when ``ca_verification`` is enabled.
 
 +----------------------+---------------------------------------------------------------------------+
 | **Default value**    | etc/wpk_root.pem                                                          |
