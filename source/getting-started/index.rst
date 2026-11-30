@@ -41,10 +41,10 @@ Install Wazuh on your own infrastructure with one of the following options:
 Building with AI and LLMs
 -------------------------
 
-You can use large language models (LLMs) to assist in building, managing, and troubleshooting your Wazuh deployment. To support accurate and efficient AI-assisted workflows, Wazuh provides plain text documentation and machine-readable guidance optimized for LLM consumption.
+You can use large language models (LLMs) to help you build, manage, and troubleshoot your Wazuh deployment. To help AI tools give accurate answers, Wazuh provides the documentation in formats that these tools read easily.
 
-Plain text documentation (.md)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Markdown version of each page
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Every page of the Wazuh documentation has a plain text Markdown version. To get it, replace ``.html`` with ``.md`` in the page URL.
 
@@ -53,25 +53,24 @@ For example:
 -  **HTML page**: https://documentation.wazuh.com/5.0-rc/quickstart.html
 -  **Markdown version**: https://documentation.wazuh.com/5.0-rc/quickstart.md
 
-We recommend the Markdown version when you work with LLMs because it provides:
+Use the Markdown version when you work with LLMs because it offers:
 
--  **Cleaner content**: Complete documentation text with minimal formatting noise and no navigation elements.
--  **Full visibility**: Content hidden behind tabs or expandable sections on the web page is rendered linearly.
--  **Structural clarity**: Headings, lists, and code blocks preserve document hierarchy for better parsing.
--  **Efficient context sharing**: You can copy and paste entire guides into an LLM without losing structure or meaning.
+-  **Cleaner content**: The full page text, without menus or extra formatting.
+-  **Full visibility**: Content hidden behind tabs or expandable sections on the web page appears in full.
+-  **Clear structure**: Headings, lists, and code blocks keep the page structure, so AI tools read it correctly.
+-  **Easy sharing**: You can paste entire guides into an LLM without losing structure or meaning.
 
-AI agent standard (/llms.txt)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Wazuh hosts an ``/llms.txt`` file at the root of the documentation domain. This file follows an emerging standard to guide AI tools and agents on how to retrieve and prioritize Wazuh documentation content. It also instructs agents to prefer the ``current`` documentation version unless another version is explicitly required.
-
-The file is at https://documentation.wazuh.com/llms.txt.
-
-Markdown versions of key pages
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Start with the Markdown versions of these pages:
 
 -  `Quickstart <https://documentation.wazuh.com/5.0-rc/quickstart.md>`__
 -  `User manual <https://documentation.wazuh.com/5.0-rc/user-manual/index.md>`__
+
+Guidance file for AI tools and agents
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Wazuh hosts an ``/llms.txt`` file that tells AI tools and agents how to find and use the Wazuh documentation. By default, it directs them to the latest documentation, in the ``/current/`` path. To work with another version, name that version in your request to the AI tool.
+
+The file is at https://documentation.wazuh.com/llms.txt.
 
 Screenshots of Wazuh dashboards
 -------------------------------

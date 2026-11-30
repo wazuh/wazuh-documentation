@@ -41,8 +41,8 @@ The **Home** > **Overview** page is the default landing page. It summarizes :doc
 The Wazuh pages are grouped into these menus:
 
 -  **Endpoint security**: **Configuration Assessment**, **Malware Detection**, and **File Integrity Monitoring**
--  **Threat intelligence**: **Threat Hunting**, **MITRE ATT&CK**, **Vulnerability Detection**, **Case Management**, **CTI Explorer**, and **CTI Feed**
--  **Security operations**: **IT Hygiene**, **Regulatory Compliance**, and **Incident Response**
+-  **Threat intelligence**: **Threat Hunting**, **MITRE ATT&CK**, **Vulnerability Detection**, **CTI Explorer**, and **CTI Feed**
+-  **Security operations**: **IT Hygiene**, **Regulatory Compliance**, **Incident Response**, and **Case Management**
 -  **Cloud security**: **Docker**, **Amazon Web Services**, **Google Cloud**, **GitHub**, **Office 365**, and **Microsoft Graph API**
 
 .. thumbnail:: /images/getting-started/dashboard-menus-security-threat.png
@@ -154,6 +154,8 @@ Health checks, notifications, and alerting integrations
 -------------------------------------------------------
 
 Health Check verifies the Wazuh dashboard setup, such as its connection to the Wazuh manager API.
+
+**Server management > Status** shows the state of the Wazuh manager daemons and the Wazuh manager node information.
 
 .. thumbnail:: /images/getting-started/dashboard-manager-status.png
    :title: Wazuh manager status
