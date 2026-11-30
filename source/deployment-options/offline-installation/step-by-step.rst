@@ -325,7 +325,7 @@ After completing the installation of the Wazuh manager on every node, you must c
 On every node, the package writes a ``<cluster>`` block with its own random key, ``node_type`` ``master``, and ``bind_addr`` ``127.0.0.1``. Replace the whole block on each node.
 
 Configuring the Wazuh manager master node
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #. Edit the following settings in the ``/etc/wazuh-manager/wazuh-manager.conf`` configuration file. Replace ``<CLUSTER_KEY>`` with the key in ``wazuh-install-files/clusterkey``, which the following command shows, and ``<WAZUH_MASTER_ADDRESS>`` with the IP address of the master node.
 
@@ -384,7 +384,7 @@ Configuring the Wazuh manager master node
    Repeat these configuration steps for every Wazuh manager worker node in your cluster, with ``<node_type>worker</node_type>``, a unique ``<node_name>``, the same ``<key>``, and ``<WAZUH_MASTER_ADDRESS>`` in ``<nodes>``.
 
 Testing the Wazuh manager cluster
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To verify that the Wazuh cluster is enabled and all the nodes are connected, run the following command:
 
