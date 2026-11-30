@@ -39,7 +39,7 @@ The Content Manager periodically checks the Wazuh CTI API for updates and synchr
 CTI content synchronization
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Wazuh Content Manager synchronizes each CTI content category independently. The state of each category shows whether it's synchronized, synchronizing, or whether the last attempt failed. You can check it through the :ref:`Wazuh indexer API <wazuh_indexer_api>` or on the :ref:`Wazuh dashboard <wazuh_cti_check_sync_dashboard>`. The status can have the following values:
+The Wazuh Content Manager synchronizes each CTI content category independently. The state of each category shows whether it's synchronized, synchronizing, or whether the last attempt failed. You can check it through the :ref:`Wazuh indexer API <wazuh_indexer_api>` or on the :ref:`Wazuh dashboard <wazuh_cti_trigger_sync_dashboard>`. The status can have the following values:
 
 +-------------+---------------------------------------------------------+
 | Status      | Description                                             |

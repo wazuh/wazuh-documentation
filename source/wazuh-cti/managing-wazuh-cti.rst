@@ -259,7 +259,7 @@ Run the following request:
 The command output looks similar to this:
 
 .. code-block:: json
-   :emphasize-lines: 23, 25, 40, 42, 64, 66
+   :emphasize-lines: 23, 25, 40, 42, 65, 67
    :class: output
 
    {
@@ -315,6 +315,7 @@ The command output looks similar to this:
          {
            "_index" : ".wazuh-cti-consumers",
            "_id" : "cti:catalog:global",
+           "_score" : 1.0,
            "_source" : {
              "last_checked_at" : "2026-11-16T19:43:41.081Z"
            }
@@ -341,8 +342,6 @@ The command output looks similar to this:
    }
 
 The ``name``, ``context``, ``resource``, and offset values differ on your deployment. Check ``status``, and compare ``local_offset`` with ``remote_offset``. The ``ruleset`` content category holds detection content, ``iocs`` holds indicators of compromise, and ``vulnerabilities`` holds vulnerability intelligence. The ``cti:catalog:global`` document records when the Content Manager last checked Wazuh CTI for updates. While a synchronization runs, ``pending_sync_phases`` lists the phases it still has to complete.
-
-.. _wazuh_cti_check_sync_dashboard:
 
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
@@ -556,7 +555,7 @@ Run the following command from an authorized endpoint:
    $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
      -X GET "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
 
-For a registered deployment, the response shows the registration and the active plan. The command output looks similar to this:
+For a registered deployment, the response shows the registration and the active plan:
 
 .. code-block:: json
    :class: output
@@ -572,7 +571,7 @@ For a registered deployment, the response shows the registration and the active 
      "status": 200
    }
 
-If the deployment isn't registered, the Content Manager reports the Open plan. The command output looks similar to this:
+If the deployment isn't registered, the Content Manager reports the Open plan:
 
 .. code-block:: json
    :class: output

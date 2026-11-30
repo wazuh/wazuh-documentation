@@ -63,7 +63,7 @@ Perform the following checks:
       $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
         -X GET "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
 
-   If the request returns a ``502`` status, the Wazuh indexer can't retrieve the subscription plan from the Wazuh CTI service. The registration is unchanged. Check the connectivity to Wazuh CTI and try again later.
+   If the request returns a 502 status, the Wazuh indexer can't retrieve the subscription plan from the Wazuh CTI service. The registration is unchanged. Check the connectivity to Wazuh CTI and try again later.
 
 #. Check the content category synchronization state. Run the following command:
 
