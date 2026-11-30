@@ -278,6 +278,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/reverse-shells-persistence.html',
   '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
   '/cloud-security/azure/troubleshooting.html',
+  '/deployment-options/virtual-machine/changing-the-vm-address.html',
 ];
 
 /* Redirections 4.14—5.0  */
