@@ -6,13 +6,11 @@
 Deploying Wazuh agents on Windows endpoints
 ===========================================
 
-For the supported Windows versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+Before you start, make sure you have:
 
-Before you start, create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. The endpoint must reach the Wazuh manager on port 1517/TCP.
-
-.. note::
-
-   You must have administrator privileges to perform the installation.
+-  An enrollment token. Create it on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`, or in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**.
+-  An endpoint that reaches the Wazuh manager on port 1517/TCP and runs a supported Windows version. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+-  Administrator privileges on the endpoint.
 
 #. Download the `Windows installer <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`__ to start the installation process.
 
@@ -44,7 +42,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
                To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_windows>` describes.
 
-         #. Start the Wazuh agent from the GUI or by running:
+         #. The Wazuh agent service name is ``WazuhSvc``, and its display name is Wazuh. Start the Wazuh agent from the GUI or by running:
 
             -  Using CMD:
 
