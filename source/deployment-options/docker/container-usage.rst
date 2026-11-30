@@ -275,29 +275,3 @@ You need root user privileges to run the commands below. If you use Docker as a 
       # docker compose start wazuh.master
 
 #. Check the change. Run ``docker compose ps`` until every container shows ``(healthy)``. For ``admin``, log in to the Wazuh dashboard with the new password. For ``wazuh-internal-client``, go to **Agents management** > **Summary** and check that the page loads.
-
-.. _docker-switching-stacks:
-
-Switching between stacks
-------------------------
-
-To switch stacks, run the following command from the directory of the running stack, ``wazuh-docker/single-node/`` or ``wazuh-docker/multi-node/``:
-
-.. code-block:: console
-
-   # docker compose down
-
-This command removes the stack's containers and keeps its data volumes. The stacks do not share volumes, so switching does not need the ``-v`` flag, which deletes the stack's data. Docker Compose names the volumes after the directory of the stack. Another clone of the Wazuh Docker repository on this Docker host uses the same volume names. While this stack keeps its volumes, deploy no stack from another clone.
-
-If you already tried to start the other stack while this one was running, also run ``docker compose down`` in the other stack's directory before you start it. Otherwise, Docker can start its Wazuh manager without a network, and the stack doesn't work.
-
-Each stack creates its own root CA, in the ``wazuh-ca/`` directory of the stack. Wazuh agents enrolled with one stack don't connect to the other, and their logs show ``Could not verify the manager's certificate``. To connect a Wazuh agent container to the stack you switch to, enroll it again. Create an enrollment token on that stack and put it in the ``docker-compose.yml`` file of the Wazuh agent, as described in :ref:`Wazuh agent <docker-wazuh-agent>`. Then run ``docker compose down -v`` and ``docker compose up -d`` from ``wazuh-docker/wazuh-agent/``. The ``-v`` flag deletes the stored enrollment. Without it, the Wazuh agent keeps its old settings and ignores the new token.
-
-If the stack you switch to enrolled this Wazuh agent before, it keeps the old entry. If the Wazuh agent keeps the same ``WAZUH_AGENT_NAME``, its logs then show ``Enrollment rejected by the manager: duplicate agent. Duplicate name``. To enroll it again, remove the old entry with the Wazuh manager API, or set another ``WAZUH_AGENT_NAME``. Run the following commands from the directory of the stack, and replace ``<AGENT_ID>`` with the ID of the old entry:
-
-.. code-block:: console
-
-   # TOKEN=$(curl -sk -u "wazuh:$(grep '^WAZUH_MANAGER_API_PASSWORD=' config/credentials/manager.env | cut -d= -f2-)" -X POST "https://localhost:55000/security/user/authenticate?raw=true")
-   # curl -sk -X DELETE -H "Authorization: Bearer $TOKEN" "https://localhost:55000/agents?agents_list=<AGENT_ID>&status=all&older_than=0s"
-
-The Wazuh agent retries and enrolls with the new token.

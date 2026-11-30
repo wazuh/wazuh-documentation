@@ -173,7 +173,7 @@ Below are the steps for deploying the Wazuh central components in :ref:`single-n
 
 .. warning::
 
-   Do not run the single-node and multi-node stacks simultaneously on the same Docker host. Both stacks publish the same host ports: ``443``, ``1514``, ``1515``, ``1517``, and ``55000``. While one stack is running, starting the other stack fails with ``port is already allocated``, and its Wazuh manager and the containers that depend on it don't start. To switch stacks, see :ref:`Switching between stacks <docker-switching-stacks>`.
+   Do not run the single-node and multi-node stacks simultaneously on the same Docker host. Both stacks publish the same host ports: ``443``, ``1514``, ``1515``, ``1517``, and ``55000``. While one stack is running, starting the other stack fails with ``port is already allocated``, and its Wazuh manager and the containers that depend on it don't start.
 
 .. _deploying-central-components:
 
