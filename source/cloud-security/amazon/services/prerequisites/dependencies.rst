@@ -129,7 +129,7 @@ Run the following command on the Wazuh agent endpoint to install the dependencie
 
          # pip3 install --break-system-packages "numpy==2.5.2" "pyarrow==26.0.0" "boto3==1.34.135"
 
-After you install the libraries, run ``python3 -c "import boto3, pyarrow"`` as root to check that they load. The command prints nothing when both libraries are installed.
+After you install the libraries, run ``python3 -c "import boto3, pyarrow"`` as root to check that they load. The command prints nothing when both libraries are installed. If you changed the first line of the ``/var/ossec/wodles/aws/aws-s3`` script, run the check with that interpreter instead of ``python3``.
 
 .. note::
 

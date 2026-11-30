@@ -165,7 +165,7 @@ Wazuh supports additional configuration options found in the ``/root/.aws/config
 -  ``region``: The Region of the profile. It maps to the Boto3 region_name option.
 -  ``signature_version``: The signature version used to sign requests. The default value is s3v4.
 -  ``<PROFILE_NAME>.s3.<KEY>``: The Amazon S3 settings. They map to the Boto3 s3 option.
--  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. These keys don't take effect in this version (wazuh/wazuh#41860), and while they're set, the module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
+-  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. The module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
 -  ``max_attempts and retry_mode``: The retry settings. They map to the Boto3 retries option. The defaults are 10 and standard.
 
 The Wazuh module for AWS ignores other keys in the profile.
