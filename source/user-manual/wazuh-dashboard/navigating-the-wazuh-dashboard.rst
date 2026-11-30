@@ -520,6 +520,8 @@ Advanced settings
 
 The **Advanced Settings** section provides options for customizing the behavior and appearance of the Wazuh dashboard. The settings are grouped into General, Appearance, Discover, Notifications, Reporting, Search, Timeline, VisBuilder, and Visualization. These settings help tailor the dashboard to specific monitoring, analysis, and operational requirements.
 
+The **General** group includes **Check for updates** (``check_updates.enabled``), which replaces ``wazuh.updates.disabled`` of Wazuh 4.x. When it is on, the Wazuh dashboard checks for available updates and shows the update notifications. The default is off (``false``), so no check is done.
+
 .. thumbnail:: /images/wazuh-dashboard/navigating/advanced-settings.png
    :align: center
    :width: 80%
