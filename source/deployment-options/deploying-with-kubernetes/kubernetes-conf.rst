@@ -62,7 +62,7 @@ Local cluster
 
 -  4 CPU units
 -  6 Gi of memory
--  2.5 Gi of storage for volumes (12 GB of disk for the container images)
+-  3 Gi of storage for volumes (12 GB of disk for the container images)
 
 Overview
 --------
