@@ -4,61 +4,70 @@
    :description: Learn how to configure Wazuh CTI synchronization, manage it through the Wazuh indexer API, and administer your Wazuh CTI subscription.
 
 Managing Wazuh CTI
-===================
+==================
 
-You can configure and manage Wazuh CTI to control how CTI content is synchronized and accessed in your Wazuh environment. This section describes how to configure CTI synchronization, perform administrative operations using the Wazuh Content Manager API, and manage your Wazuh CTI subscription.
+This section describes how to configure CTI synchronization, run administrative operations through the Wazuh indexer API, and manage your Wazuh CTI subscription.
 
 .. _configuring_wazuh_cti:
 
 Configuring Wazuh CTI
-----------------------
+---------------------
 
-You can configure how the Content Manager connects to Wazuh CTI and synchronizes content with the Wazuh environment. The Content Manager configuration uses settings with the ``plugins.content_manager`` prefix.
+You can configure how the Content Manager connects to Wazuh CTI and synchronizes content. Its settings use the ``plugins.content_manager`` prefix.
 
-These settings are optional and are not included in the ``/etc/wazuh-indexer/opensearch.yml`` file by default. Add only the settings that you want to configure. Unless otherwise specified, restart the Wazuh indexer after modifying the configuration for the changes to take effect.
+These settings are optional and aren't in the ``/etc/wazuh-indexer/opensearch.yml`` file by default. Add only the settings that you want to configure. Unless stated otherwise, restart the Wazuh indexer to apply changes. In a Wazuh indexer cluster, make the change on every node and restart each node. You can also change ``plugins.content_manager.catalog.sync_interval``, ``plugins.content_manager.catalog.update_on_schedule``, and ``plugins.content_manager.telemetry.enabled`` without a restart through the cluster settings API. A value set through the cluster settings API takes precedence over the file.
 
 The following table shows the Content Manager settings related to Wazuh CTI synchronization:
 
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| Setting                                                | Type    | Default | Description                              |
-+========================================================+=========+=========+==========================================+
-| ``plugins.content_manager.catalog.sync_interval``      | Integer | 60      | Defines the interval, in minutes,        |
-|                                                        |         |         | between scheduled synchronization        |
-|                                                        |         |         | cycles. The allowed range is 10 to 1440. |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_start``    | Boolean | true    | Specifies whether the Content Manager    |
-|                                                        |         |         | checks for content updates when it       |
-|                                                        |         |         | starts. The allowed value is ``true`` or |
-|                                                        |         |         | ``false``.                               |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_schedule`` | Boolean | true    | Enables or disables scheduled content    |
-|                                                        |         |         | synchronization. The allowed value is    |
-|                                                        |         |         | ``true`` or ``false``.                   |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_demand``   | Boolean | true    | Enables or disables manual               |
-|                                                        |         |         | synchronization through the Content      |
-|                                                        |         |         | Manager API. The allowed value is        |
-|                                                        |         |         | ``true`` or ``false``.                   |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.client.timeout``             | Long    | 10      | Defines the timeout, in seconds, for     |
-|                                                        |         |         | requests to the Wazuh CTI service. The   |
-|                                                        |         |         | allowed range is 10 to 50.               |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.max_items_per_bulk``         | Integer | 1000    | Defines the maximum number of documents  |
-|                                                        |         |         | included in each bulk indexing operation |
-|                                                        |         |         | during synchronization. The allowed      |
-|                                                        |         |         | range is 10 to 1000.                     |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
-| ``plugins.content_manager.max_concurrent_bulks``       | Integer | 5       | Defines the maximum number of bulk       |
-|                                                        |         |         | indexing operations that Content Manager |
-|                                                        |         |         | can run concurrently. The allowed range  |
-|                                                        |         |         | is 1 to 5.                               |
-+--------------------------------------------------------+---------+---------+------------------------------------------+
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| Setting                                                | Type    | Default  | Description                              |
++========================================================+=========+==========+==========================================+
+| ``plugins.content_manager.catalog.sync_interval``      | Integer | ``60``   | Defines the interval, in minutes,        |
+|                                                        |         |          | between scheduled synchronization        |
+|                                                        |         |          | cycles. The allowed range is ``10`` to   |
+|                                                        |         |          | ``1440``.                                |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_start``    | Boolean | ``true`` | Specifies whether the Content Manager    |
+|                                                        |         |          | checks for content updates when it       |
+|                                                        |         |          | starts. The allowed value is ``true`` or |
+|                                                        |         |          | ``false``.                               |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_schedule`` | Boolean | ``true`` | Enables or disables scheduled content    |
+|                                                        |         |          | synchronization. The allowed value is    |
+|                                                        |         |          | ``true`` or ``false``.                   |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_demand``   | Boolean | ``true`` | Enables or disables manual               |
+|                                                        |         |          | synchronization through the Wazuh        |
+|                                                        |         |          | indexer API. The allowed value is        |
+|                                                        |         |          | ``true`` or ``false``.                   |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.client.timeout``             | Long    | ``10``   | Defines the timeout, in seconds, for     |
+|                                                        |         |          | requests to the Wazuh CTI service. The   |
+|                                                        |         |          | allowed range is ``10`` to ``50``.       |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.max_items_per_bulk``         | Integer | ``1000`` | Defines the maximum number of documents  |
+|                                                        |         |          | included in each bulk indexing operation |
+|                                                        |         |          | during synchronization. The allowed      |
+|                                                        |         |          | range is ``10`` to ``1000``.             |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.max_concurrent_bulks``       | Integer | ``5``    | Defines the maximum number of bulk       |
+|                                                        |         |          | indexing operations that the Content     |
+|                                                        |         |          | Manager can run concurrently. The        |
+|                                                        |         |          | allowed range is ``1`` to ``5``.         |
++--------------------------------------------------------+---------+----------+------------------------------------------+
+| ``plugins.content_manager.telemetry.enabled``          | Boolean | ``true`` | Enables or disables the update check     |
+|                                                        |         |          | service. Once a day, it sends the        |
+|                                                        |         |          | deployment ID and Wazuh version to Wazuh |
+|                                                        |         |          | CTI so that the Wazuh dashboard can      |
+|                                                        |         |          | report new versions. It doesn't send     |
+|                                                        |         |          | rules, events, or logs. The allowed      |
+|                                                        |         |          | value is ``true`` or ``false``.          |
++--------------------------------------------------------+---------+----------+------------------------------------------+
 
 Configuring synchronization interval
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-By default, the Content Manager checks for CTI content updates every 60 minutes. You can modify the synchronization interval using the ``plugins.content_manager.catalog.sync_interval`` setting.
+By default, the Content Manager checks for CTI content updates every 60 minutes. To change it, use the ``plugins.content_manager.catalog.sync_interval`` setting.
 
 For example, the following configuration changes the synchronization interval to 1440 minutes, or 24 hours:
 
@@ -66,7 +75,7 @@ For example, the following configuration changes the synchronization interval to
 
    plugins.content_manager.catalog.sync_interval: 1440
 
-Set the value according to how frequently you want the Content Manager to check for available CTI content updates. The allowed range is 10 to 1440 minutes.
+Set the value to how often you want the Content Manager to check for updates. The allowed range is ``10`` to ``1440`` minutes.
 
 Restart the Wazuh indexer after modifying this setting.
 
@@ -74,28 +83,39 @@ Restart the Wazuh indexer after modifying this setting.
 
    # systemctl restart wazuh-indexer
 
+Alternatively, apply the setting without a restart through the cluster settings API, for example from **Indexer management** > **Dev Tools**:
+
+.. code-block:: none
+
+   PUT _cluster/settings
+   {
+     "persistent": {
+       "plugins.content_manager.catalog.sync_interval": 1440
+     }
+   }
+
 Configuring synchronization performance
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Content Manager uses bulk indexing operations to store synchronized CTI content in the Wazuh indexer. You can adjust the number of documents processed in each bulk operation and the number of bulk operations that run concurrently.
+The Content Manager stores CTI content in the Wazuh indexer with bulk indexing operations. You can adjust the number of documents in each bulk operation and the number of bulk operations that run concurrently.
 
-The ``plugins.content_manager.max_items_per_bulk`` setting controls the maximum number of documents included in each bulk indexing request:
+The ``plugins.content_manager.max_items_per_bulk`` setting sets the maximum number of documents in each bulk indexing request:
 
 .. code-block:: yaml
 
    plugins.content_manager.max_items_per_bulk: 1000
 
-The allowed range is 10 to 1000.
+The allowed range is ``10`` to ``1000``.
 
-The ``plugins.content_manager.max_concurrent_bulks`` setting controls the maximum number of bulk operations that can run concurrently:
+The ``plugins.content_manager.max_concurrent_bulks`` setting sets the maximum number of concurrent bulk operations:
 
 .. code-block:: yaml
 
    plugins.content_manager.max_concurrent_bulks: 5
 
-The allowed range is 1 to 5.
+The allowed range is ``1`` to ``5``.
 
-In environments with limited resources, you can reduce these values to limit resource usage during content synchronization. For example:
+In environments with limited resources, reduce these values to use fewer resources during synchronization. For example:
 
 .. code-block:: yaml
 
@@ -111,21 +131,15 @@ Restart the Wazuh indexer after modifying this setting.
    # systemctl restart wazuh-indexer
 
 Configuring an offline deployment
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A Wazuh environment without internet connectivity cannot retrieve subsequent content updates from the Wazuh CTI service. However, the Wazuh Content Manager can initialize supported CTI content from the snapshot packaged with the installed Wazuh indexer. This allows Wazuh to use the packaged CTI content while disconnected.
+In a Wazuh environment without internet connectivity, the Wazuh Content Manager initializes CTI content from the snapshot packaged with the installed Wazuh indexer, and Wazuh uses that content while disconnected. The content stays at the version packaged with the installed Wazuh indexer until you restore connectivity to the Wazuh CTI service and turn scheduled synchronization back on.
 
-To prevent the Content Manager from repeatedly attempting operations that require connectivity to Wazuh CTI, disable synchronization on startup and scheduled synchronization:
+Disable scheduled synchronization, because its cycles fail without connectivity. Optionally, also disable the update check service, a daily request that reports the deployment ID and Wazuh version to Wazuh CTI:
 
 .. code-block:: yaml
 
-   plugins.content_manager.catalog.update_on_start: false
    plugins.content_manager.catalog.update_on_schedule: false
-
-If your Wazuh installation also has the Wazuh version update check enabled, disable it:
-
-.. code-block:: yaml
-
    plugins.content_manager.telemetry.enabled: false
 
 Restart the Wazuh indexer after modifying this setting.
@@ -136,21 +150,32 @@ Restart the Wazuh indexer after modifying this setting.
 
 .. warning::
 
-   The packaged snapshot reflects the CTI content included with the installed Wazuh version. To receive updated content, restore connectivity to the Wazuh CTI service and re-enable the applicable synchronization options.
+   Don't set ``plugins.content_manager.catalog.update_on_start`` to ``false``. The Content Manager loads the packaged snapshots when the Wazuh indexer starts. Without them, the Wazuh indexer has no rules, decoders, or vulnerability content.
+
+If ``plugins.content_manager.catalog.update_on_start`` was set to ``false`` and a Wazuh indexer node started without content, load the packaged snapshots with ``POST /_plugins/_content_manager/update?offline=true``. To receive updated content later, restore connectivity to the Wazuh CTI service and re-enable scheduled synchronization.
 
 .. _wazuh_indexer_api:
 
 Wazuh indexer API
--------------------
+-----------------
 
-You can access Content Manager endpoints through the Wazuh indexer API to perform administrative operations related to Wazuh CTI. These operations include triggering an immediate content synchronization, checking the synchronization state, and managing the Wazuh CTI subscription.
+The Content Manager endpoints of the Wazuh indexer API let you trigger a content synchronization, check the synchronization state, and manage the deployment's registration.
 
-The following examples use the Wazuh indexer API. Replace ``<WAZUH_INDEXER_IP>``, ``<WAZUH_INDEXER_USERNAME>``, and ``<WAZUH_INDEXER_PASSWORD>`` with your Wazuh indexer credentials.
+The following examples use the Wazuh indexer API. Replace ``<WAZUH_INDEXER_IP>``, ``<WAZUH_INDEXER_USERNAME>``, and ``<WAZUH_INDEXER_PASSWORD>`` with the address of a Wazuh indexer node and the credentials of a Wazuh indexer user. On an all-in-one deployment, use ``127.0.0.1``, because the Wazuh indexer listens only on the loopback address. These requests require a Wazuh indexer user with the ``all_access`` role, such as admin.
+
+To read the generated admin password, run ``sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-`` on a Wazuh indexer node.
+
+To let another user trigger a synchronization, create a role that holds the ``cluster:admin/content_manager/update/trigger`` permission and map the user to it. The ``-k`` option skips certificate verification. To verify the certificate, replace ``-k`` with ``--cacert`` and the path to the root CA certificate.
+
+.. _wazuh_cti_triggering_sync:
 
 Triggering a content synchronization
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Content Manager synchronizes CTI content automatically according to the configured synchronization schedule. You can also trigger an immediate synchronization without waiting for the next scheduled cycle.
+The Content Manager synchronizes CTI content on the configured schedule. To synchronize right away, send a request to the Wazuh indexer API from a terminal, or run the same request in **Indexer management** > **Dev Tools** on the Wazuh dashboard.
+
+Terminal
+~~~~~~~~
 
 Run the following request:
 
@@ -158,6 +183,8 @@ Run the following request:
 
    $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
      -X POST "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/update"
+
+The command output looks similar to this:
 
 .. code-block:: json
    :class: output
@@ -167,49 +194,60 @@ Run the following request:
      "status": 202
    }
 
-The ``202`` status indicates that the Content Manager accepted the synchronization request for processing. The operation runs asynchronously, so the response does not indicate that synchronization has completed.
+The ``202`` status means that the Content Manager accepted the request. The operation runs asynchronously, and the response doesn't mean that synchronization is complete.
 
 The following table shows other responses that the request can return:
 
-+---------+------------------------------------------------------+
-| Status  | Description                                          |
-+=========+======================================================+
-| ``202`` | Content Manager accepted the synchronization request |
-|         | for processing.                                      |
-+---------+------------------------------------------------------+
-| ``409`` | A content synchronization is already in progress.    |
-+---------+------------------------------------------------------+
-| ``403`` | On-demand synchronization is disabled.               |
-+---------+------------------------------------------------------+
++---------+----------------------------------------------------------+
+| Status  | Description                                              |
++=========+==========================================================+
+| ``202`` | Content Manager accepted the synchronization request for |
+|         | processing.                                              |
++---------+----------------------------------------------------------+
+| ``403`` | The user lacks permission to trigger a synchronization,  |
+|         | or on-demand synchronization is disabled.                |
++---------+----------------------------------------------------------+
+| ``409`` | A content synchronization is already in progress.        |
++---------+----------------------------------------------------------+
 
-On-demand synchronization must also be enabled through the ``plugins.content_manager.catalog.update_on_demand`` setting. If this option is disabled, the Content Manager rejects manual synchronization requests.
+On-demand synchronization is enabled by default. If you set the ``plugins.content_manager.catalog.update_on_demand`` setting to ``false``, the Content Manager rejects manual synchronization requests.
 
-You can also perform this action using the **Update CTI content** feature or the **Dev tools** console on the Wazuh dashboard.
+With the ``?offline=true`` parameter, the request loads the snapshot files in ``/usr/share/wazuh-indexer/plugins/wazuh-indexer-content-manager/snapshots/`` instead. It returns ``400`` when that directory holds no new snapshot file.
 
-To use the **Update CTI content** feature, navigate to **Indexer management** > **Settings**, then click on **Update CTI content**.
+.. _wazuh_cti_trigger_sync_dashboard:
 
-.. thumbnail:: /images/wazuh-cti/update-cti-content.png
-   :title: Update CTI content
-   :alt: Update CTI content
+Wazuh dashboard
+~~~~~~~~~~~~~~~
+
+Navigate to **Threat intelligence** > **CTI feed** and click **Check for updates**.
+
+.. thumbnail:: /images/wazuh-cti/cti-feed-check-for-updates.png
+   :title: Check for updates on the CTI feed page
+   :alt: Check for updates on the CTI feed page
    :align: center
    :width: 80%
 
-To request a content synchronization using the **Dev tools** console, navigate to **Indexer management** > **Dev tools**, then send the post request below.
+You can also use the **Dev Tools** console on the Wazuh dashboard.
+
+Navigate to **Indexer management** > **Dev Tools** and send the following request:
 
 .. code-block:: none
 
-   post _plugins/_content_manager/update
+   POST _plugins/_content_manager/update
 
 .. thumbnail:: /images/wazuh-cti/content-synchronization-dev-tools.png
-   :title: Content synchronization via Wazuh Dev tools
-   :alt: Content synchronization via Wazuh Dev tools
+   :title: Content synchronization via Wazuh Dev Tools
+   :alt: Content synchronization via Wazuh Dev Tools
    :align: center
    :width: 80%
 
 Checking synchronization status
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Wazuh Content Manager maintains synchronization information independently for each CTI content category. You can inspect this information to determine the current synchronization status and compare the locally synchronized content with the content available from Wazuh CTI.
+The Content Manager keeps synchronization information for each CTI content category. Check it to see the synchronization status and to compare the local content with the content available from Wazuh CTI. Send the requests to the Wazuh indexer API from a terminal, or run them in **Indexer management** > **Dev Tools** on the Wazuh dashboard.
+
+Terminal
+~~~~~~~~
 
 Run the following request:
 
@@ -218,88 +256,110 @@ Run the following request:
    $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
      "https://<WAZUH_INDEXER_IP>:9200/.wazuh-cti-consumers/_search?pretty"
 
+The command output looks similar to this:
+
 .. code-block:: json
+   :emphasize-lines: 23, 25, 40, 42, 64, 66
    :class: output
-   :emphasize-lines: 27,42,57
 
    {
-     "took": 1,
-     "timed_out": false,
-     "_shards": {
-       "total": 1,
-       "successful": 1,
-       "skipped": 0,
-       "failed": 0
+     "took" : 1,
+     "timed_out" : false,
+     "_shards" : {
+       "total" : 1,
+       "successful" : 1,
+       "skipped" : 0,
+       "failed" : 0
      },
-     "hits": {
-       "total": {
-         "value": 3,
-         "relation": "eq"
+     "hits" : {
+       "total" : {
+         "value" : 4,
+         "relation" : "eq"
        },
-       "max_score": 1.0,
-       "hits": [
+       "max_score" : 1.0,
+       "hits" : [
          {
-           "_index": ".wazuh-cti-consumers",
-           "_id": "cti:catalog:consumer:ruleset",
-           "_score": 1.0,
-           "_source": {
-             "name": "public-ruleset-5",
-             "context": "rc1-t1-ruleset-5",
-             "type": "cti:catalog:consumer:ruleset",
-             "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/rc1-t1-ruleset-5/consumers/public-ruleset-5",
-             "is_public": true,
-             "status": "ready",
-             "local_offset": 1230,
-             "remote_offset": 1230
+           "_index" : ".wazuh-cti-consumers",
+           "_id" : "cti:catalog:consumer:ruleset",
+           "_score" : 1.0,
+           "_source" : {
+             "name" : "public-ruleset-5",
+             "context" : "<CONTEXT>",
+             "type" : "cti:catalog:consumer:ruleset",
+             "resource" : "<RESOURCE_URL>",
+             "is_public" : true,
+             "status" : "ready",
+             "local_offset" : 1230,
+             "remote_offset" : 1230,
+             "pending_sync_phases" : [ ],
+             "updated_at" : "2026-11-16T19:21:13.643Z"
            }
          },
          {
-           "_index": ".wazuh-cti-consumers",
-           "_id": "cti:catalog:consumer:iocs",
-           "_score": 1.0,
-           "_source": {
-             "name": "public-iocs-5",
-             "context": "t1-iocs-5",
-             "type": "cti:catalog:consumer:iocs",
-             "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/t1-iocs-5/consumers/public-iocs-5",
-             "is_public": true,
-             "status": "ready",
-             "local_offset": 255096,
-             "remote_offset": 255096
+           "_index" : ".wazuh-cti-consumers",
+           "_id" : "cti:catalog:consumer:iocs",
+           "_score" : 1.0,
+           "_source" : {
+             "name" : "public-iocs-5",
+             "context" : "<CONTEXT>",
+             "type" : "cti:catalog:consumer:iocs",
+             "resource" : "<RESOURCE_URL>",
+             "is_public" : true,
+             "status" : "ready",
+             "local_offset" : 255096,
+             "remote_offset" : 255096,
+             "pending_sync_phases" : [ ],
+             "updated_at" : "2026-11-16T19:29:03.701Z"
            }
          },
          {
-           "_index": ".wazuh-cti-consumers",
-           "_id": "cti:catalog:consumer:vulnerabilities",
-           "_score": 1.0,
-           "_source": {
-             "name": "public-vulnerabilities-5",
-             "context": "t1-vulnerabilities-5",
-             "type": "cti:catalog:consumer:vulnerabilities",
-             "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/t1-vulnerabilities-5/consumers/public-vulnerabilities-5",
-             "is_public": true,
-             "status": "ready",
-             "local_offset": 595699,
-             "remote_offset": 595699
+           "_index" : ".wazuh-cti-consumers",
+           "_id" : "cti:catalog:global",
+           "_source" : {
+             "last_checked_at" : "2026-11-16T19:43:41.081Z"
+           }
+         },
+         {
+           "_index" : ".wazuh-cti-consumers",
+           "_id" : "cti:catalog:consumer:vulnerabilities",
+           "_score" : 1.0,
+           "_source" : {
+             "name" : "public-vulnerabilities-5",
+             "context" : "<CONTEXT>",
+             "type" : "cti:catalog:consumer:vulnerabilities",
+             "resource" : "<RESOURCE_URL>",
+             "is_public" : true,
+             "status" : "ready",
+             "local_offset" : 595699,
+             "remote_offset" : 595699,
+             "pending_sync_phases" : [ ],
+             "updated_at" : "2026-11-16T19:30:44.160Z"
            }
          }
        ]
      }
    }
 
-You can also perform this action using the **Dev tools** console on the Wazuh dashboard. Navigate to **Indexer management** > **Dev tools**, then send the request below.
+The ``name``, ``context``, ``resource``, and offset values differ on your deployment. Check ``status``, and compare ``local_offset`` with ``remote_offset``. The ``ruleset`` content category holds detection content, ``iocs`` holds indicators of compromise, and ``vulnerabilities`` holds vulnerability intelligence. The ``cti:catalog:global`` document records when the Content Manager last checked Wazuh CTI for updates. While a synchronization runs, ``pending_sync_phases`` lists the phases it still has to complete.
+
+.. _wazuh_cti_check_sync_dashboard:
+
+Wazuh dashboard
+~~~~~~~~~~~~~~~
+
+You can also perform this action using the **Dev Tools** console on the Wazuh dashboard. Navigate to **Indexer management** > **Dev Tools** and send the following request.
 
 .. code-block:: none
 
-   get .wazuh-cti-consumers/_search?pretty
+   GET .wazuh-cti-consumers/_search?pretty
 
 .. thumbnail:: /images/wazuh-cti/checking-synchronization-status-dev-tools.png
-   :title: Checking synchronization status via Wazuh Dev tools
-   :alt: Checking synchronization status via Wazuh Dev tools
+   :title: Checking synchronization status via Wazuh Dev Tools
+   :alt: Checking synchronization status via Wazuh Dev Tools
    :align: center
    :width: 80%
 
-The response contains the synchronization state for the CTI content categories, including information such as the category type, synchronization status, and local and remote offsets.
+The response shows the synchronization state of each CTI content category, including its type, status, and local and remote offsets.
 
 Use the ``status`` field to determine the state of a content category:
 
@@ -319,119 +379,225 @@ You can also compare the local and remote synchronization offsets:
 
 -  ``local_offset`` equals ``remote_offset``: The content category is synchronized with the available CTI content.
 -  ``local_offset`` is lower than ``remote_offset``: Newer content is available, and the content category requires synchronization.
--  ``local_offset`` is ``0``: The content category has not completed its initial synchronization and requires snapshot initialization.
+-  ``local_offset`` is ``0``: The content category hasn't completed its initial synchronization, or it's applying a newly registered plan. If scheduled synchronization is disabled, trigger a content synchronization.
 
-If a content category remains in the ``running`` state for an extended period or reports a ``failed`` status, check the Wazuh indexer logs ``/var/log/wazuh-indexer/wazuh-cluster.log`` for Content Manager synchronization errors.
+If a content category stays ``running`` for a long time or shows ``failed``, check the Wazuh indexer logs ``/var/log/wazuh-indexer/wazuh-cluster.log`` for Content Manager synchronization errors.
 
-.. note::
+Wazuh CTI subscription
+----------------------
 
-   The ``.wazuh-cti-consumers`` index is an internal system index. Use it to inspect synchronization state for administrative and troubleshooting purposes.
+Wazuh CTI provides a free Open Feed and a Professional Feed. The Open Feed is available to every Wazuh deployment without registration or subscription. The Professional Feed provides the same content without the Open Feed delay.
 
-..
-   Wazuh CTI subscription
-   ------------------------
+The following table compares the two plans.
 
-   Wazuh CTI provides content through both the free plan and subscription plans. The free plan provides content that can be synchronized without registering a subscription, while subscription plans provide additional content that requires authentication.
++--------------------------+------------------+-------------------+
+| Content                  | Open Feed (free) | Professional Feed |
++==========================+==================+===================+
+| Vulnerability CVE stream | 7-day delay      | Instant access    |
++--------------------------+------------------+-------------------+
+| IoC intelligence stream  | 14-day delay     | Instant access    |
++--------------------------+------------------+-------------------+
+| Ruleset service          | 30-day delay     | Instant access    |
++--------------------------+------------------+-------------------+
+| Critical CVEs            | Instant access   | Instant access    |
++--------------------------+------------------+-------------------+
+| Released content updates | Instant access   | Instant access    |
++--------------------------+------------------+-------------------+
 
-   The Wazuh Content Manager uses the registered subscription to authenticate requests to the Wazuh CTI service and retrieve the content available for the associated plan.
+You can purchase and manage subscriptions in the `Wazuh Cloud Console <https://console.cloud.wazuh.com>`__. The Wazuh indexer API identifies the Open Feed as the Open plan.
 
-   Authentication is performed using an access token. When you register a subscription, the Content Manager securely stores the token in the Wazuh indexer and uses it for subsequent requests to the Wazuh CTI service.
+The Wazuh Content Manager uses a deployment's registration to authenticate requests to Wazuh CTI and retrieve the content available under its assigned plan. When you register a deployment, the Content Manager securely stores the registration in the Wazuh indexer for subsequent requests.
 
-   You can register, check, and remove the Wazuh CTI subscription through the Content Manager API. Without a registered access token, the Content Manager synchronizes only the content available through the Free plan. Operations that require an authenticated subscription, such as manually triggering a content synchronization, are unavailable until you register a valid access token.
+To register a deployment, generate a one-time code in the Wazuh dashboard and enter it in the Wazuh Cloud Console. The dashboard then completes the registration with the Content Manager. For more information, see the :ref:`Registering a deployment <wazuh_cti_registering_deployment>` section.
 
-   Setting up a CTI subscription
-   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+You can check or remove a registration through the Wazuh indexer API. Until a deployment is registered and assigned a Professional Feed subscription, the Content Manager synchronizes Open Feed content on schedule or on demand.
 
-   Register a Wazuh CTI subscription by providing its access token to the Content Manager subscription endpoint. Run the following request on the Wazuh indexer:
+.. _wazuh_cti_buying_subscription:
 
-   .. code-block:: none
+Buying a Professional Feed subscription
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-      $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
-        -X POST "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription" \
-        -H "Content-Type: application/json" \
-        -d '{
-          "access_token": "<CTI_ACCESS_TOKEN>"
-        }'
+You buy Professional Feed subscriptions in the Wazuh Cloud Console. Each subscription covers one deployment, and you can buy several at once and assign them later. You need the **Editor** role in your console organization to buy, assign, cancel, and resume subscriptions. On the Wazuh Cloud Console, click **Organization** > **Members** to view user roles.
 
-   Replace:
+#. In the `Wazuh Cloud Console <https://console.cloud.wazuh.com>`__, select **CTI** > **Feeds** and click **Buy Subscription** on the Professional Feed.
 
-   -  ``<WAZUH_INDEXER_USERNAME>`` with the Wazuh indexer username.
-   -  ``<WAZUH_INDEXER_PASSWORD>`` with the corresponding password.
-   -  ``<WAZUH_INDEXER_IP>`` with the IP address or hostname of the Wazuh indexer.
-   -  ``<CTI_ACCESS_TOKEN>`` with your Wazuh CTI subscription access token.
+   .. thumbnail:: /images/wazuh-cti/buy-professional-feed-subscription.png
+      :title: Buy Subscription on the Professional Feed
+      :alt: Buy Subscription on the Professional Feed
+      :align: center
+      :width: 80%
 
-   .. code-block:: json
-      :class: output
+#. Set **Deployments covered** to the number of deployments to upgrade, and select the **Billing period**. Optional: click **Apply discount code**, enter your code, and click **Validate**.
 
-      {
-        "message": "Credentials received",
-        "status": 201
-      }
+   .. thumbnail:: /images/wazuh-cti/professional-feed-subscription-details.png
+      :title: Professional Feed subscription details
+      :alt: Professional Feed subscription details
+      :align: center
+      :width: 80%
 
-   After registration, the Content Manager stores the access token and uses it to authenticate subsequent requests to the Wazuh CTI service.
+#. Accept the terms and conditions, and click **Continue to payment**.
 
-   Checking subscription status
-   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#. Select a card under **Saved methods**, or add one under **New card**, and click **Confirm purchase**.
 
-   You can check whether a Wazuh CTI subscription is registered and identify the active subscription plan.
+#. Select the deployments to upgrade and click **Assign**. Alternatively, click **Do this later**, then click **Assign subscription** on a deployment in **CTI** > **Deployments**.
 
-   Run the following command:
+If your organization has paid subscriptions that no deployment uses, the **Deployments** page shows how many are unassigned. It also lists the deployments without a subscription.
 
-   .. code-block:: console
+Subscriptions renew automatically. To cancel one, select **Billing** > **Subscriptions** in the Wazuh Cloud Console and open the options menu of the subscription. Click **Unsubscribe**, then click **Unsubscribe** again to confirm. The subscription stays active until the end of the current billing period. To call off the cancellation while the subscription is Canceling, open its options menu, click **Resume subscription**, and confirm.
 
-      $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
-        -X GET "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
+.. _wazuh_cti_registering_deployment:
 
-   For a registered subscription, the response identifies the active plan and confirms the registration status:
+Registering a deployment
+^^^^^^^^^^^^^^^^^^^^^^^^
 
-   .. code-block:: json
-      :class: output
+Registration connects your Wazuh deployment to your Wazuh Cloud Console organization. The Wazuh dashboard requests a one-time code from the console, and you confirm the code in the console. You need the Editor role in your Wazuh Cloud Console organization.
 
-      {
-        "message": {
-          "plan": {
-            "name": "<SUBSCRIPTION_PLAN>",
-            "is_public": false
-          },
-          "is_registered": true
-        },
-        "status": 200
-      }
+Follow these steps to register a deployment from the Wazuh dashboard:
 
-   If no subscription is registered, Content Manager reports the public free plan:
+Wazuh dashboard
+~~~~~~~~~~~~~~~
 
-   .. code-block:: json
-      :class: output
+#. Navigate to **Threat intelligence** > **CTI feed** and click **Register** in the **Subscription** panel. The Wazuh Cloud Console opens on the **Register Deployment** dialog with the code already filled in.
 
-      {
-        "message": {
-          "plan": {
-            "name": "Free",
-            "is_public": true
-          },
-          "is_registered": false
-        },
-        "status": 200
-      }
+   .. thumbnail:: /images/wazuh-cti/cti-feed-register-deployment.png
+      :title: Register in the Subscription panel of the CTI feed page
+      :alt: Register in the Subscription panel of the CTI feed page
+      :align: center
+      :width: 80%
 
-   Content Manager validates stored credentials when checking the subscription status. If Wazuh CTI service rejects the access token, for example because it has expired or been revoked, the Content Manager removes the invalid credentials and reverts to the unregistered state.
+#. Check that the **One time use code** matches the code shown on your Wazuh dashboard.
 
-   Removing a CTI subscription
-   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   .. thumbnail:: /images/wazuh-cti/one-time-use-code.png
+      :title: One time use code in the Register Deployment dialog
+      :alt: One time use code in the Register Deployment dialog
+      :align: center
+      :width: 80%
 
-   Removing a subscription deletes the registered CTI access token. Content Manager will no longer access subscription-specific content and instead use the content available through the public free plan.
+#. Enter a name for the deployment in **Environment name** (you can change it later) and click **Register Deployment**. After registration, the **CTI** icon changes to a **Wazuh Cloud** icon that shows your subscription plan.
 
-   Run the following request to remove the registered subscription:
+   .. thumbnail:: /images/wazuh-cti/registering-deployment-wazuh-dashboard.gif
+      :title: Registering a deployment from the Wazuh dashboard
+      :alt: Registering a deployment from the Wazuh dashboard
+      :align: center
+      :width: 80%
 
-   .. code-block:: console
+Wazuh Cloud Console
+~~~~~~~~~~~~~~~~~~~
 
-      $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
-        -X DELETE "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
+If the Wazuh Cloud Console doesn't open from the Wazuh dashboard, select **CTI** > **Deployments** > **Register deployment** in the Wazuh Cloud Console. Enter a deployment name and the one-time code shown on your Wazuh dashboard.
 
-   .. code-block:: json
-      :class: output
+.. thumbnail:: /images/wazuh-cti/register-deployment-wazuh-cloud-console.png
+   :title: Register Deployment dialog in the Wazuh Cloud Console
+   :alt: Register Deployment dialog in the Wazuh Cloud Console
+   :align: center
+   :width: 80%
 
-      {
-        "message": "Credentials removed",
-        "status": 200
-      }
+.. warning::
+
+   Only confirm a code that you started from your own Wazuh dashboard. Confirming a code that someone else sent you connects their deployment to your organization.
+
+To check that the deployment is connected, find it in **CTI** > **Deployments** in the Wazuh Cloud Console. **Last seen at** shows the last time the deployment reported in, or **Not seen** if it hasn't reported yet.
+
+.. thumbnail:: /images/wazuh-cti/registered-deployment-wazuh-cloud-console.png
+   :title: Registered deployment in the Wazuh Cloud Console
+   :alt: Registered deployment in the Wazuh Cloud Console
+   :align: center
+   :width: 80%
+
+If the registration fails, the **One time use code** field in the Wazuh Cloud Console shows one of the following messages:
+
+-  **not found**: the code is wrong. Start the registration again from the Wazuh dashboard to get a new code.
+-  **already granted** or **already denied**: the code was already used or rejected. Start the registration again from the Wazuh dashboard to get a new code.
+-  **Environment already exists**: the deployment is already registered or the deployment name already exists.
+
+Assigning a subscription plan
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Wazuh Cloud Console
+~~~~~~~~~~~~~~~~~~~
+
+Follow these steps to assign or change the subscription of a deployment.
+
+#. In the Wazuh Cloud Console, select **CTI** > **Deployments**.
+
+#. On the deployment, click **Assign subscription**, or **Change subscription** if it already has one.
+
+#. Select the subscription to use. The free subscription keeps the deployment on the Open Feed.
+
+#. Click **Confirm**.
+
+When the plan changes, the Content Manager downloads the content of the new plan. For several minutes, every content category whose content changes shows the ``running`` status, with ``local_offset`` at ``0``. The new content downloads alongside the current content, which stays in use. The update needs free disk space for a second copy. To see how much space the CTI indices use, run ``GET _cat/indices/*threatintel*?v&expand_wildcards=all&s=store.size:desc`` in **Indexer management** > **Dev Tools**. If scheduled synchronization is disabled, trigger a content synchronization to apply the plan.
+
+Checking registration status
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+You can check a deployment's registration status and plan on the Wazuh dashboard or through the Wazuh indexer API.
+
+Wazuh dashboard
+~~~~~~~~~~~~~~~
+
+On the Wazuh dashboard, click **Wazuh Cloud** in the top bar to confirm the registration and the subscription plan.
+
+.. thumbnail:: /images/wazuh-cti/wazuh-cloud-registration-status.png
+   :title: Registration status on the Wazuh dashboard
+   :alt: Registration status on the Wazuh dashboard
+   :align: center
+   :width: 80%
+
+You can also check the deployment registration status using the Wazuh indexer API.
+
+Terminal
+~~~~~~~~
+
+Run the following command from an authorized endpoint:
+
+.. code-block:: console
+
+   $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
+     -X GET "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
+
+For a registered deployment, the response shows the registration and the active plan. The command output looks similar to this:
+
+.. code-block:: json
+   :class: output
+
+   {
+     "message": {
+       "plan": {
+         "name": "<SUBSCRIPTION_PLAN>",
+         "is_public": false
+       },
+       "is_registered": true
+     },
+     "status": 200
+   }
+
+If the deployment isn't registered, the Content Manager reports the Open plan. The command output looks similar to this:
+
+.. code-block:: json
+   :class: output
+
+   {
+     "message": {
+       "plan": {
+         "name": "Open",
+         "is_public": true
+       },
+       "is_registered": false
+     },
+     "status": 200
+   }
+
+The Content Manager validates the deployment's registration when you check its status. If the Wazuh CTI service rejects the registration, for example because it expired or was revoked, the Content Manager removes it. The deployment then reverts to the unregistered state.
+
+Unregistering a deployment
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When you unregister a deployment, the Content Manager removes its registration and then synchronizes only Open Feed content.
+
+The Wazuh Cloud Console keeps its records unchanged:
+
+-  The deployment stays listed in **CTI** > **Deployments**. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
+-  If the deployment has a Professional Feed subscription, the subscription stays active, and you're still billed for it. To stop billing, cancel the subscription as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
+
+To connect the deployment again later, register it again from the Wazuh dashboard.
