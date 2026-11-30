@@ -36,6 +36,14 @@
   }
 }
 
+// At the top of the page the header still shows its top bar, so the skip link
+// target needs that height too. The top bar hides after 60px of scroll.
+@include media-min(xl){
+  .inner-body:not(.not-top) #main-content {
+    scroll-margin-top: calc(#{$header-height-xl} + #{$nav-top-height} + #{$breadcrumbs-height-xl});
+  }
+}
+
 #central-column {
   width: 100%;
   position: relative;
