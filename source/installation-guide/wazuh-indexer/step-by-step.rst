@@ -609,7 +609,7 @@ Testing the cluster installation
 
       # curl --cacert /etc/wazuh-indexer/export/ca.pem -u admin https://<WAZUH_INDEXER_ADDRESS>:9200/_cluster/health?pretty
 
-   The output shows ``"status" : "green"`` and ``number_of_nodes`` equal to your number of Wazuh indexer nodes.
+   The output shows ``"status" : "green"`` and ``number_of_nodes`` equal to your number of Wazuh indexer nodes. In the first minute after the initialization, the status can be yellow. If it is, wait a moment and run the command again.
 
 Disable Wazuh updates
 ---------------------
