@@ -72,11 +72,7 @@ Perform the following checks:
       $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
         "https://<WAZUH_INDEXER_IP>:9200/.wazuh-cti-consumers/_search?pretty"
 
-   Review the ``status``, ``local_offset``, and ``remote_offset`` fields for the affected content category.
-
-   -  If ``local_offset`` equals ``remote_offset``, the content category is synchronized with the currently available content.
-   -  If ``local_offset`` is lower than ``remote_offset``, newer content is available but isn't synchronized yet.
-   -  If ``local_offset`` is ``0``, the content category hasn't completed its initial synchronization, or is applying a newly registered plan. If scheduled synchronization is disabled, trigger a content synchronization.
+   Review the ``status``, ``local_offset``, and ``remote_offset`` fields for the affected content category, as described in :ref:`Checking synchronization status <wazuh_cti_checking_sync_status>`.
 
 #. Check the Wazuh indexer logs. Review ``/var/log/wazuh-indexer/wazuh-cluster.log`` for Content Manager or CTI-related errors.
 
@@ -107,39 +103,6 @@ To search for related errors, run:
 Common causes include connectivity problems, an expired or revoked registration, unavailable CTI services, and errors while processing or storing synchronized content.
 
 The Content Manager retries a failed scheduled synchronization in the next cycle. Fix the cause, and check that the state returns to ``ready`` after the next synchronization.
-
-CTI synchronization fails behind a TLS-intercepting proxy
----------------------------------------------------------
-
-If your network inspects outbound HTTPS traffic with a TLS-intercepting proxy, the Wazuh indexer rejects the certificate of the proxy. The ``/var/log/wazuh-indexer/wazuh-cluster.log`` file then shows ``PKIX path building failed`` errors. To fix this, add the CA certificate of the proxy to a truststore for the Wazuh indexer. Perform the following steps as root on each Wazuh indexer node.
-
-#. Copy the default truststore of the Wazuh indexer and import the CA certificate of the proxy. Replace ``<PROXY_CA_CERT>`` with the path to the CA certificate in PEM format:
-
-   .. code-block:: console
-
-      # cp /usr/share/wazuh-indexer/jdk/lib/security/cacerts /etc/wazuh-indexer/proxy-truststore.p12
-      # /usr/share/wazuh-indexer/jdk/bin/keytool -importcert -noprompt -alias proxy-ca -file <PROXY_CA_CERT> -keystore /etc/wazuh-indexer/proxy-truststore.p12 -storepass changeit
-      # chown root:wazuh-indexer /etc/wazuh-indexer/proxy-truststore.p12
-      # chmod 640 /etc/wazuh-indexer/proxy-truststore.p12
-
-#. Create the ``/etc/wazuh-indexer/jvm.options.d/proxy-truststore.options`` file with the following content. ``changeit`` is the default password of the copied truststore:
-
-   .. code-block:: none
-
-      -Djavax.net.ssl.trustStore=/etc/wazuh-indexer/proxy-truststore.p12
-      -Djavax.net.ssl.trustStorePassword=changeit
-
-#. Restart the Wazuh indexer:
-
-   .. code-block:: console
-
-      # systemctl restart wazuh-indexer
-
-Trigger a content synchronization, as :ref:`Triggering a content synchronization <wazuh_cti_triggering_sync>` describes. Wait about a minute, then check that ``/var/log/wazuh-indexer/wazuh-cluster.log`` shows no new ``PKIX path building failed`` errors.
-
-.. note::
-
-   The copied truststore doesn't receive the CA updates of later Wazuh indexer packages. After you upgrade the Wazuh indexer, copy the truststore and import the CA certificate again.
 
 Manual synchronization fails
 ----------------------------

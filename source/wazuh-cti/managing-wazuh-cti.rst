@@ -154,6 +154,75 @@ Restart the Wazuh indexer after modifying this setting.
 
 If ``plugins.content_manager.catalog.update_on_start`` was set to ``false`` and a Wazuh indexer node started without content, load the packaged snapshots with ``POST /_plugins/_content_manager/update?offline=true``. To receive updated content later, restore connectivity to the Wazuh CTI service and re-enable scheduled synchronization.
 
+Configuring an outbound HTTP proxy
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If the Wazuh indexer reaches the internet through an HTTP proxy, configure the proxy on every Wazuh indexer node. The proxy must allow ``CONNECT`` requests to port 443 of the Wazuh CTI hosts.
+
+#. Create the ``/etc/wazuh-indexer/jvm.options.d/proxy.options`` file with the following content. Replace ``<PROXY_HOST>`` and ``<PROXY_PORT>`` with the address and port of the proxy:
+
+   .. code-block:: none
+
+      -Dhttps.proxyHost=<PROXY_HOST>
+      -Dhttps.proxyPort=<PROXY_PORT>
+
+#. Add the following lines to ``/etc/default/wazuh-indexer`` on Debian-based systems or ``/etc/sysconfig/wazuh-indexer`` on Red Hat-based systems:
+
+   .. code-block:: none
+      :emphasize-lines: 1
+
+      https_proxy=http://<PROXY_HOST>:<PROXY_PORT>
+      no_proxy=localhost,127.0.0.1
+
+#. Restart the Wazuh indexer:
+
+   .. code-block:: console
+
+      # systemctl restart wazuh-indexer
+
+If the proxy requires credentials, also add ``-Dhttps.proxyUser=<USER>`` and ``-Dhttps.proxyPassword=<PASSWORD>`` to the ``proxy.options`` file, and include them in the ``https_proxy`` URL: ``http://<USER>:<PASSWORD>@<PROXY_HOST>:<PROXY_PORT>``. To reach some hosts directly, without the proxy, add ``-Dhttp.nonProxyHosts=<HOSTS>``, with the hosts separated by ``|``.
+
+In a container deployment, pass the JVM options in the ``OPENSEARCH_JAVA_OPTS`` environment variable, and set ``https_proxy`` and ``no_proxy`` in the container environment.
+
+.. note::
+
+   These settings apply to the whole Wazuh indexer, so other outbound requests, such as Notifications webhooks, also go through the proxy.
+
+Using a TLS-intercepting proxy
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If your network inspects outbound HTTPS traffic with a TLS-intercepting proxy, the Wazuh indexer rejects the certificate of the proxy. The ``/var/log/wazuh-indexer/wazuh-cluster.log`` file then shows ``PKIX path building failed`` errors. To fix this, add the CA certificate of the proxy to a truststore for the Wazuh indexer. Perform the following steps as root on each Wazuh indexer node.
+
+#. Copy the default truststore of the Wazuh indexer and import the CA certificate of the proxy. Replace ``<PROXY_CA_CERT>`` with the path to the CA certificate in PEM format:
+
+   .. code-block:: console
+
+      # cp /usr/share/wazuh-indexer/jdk/lib/security/cacerts /etc/wazuh-indexer/proxy-truststore.p12
+      # /usr/share/wazuh-indexer/jdk/bin/keytool -importcert -noprompt -alias proxy-ca -file <PROXY_CA_CERT> -keystore /etc/wazuh-indexer/proxy-truststore.p12 -storepass changeit
+      # chown root:wazuh-indexer /etc/wazuh-indexer/proxy-truststore.p12
+      # chmod 640 /etc/wazuh-indexer/proxy-truststore.p12
+
+#. Create the ``/etc/wazuh-indexer/jvm.options.d/proxy-truststore.options`` file with the following content. ``changeit`` is the default password of the copied truststore:
+
+   .. code-block:: none
+
+      -Djavax.net.ssl.trustStore=/etc/wazuh-indexer/proxy-truststore.p12
+      -Djavax.net.ssl.trustStorePassword=changeit
+
+#. Restart the Wazuh indexer:
+
+   .. code-block:: console
+
+      # systemctl restart wazuh-indexer
+
+Also add the CA certificate of the proxy to the trust store of the operating system on each Wazuh indexer node.
+
+Trigger a content synchronization, as :ref:`Triggering a content synchronization <wazuh_cti_triggering_sync>` describes. Wait about a minute, then check that ``/var/log/wazuh-indexer/wazuh-cluster.log`` shows no new ``PKIX path building failed`` errors.
+
+.. note::
+
+   The copied truststore doesn't receive the CA updates of later Wazuh indexer packages. After you upgrade the Wazuh indexer, copy the truststore and import the CA certificate again.
+
 .. _wazuh_indexer_api:
 
 Wazuh indexer API
@@ -240,6 +309,8 @@ Navigate to **Indexer management** > **Dev Tools** and send the following reques
    :alt: Content synchronization via Wazuh Dev Tools
    :align: center
    :width: 80%
+
+.. _wazuh_cti_checking_sync_status:
 
 Checking synchronization status
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -598,5 +669,3 @@ The Wazuh Cloud Console keeps its records unchanged:
 
 -  The deployment stays listed in **CTI** > **Deployments**. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
 -  If the deployment has a Professional Feed subscription, the subscription stays active, and you're still billed for it. To stop billing, cancel the subscription as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
-
-To connect the deployment again later, register it again from the Wazuh dashboard.
