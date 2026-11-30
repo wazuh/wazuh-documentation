@@ -132,7 +132,7 @@ Distributed deployment
 
       # curl -o config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.yml
 
-4. Edit the ``config.yml`` file to prepare for certificate creation. Replace the node names and IP addresses with the corresponding values. Do this for all the Wazuh manager, Wazuh indexer, and Wazuh dashboard nodes. Add as many node fields as needed. If there is more than one Wazuh manager node, set ``node_type`` to ``master`` on one node and to ``worker`` on the others. Don't use ``127.0.0.1`` for a Wazuh manager node. The next step fails, because the agent listener certificate then names only loopback addresses.
+#. Edit the ``config.yml`` file to prepare for certificate creation. Replace the node names and IP addresses with the corresponding values. Do this for all the Wazuh manager, Wazuh indexer, and Wazuh dashboard nodes. Add as many node fields as needed. If there is more than one Wazuh manager node, set ``node_type`` to ``master`` on one node and to ``worker`` on the others. Don't use ``127.0.0.1`` for a Wazuh manager node. The next step fails, because the agent listener certificate then names only loopback addresses.
 
    .. code-block:: yaml
       :emphasize-lines: 5, 16, 37
@@ -185,7 +185,7 @@ Distributed deployment
 
    Each node needs an ``ip``, a ``dns``, or both, and each accepts a list. The certificate of the node includes every value.
 
-5. Run the following command to create the certificates and the passwords. The command reads ``config.yml`` from the directory of the installation assistant and copies it into ``wazuh-install-files.tar``.
+#. Run the following command to create the certificates and the passwords. The command reads ``config.yml`` from the directory of the installation assistant and copies it into ``wazuh-install-files.tar``.
 
    .. code-block:: console
 
@@ -205,7 +205,7 @@ Distributed deployment
 
    The ``wazuh-install-files.tar`` archive contains the private keys for all nodes and the five passwords in ``credentials.env``. Copy this file only to the Wazuh nodes that require it during installation, and remove it immediately after installation is complete.
 
-6. Copy the following files to the same directory on each host where you install Wazuh.
+#. Copy the following files to the same directory on each host where you install Wazuh.
 
    -  ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh``
    -  ``wazuh-offline.tar.gz``
