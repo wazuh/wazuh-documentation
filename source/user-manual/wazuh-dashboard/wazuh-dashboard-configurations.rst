@@ -54,15 +54,16 @@ Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The D
 +=============+===========+===================================================================+
 | Draft       | User      | An environment where integrations, decoders, rules, and KVDBs are |
 |             |           | created and modified. Content in this space is not active in the  |
-|             |           | Wazuh Engine.                                                     |
+|             |           | Wazuh normalization engine.                                       |
 +-------------+-----------+-------------------------------------------------------------------+
 | Test        | User      | Validation environment used to test integrations, decoders, rules,|
 |             |           | and KVDBs with sample or live events before deployment. Content   |
-|             |           | in this space is loaded into the Wazuh Engine for testing.        |
+|             |           | in this space is loaded into the Wazuh normalization engine for   |
+|             |           | testing.                                                          |
 +-------------+-----------+-------------------------------------------------------------------+
 | Custom      | User      | Production environment containing user-defined content that is    |
 |             |           | active and applied to incoming events processed by the Wazuh      |
-|             |           | Engine.                                                           |
+|             |           | normalization engine.                                             |
 +-------------+-----------+-------------------------------------------------------------------+
 | Standard    | Wazuh     | Read-only space containing the default integrations, decoders, and|
 |             |           | rules maintained by the Wazuh CTI and distributed through the     |
@@ -145,7 +146,7 @@ Perform the following steps to create an integration and make it active:
 Decoder
 ~~~~~~~
 
-A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh Engine schema. Each decoder belongs to an integration.
+A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh normalization engine schema. Each decoder belongs to an integration.
 
 In the **Ruleset management** section of the Wazuh dashboard, navigate to **Normalization > Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
@@ -871,7 +872,7 @@ The AI Assistant supports multiple model providers. You can configure an OpenAI-
 
 Perform the following actions to configure the AI Assistant.
 
-#. Click **☰** to open the menu and navigate to **Home** > **AI Assistant**. Under the **Settings** tab, click on **Add a provider** to set up an AI Assistant provider.
+#. Click **☰** to open the menu and navigate to **Home** > **AI Assistant**. Under the **Settings** tab, click **Add provider** to set up an AI Assistant provider.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-add-provider.png
       :align: center

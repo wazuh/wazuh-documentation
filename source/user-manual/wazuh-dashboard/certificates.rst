@@ -60,6 +60,16 @@ On an installed Wazuh dashboard, replace the two files in ``/etc/wazuh-dashboard
 
 Removing the Wazuh dashboard RPM package deletes ``/etc/wazuh-dashboard/ca``, including the private key. Back up the directory first.
 
+To back up ``/etc/wazuh-dashboard``, which holds the Wazuh dashboard settings, keystore, and certificates, run the following commands:
+
+.. code-block:: console
+
+   # systemctl stop wazuh-dashboard
+   # tar -cpzf wazuh-dashboard-backup.tar.gz /etc/wazuh-dashboard
+   # systemctl start wazuh-dashboard
+
+The archive contains the CA private key, so store it where only root can read it.
+
 .. _dashboard_certificate_elsewhere:
 
 Using a certificate issued elsewhere
