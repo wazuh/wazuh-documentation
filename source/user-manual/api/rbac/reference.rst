@@ -148,8 +148,8 @@ The :api-ref:`/agents <tag/Agents>` endpoint of the Wazuh manager API allows use
 agent:create
 ~~~~~~~~~~~~
 
--  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
--  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`*:* <api_rbac_reference_resources>`). With the ``force`` option, it also requires ``agent:delete`` on every agent (:ref:`agent:id:* <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`*:* <api_rbac_reference_resources>`). With the ``force`` option, it also requires ``agent:delete`` on every agent (:ref:`agent:id:* <api_rbac_reference_resources>`)
 -  :api-ref:`POST /agents/insert/quick <operation/api.controllers.agent_controller.post_new_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
 
 .. _api_rbac_reference_agent_delete:
@@ -158,6 +158,8 @@ agent:delete
 ~~~~~~~~~~~~
 
 -  :api-ref:`DELETE /agents <operation/api.controllers.agent_controller.delete_agents>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`agent:id:* <api_rbac_reference_resources>`). Only when the ``force`` option replaces an existing agent
+-  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`agent:id:* <api_rbac_reference_resources>`). Only when the ``force`` option replaces an existing agent
 
 .. _api_rbac_reference_agent_modify_group:
 
@@ -439,6 +441,7 @@ security:delete
 -  :api-ref:`DELETE /security/rules <operation/api.controllers.security_controller.remove_rules>` (:ref:`rule:id <api_rbac_reference_resources>`)
 -  :api-ref:`DELETE /security/users <operation/api.controllers.security_controller.delete_users>` (:ref:`user:id <api_rbac_reference_resources>`)
 -  :api-ref:`DELETE /security/users/{user_id}/roles <operation/api.controllers.security_controller.remove_user_role>` (:ref:`user:id <api_rbac_reference_resources>`, :ref:`role:id <api_rbac_reference_resources>`)
+-  Deleting a policy or a rule that is linked to roles also requires ``security:delete`` over each of those roles (``role:id``).
 
 .. _api_rbac_reference_security_edit_run_as:
 
