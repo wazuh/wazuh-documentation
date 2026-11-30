@@ -34,7 +34,7 @@ The Wazuh manager components perform functions such as agent enrollment, agent i
 
 -  **Normalization engine:** Decodes raw data from Wazuh agents, enriches it with threat intelligence, such as GeoIP geolocation and IoC matching, and normalizes it to the Wazuh Common Schema. It synchronizes its content, such as :doc:`decoders </user-manual/data-analysis/decoders>` and integrations, with the Wazuh indexer.
 
--  **Content manager:** Downloads the vulnerability feed from the Wazuh indexer and makes it available to the Vulnerability Scanner.
+-  **Content manager:** Downloads the vulnerability feed from the Wazuh indexer and makes it available to the Vulnerability Scanner. It is separate from the Content Manager module of the Wazuh indexer, which manages the ruleset.
 
 -  **Wazuh manager API:** Provides a RESTful programmatic interface for interacting with the Wazuh manager. Administrators use it from the :doc:`Wazuh dashboard <wazuh-dashboard>` or the command line to manage Wazuh agents, groups, and cluster nodes. It also enforces role-based access control (RBAC) and reports the status of Wazuh manager services. Only the master node of a :doc:`Wazuh manager cluster </user-manual/wazuh-server-cluster/index>` runs the Wazuh manager API.
 
