@@ -155,7 +155,7 @@ First, review the ``ERROR`` and ``WARNING`` messages in the ``/var/ossec/logs/os
 
 -  Check if the events are being sent to the engine.
 
-   Events that don't match any rule don't raise findings, but they still appear in Discover. See the :ref:`Checking if logs are being processed <aws_events_processed>` section to check whether the AWS logs reach the analysis engine.
+   Events that don't match any rule don't raise findings, but they still appear in Discover. See the :ref:`Checking if logs are being processed <aws_events_processed>` section to check whether the AWS logs reach the Wazuh normalization engine.
 
 CloudWatch Logs collection is running but no finding is shown on the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -165,7 +165,7 @@ The Wazuh module for AWS is running without any error or warning messages, but n
 Solution
 ~~~~~~~~
 
-The events might not match any of the available rules and generate no findings. See the :ref:`Checking if logs are being processed <aws_events_processed>` section to check whether the AWS logs reach the analysis engine.
+The events might not match any of the available rules and generate no findings. See the :ref:`Checking if logs are being processed <aws_events_processed>` section to check whether the AWS logs reach the Wazuh normalization engine.
 
 CloudWatch Logs events can have any format and come from any source. Wazuh decodes each event with the integration that matches its format, and that integration's rules raise the findings. For example, a syslog sshd line raises the Failed authentication attempt finding. To process logs in a custom format, create your own rules. See the :doc:`Create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>` section to learn more about this topic.
 
