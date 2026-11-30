@@ -206,7 +206,7 @@ Follow these steps to generate a key for enrolling a new Wazuh agent:
    Where:
 
    -  ``UBUNTU_AGENT_01`` is a unique name for the Wazuh agent.
-   -  This request adds a Wazuh agent with this name to the Wazuh manager and returns its client key. The Wazuh agent shows as never connected until an endpoint uses the key. If a Wazuh agent with the same name already exists, the request fails with error ``1705``. If one with the same IP address exists, it fails with error ``1706``. To replace it, set ``force.enabled`` to ``true`` in the request body. By default, the Wazuh manager then replaces it only if it has been disconnected and registered for more than one hour.
+   -  This request adds a Wazuh agent with this name to the Wazuh manager and returns its client key. The Wazuh agent shows as never connected until an endpoint uses the key. If a Wazuh agent with the same name already exists, the request fails with error ``1705``. If one with the same IP address exists, it fails with error ``1706``. To replace it, set ``force.enabled`` to ``true`` in the request body. This requires the ``agent:delete`` action on every Wazuh agent (``agent:id:*``). By default, the Wazuh manager then replaces it only if it has been disconnected and registered for more than one hour.
 
 #. Click **Send request**, the play icon on the request line. The Wazuh manager responds with the ID and client key of the new Wazuh agent:
 
@@ -455,7 +455,7 @@ To upgrade a Wazuh agent, use the :api-ref:`/agents/upgrade <operation/api.contr
 -  The Wazuh manager reaches the WPK package repository.
 -  The Wazuh agent reaches port 1517 on the Wazuh manager. Otherwise, the upgrade stops before installing, and a Wazuh 4.x agent stays on 4.x.
 
-For the minimum 4.x version and error ``1819``, see :doc:`Upgrade agents remotely </user-manual/agent/agent-management/upgrade-agents-remotely>`. For when the upgrade of a 4.x Wazuh agent starts, see Upgrading the Wazuh agent.
+For the minimum 4.x version and error ``1819``, see :doc:`Upgrade agents remotely </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
 #. Navigate to **Server management** > **Dev Tools**, then paste the following query:
 
