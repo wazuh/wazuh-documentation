@@ -21,8 +21,44 @@ The download takes up to about 2.5 GB of disk space on the system with Internet 
 Prerequisites
 -------------
 
--  Install ``curl``, ``tar``, ``openssl``, and ``gnupg`` on every offline host before the installation. On RPM systems, ``gnupg`` is ``gnupg2``. For the assisted method, also install ``libcap`` on RPM systems or ``libcap2-bin`` on DEB systems, because the installation assistant checks for it. The assistant also needs ``systemd``, ``grep``, ``sed``, ``coreutils``, ``gawk``, and ``procps`` (``procps-ng`` on RPM systems). For the step-by-step method on DEB systems, also install ``binutils``, which provides ``ar`` for the package signature check. The installation assistant stops with ``--offline-installation`` when ``gnupg`` is missing, because it checks the signature of every package.
--  The installation methods list the operating system packages they need, and ``wazuh-offline.tar.gz`` doesn't include them. If a listed package is missing and you have no local package mirror, download it on a system with Internet access. That system must run the same operating system version. Copy it with the other files, and install it on the offline host:
+-  Install the operating system packages in the following table on each offline host before the installation. Each host needs the rows for every host and for its installation method, plus the row for its role. Some packages appear in more than one row. The installation assistant stops with ``--offline-installation`` when ``gnupg`` is missing, because it checks the signature of every package.
+
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Host                         | RPM                                      | DEB                                      |
+   +==============================+==========================================+==========================================+
+   | Every host                   | curl, gnupg2, openssl, tar               | curl, gnupg, openssl, tar                |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Every host, assisted method  | coreutils, gawk, grep, libcap,           | coreutils, gawk, grep, libcap2-bin,      |
+   |                              | procps-ng, sed, systemd                  | procps, sed, systemd                     |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Every host, step-by-step     | None                                     | binutils, for the package signature      |
+   | method                       |                                          | check                                    |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | All-in-one host, assisted    | coreutils, curl, diffutils, findutils,   | adduser, curl, debconf, diffutils, gawk, |
+   | method                       | gawk, gnupg2, grep, hostname, iproute,   | gnupg, hostname, iproute2, libcap2-bin,  |
+   |                              | libcap, openssl, procps-ng, sed,         | openssl, procps, tar, util-linux         |
+   |                              | shadow-utils, tar, util-linux            |                                          |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Wazuh indexer node, both     | coreutils, diffutils, hostname, iproute, | adduser, debconf, diffutils, iproute2,   |
+   | methods                      | openssl, procps-ng, shadow-utils,        | openssl, procps                          |
+   |                              | util-linux                               |                                          |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Wazuh manager node, assisted | coreutils, diffutils, findutils, gawk,   | curl, diffutils, gnupg, hostname,        |
+   | method                       | grep, hostname, iproute, openssl, sed,   | iproute2, openssl, util-linux            |
+   |                              | shadow-utils, util-linux                 |                                          |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Wazuh manager node,          | coreutils, shadow-utils                  | libc6 (2.18 or later), passwd            |
+   | step-by-step method          |                                          |                                          |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Wazuh dashboard node,        | diffutils, libcap, openssl,              | curl, diffutils, libcap2-bin, openssl,   |
+   | assisted method              | shadow-utils, util-linux                 | tar                                      |
+   +------------------------------+------------------------------------------+------------------------------------------+
+   | Wazuh dashboard node,        | None                                     | None                                     |
+   | step-by-step method          |                                          |                                          |
+   +------------------------------+------------------------------------------+------------------------------------------+
+
+-  For an all-in-one host installed with the step-by-step method, install the dependencies that :ref:`All-in-one deployment <wazuh_indexer_all_in_one_deployment>` in the Installation guide lists.
+-  The ``wazuh-offline.tar.gz`` file doesn't include these packages. If a listed package is missing and you have no local package mirror, download it on a system with Internet access. That system must run the same operating system version. Copy it with the other files, and install it on the offline host:
 
    -  DEB: ``apt-get download`` downloads only the package you name, and ``dpkg -i`` fails when one of its dependencies is missing. To list the packages that the offline host lacks, run ``apt-get -s install <PACKAGE> | awk '/^Inst/ {print $2}'`` on the offline host. Download them with ``apt-get download <PACKAGES>`` on the system with Internet access. Copy them, then run ``dpkg -i *.deb`` in their directory on the offline host. If the offline host has no package lists, download the dependencies that ``dpkg -i`` names in its error too.
    -  RPM: run ``dnf download --resolve --destdir <DIRECTORY> <PACKAGE>``, then run ``rpm -ivh <DIRECTORY>/*.rpm`` on the offline host to install every file it downloaded. ``--resolve`` skips dependencies already installed on the download system. Add ``--alldeps`` if that system has packages the offline host lacks.
@@ -82,11 +118,15 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
 
    The assistant downloads the Wazuh indexer, Wazuh manager, and Wazuh dashboard packages and the Wazuh GPG key. It packs them into ``wazuh-offline.tar.gz`` in the current directory, about 1.05 GB for DEB and 1.25 GB for RPM. The file doesn't include operating system dependencies. The output shows ``INFO: Creating wazuh-offline.tar.gz with all packages.`` when it packs the file.
 
-   .. note::
+All-in-one deployment
+^^^^^^^^^^^^^^^^^^^^^
 
-      For an all-in-one deployment, skip to step 6. Steps 3 to 5 are only for a distributed deployment.
+Copy ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh`` and ``wazuh-offline.tar.gz`` to the same directory on the all-in-one host, and run the installation commands from that directory. Then continue with :ref:`Next steps <offline_installation_next_steps>`.
 
-#. Download the certificate configuration file.
+Distributed deployment
+^^^^^^^^^^^^^^^^^^^^^^
+
+3. Download the certificate configuration file.
 
    .. code-block:: console
 
@@ -169,7 +209,7 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
 
    -  ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh``
    -  ``wazuh-offline.tar.gz``
-   -  ``wazuh-install-files.tar``, only for a distributed deployment
+   -  ``wazuh-install-files.tar``
 
    For example, run the following command with ``scp``. Replace ``<USER>``, ``<OFFLINE_HOST_IP>``, and ``<DIRECTORY>``.
 
@@ -178,6 +218,8 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
       # scp wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh wazuh-offline.tar.gz wazuh-install-files.tar <USER>@<OFFLINE_HOST_IP>:<DIRECTORY>
 
    On each offline host, run the installation commands from that directory.
+
+.. _offline_installation_next_steps:
 
 Next steps
 ----------

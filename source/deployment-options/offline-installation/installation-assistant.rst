@@ -17,44 +17,7 @@ Use the Wazuh assisted installation method to install and configure the Wazuh in
 
 Make sure that copies of ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh`` and ``wazuh-offline.tar.gz`` are placed in your working directory.
 
-Install the following dependencies from your local package mirror, installation media, or copied packages (see :ref:`Prerequisites <offline_installation_prerequisites>`) before you run the assistant on this host.
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  coreutils
-      -  curl
-      -  diffutils
-      -  findutils
-      -  gawk
-      -  gnupg2
-      -  grep
-      -  hostname
-      -  iproute
-      -  libcap
-      -  openssl
-      -  procps-ng
-      -  sed
-      -  shadow-utils
-      -  tar
-      -  util-linux
-
-   .. group-tab:: DEB
-
-      -  adduser
-      -  curl
-      -  debconf
-      -  diffutils
-      -  gawk
-      -  gnupg
-      -  hostname
-      -  iproute2
-      -  libcap2-bin
-      -  openssl
-      -  procps
-      -  tar
-      -  util-linux
+Install the packages for an all-in-one host listed in :ref:`Prerequisites <offline_installation_prerequisites>` before you run the assistant on this host.
 
 #. Run the following command to install all the central components on this host. ``-a|--all-in-one`` installs the Wazuh indexer, Wazuh manager, and Wazuh dashboard. ``--offline-installation`` installs them from ``wazuh-offline.tar.gz`` in the same directory as the script:
 
@@ -131,29 +94,7 @@ If a firewall runs on the nodes, allow these incoming connections:
 Installing the Wazuh indexer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install and configure the Wazuh indexer nodes on a 64-bit (x86_64/AMD64 or AARCH64/ARM64) architecture. Install the following dependencies on the Wazuh indexer nodes, in addition to the :ref:`prerequisites <offline_installation_prerequisites>`:
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  coreutils
-      -  diffutils
-      -  hostname
-      -  iproute
-      -  openssl
-      -  procps-ng
-      -  shadow-utils
-      -  util-linux
-
-   .. group-tab:: DEB
-
-      -  adduser
-      -  debconf
-      -  diffutils
-      -  iproute2
-      -  openssl
-      -  procps
+Install and configure the Wazuh indexer nodes on a 64-bit (x86_64/AMD64 or AARCH64/ARM64) architecture. Install the packages for a Wazuh indexer node listed in :ref:`Prerequisites <offline_installation_prerequisites>`.
 
 #. Run the multi-node assisted method with the ``--offline-installation`` option to perform an offline installation. Use the option ``--wazuh-indexer`` and the node name to install and configure the Wazuh indexer. The node name must be the same one used in ``config.yml``, for example, ``indexer``.
 
@@ -218,33 +159,7 @@ Testing the cluster installation
 Installing the Wazuh manager
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install the following dependencies on the Wazuh manager nodes, besides the :ref:`prerequisites <offline_installation_prerequisites>`:
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  coreutils
-      -  diffutils
-      -  findutils
-      -  gawk
-      -  grep
-      -  hostname
-      -  iproute
-      -  openssl
-      -  sed
-      -  shadow-utils
-      -  util-linux
-
-   .. group-tab:: DEB
-
-      -  curl
-      -  diffutils
-      -  gnupg
-      -  hostname
-      -  iproute2
-      -  openssl
-      -  util-linux
+Install the packages for a Wazuh manager node listed in :ref:`Prerequisites <offline_installation_prerequisites>`.
 
 #. Run the installation assistant with the ``--offline-installation`` option to perform an offline installation. Use the option ``--wazuh-manager`` followed by the node name to install the Wazuh manager. The node name must be the same one used in ``config.yml``, for example, ``manager``.
 
@@ -257,25 +172,7 @@ Install the following dependencies on the Wazuh manager nodes, besides the :ref:
 Installing the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install the following dependencies on the Wazuh dashboard node, besides the :ref:`prerequisites <offline_installation_prerequisites>`:
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  diffutils
-      -  libcap
-      -  openssl
-      -  shadow-utils
-      -  util-linux
-
-   .. group-tab:: DEB
-
-      -  curl
-      -  diffutils
-      -  libcap2-bin
-      -  openssl
-      -  tar
+Install the packages for the Wazuh dashboard node listed in :ref:`Prerequisites <offline_installation_prerequisites>`.
 
 #. Run the installation assistant with the ``--offline-installation`` option to perform an offline installation. Use the option ``--wazuh-dashboard`` and the node name to install and configure the Wazuh dashboard. The node name must be the same one used in ``config.yml``, for example, ``dashboard``.
 

@@ -73,29 +73,7 @@ Preparing the packages
 Installing the Wazuh indexer
 ----------------------------
 
-Install and configure the Wazuh indexer on each indexer node. Before installing it, install the following dependencies, if missing, from your local package mirror, installation media, or copied packages (see :ref:`Prerequisites <offline_installation_prerequisites>`):
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  coreutils
-      -  diffutils
-      -  hostname
-      -  iproute
-      -  openssl
-      -  procps-ng
-      -  shadow-utils
-      -  util-linux
-
-   .. group-tab:: DEB
-
-      -  adduser
-      -  debconf
-      -  diffutils
-      -  iproute2
-      -  openssl
-      -  procps
+Install and configure the Wazuh indexer on each indexer node. Before installing it, install the packages for a Wazuh indexer node listed in :ref:`Prerequisites <offline_installation_prerequisites>`, if missing.
 
 #. Place the passwords, the root CA certificate, and the certificates of this node before installing the package. Replace ``<INDEXER_NODE_NAME>`` with the name of the node as defined in ``config.yml``, for example, ``indexer``.
 
@@ -194,19 +172,7 @@ Install and configure the Wazuh indexer on each indexer node. Before installing 
 Installing the Wazuh manager
 ----------------------------
 
-Install and configure the Wazuh manager on each manager node. In a cluster, install the master node first. Before installing it, install the following dependencies, if missing:
-
-.. tabs::
-
-   .. group-tab:: RPM
-
-      -  coreutils
-      -  shadow-utils
-
-   .. group-tab:: DEB
-
-      -  libc6 (2.18 or later)
-      -  passwd
+Install and configure the Wazuh manager on each manager node. In a cluster, install the master node first. Before installing it, install the packages for a Wazuh manager node listed in :ref:`Prerequisites <offline_installation_prerequisites>`, if missing.
 
 #. Place the passwords before installing the package.
 

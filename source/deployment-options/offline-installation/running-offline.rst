@@ -29,7 +29,7 @@ Threat detection and vulnerability detection work without Internet access, becau
    -  ``Immediate retry also failed; waiting for the next scheduled run.``
 
 -  Optionally, set ``plugins.content_manager.telemetry.enabled: false`` in ``/etc/wazuh-indexer/opensearch.yml``. It stops only the daily update-check ping and its log lines.
--  If the deployment gets Internet access later, allow outbound HTTPS on port 443/TCP for updates. The Wazuh indexer and Wazuh manager nodes download GeoIP databases from ``api.cloud.wazuh.com``. The Wazuh indexer nodes download ruleset, IoC, and vulnerability content from ``api.pre.cloud.wazuh.com``.
+-  If the deployment gets Internet access later, allow outbound HTTPS on port 443/TCP for updates. The Wazuh indexer and Wazuh manager nodes download GeoIP databases from ``api.cloud.wazuh.com``. The Wazuh indexer nodes download ruleset, IoC, and vulnerability content from ``api.cloud.wazuh.com``.
 
 .. _offline_installation_updating_content:
 
@@ -54,7 +54,7 @@ To update the detection content, load newer snapshots from Wazuh CTI:
           "name": "public-vulnerabilities-5",
           "context": "t1-vulnerabilities-5",
           "type": "cti:catalog:consumer:vulnerabilities",
-          "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/t1-vulnerabilities-5/consumers/public-vulnerabilities-5",
+          "resource": "https://api.cloud.wazuh.com/api/v1/catalog/contexts/t1-vulnerabilities-5/consumers/public-vulnerabilities-5",
           "is_public": true,
           "remote_offset": 1134726
         },
@@ -62,15 +62,15 @@ To update the detection content, load newer snapshots from Wazuh CTI:
           "name": "public-iocs-5",
           "context": "t1-iocs-5",
           "type": "cti:catalog:consumer:iocs",
-          "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/t1-iocs-5/consumers/public-iocs-5",
+          "resource": "https://api.cloud.wazuh.com/api/v1/catalog/contexts/t1-iocs-5/consumers/public-iocs-5",
           "is_public": true,
           "remote_offset": 1368060
         },
         "ruleset.zip": {
-          "name": "t1-public-ruleset-5-rc3",
+          "name": "public-ruleset-5",
           "context": "t1-ruleset-5",
           "type": "cti:catalog:consumer:ruleset",
-          "resource": "https://api.pre.cloud.wazuh.com/api/v1/catalog/contexts/t1-ruleset-5/consumers/public-ruleset-5",
+          "resource": "https://api.cloud.wazuh.com/api/v1/catalog/contexts/t1-ruleset-5/consumers/public-ruleset-5",
           "is_public": true,
           "remote_offset": 1056
         }
