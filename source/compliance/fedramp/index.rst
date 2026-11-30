@@ -48,7 +48,7 @@ To view the FedRAMP data on the Wazuh dashboard:
       :width: 80%
 
 Mapping custom rules to FedRAMP requirements
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+--------------------------------------------
 
 Wazuh rules and Security Configuration Assessment (SCA) policies map findings to FedRAMP requirements. You can also map custom rules to one or more requirements. In Wazuh 5.0, rules use the Sigma format. To map a custom rule, add the requirement identifiers to the ``fedramp`` list under the ``compliance`` field of the rule. For example:
 
