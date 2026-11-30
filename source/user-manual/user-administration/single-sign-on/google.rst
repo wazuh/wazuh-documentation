@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on Google Workspace and ma
 Set up Google Workspace single sign-on with administrator role
 --------------------------------------------------------------
 
-Follow these steps to integrate Google Workspace IdP with Wazuh for single sign-on and grant administrator role to the authenticated Google Workspace users on the Wazuh platform:
+Follow these steps to give Google Workspace users the administrator role in Wazuh:
 
 #. :ref:`configuration_google_admin`
 #. :ref:`indexer_configuration_google_admin`
@@ -40,6 +40,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/01-go-to-apps-web-mobile-apps.png
          :title: Go to Apps > Website and mobile apps
+         :alt: Google Admin console, Add custom SAML app, App details step with the Wazuh app name and Continue button
          :align: center
          :width: 80%
 
@@ -50,6 +51,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/02-take-note-of-parameters.png
          :title: Take note of the parameters
+         :alt: Google Identity Provider details page with the Entity ID and the Download metadata button
          :align: center
          :width: 80%
 
@@ -60,26 +62,29 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/03-select-continue-and-configure.png
          :title: Select CONTINUE and configure
+         :alt: Google Workspace custom SAML app, Service provider details with the ACS URL and Entity ID fields
          :align: center
          :width: 80%
 
    #. Leave the remaining parameters with their default values, then select **CONTINUE**.
 
-   #. Click on **ADD MAPPING**, under Employee details, choose **Department**, under App attributes, type **Roles** and select **FINISH**.
+   #. Click **ADD MAPPING**, under Employee details, choose **Department**, under App attributes, type **Roles** and select **FINISH**.
 
-      Google doesn't support sending the Group membership attribute as part of the SAML Assertion (as the other Identity Providers do), so in this example, we are going to use **Department** as the attribute whose value will be used as our ``roles_key`` in the Wazuh indexer configuration. In this case the value for the **Department** attribute will be stored as ``Roles``.
+      This example uses the **Department** attribute to carry the role, because Google Workspace doesn't send group membership in the SAML assertion. The attribute is sent as ``Roles``, the ``roles_key`` in the Wazuh indexer configuration.
 
       .. thumbnail:: /images/single-sign-on/google/04-click-add-mapping-employee-details.png
          :title: Click on ADD MAPPING under Employee details
+         :alt: Google Workspace custom SAML app, Attribute mapping page with Department mapped to the Roles app attribute
          :align: center
          :width: 80%
 
 #. Turn ON access for everyone.
 
-   #. Select the recently created app and click on **User access**.
+   #. Select the recently created app and click **User access**.
 
       .. thumbnail:: /images/single-sign-on/google/05-turn-on-access-for-everyone.png
          :title: Turn ON access for everyone
+         :alt: Google Admin console, custom SAML app page with the User access section
          :align: center
          :width: 80%
 
@@ -87,6 +92,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/06-select-on-for-everyone-save.png
          :title: Select ON for everyone and click SAVE
+         :alt: Google Admin console, Wazuh app Service status page with ON for everyone selected and the Save button
          :align: center
          :width: 80%
 
@@ -96,6 +102,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/07-define-attribute-for-users.png
          :title: Define the attribute for users
+         :alt: Google Admin console, Directory > Users page with the list of users
          :align: center
          :width: 80%
 
@@ -103,18 +110,21 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/08-select-a-user.png
          :title: Select a user
+         :alt: Google Admin console, user page with the User information section
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/google/09-edit-employee-information.png
          :title: Edit Employee information
+         :alt: Google Admin console, user information with the Employee information section in edit mode
          :align: center
          :width: 80%
 
-   #. Add a value to the **Department** field, in this example, we add ``Wazuh_access``, click on **SAVE**. This value will be used in the ``role_mapping`` file configuration.
+   #. Add a value to the **Department** field, in this example, we add ``Wazuh_access``, click **SAVE**. You use this value in the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file.
 
       .. thumbnail:: /images/single-sign-on/google/10-add-value-department-field.png
          :title: Add a value to the Department field
+         :alt: Google Admin console, Employee information form with Wazuh_access in the Department field
          :align: center
          :width: 80%
 
@@ -186,7 +196,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -274,7 +284,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -287,10 +297,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-#. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+#. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-   .. thumbnail:: /images/single-sign-on/google/11-wazuh-role-mapping.gif
+   .. thumbnail:: /images/single-sign-on/google/11-wazuh-role-mapping.png
       :title: Wazuh role mapping
+      :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
       :align: center
       :width: 80%
 
@@ -306,6 +317,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/google/12-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND Wazuh_access rule.
          :align: center
          :width: 80%
 
@@ -327,12 +339,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Google Workspace account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Google Workspace account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up Google Workspace single sign-on with read-only role
 ----------------------------------------------------------
 
-Follow these steps to integrate Google Workspace IdP with Wazuh for single sign-on and grant read-only role to the authenticated Google Workspace users on the Wazuh platform:
+Follow these steps to give Google Workspace users the read-only role in Wazuh:
 
 #. :ref:`configuration_google_ro`
 #. :ref:`indexer_configuration_google_ro`
@@ -354,6 +368,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/01-go-to-apps-web-mobile-apps.png
          :title: Go to Apps > Website and mobile apps
+         :alt: Google Admin console, Add custom SAML app, App details step with the Wazuh app name and Continue button
          :align: center
          :width: 80%
 
@@ -364,6 +379,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/02-take-note-of-parameters.png
          :title: Take note of the parameters
+         :alt: Google Identity Provider details page with the Entity ID and the Download metadata button
          :align: center
          :width: 80%
 
@@ -374,26 +390,29 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/03-select-continue-and-configure.png
          :title: Select CONTINUE and configure
+         :alt: Google Workspace custom SAML app, Service provider details with the ACS URL and Entity ID fields
          :align: center
          :width: 80%
 
    #. Leave the remaining parameters with their default values, then select **CONTINUE**.
 
-   #. Click on **ADD MAPPING**, under Employee details, choose **Department**, under App attributes, type **Roles** and select **FINISH**.
+   #. Click **ADD MAPPING**, under Employee details, choose **Department**, under App attributes, type **Roles** and select **FINISH**.
 
-      Google doesn't support sending the Group membership attribute as part of the SAML Assertion (as the other Identity Providers do), so in this example, we are going to use **Department** as the attribute whose value will be used as our ``roles_key`` in the Wazuh indexer configuration. In this case the value for the **Department** attribute will be stored as ``Roles``.
+      This example uses the **Department** attribute to carry the role, because Google Workspace doesn't send group membership in the SAML assertion. The attribute is sent as ``Roles``, the ``roles_key`` in the Wazuh indexer configuration.
 
       .. thumbnail:: /images/single-sign-on/google/04-click-add-mapping-employee-details.png
          :title: Click on ADD MAPPING under Employee details
+         :alt: Google Workspace custom SAML app, Attribute mapping page with Department mapped to the Roles app attribute
          :align: center
          :width: 80%
 
 #. Turn ON access for everyone.
 
-   #. Select the recently created app and click on **User access**.
+   #. Select the recently created app and click **User access**.
 
       .. thumbnail:: /images/single-sign-on/google/05-turn-on-access-for-everyone.png
          :title: Turn ON access for everyone
+         :alt: Google Admin console, custom SAML app page with the User access section
          :align: center
          :width: 80%
 
@@ -401,6 +420,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/06-select-on-for-everyone-save.png
          :title: Select ON for everyone and click SAVE
+         :alt: Google Admin console, Wazuh app Service status page with ON for everyone selected and the Save button
          :align: center
          :width: 80%
 
@@ -410,6 +430,7 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/07-define-attribute-for-users.png
          :title: Define the attribute for users
+         :alt: Google Admin console, Directory > Users page with the list of users
          :align: center
          :width: 80%
 
@@ -417,18 +438,21 @@ Google Workspace configuration
 
       .. thumbnail:: /images/single-sign-on/google/08-select-a-user.png
          :title: Select a user
+         :alt: Google Admin console, user page with the User information section
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/google/09-edit-employee-information.png
          :title: Edit Employee information
+         :alt: Google Admin console, user information with the Employee information section in edit mode
          :align: center
          :width: 80%
 
-   #. Add a value to the **Department** field, in this example, we add ``wazuh-readonly``, click on **SAVE**. This value will be used as the backend role in the Wazuh dashboard configuration.
+   #. Add a value to the **Department** field, in this example, we add ``wazuh-readonly``, click **SAVE**. This value will be used as the backend role in the Wazuh dashboard configuration.
 
       .. thumbnail:: /images/single-sign-on/google/13-add-value-department-field.png
          :title: Add a value to the Department field
+         :alt: Google Admin console, Employee information form with wazuh-readonly in the Department field
          :align: center
          :width: 80%
 
@@ -500,7 +524,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -548,7 +572,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -560,7 +584,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the value of the **Department** field you created in Google Workspace and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -573,10 +597,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/google/11-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/google/11-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -592,6 +617,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/google/14-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -613,4 +639,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Google Workspace account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Google Workspace account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

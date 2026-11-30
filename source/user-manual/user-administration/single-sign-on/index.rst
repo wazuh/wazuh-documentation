@@ -6,44 +6,36 @@
 Single Sign-On
 ==============
 
-Wazuh supports the Security Assertion Markup Language (SAML) standard for Single Sign-On (SSO) in addition to the internal user database used for authentication. This allows organizations to use their existing Identity Providers (IdP) to manage access to the Wazuh platform.
+Single sign-on (SSO) lets users log in to the Wazuh dashboard with their identity provider (IdP) account. Wazuh uses the Security Assertion Markup Language (SAML) standard, and the group or role that the IdP sends sets the user's access in Wazuh. Internal users, such as ``admin``, keep logging in with a user name and password.
 
-This section describes how Wazuh can be integrated with several IdP to implement Single Sign-On (SSO) with administrator and read-only roles.
-
-The guide assumes you already have a Wazuh indexer and a Wazuh dashboard installation. To learn more, see the :doc:`installation guide </installation-guide/index>`.
+You need a running Wazuh installation and an account with administrator privileges on the Wazuh dashboard. To install Wazuh, see the :doc:`installation guide </installation-guide/index>`.
 
 Required parameters
 -------------------
 
 The following parameters are required in the ``saml_auth_domain`` section of the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file on the Wazuh indexer:
 
--  ``idp.metadata_url``: URL to an XML file that contains metadata information about the application configured on the IdP side. It can be used instead of ``idp.metadata_file``.
--  ``idp.metadata_file``: XML file that contains the metadata information about the application configured on the IdP side. It can be used instead of ``idp.metadata_url``.
+-  ``idp.metadata_url``: URL of the IdP metadata XML for your SAML app. Use it or ``idp.metadata_file``.
+-  ``idp.metadata_file``: Path to the IdP metadata XML file, when the IdP gives you a file instead of a URL. Use it or ``idp.metadata_url``.
 -  ``idp.entity_id``: Entity ID of the Identity Provider. This is a unique value assigned to an Identity Provider.
--  ``sp.entity_id``: Entity ID of the Service Provider. This is a unique value assigned to a Service Provider.
--  ``kibana_url``: URL to access the Wazuh dashboard. The setting keeps the Kibana name that the OpenSearch security plugin uses for it.
--  ``roles_key``: The attribute in the SAML assertion where the roles/groups are sent.
+-  ``sp.entity_id``: Entity ID that identifies Wazuh to the IdP. It must match the identifier you set in the IdP app.
+-  ``kibana_url``: URL to access the Wazuh dashboard.
+-  ``roles_key``: Name of the SAML assertion attribute that carries the user's groups or roles.
 -  ``exchange_key``: The key that the Wazuh indexer uses to sign the token it issues after a successful SAML login. It must have at least 64 characters.
 
 .. note::
 
-   -  The group and role names used in this guide can be changed. They do not necessarily have to be the ones we used.
-   -  OpenSearch and the SAML assertion are case-sensitive. The values in the IdP and in the SAML configuration of the Wazuh indexer must match exactly.
-   -  It is recommended to clear the browser cache and cookies before the integration is carried out.
-   -  The ``securityadmin`` script has to be executed with root privileges.
-   -  Each IdP group maps to one backend role. To add another role, such as ``read-only``, create another group for it.
-   -  You need an account with administrator privileges on the Wazuh dashboard.
+   -  You can use your own group and role names.
+   -  The values in the IdP and in the SAML configuration of the Wazuh indexer are case-sensitive and must match exactly.
+   -  Clear the browser cache and cookies before you start.
+   -  On a Wazuh Kubernetes deployment, run the commands in a Wazuh indexer pod, for example with ``kubectl exec``. In the pod, the certificates are in ``/usr/share/wazuh-indexer/config/certs/`` and the security configuration files are in ``/usr/share/wazuh-indexer/config/opensearch-security/``. Use these paths in the ``securityadmin`` commands.
+   -  Each IdP group maps to one backend role. To add another role, such as read-only, create another group for it.
    -  Each domain in the ``authc`` section of ``/etc/wazuh-indexer/opensearch-security/config.yml`` needs its own ``order`` value. The Wazuh indexer keeps one domain for each ``order`` value and ignores the others. If you already set up LDAP authentication with ``order: 1``, use ``order: 2`` in ``saml_auth_domain``.
-   -  If two domains use the same ``order`` value, the ``securityadmin`` script still reports success, but single sign-on fails. **Log in with single sign-on** opens a **Single sign-on failed** page that reads ``The identity provider configuration was rejected by the indexer. Contact your administrator.``, and the Wazuh dashboard log shows ``Failed to get saml header`` with ``Authentication finally failed``. Set a different ``order`` value in ``saml_auth_domain`` and run the ``securityadmin`` script again.
-
-      .. thumbnail:: /images/single-sign-on/single-sign-on-failed-page.png
-         :title: Single sign-on failed page
-         :alt: Single sign-on failed page with the message that the identity provider configuration was rejected by the indexer
-         :align: center
-         :width: 80%
 
 Identity Providers
 ------------------
+
+Each IdP section sets up an administrator role and a read-only role. Each role has three parts: IdP, Wazuh indexer, and Wazuh dashboard configuration. In the IdP, you create a SAML app and a group for the role. In the Wazuh indexer, you add the IdP to the saml_auth_domain section of config.yml. You then map the group to a Wazuh indexer role and, in the Wazuh dashboard, to a Wazuh manager API role.
 
 .. toctree::
    :maxdepth: 1
@@ -56,3 +48,14 @@ Identity Providers
    onelogin
    keycloak
    authentik
+
+If single sign-on fails
+-----------------------
+
+If two domains in the ``authc`` section use the same ``order`` value, the ``securityadmin`` script still reports success, but single sign-on fails. **Log in with single sign-on** opens a **Single sign-on failed** page that reads ``The identity provider configuration was rejected by the indexer. Contact your administrator.`` The Wazuh dashboard log shows ``Failed to get saml header`` with ``Authentication finally failed``. To fix it, set a different ``order`` value in ``saml_auth_domain`` and run the ``securityadmin`` script again.
+
+.. thumbnail:: /images/single-sign-on/single-sign-on-failed-page.png
+   :title: Single sign-on failed page
+   :alt: Single sign-on failed page with the message that the identity provider configuration was rejected by the indexer
+   :align: center
+   :width: 80%

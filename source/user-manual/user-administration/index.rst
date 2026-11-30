@@ -6,15 +6,15 @@
 User administration
 ===================
 
-Wazuh lets you control who can access the platform and what they can do. This guide covers four areas of user administration: managing passwords, creating internal users with role-based access control (RBAC), enabling single sign-on (SSO) through an identity provider (IdP), and integrating with Active Directory or LDAP.
+Control who can log in to the Wazuh dashboard and what each user can see and do. Choose how users log in. Internal users live in the Wazuh indexer and need no other system. Single sign-on suits organizations that use a SAML identity provider (IdP). Active Directory and LDAP integration suits organizations that keep their accounts in a directory.
 
-Password management uses the Wazuh passwords tool to change the passwords of Wazuh indexer users and Wazuh manager API users.
+Password management shows how to change the passwords of the Wazuh indexer users and the Wazuh manager API users with the ``wazuh-passwords-tool.sh`` script.
 
-RBAC explains how to create Wazuh indexer users, also known as internal users, assign them roles, and map them to the Wazuh manager API. You can create an admin user, a read-only user, or a custom user, and limit a user to one agent group.
+RBAC explains how to create Wazuh indexer users, also known as internal users, assign them roles, and map them to Wazuh manager API roles. You can create an admin user, a read-only user, or a custom user, and limit a user to one agent group.
 
-Single sign-on connects Wazuh to your existing identity provider so users authenticate once to gain access. This guide includes instructions for Okta, Microsoft Entra ID, PingOne, Google Workspace, JumpCloud, OneLogin, Keycloak, and authentik.
+Single Sign-On lets users log in to the Wazuh dashboard with their IdP account, and their IdP group sets their role in Wazuh. It covers Okta, Microsoft Entra ID, PingOne, Google Workspace, JumpCloud, OneLogin, Keycloak, and authentik.
 
-Active Directory and LDAP integration authenticates and authorizes users against your directory service.
+Active Directory and LDAP integration lets users log in to the Wazuh dashboard with their directory account and maps their directory groups to Wazuh roles.
 
 .. toctree::
    :maxdepth: 3
