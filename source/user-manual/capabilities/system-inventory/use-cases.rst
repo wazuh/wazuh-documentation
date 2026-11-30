@@ -55,7 +55,7 @@ Identify endpoints with critical vulnerabilities in your environment and use the
 
    -  **Field**: ``package.name``
    -  **Operator**: ``is``
-   -  **Value**: the name of a package with a Critical vulnerability on your endpoint, for example ``libbrotli1``.
+   -  **Value**: the name of a package with a Critical vulnerability on your endpoint, for example, ``libbrotli1``.
 
    .. thumbnail:: /images/manual/system-inventory/it-hygiene-vulnerable-package.png
       :title: IT Hygiene - Vulnerable package
@@ -65,10 +65,10 @@ Identify endpoints with critical vulnerabilities in your environment and use the
 
 #. Update or uninstall the vulnerable software packages.
 
-Use case 3: Detecting new software installations
-------------------------------------------------
+Use case 3: Detecting removed security software
+-----------------------------------------------
 
-Identify new software installed across your fleet to catch potential unauthorized or shadow-IT applications shortly after they appear.
+Find endpoints where a security tool, such as an antivirus or an audit agent, was removed. Removing a security tool can be a step in an attack.
 
 #. Click the menu (☰), then navigate to **Security operations** > **IT Hygiene**.
 #. Switch to the **Findings** tab.
@@ -76,21 +76,15 @@ Identify new software installed across your fleet to catch potential unauthorize
 
    -  **Field**: ``event.action``
    -  **Operator**: ``is``
-   -  **Value**: ``package-installed``
+   -  Value: ``package-uninstalled``
 
-   .. thumbnail:: /images/manual/system-inventory/use-case-3-detecting-new-software-installations.png
-      :title: Detecting new software installations
-      :alt: Detecting new software installations
-      :align: center
-      :width: 80%
+   The filtered view lists the **Security software removed** findings, with the endpoint, the removed package, and the time of the scan that detected the removal.
 
-   The filtered view lists every package installation across your fleet as it is detected, including the endpoint, the package name, and the installation time.
+#. The rule matches common security tools, such as ``wazuh-agent``, ``auditd``, ``osquery``, Sysmon, CrowdStrike, Microsoft Defender, and ClamAV. Wazuh detects the removal at the next Syscollector scan, one hour after the previous scan by default.
 
-#. To see the full installation history of a specific package, note its name and pivot to **Security operations** > **IT Hygiene** > **Software** > **Packages**, then filter on ``package.name``.
-
-   .. thumbnail:: /images/manual/system-inventory/package-installation-history.png
-      :title: Package installation history across endpoints
-      :alt: Package installation history across endpoints
+   .. thumbnail:: /images/manual/system-inventory/use-case-3-detecting-removed-security-software.png
+      :title: Detecting removed security software
+      :alt: Detecting removed security software
       :align: center
       :width: 80%
 
@@ -105,9 +99,9 @@ Review user accounts for unexpected privileged group membership.
 
    -  **Field**: ``group.name``
    -  **Operator**: ``is``
-   -  **Value**: A group name associated with administrative access in your environment. In this case ``Administrators``
+   -  **Value**: a group with administrative access in your environment, for example, ``Administrators``
 
-   The filtered view shows every account which is a member of the ``Administrators`` group.
+   The filtered view shows every account that is a member of the ``Administrators`` group.
 
    .. thumbnail:: /images/manual/system-inventory/use-case-4-privileged-group-membership.png
       :title: Privileged group membership

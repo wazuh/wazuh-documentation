@@ -1,19 +1,19 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: You can generate two types of reports from the Wazuh dashboard. Learn more about it in this section of the Wazuh documentation.
+   :description: Download a PDF summary of the system inventory, or a CSV file of one property, from the Wazuh dashboard.
 
 Generating system inventory reports
 ===================================
 
-You can generate two types of reports from the Wazuh dashboard. These reports are the IT Hygiene report and the property-specific report.
+You can download a PDF summary of the inventory, or a CSV file of one property, such as installed software.
 
 IT Hygiene report
 -----------------
 
 You can export a summary of the properties collected by the Wazuh Syscollector module for a specific endpoint or all monitored endpoints. The report is generated in PDF format. To download the IT Hygiene report:
 
--  To report on one endpoint, first click **Explore agent** and select the endpoint. Then click **Generate Report** in the **Dashboard** section of the **IT Hygiene** page.
+-  To report on all monitored endpoints, click **Generate report** in the **Dashboard** section of the **IT Hygiene** page. To report on one endpoint, first click **Explore agent** and select the endpoint, then click **Generate report**.
 
    .. thumbnail:: /images/manual/system-inventory/generate-report.png
       :title: IT Hygiene report
