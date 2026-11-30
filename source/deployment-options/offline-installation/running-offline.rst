@@ -8,7 +8,7 @@ Running Wazuh offline
 
 Threat detection and vulnerability detection work without Internet access, because the Wazuh indexer and Wazuh manager packages include their detection content. To load newer content, see :ref:`Updating the content offline <offline_installation_updating_content>`.
 
--  After the first start, the Wazuh indexer loads the content bundled in its package, such as the ruleset and the IOC data. Detections are complete only after this load. To check it, run the ``.wazuh-cti-consumers`` query in :ref:`Updating the content offline <offline_installation_updating_content>`. Each content type shows ``ready`` when it has loaded.
+-  After the first start, the Wazuh indexer loads the content bundled in its package, such as the ruleset and the indicators of compromise (IoCs). Detections are complete only after this load. To check it, run the ``.wazuh-cti-consumers`` query in :ref:`Updating the content offline <offline_installation_updating_content>`. Each content type shows ``ready`` when it has loaded.
 -  The Wazuh manager discards incoming events until it logs ``[CMSync] Event processing is now active``. In tests, this took about 5 minutes on the first start, and a few seconds after a restart. Vulnerability detection starts when the Wazuh manager logs ``CVE feed fully loaded``, followed by ``per-agent scans unblocked``. Until then, it can log ``CVE feed not yet available``. The first load takes from a few minutes to about 2 hours, depending on the host. Run the following command on a Wazuh manager node to check both:
 
    .. code-block:: console
@@ -17,7 +17,7 @@ Threat detection and vulnerability detection work without Internet access, becau
 
 -  After each start, and then once a day, the Wazuh manager tries to download a GeoIP manifest. Each failed try logs a ``[Geo::Manager] Cannot download manifest from '<URL>': <REASON>`` warning.
 -  Each Wazuh indexer node also logs a ``[Geo::Manager] Cannot download manifest from '<URL>': <REASON>`` warning in ``/var/log/wazuh-indexer/wazuh-engine.log`` when it starts and once a day. It keeps using the GeoIP databases of its package.
--  The Wazuh indexer tries to update its content from Wazuh CTI when it starts and on its update schedule. Don't turn the updates off with the ``plugins.content_manager.catalog`` settings, or the Wazuh indexer loads no content. Without Internet access, it logs these expected ``WARN`` and ``ERROR`` messages in ``/var/log/wazuh-indexer/wazuh-cluster.log``:
+-  The Wazuh indexer tries to update its content from Wazuh CTI when it starts and on its update schedule. If you set ``plugins.content_manager.catalog.update_on_start`` to ``false``, the Wazuh indexer loads no content until you send the request in step 4 of :ref:`Updating the content offline <offline_installation_updating_content>`. Without Internet access, it logs these expected ``WARN`` and ``ERROR`` messages in ``/var/log/wazuh-indexer/wazuh-cluster.log``:
 
    -  ``Could not reach catalog URL``
    -  ``CTI API request [<REQUEST>] failed (<REASON>); retrying in <N>s (attempt <N>/<N>).``
@@ -25,9 +25,11 @@ Threat detection and vulnerability detection work without Internet access, becau
    -  ``<CONTENT_TYPE> did not fully synchronize this pass (unreachable feed, indices not yet provisioned, or a phase left pending); retrying.``
    -  ``Synchronization failed; triggering one immediate retry.``
    -  ``Couldn't obtain catalog plans from CTI``, which a Wazuh dashboard login can add
+   -  ``Couldn't obtain consumer from CTI``
+   -  ``Immediate retry also failed; waiting for the next scheduled run.``
 
 -  Optionally, set ``plugins.content_manager.telemetry.enabled: false`` in ``/etc/wazuh-indexer/opensearch.yml``. It stops only the daily update-check ping and its log lines.
--  If the deployment gets Internet access later, allow outbound HTTPS on port 443/TCP for updates. The Wazuh indexer and Wazuh manager nodes download GeoIP databases from ``api.cloud.wazuh.com``. The Wazuh indexer nodes download ruleset, IOC, and vulnerability content from ``api.pre.cloud.wazuh.com``.
+-  If the deployment gets Internet access later, allow outbound HTTPS on port 443/TCP for updates. The Wazuh indexer and Wazuh manager nodes download GeoIP databases from ``api.cloud.wazuh.com``. The Wazuh indexer nodes download ruleset, IoC, and vulnerability content from ``api.pre.cloud.wazuh.com``.
 
 .. _offline_installation_updating_content:
 
@@ -92,7 +94,7 @@ To update the detection content, load newer snapshots from Wazuh CTI:
 
       # curl --cacert /etc/wazuh-indexer/export/ca.pem -u admin -X POST "https://<WAZUH_INDEXER_ADDRESS>:9200/_plugins/_content_manager/update?offline=true"
 
-   The response shows ``"status":202`` when the Wazuh indexer accepts the request. A ``409`` response with ``A content update is already in progress.`` means another content update is still running. After the first start, the Wazuh indexer can keep answering ``409`` for some time after the query in the next step shows ``ready`` for each content type. In tests, the first request was accepted about 34 minutes after the Wazuh indexer started. Send the request again every few minutes until it answers ``202``. After it loads a file, the Wazuh indexer renames it, for example to ``vulnerabilities.stable.zip``. A ``400`` response means the snapshots directory holds no new file to load.
+   The response shows ``"status":202`` when the Wazuh indexer accepts the request. A ``409`` response with ``A content update is already in progress.`` means another content update is still running. Without Internet access, the Wazuh indexer tries an online update when it starts and then every hour. Each try holds the update for about 25 minutes. The request is accepted after ``/var/log/wazuh-indexer/wazuh-cluster.log`` shows ``Immediate retry also failed; waiting for the next scheduled run.`` Send the request again every few minutes until it answers ``202``. After it loads a file, the Wazuh indexer renames it, for example to ``vulnerabilities.stable.zip``. A ``400`` response means the snapshots directory holds no new file to load.
 
 #. Check that each content type shows ``ready``. Loading the vulnerability content takes a few minutes. Use the same address as in the previous step:
 
@@ -106,7 +108,7 @@ To update the detection content, load newer snapshots from Wazuh CTI:
 
       # grep 'Feed update process completed (changed=true)' /var/wazuh-manager/logs/wazuh-manager.log | tail -1
 
-   The update is done when the output shows a line newer than your update request.
+   The update is done when the output shows a line newer than your update request. The ``local_offset`` value rises only when the snapshot holds newer content. If it stays the same, the Wazuh manager logs ``Feed update process completed (changed=false)``, and there was nothing new to load.
 
 Next steps
 ----------
