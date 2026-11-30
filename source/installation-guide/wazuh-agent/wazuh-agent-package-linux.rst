@@ -6,11 +6,12 @@
 Deploying Wazuh agents on Linux endpoints
 =========================================
 
-For the supported versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
-
 Install the Wazuh agent from the Wazuh repository. The ``WAZUH_ENROLLMENT_TOKEN`` and ``WAZUH_AGENT_NAME`` variables in the install command enroll the agent with the Wazuh manager when it first starts. To download the package instead, see :doc:`Packages list </installation-guide/packages-list>`.
 
-Before you start, create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. The endpoint must reach the Wazuh manager on port 1517/TCP.
+Before you start, make sure you have:
+
+-  An enrollment token. Create it on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`, or in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**.
+-  An endpoint that reaches the Wazuh manager on port 1517/TCP and runs a supported version. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 
 .. note::
 
@@ -23,7 +24,7 @@ Add the Wazuh repository
 
 Add the Wazuh repository to download the official packages.
 
-Use the tab of your system's package manager. Use DNF on Red Hat Enterprise Linux 8 or later and compatible systems, and Yum on systems without DNF. Use ZYpp on SUSE, and APT on Debian and Ubuntu.
+Use the tab of your system's package manager: DNF / Yum on Red Hat Enterprise Linux, Amazon Linux and compatible systems, ZYpp on SUSE, and APT on Debian and Ubuntu. On systems without DNF, replace ``dnf`` with ``yum`` in the commands.
 
 Run the following command to import the GPG key and add the Wazuh repository. On APT and ZYpp, the command also updates the package information.
 
@@ -39,14 +40,7 @@ Run the following command to import the GPG key and add the Wazuh repository. On
            echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/apt/ unstable main" | tee /etc/apt/sources.list.d/wazuh.list && \
            apt-get update
 
-   .. group-tab:: Yum
-
-      .. code-block:: console
-
-         # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH && \
-           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/yum/\nprotect=1' | tee /etc/yum.repos.d/wazuh.repo
-
-   .. group-tab:: DNF
+   .. group-tab:: DNF / Yum
 
       .. code-block:: console
 
@@ -82,13 +76,7 @@ Follow these steps to deploy the Wazuh agent on your Linux endpoint.
 
             # WAZUH_ENROLLMENT_TOKEN='<ENROLLMENT_TOKEN>' WAZUH_AGENT_NAME='<AGENT_NAME>' apt-get install -y wazuh-agent|WAZUH_AGENT_DEB_PKG_INSTALL|
 
-      .. group-tab:: Yum
-
-         .. code-block:: console
-
-            # WAZUH_ENROLLMENT_TOKEN='<ENROLLMENT_TOKEN>' WAZUH_AGENT_NAME='<AGENT_NAME>' yum install -y wazuh-agent|WAZUH_AGENT_RPM_PKG_INSTALL|
-
-      .. group-tab:: DNF
+      .. group-tab:: DNF / Yum
 
          .. code-block:: console
 
@@ -102,41 +90,42 @@ Follow these steps to deploy the Wazuh agent on your Linux endpoint.
 
 #. Enable and start the Wazuh agent service:
 
-   .. tabs::
+   .. code-block:: console
 
-      .. group-tab:: Systemd
+      # systemctl daemon-reload
+      # systemctl enable wazuh-agent
+      # systemctl start wazuh-agent
 
-         .. code-block:: console
+   .. raw:: html
 
-            # systemctl daemon-reload
-            # systemctl enable wazuh-agent
-            # systemctl start wazuh-agent
+      <details>
+      <summary><b>Systems without systemd</b></summary>
 
-      .. group-tab:: SysV Init
+   Choose one option according to your operating system.
 
-         Choose one option according to your operating system.
+   -  RPM-based operating systems:
 
-         #. RPM-based operating systems:
+      .. code-block:: console
 
-            .. code-block:: console
+         # chkconfig --add wazuh-agent
+         # service wazuh-agent start
 
-               # chkconfig --add wazuh-agent
-               # service wazuh-agent start
+   -  Debian-based operating systems:
 
-         #. Debian-based operating systems:
+      .. code-block:: console
 
-            .. code-block:: console
+         # update-rc.d wazuh-agent defaults 95 10
+         # service wazuh-agent start
 
-               # update-rc.d wazuh-agent defaults 95 10
-               # service wazuh-agent start
+   -  No service manager. On some systems, you need to start the Wazuh agent manually:
 
-      .. group-tab:: No service manager
+      .. code-block:: console
 
-         On some systems, you need to start the Wazuh agent manually:
+         # /var/ossec/bin/wazuh-control start
 
-         .. code-block:: console
+   .. raw:: html
 
-            # /var/ossec/bin/wazuh-control start
+      </details>
 
 #. Check that the Wazuh agent is enrolled and connected:
 
@@ -195,13 +184,7 @@ The Wazuh agent works with a Wazuh manager of the same version or later. To keep
 
          # echo "wazuh-agent hold" | dpkg --set-selections
 
-   .. group-tab:: Yum
-
-      .. code-block:: console
-
-         # sed -i "s/^enabled=1/enabled=0/" /etc/yum.repos.d/wazuh.repo
-
-   .. group-tab:: DNF
+   .. group-tab:: DNF / Yum
 
       .. code-block:: console
 
