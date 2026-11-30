@@ -146,7 +146,7 @@ Perform the steps below to generate the required certificates for the deployment
 
    -  ``<EXTERNAL-IP>`` with the load balancer FQDN shown in the ``EXTERNAL-IP`` column of ``kubectl -n traefik get svc``.
 
-#. Run the ``tools/utils/deployment/certificates-conf.sh`` script to create the certificates and copy them where the ``secretGenerator`` of the ``kustomization.yml`` file imports them. Replace ``<EXTERNAL-IP>`` with the same load balancer FQDN. The ``--agent-san`` option adds it to the agent listener certificate (``manager-remoted.pem``) so that Wazuh agents outside the cluster can verify the Wazuh manager on port ``1517``. Repeat the option for every other address agents will use. Add any other name or address that clients of the Wazuh manager API use with the ``--api-san`` option.
+#. Run the ``tools/utils/deployment/certificates-conf.sh`` script to create the certificates and copy them where the ``secretGenerator`` of the ``kustomization.yml`` file imports them. Replace ``<EXTERNAL-IP>`` with the same load balancer FQDN. The ``--agent-san`` option adds it to the agent listener certificate (``manager-remoted.pem``) so that Wazuh agents outside the cluster can verify the Wazuh manager on port ``1517``. Repeat the option for every other address agents will use. Add any other name or address that clients of the Wazuh manager API use with the ``--api-san`` option. Keep ``wazuh-api`` in the ``dns`` list of the manager node, because the Wazuh dashboard connects to ``https://wazuh-api`` and verifies that name.
 
    .. code-block:: console
 
@@ -364,7 +364,7 @@ Perform the steps below to generate the required certificates for the deployment
 
    Replace ``<KUBERNETES_HOST_IP_ADDRESS>`` with an IP address of the machine where you run ``kubectl`` that your browser and your Wazuh agents can reach, for example its LAN IP address. You use the same address with ``kubectl port-forward --address`` in the Apply all manifests section. Adding it as an ``ip`` entry puts it in the Wazuh dashboard certificate, so the certificate matches the address you open the dashboard with. The browser still warns until you trust the deployment's root CA, ``wazuh/config/root-ca/certs/root-ca.pem``.
 
-#. Run the ``tools/utils/deployment/certificates-conf.sh`` script to create the certificates and copy them where the ``secretGenerator`` of the ``kustomization.yml`` file imports them. Replace ``<KUBERNETES_HOST_IP_ADDRESS>`` with the same address. The ``--agent-san`` option adds it to the agent listener certificate (``manager-remoted.pem``) so that Wazuh agents outside the cluster can verify the Wazuh manager on port ``1517`` through the port-forward. Repeat the option for every other address agents will use. Add any other name or address that clients of the Wazuh manager API use with the ``--api-san`` option.
+#. Run the ``tools/utils/deployment/certificates-conf.sh`` script to create the certificates and copy them where the ``secretGenerator`` of the ``kustomization.yml`` file imports them. Replace ``<KUBERNETES_HOST_IP_ADDRESS>`` with the same address. The ``--agent-san`` option adds it to the agent listener certificate (``manager-remoted.pem``) so that Wazuh agents outside the cluster can verify the Wazuh manager on port ``1517`` through the port-forward. Repeat the option for every other address agents will use. Add any other name or address that clients of the Wazuh manager API use with the ``--api-san`` option. Keep ``wazuh-api`` in the ``dns`` list of the manager node, because the Wazuh dashboard connects to ``https://wazuh-api`` and verifies that name.
 
    .. code-block:: console
 
@@ -819,7 +819,7 @@ Use a DaemonSet to monitor every node of the cluster. Each node runs one Wazuh a
                   - name: ossec-data
                     mountPath: /agent
 
-              # Seed /var/ossec into the persistent hostPath on first run only,
+              # Seed /var/ossec into the persistent hostPath on first run only
               - name: prepare-ossec-tree
                 image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
                 imagePullPolicy: IfNotPresent
@@ -1039,7 +1039,7 @@ Use a sidecar to monitor one application. The Wazuh agent runs as a second conta
               name: wazuh-agent-data
             spec:
               accessModes: ["ReadWriteOnce"]
-              # storageClassName: gp2   # set to your cluster's StorageClass (kubectl get sc)
+              # storageClassName: gp2   # uncomment and set to your cluster's StorageClass (kubectl get sc)
               resources:
                 requests:
                   storage: 3Gi
@@ -1047,7 +1047,7 @@ Use a sidecar to monitor one application. The Wazuh agent runs as a second conta
               name: application-data
             spec:
               accessModes: ["ReadWriteOnce"]
-              # storageClassName: gp2   # uncomment to set to your cluster's StorageClass on EKS (kubectl get sc)
+              # storageClassName: gp2   # uncomment and set to your cluster's StorageClass (kubectl get sc)
               resources:
                 requests:
                   storage: 5Gi
