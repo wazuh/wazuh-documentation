@@ -6,21 +6,19 @@
 Active Directory and LDAP integration
 =====================================
 
-Lightweight Directory Access Protocol (LDAP) centralizes authentication and authorization data. It also stores structured data such as employee records and contact information. Microsoft Active Directory is a widely used directory service that implements LDAP and adds features for enterprise identity and access management.
+Users can log in to the Wazuh dashboard with their Active Directory or LDAP account, and their directory groups set their role in Wazuh. The Wazuh indexer checks each password against the directory and reads the user's groups as backend roles. Internal users, such as ``admin``, keep logging in as before.
 
-You can configure LDAP to provide both authentication and authorization for users accessing the Wazuh dashboard. Authentication verifies user identity using credentials such as a username and password. Authorization retrieves backend roles based on LDAP attributes and determines which actions a user can perform.
-
-In this section, we show how to integrate LDAP authentication and authorization with the Wazuh platform. The guide assumes you already have an LDAP server or Microsoft Active Directory.
+This page uses Microsoft Active Directory on Windows Server 2025 with LDAP over SSL (LDAPS) as the example. You need a running Active Directory or LDAP server. If your users sign in through a SAML identity provider, see Single Sign-On instead.
 
 Required parameters
 -------------------
 
-The following parameters are required to make the configurations on the Wazuh indexer instance:
+You set the following parameters in the ``authc`` and ``authz`` sections of ``/etc/wazuh-indexer/opensearch-security/config.yml``:
 
--  ``hosts``: This is the LDAP server hostname or IP address and its port (by default, it is 389 for LDAP and 636 for LDAP over SSL).
--  ``bind_dn``: The credential to authenticate to your LDAP server.
--  ``password``: The password to authenticate to your LDAP server.
--  ``enable_ssl``: Specifies whether to use LDAP over SSL (LDAPS). This can be set to true or false.
+-  ``hosts``: The LDAP server hostname or IP address and its port. The default port is 389 for LDAP and 636 for LDAP over SSL.
+-  ``bind_dn``: DN of the user that the Wazuh indexer binds with to search the directory.
+-  ``password``: Password of the ``bind_dn`` user.
+-  ``enable_ssl``: Specifies whether to use LDAP over SSL (LDAPS). Set it to ``true`` or ``false``.
 -  ``pemtrustedcas_filepath``: The absolute path to the Privacy Enhanced Mail (PEM) file containing the root Certificate Authority (CA) of your Microsoft Active Directory or LDAP server. This is required when ``enable_ssl`` is set to true.
 -  ``userbase``: Specifies the subtree in the directory where user information is stored.
 -  ``usersearch``: The LDAP query that the Wazuh indexer executes to authenticate a user.
@@ -28,17 +26,15 @@ The following parameters are required to make the configurations on the Wazuh in
 -  ``rolebase``: Specifies the directory subtree where role or group information is stored.
 -  ``rolesearch``: The LDAP query that the Wazuh indexer executes to determine a user's roles.
 -  ``userrolename``: Specifies the LDAP attribute in the user entry that contains role or group information when roles are not stored in the groups subtree.
--  ``rolename``: The attribute of the role entry that should be used as the role name.
--  ``skip_users``: Array of users that should be skipped when retrieving roles. Wildcards and regular expressions are supported.
+-  ``rolename``: The attribute of the role entry to use as the role name.
+-  ``skip_users``: Users to skip when retrieving roles. You can use wildcards and regular expressions.
 
 .. note::
 
-   -  This integration uses Microsoft Active Directory, configured for LDAP over SSL (LDAPS).
    -  For an LDAP server without TLS, such as OpenLDAP, skip `LDAP configuration`_ and steps 2 and 4 of `LDAP authentication and authorization configuration`_. In the ``authc`` and ``authz`` blocks, set ``enable_ssl: false``, remove ``pemtrustedcas_filepath``, use port ``389`` in ``hosts``, and set ``usersearch`` for your schema, for example ``(cn={0})``.
-   -  The LDAP attribute types, such as Common Name (CN), Organizational Unit (OU), Distinguished Name (DN), and Domain Component (DC), used in this integration are from a test Microsoft Active Directory server. Replace them with the corresponding values from your Microsoft Active Directory or LDAP server.
-   -  The ``securityadmin`` script has to be executed with root privileges.
+   -  The CN, OU, DN, and DC values on this page come from a test Active Directory server. Replace them with the values of your directory.
    -  You need an account with administrator privileges on the Wazuh dashboard.
-   -  We recommend clearing the browser cache and cookies before the integration is carried out.
+   -  Clear the browser cache and cookies before you start.
 
 LDAP server requirement
 -----------------------
@@ -47,14 +43,14 @@ Depending on your LDAP server configuration, you need to create users and groups
 
 -  Create an OU for the users (or use an already created OU). Get the DN of the OU, in our case: ``ou=people,dc=example,dc=org``.
 -  Create an OU for the group(s) (or use an already created OU). Get the DN of the OU, in our case: ``ou=Groups,dc=example,dc=org``.
--  Create a user with sufficient privileges to bind to the service. Get the DN of the user, in our case, this is ``cn=ldap,ou=people,dc=example,dc=org``.
+-  Create a user with sufficient privileges to bind to the service. Get the DN of the user; in our case, this is ``cn=ldap,ou=people,dc=example,dc=org``.
 -  Create a group to manage users with access to Wazuh; in our case, this includes the ``wazuh-admins`` and ``wazuh-readonly`` groups.
 -  Get the FQDN of the LDAP server or Domain Controller
 
 LDAP configuration
 ------------------
 
-We configure an Active Directory instance running on Windows Server 2025 as the centralized authentication and authorization server. This instance uses LDAP over SSL (LDAPS). We create organizational units for users and groups, along with the required user accounts and group memberships. We also collect essential directory details, including domain components and the Fully Qualified Domain Name (FQDN) of the domain controller, to enable LDAP integration.
+Prepare Active Directory: create the users, groups, and LDAPS certificate that the Wazuh indexer configuration uses. On another LDAP server, create the same objects with its own tools.
 
 Create an OU for the Users
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -62,9 +58,9 @@ Create an OU for the Users
 #. Follow these steps on the Domain Controller to create an OU and users who can sign in to the Wazuh dashboard.
 
    #. Open **Active Directory Users and Computers**.
-   #. Right-click the domain -> **New** -> **Organizational Unit**.
+   #. Right-click the domain > **New** > **Organizational Unit**
    #. Assign a name to the OU. In our case, we name it *People*.
-   #. Right-click the **People** OU -> **New -> User** and create users with the following User logon name:
+   #. Right-click the **People** OU > **New > User** and create users with the following user logon names:
 
       -  **ldap**: used as the bind user
       -  **wazuh-admin-user**: used for administrator access
@@ -93,17 +89,17 @@ Create an OU for the Groups
 #. Follow these steps on the Domain Controller to create an OU for the Groups.
 
    #. Open **Active Directory Users and Computers**.
-   #. Right-click the domain -> **New** -> **Organizational Unit**.
+   #. Right-click the domain > **New** > **Organizational Unit**.
    #. Assign a name to the OU. In our case, this is *Groups*.
-   #. Right-click the **Groups** OU -> **New -> Group** and create the following groups:
+   #. Right-click the **Groups** OU > **New > Group** and create the following groups:
 
       -  **wazuh-admins**: users who are members have administrator access
       -  **wazuh-readonly**: users who are members have read-only access
 
-      Fill in the required details and complete the group creation process. These groups will be the backend role in the Wazuh indexer configuration.
+      Fill in the required details and complete the group creation process. These groups will be the backend roles in the Wazuh indexer configuration.
 
-   #. Right-click the **wazuh-admins** group -> **Properties -> Members** and add the admin user. In our case, this is **wazuh-admin-user**.
-   #. Right-click the **wazuh-readonly** group -> **Properties -> Members** and add the read-only user. In our case, this is **wazuh-readonly-user**.
+   #. Right-click the **wazuh-admins** group > **Properties > Members** and add the admin user. In our case, this is **wazuh-admin-user**.
+   #. Right-click the **wazuh-readonly** group > **Properties > Members** and add the read-only user. In our case, this is **wazuh-readonly-user**.
 
 #. Run the command below on the Domain Controller using PowerShell with admin privileges to view the objects in the *Group* OU. The group name (CN) will be used as the backend role in the Wazuh indexer configuration.
 
@@ -136,7 +132,7 @@ Run the command below on the Domain Controller using PowerShell with administrat
 Configure LDAPS for Active Directory
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If you don't have a certificate authority server, you can enable LDAPS by creating a self-signed certificate on the Domain Controller using the steps listed below.
+Without a certificate authority server, you can enable LDAPS with a self-signed certificate on the Domain Controller. Follow these steps:
 
 #. Run the command below on the Domain Controller using PowerShell with administrator privileges to create the certificate. Replace ``<FQDN_LDAP_SERVER>`` and ``<HOSTNAME>`` with the FQDN and hostname of your domain controller:
 
@@ -158,7 +154,7 @@ If you don't have a certificate authority server, you can enable LDAPS by creati
 
       > certlm.msc
 
-#. Browse to **Personal** → **Certificates**, locate the newly created certificate, and copy it into **Trusted Root Certification Authorities** → **Certificates**.
+#. Browse to **Personal** > **Certificates**, locate the newly created certificate, and copy it into **Trusted Root Certification Authorities** > **Certificates**.
 
    .. thumbnail:: /images/manual/user-administration/ldap/copy-self-signed-certificate.png
       :title: Copy the self-signed certificate to trusted roots
@@ -174,7 +170,7 @@ If you don't have a certificate authority server, you can enable LDAPS by creati
 
       > ldp.exe
 
-#. Click **Connection** -> **Connect**, then enter the FQDN of the domain controller and connect over port 636 using SSL.
+#. Click **Connection** > **Connect**, then enter the FQDN of the domain controller and connect over port 636 using SSL.
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldp-connect-port-636.png
       :title: Connect using SSL over port 636
@@ -182,7 +178,7 @@ If you don't have a certificate authority server, you can enable LDAPS by creati
       :align: center
       :width: 80%
 
-#. If the connection is successful in ``ldp.exe``, the **Established connection** message appears. The output should look similar to the image below.
+#. If the connection is successful in ``ldp.exe``, the **Established connection** message appears. The output looks similar to the image below.
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldaps-connection-success.png
       :title: Successful LDAPS connection
@@ -193,11 +189,11 @@ If you don't have a certificate authority server, you can enable LDAPS by creati
 LDAP authentication and authorization configuration
 ---------------------------------------------------
 
-The ``authc`` section of the Wazuh indexer security configuration file handles authentication, while the ``authz`` section handles authorization. We recommend backing up the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file before proceeding with this configuration.
+In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-security/config.yml``. The ``authc`` section checks the user's password, and the ``authz`` section reads the user's groups. Run steps 1 and 4 on every Wazuh indexer node. Run the other steps on one node. The ``securityadmin`` script loads the changes on the whole cluster.
 
 #. Use your hosts file for name resolution if you do not have DNS configured.
 
-   Edit the ``/etc/hosts`` file of the Wazuh indexer instance, and add the IP address and hostname of the Domain Controller or LDAP server.
+   Edit the ``/etc/hosts`` file of every Wazuh indexer node, and add the IP address and hostname of the Domain Controller or LDAP server.
 
    .. code-block:: none
 
@@ -208,13 +204,13 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
    -  ``<LDAP_SERVER_IP>`` is the IP address of the Domain Controller or LDAP server.
    -  ``<FQDN_LDAP_SERVER>`` is the FQDN of the Domain Controller or LDAP server.
 
-#. Run the following command on the Wazuh indexer node to retrieve the certificate if you don't have access to the root CA file of the LDAP server. Replace ``<FQDN_LDAP_SERVER>`` with the FQDN of your Domain Controller or LDAP server:
+#. If you don't have the root CA file of the LDAP server, run the following command on the Wazuh indexer node to retrieve it. Replace ``<FQDN_LDAP_SERVER>`` with the FQDN of your Domain Controller or LDAP server:
 
    .. code-block:: console
 
       $ echo -n | openssl s_client -connect <FQDN_LDAP_SERVER>:636 | sed -ne '/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p' > ldapcacert.pem
 
-   The command copies everything between ``-----BEGIN CERTIFICATE-----`` and ``-----END CERTIFICATE-----`` (including these delimiters) and saves it in a new text file. The command output must be similar to the following:
+   The command saves the certificate in the ``ldapcacert.pem`` file. The command output must be similar to the following:
 
    .. code-block:: none
 
@@ -232,7 +228,7 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
       # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
 
-#. Move the ``ldapcacert.pem`` file to the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Copy the ``ldapcacert.pem`` file to the ``/etc/wazuh-indexer/opensearch-security/`` directory of every Wazuh indexer node. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
@@ -242,7 +238,7 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
 
 #. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the appropriate values.
 
-   -  Under the ``authc`` section, modify the LDAP configuration. Your configuration should be similar to this:
+   -  Under the ``authc`` section, modify the LDAP configuration as follows:
 
       .. code-block:: yaml
          :emphasize-lines: 5,7,14,15,19-25
@@ -275,7 +271,7 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
 
       The ``order`` value must differ from every other domain in the ``authc`` section. If the file already has a ``saml_auth_domain`` with ``order: 1``, use ``order: 2`` in the ``ldap`` domain.
 
-   -  Under the ``authz`` section, modify the LDAP configuration. Your configuration should be similar to this:
+   -  Under the ``authz`` section, modify the LDAP configuration as follows:
 
       .. code-block:: yaml
          :emphasize-lines: 4,9,10,14-29
@@ -324,7 +320,7 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
    -  ``userrolename``
    -  ``rolename``
 
-#. Run the ``securityadmin`` script to load the configuration changes made in the ``config.yml`` file. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``:
+#. Run the ``securityadmin`` script once, on one Wazuh indexer node, to load the configuration changes made in the ``config.yml`` file. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``:
 
    .. code-block:: console
 
@@ -353,7 +349,7 @@ The ``authc`` section of the Wazuh indexer security configuration file handles a
 Map LDAP role to Wazuh
 ----------------------
 
-LDAP can be used for authorization by retrieving the backend roles associated with a user. This backend role determines a user's access privileges on the Wazuh dashboard. We recommend backing up the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file before proceeding with this configuration. In this section, we map the LDAP roles to the administrator and read-only roles on the Wazuh dashboard.
+Map each directory group to a Wazuh indexer role and a Wazuh manager API role. This section maps ``wazuh-admins`` to the administrator role by editing ``roles_mapping.yml``, and ``wazuh-readonly`` to the read-only role in the Wazuh dashboard.
 
 .. contents::
    :local:
@@ -363,7 +359,7 @@ LDAP can be used for authorization by retrieving the backend roles associated wi
 Map LDAP role to Wazuh administrator role
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Follow these steps on the Wazuh indexer node to create a new role mapping and grant the backend role administrator permissions.
+Follow these steps to give members of the ``wazuh-admins`` group the administrator role. Steps 1 to 3 run on one Wazuh indexer node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -429,7 +425,7 @@ Follow these steps on the Wazuh indexer node to create a new role mapping and gr
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
       .. thumbnail:: /images/manual/user-administration/ldap/select-roles-mapping.png
          :title: Roles mapping selection
@@ -471,10 +467,10 @@ Follow these steps on the Wazuh indexer node to create a new role mapping and gr
 Map LDAP role to Wazuh read-only role
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Follow these steps to create a new role mapping and grant read-only permissions to the backend role.
+#. Follow these steps to give members of the ``wazuh-readonly`` group the read-only role.
 
    #. Log in to the Wazuh dashboard as an administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -499,7 +495,7 @@ Map LDAP role to Wazuh read-only role
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
       .. thumbnail:: /images/manual/user-administration/ldap/select-roles-mapping.png
          :title: Roles mapping selection
@@ -530,7 +526,7 @@ Map LDAP role to Wazuh read-only role
 
       # systemctl restart wazuh-dashboard
 
-#. Log in to the Wazuh dashboard with your LDAP credentials to test the configuration. In our case, we log in using the ``wazuh-readonly-user`` credentials.
+#. Log in to the Wazuh dashboard with your LDAP credentials to test the configuration. In our case, we log in using the ``wazuh-readonly-user`` credentials. **Agents management** > **Summary** lists the agents, and **Deploy new agent** is unavailable.
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldap-readonly-login.png
       :title: LDAP read-only login

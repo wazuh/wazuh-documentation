@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on Keycloak and map them w
 Set up Keycloak single sign-on with administrator role
 ------------------------------------------------------
 
-Follow these steps to integrate Keycloak IdP with Wazuh for single sign-on and grant administrator role to the authenticated Keycloak users on the Wazuh platform:
+Follow these steps to give Keycloak users the administrator role in Wazuh:
 
 #. :ref:`configuration_keycloak_admin`
 #. :ref:`indexer_configuration_keycloak_admin`
@@ -35,6 +35,7 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/01-create-realm-form.png
       :title: Create a new realm
+      :alt: Keycloak admin console, Create realm form with the Wazuh realm name
       :align: center
       :width: 80%
 
@@ -49,12 +50,13 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/02-create-client-form.png
       :title: Create a new client
+      :alt: Keycloak admin console, Create client form with SAML client type and the wazuh-saml client ID
       :align: center
       :width: 80%
 
 #. Configure client settings:
 
-   #. Navigate to **Clients** > **Settings** and ensure the **Enabled** button is turned on. Complete the section with these parameters:
+   #. Navigate to **Clients** > **Settings** and turn on **Enabled**. Complete the section with these parameters:
 
       -  **Client ID**: ``wazuh-saml``
       -  **Name**: ``Wazuh SSO``
@@ -76,21 +78,25 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/03-client-settings-general-access.png
          :title: Configure client settings
+         :alt: Keycloak client Settings tab with the general and access settings for wazuh-saml
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/04-client-settings-saml-capabilities.png
          :title: Configure client settings
+         :alt: Keycloak client Settings tab with the SAML capabilities options
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/05-client-signature-encryption-settings.png
          :title: Configure client settings
+         :alt: Keycloak client Signature and Encryption settings with Sign documents and Sign assertions on, EXCLUSIVE canonicalization
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/06-client-logout-settings.png
          :title: Configure client settings
+         :alt: Keycloak client Settings, Logout settings with Front channel logout turned on and the Save button
          :align: center
          :width: 80%
 
@@ -102,6 +108,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/07-client-keys-signature-required.png
          :title: Client signature required
+         :alt: Keycloak wazuh-saml client Keys tab with the Client signature required toggle off
          :align: center
          :width: 80%
 
@@ -112,6 +119,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/08-fine-grain-saml-endpoint.png
          :title: Fine Grain SAML Endpoint Configuration
+         :alt: Keycloak client Fine Grain SAML Endpoint Configuration with the assertion consumer and logout URLs filled in
          :align: center
          :width: 80%
 
@@ -125,10 +133,11 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/09-create-wazuh-admins-role.png
       :title: Create a new role
+      :alt: Keycloak Create role form with the wazuh-admins role name
       :align: center
       :width: 80%
 
-   Click on **Save** to apply the configuration.
+   Click **Save** to apply the configuration.
 
 #. Create a new user
 
@@ -136,40 +145,45 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/10-create-user-form.png
          :title: Create a new user
+         :alt: Keycloak Create user form with the wazuh-sso-admin username and the Create button
          :align: center
          :width: 80%
 
-      Click on **Create** to apply the configuration.
+      Click **Create** to apply the configuration.
 
    #. Navigate to **Users** > **Credentials** > **Set password** and input a password for the newly created user. Turn **Temporary** off, so Keycloak doesn't ask the user to change the password at the first sign-in. You will use these credentials to log in to the Wazuh dashboard.
 
       .. thumbnail:: /images/single-sign-on/keycloak/11-user-credentials-set-password.png
          :title: Set password
+         :alt: Keycloak user details, Credentials tab for wazuh-sso-admin with the Reset password button
          :align: center
          :width: 80%
 
-      Click on **Save** to apply the configuration.
+      Click **Save** to apply the configuration.
 
 #. Create a new group and assign the user.
 
-   #. Go to **Groups** > **Create group** and assign a name to the group. In our case, this is **Wazuh-admins**.
+   #. Go to **Groups** > **Create group** and assign a name to the group. In our case, this is **Wazuh-admins**. The group name can differ from the role name. The **Role list** mapper in step 7 sends the realm role, ``wazuh-admins``, not the group name.
 
       .. thumbnail:: /images/single-sign-on/keycloak/12-create-wazuh-admins-group.png
          :title: Create a new group
+         :alt: Keycloak Create a group dialog with the Wazuh-admins group name and the Create button
          :align: center
          :width: 80%
 
-   #. Click on the newly created group, navigate to **Members** > **Add member** and select the user created in the previous step. Click on **Add** to add it to the group.
+   #. Click the newly created group, navigate to **Members** > **Add member** and select the user created in the previous step. Click **Add** to add it to the group.
 
       .. thumbnail:: /images/single-sign-on/keycloak/13-add-member-dialog.png
          :title: Add member
+         :alt: Keycloak Add member dialog for the Wazuh-admins group with the wazuh-sso-admin user selected
          :align: center
          :width: 80%
 
-   #. In the newly created group details, go to **Role Mapping** > **Assign role** > **Realm roles** and select the ``wazuh-admins`` role created in step 4. Click on **Assign** to apply the configuration.
+   #. In the newly created group details, go to **Role Mapping** > **Assign role** > **Realm roles** and select the ``wazuh-admins`` role created in step 4. Click **Assign** to apply the configuration.
 
       .. thumbnail:: /images/single-sign-on/keycloak/14-role-list-mappers-tab.png
          :title: Assign role
+         :alt: Keycloak role_list client scope, Mappers tab with no mappers and the Configure a new mapper button
          :align: center
          :width: 80%
 
@@ -179,6 +193,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/15-delete-built-in-role-list-mapper.png
          :title: Delete the built-in role list mapper
+         :alt: Keycloak admin console, role_list client scope Mappers tab with the Delete option for the built-in role list mapper
          :align: center
          :width: 80%
 
@@ -186,6 +201,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/16-configure-new-mapper-button.png
          :title: Configure a new mapper
+         :alt: Keycloak role_list client scope, Mappers tab with the Configure a new mapper button
          :align: center
          :width: 80%
 
@@ -193,6 +209,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/17-select-role-list-mapper.png
          :title: Select Role list
+         :alt: Keycloak Configure a new mapper dialog with the Role list mapper highlighted
          :align: center
          :width: 80%
 
@@ -206,10 +223,11 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/18-add-mapper-form.png
          :title: Complete the Add mapper section
+         :alt: Keycloak Add mapper form with the Role list type, wazuhRoleKey name and Roles attribute
          :align: center
          :width: 80%
 
-      Click on **Save** to apply the configuration.
+      Click **Save** to apply the configuration.
 
 #. Note the necessary parameters from the SAML settings of Keycloak.
 
@@ -224,10 +242,11 @@ Keycloak configuration
 
       #. Navigate to **Clients** and select the name of your client. In our case, this is **wazuh-saml**.
       #. Navigate to **Action** > **Download adapter config**, and ensure the Format option is **mod-auth-mellon**.
-      #. Click on **Download** to download the remaining files.
+      #. Click **Download** to download the remaining files.
 
       .. thumbnail:: /images/single-sign-on/keycloak/19-download-adaptor-config-dialog.png
          :title: Download adaptor config
+         :alt: Keycloak client Download adaptor configs dialog with the mod-auth-mellon format option and Download button
          :align: center
          :width: 80%
 
@@ -336,7 +355,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value
+   Change the following parameters to their corresponding value
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -377,7 +396,7 @@ Edit the Wazuh indexer security configuration files.
 
 #. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
 
-   Configure the ``roles_mapping.yml`` file to map the realm role in Keycloak to the appropriate Wazuh indexer role; in our case, we map this to the ``all_access`` role.
+   Configure the ``roles_mapping.yml`` file to map the Keycloak realm role to a Wazuh indexer role. In this example, it maps to the ``all_access`` role.
 
    .. code-block:: console
       :emphasize-lines: 7
@@ -425,7 +444,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -438,10 +457,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**
 
       .. thumbnail:: /images/single-sign-on/keycloak/20-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -457,6 +477,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/21-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -478,14 +499,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Keycloak account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Keycloak account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up Keycloak single sign-on with read-only role
 --------------------------------------------------
 
-Follow these steps to integrate Keycloak IdP with Wazuh for single sign-on and grant read-only role to the authenticated Keycloak users on the Wazuh platform:
-
-If you already completed Set up Keycloak single sign-on with administrator role, use the same ``Wazuh`` realm and ``wazuh-saml`` client. Skip steps 1, 2, 3, 7, and 8 of Keycloak configuration, and start at step 4, Create a new role. Skip Wazuh indexer configuration, because the ``saml_auth_domain`` is already in place. In Wazuh dashboard configuration, complete steps 1 and 2 only.
+Follow these steps to give Keycloak users the read-only role in Wazuh:
 
 #. :ref:`configuration_keycloak_ro`
 #. :ref:`indexer_configuration_keycloak_ro`
@@ -502,6 +523,7 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/01-create-realm-form.png
       :title: Create a new realm
+      :alt: Keycloak admin console, Create realm form with the Wazuh realm name
       :align: center
       :width: 80%
 
@@ -516,12 +538,13 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/02-create-client-form.png
       :title: Create a new client
+      :alt: Keycloak admin console, Create client form with SAML client type and the wazuh-saml client ID
       :align: center
       :width: 80%
 
 #. Configure client settings:
 
-   #. Navigate to **Clients** > **Settings** and ensure the **Enabled** button is turned on. Complete the section with these parameters:
+   #. Navigate to **Clients** > **Settings** and turn on **Enabled**. Complete the section with these parameters:
 
       -  **Client ID**: ``wazuh-saml``
       -  **Name**: ``Wazuh SSO``
@@ -543,21 +566,25 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/03-client-settings-general-access.png
          :title: Configure client settings
+         :alt: Keycloak client Settings tab with the general and access settings for wazuh-saml
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/04-client-settings-saml-capabilities.png
          :title: Configure client settings
+         :alt: Keycloak client Settings tab with the SAML capabilities options
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/05-client-signature-encryption-settings.png
          :title: Configure client settings
+         :alt: Keycloak client Signature and Encryption settings with Sign documents and Sign assertions on, EXCLUSIVE canonicalization
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/keycloak/06-client-logout-settings.png
          :title: Configure client settings
+         :alt: Keycloak client Settings, Logout settings with Front channel logout turned on and the Save button
          :align: center
          :width: 80%
 
@@ -569,6 +596,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/07-client-keys-signature-required.png
          :title: Client signature required
+         :alt: Keycloak wazuh-saml client Keys tab with the Client signature required toggle off
          :align: center
          :width: 80%
 
@@ -579,6 +607,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/08-fine-grain-saml-endpoint.png
          :title: Fine Grain SAML Endpoint Configuration
+         :alt: Keycloak client Fine Grain SAML Endpoint Configuration with the ACS POST and Logout redirect URLs
          :align: center
          :width: 80%
 
@@ -592,10 +621,11 @@ Keycloak configuration
 
    .. thumbnail:: /images/single-sign-on/keycloak/22-create-wazuh-readonly-role.png
       :title: Create a new role
+      :alt: Keycloak Create role form with the wazuh-admins role name
       :align: center
       :width: 80%
 
-   Click on **Save** to apply the configuration.
+   Click **Save** to apply the configuration.
 
 #. Create a new user
 
@@ -603,40 +633,45 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/23-create-user-form-readonly.png
          :title: Create a new user
+         :alt: Keycloak Create user form with the wazuh-sso-readonly username and the Create button
          :align: center
          :width: 80%
 
-      Click on **Create** to apply the configuration.
+      Click **Create** to apply the configuration.
 
    #. Navigate to **Users** > **Credentials** > **Set password** and input a password for the newly created user. Turn **Temporary** off, so Keycloak doesn't ask the user to change the password at the first sign-in. You will use these credentials to log in to the Wazuh dashboard.
 
       .. thumbnail:: /images/single-sign-on/keycloak/24-user-credentials-readonly.png
          :title: Set password
+         :alt: Keycloak user details, Credentials tab for wazuh-sso-readonly with the Reset password button
          :align: center
          :width: 80%
 
-      Click on **Save** to apply the configuration.
+      Click **Save** to apply the configuration.
 
 #. Create a new group and assign the user.
 
-   #. Go to **Groups** > **Create group** and assign a name to the group. In our case, this is **Wazuh read only**.
+   #. Go to **Groups** > **Create group** and assign a name to the group. In our case, this is **Wazuh read only**. The group name can differ from the role name. The **Role list** mapper in step 7 sends the realm role, ``wazuh-readonly``, not the group name.
 
       .. thumbnail:: /images/single-sign-on/keycloak/25-create-wazuh-read-only-group.png
          :title: Create a new group
+         :alt: Keycloak Create a group dialog with the Wazuh read only group name and the Create button
          :align: center
          :width: 80%
 
-   #. Click on the newly created group, navigate to **Members** > **Add member** and select the user created in the previous step. Click on **Add** to add it to the group.
+   #. Click the newly created group, navigate to **Members** > **Add member** and select the user created in the previous step. Click **Add** to add it to the group.
 
       .. thumbnail:: /images/single-sign-on/keycloak/26-add-member-readonly-group.png
          :title: Add member
+         :alt: Keycloak Add member dialog for the Wazuh read only group with the wazuh-sso-readonly user selected
          :align: center
          :width: 80%
 
-   #. In the newly created group details, go to **Role Mapping** > **Assign role** > **Realm roles** and select the ``wazuh-readonly`` role created in step 4. Click on **Assign** to apply the configuration.
+   #. In the newly created group details, go to **Role Mapping** > **Assign role** > **Realm roles** and select the ``wazuh-readonly`` role created in step 4. Click **Assign** to apply the configuration.
 
       .. thumbnail:: /images/single-sign-on/keycloak/27-role-list-mappers-tab-readonly.png
          :title: Assign role
+         :alt: Keycloak role_list client scope, Mappers tab with no mappers and the Configure a new mapper button
          :align: center
          :width: 80%
 
@@ -646,6 +681,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/15-delete-built-in-role-list-mapper.png
          :title: Delete the built-in role list mapper
+         :alt: Keycloak admin console, role_list client scope Mappers tab with the Delete option for the built-in role list mapper
          :align: center
          :width: 80%
 
@@ -653,6 +689,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/16-configure-new-mapper-button.png
          :title: Configure a new mapper
+         :alt: Keycloak role_list client scope, Mappers tab with the Configure a new mapper button
          :align: center
          :width: 80%
 
@@ -660,6 +697,7 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/17-select-role-list-mapper.png
          :title: Select Role list
+         :alt: Keycloak Configure a new mapper dialog with the Role list mapper highlighted
          :align: center
          :width: 80%
 
@@ -673,10 +711,11 @@ Keycloak configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/18-add-mapper-form.png
          :title: Complete the Add mapper section
+         :alt: Keycloak Add mapper form with the Role list type, wazuhRoleKey name and Roles attribute
          :align: center
          :width: 80%
 
-      Click on **Save** to apply the configuration.
+      Click **Save** to apply the configuration.
 
 #. Note the necessary parameters from the SAML settings of Keycloak.
 
@@ -691,10 +730,11 @@ Keycloak configuration
 
       #. Navigate to **Clients** and select the name of your client. In our case, this is **wazuh-saml**.
       #. Navigate to **Action** > **Download adapter config**, and ensure the Format option is **mod-auth-mellon**.
-      #. Click on **Download** to download the remaining files.
+      #. Click **Download** to download the remaining files.
 
       .. thumbnail:: /images/single-sign-on/keycloak/19-download-adaptor-config-dialog.png
          :title: Download adaptor config
+         :alt: Keycloak client Download adaptor configs dialog with the mod-auth-mellon format option and Download button
          :align: center
          :width: 80%
 
@@ -802,7 +842,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value
+   Change the following parameters to their corresponding value
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -851,7 +891,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -863,7 +903,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the value of the **Role name** attribute in Keycloak configuration and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -876,10 +916,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
       .. thumbnail:: /images/single-sign-on/keycloak/20-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -895,6 +936,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/keycloak/28-create-wazuh-role-mapping-readonly.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -916,4 +958,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Keycloak account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Keycloak account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.
