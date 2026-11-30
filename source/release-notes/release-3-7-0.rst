@@ -76,7 +76,7 @@ And on the API, it's possible to check all the groups the agent is added:
 
 The agent will receive the configuration of all the groups where it has been added.
 
-Learn more about this feature in the :doc:`multiple groups' </user-manual/agent/agent-management/grouping-agents>` documentation.
+Learn more about this feature in the `multiple groups' <https://documentation.wazuh.com/3.7/user-manual/agents/grouping-agents.html>`__ documentation.
 
 New module to monitor Microsoft Azure
 -------------------------------------
@@ -94,7 +94,7 @@ There are several ways to monitor the Azure instances:
   :align: center
   :width: 80%
 
-To learn more about this new module and how to configure it, check out the section :doc:`/cloud-security/azure/index`.
+To learn more about this new module and how to configure it, check out the section `Using Wazuh to Monitor Microsoft Azure <https://documentation.wazuh.com/3.7/azure/index.html>`__.
 
 New module to monitor Docker
 ----------------------------
@@ -110,7 +110,7 @@ In this example, the Docker command ``docker pause apache`` will stop the contai
     :align: center
     :width: 100%
 
-To learn more about this new module and how to configure it, check out the section :doc:`/user-manual/capabilities/container-security/monitoring-docker`.
+To learn more about this new module and how to configure it, check out the section `Using Wazuh to Monitor Docker <https://documentation.wazuh.com/3.7/docker-monitor/index.html>`__.
 
 Query remote configuration
 --------------------------
@@ -146,7 +146,7 @@ In addition to this, the *last keep alive* checks on the cluster nodes have been
 Advanced API filtering using queries
 ------------------------------------
 
-In this version, the Wazuh API includes a new filtering system. The ``q`` parameter allows requesting information using advanced queries with logical operators and separators. Find a more detailed explanation of this feature in the :ref:`API queries <queries>` section.
+In this version, the Wazuh API includes a new filtering system. The ``q`` parameter allows requesting information using advanced queries with logical operators and separators. Find a more detailed explanation of this feature in the `API queries <https://documentation.wazuh.com/3.7/user-manual/api/queries.html>`__ section.
 
 New features for Kibana plugin
 ------------------------------
@@ -155,7 +155,7 @@ The Wazuh app for Kibana includes new features and interface redesigns to make u
 
   - Get the current manager/agent configuration on the redesigned tabs.
   - Added support for multiple groups feature.
-  - The :doc:`Amazon AWS </cloud-security/amazon/index>` tab has been redesigned to include better visualizations and the module configuration.
+  - The `Amazon AWS <https://documentation.wazuh.com/3.7/amazon/index.html>`__ tab has been redesigned to include better visualizations and the module configuration.
   - The new Osquery extension shows scans results from this Wazuh module.
   - Added a new selector to check the cluster nodes’ status and logs on the *Management > Status/Logs* tabs.
   - Several bugfixes, performance improvements, and compatibility with the latest Elastic Stack version.
@@ -172,7 +172,7 @@ New features for Splunk plugin
 
 The Wazuh app for Splunk also receives lots of new features and improvements on this new version. The Configuration tab is also improved as on the Kibana plugin to get the current manager/agent configuration, multiple groups support, and also:
 
-  - A documentation article to `set up a reverse proxy configuration <https://documentation.wazuh.com/3.13/installation-guide/installing-splunk/splunk-reverse-proxy.html>`_ for Nginx and the Splunk plugin is now available.
+  - A documentation article to `set up a reverse proxy configuration <https://documentation.wazuh.com/3.7/installing-splunk/splunk-reverse-proxy.html>`__ for Nginx and the Splunk plugin is now available.
   - Added *Dev tools*, *Amazon AWS*, *Osquery*, *Inventory data* and *Monitoring* tabs to the app.
   - Added *app logs* to monitor to check and troubleshoot problems while using the app.
   - Added a new selector to check the cluster nodes’ status and logs on the *Management > Status/Logs* tabs.

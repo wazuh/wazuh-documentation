@@ -88,7 +88,7 @@ New "Command" Wazuh module
 
 The new `Command wodle` has been included in this version to allow commands to be run asynchronously. This module allows commands to be run at specified intervals and includes an option to ignore the output.
 
-The complete configuration guide for this command can be found at :doc:`Command wodle configuration <../user-manual/reference/ossec-conf/wodle-command>`.
+The complete configuration guide for this command can be found at `Command wodle configuration <https://documentation.wazuh.com/3.1/user-manual/reference/ossec-conf/wodle-command.html>`__.
 
 New rotation capabilities for alerts
 ------------------------------------
@@ -128,7 +128,7 @@ More relevant features
 Additional features have been added to Wazuh 3.1.0 in order to improve its performance, including, but not limited to:
 
 - a new field in JSON alerts including timestamp from predecoded logs,
-- the ability to refuse shared configuration in agents locally using the ``agent.remote_conf`` option as explained in the :doc:`Internal configuration<../user-manual/reference/internal-options>` section,
+- the ability to refuse shared configuration in agents locally using the ``agent.remote_conf`` option as explained in the `Internal configuration <https://documentation.wazuh.com/3.1/user-manual/reference/internal-options.html>`__ section,
 - When ossec is used to disable a component, the relevant daemon is now immediately stopped,
 - The Syscheck reporting_changes feature formerly suppressed inclusion of file change details in alerts if the changes were detected during the first Syscheck scan after an agent restarted.  Now, file changes will be included every time textual file change data is available, and
 - fixes to reported bugs.

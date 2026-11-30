@@ -3,8 +3,6 @@
 .. meta::
    :description: Filter the results of the Wazuh manager API with the Wazuh Query Language (WQL) through the q parameter.
 
-.. _queries:
-
 Filtering data using Wazuh Query Language (WQL)
 ===============================================
 

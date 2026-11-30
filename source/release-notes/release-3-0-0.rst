@@ -10,7 +10,7 @@
 
 This section shows the most relevant new features of Wazuh v3.0.0. You will find more detailed information in our `changelog <https://github.com/wazuh/wazuh/blob/v3.0.0/CHANGELOG.md>`_ file.
 
-For deploying your Wazuh environment see the :doc:`Installation guide <../installation-guide/index>`.
+For deploying your Wazuh environment see the `Installation guide <https://documentation.wazuh.com/3.0/installation-guide/index.html>`__.
 
 **New features:**
 
@@ -34,7 +34,7 @@ Version 3.0.0 allows agents to be assigned to a specific group which may have di
 
 This groups management feature is available via terminal using a CLI included in the Wazuh manager, as well using Wazuh API requests.
 
-More information about this feature is found at :doc:`Grouping agents </user-manual/agent/agent-management/grouping-agents>`.
+More information about this feature is found at `Grouping agents <https://documentation.wazuh.com/3.0/user-manual/agents/grouping-agents.html>`__.
 
 Remote agent upgrades
 ---------------------
@@ -57,7 +57,7 @@ The Wazuh cluster provides new capability to scale Wazuh horizontally by adding 
 
 The cluster architecture is master/client based, synchronizing internal configuration files (agent keys, groups configuration, agents configuration and agent statuses) between all clients nodes.  This allows agents to report to multiple managers (cluster nodes) which increases availability and fault tolerance.
 
-More information on this new functionality can be found in the dedicated section at :doc:`Cluster basics </user-manual/wazuh-server-cluster/index>`.
+More information on this new functionality can be found in the dedicated section at `Cluster basics <https://documentation.wazuh.com/3.0/user-manual/manager/wazuh-cluster.html>`__.
 
 Automatic decoding for JSON events
 ----------------------------------
@@ -110,7 +110,7 @@ The following will be the result when the above configuration is applied to the 
     "@source": "myapp"
   }
 
-Information on how to configure this feature can be found in the :doc:`localfile section <../user-manual/reference/ossec-conf/localfile>` of ``ossec.conf``.
+Information on how to configure this feature can be found in the `localfile section <https://documentation.wazuh.com/3.0/user-manual/reference/ossec-conf/localfile.html>`__ of ``ossec.conf``.
 
 VirusTotal Integration
 -----------------------
@@ -155,7 +155,7 @@ A new digitally signed MSI Windows installer has been developed in order to impr
 
 This installer can be launched in unattended mode from the command line and combines the agent installation, configuration, registration and connection into a single step.
 
-The procedure for using the MSI installer can be found at: :doc:`Install Wazuh agent on Windows </installation-guide/wazuh-agent/wazuh-agent-package-windows>`
+The procedure for using the MSI installer can be found at: `Install Wazuh agent on Windows <https://documentation.wazuh.com/3.0/installation-guide/installing-wazuh-agent/wazuh_agent_windows.html>`__
 
 
 Wazuh API

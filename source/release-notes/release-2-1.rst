@@ -46,11 +46,11 @@ Finally, the new ``force_insert`` and ``force_time`` options in Authd (``-F<time
 New features for internal logs
 ------------------------------
 
-As JSON is one of the most popular logging formats, we have made it possible in this new version to have internal logs written in JSON format, plain text or both.  This can be configured in the :doc:`logging section <../user-manual/reference/ossec-conf/logging>` of ``ossec.conf``.
+As JSON is one of the most popular logging formats, we have made it possible in this new version to have internal logs written in JSON format, plain text or both.  This can be configured in the `logging section <https://documentation.wazuh.com/2.1/user-manual/reference/ossec-conf/logging.html>`__ of ``ossec.conf``.
 
 In addition, we have simplified the management of internal logs such that they are rotated and compressed daily.  We have further made it possible to control the use of disk space by configuring a the length of time for between the rotated logs before they are automatically deleted.
 
-These parameters are configured in the ``monitord`` section of :doc:`Internal configuration <../user-manual/reference/internal-options>`.
+These parameters are configured in the ``monitord`` section of `Internal configuration <https://documentation.wazuh.com/2.1/user-manual/reference/internal-options.html>`__.
 
 Updated external libraries
 --------------------------
