@@ -1,26 +1,26 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Helper functions are built-in operations of the Wazuh normalization engine that evaluate event fields, compute values, and transform events in decoders and filters. Learn how they work, how to call them, and how the engine handles a failed helper.
+   :description: Helper functions are built-in operations of the Wazuh normalization engine that evaluate event fields, compute values, and transform events in decoders, filters, and outputs. Learn how they work, how to call them, and how the engine handles a failed helper.
 
 .. _data_analysis_helper_functions:
 
 Helper functions
 ================
 
-Helper functions are built-in operations of the :doc:`Wazuh normalization engine </user-manual/manager/wazuh-normalization-engine>`. You use them in decoders and filters to evaluate event fields, compute values, and transform events. The engine provides 120 helper functions in two categories: :ref:`check <helper_functions_check>` and :ref:`map <helper_functions_map_value>`.
+Helper functions are built-in operations of the :doc:`Wazuh normalization engine </user-manual/manager/wazuh-normalization-engine>`. You use them in decoders, filters, and outputs to evaluate event fields, compute values, and transform events. The engine provides 120 helper functions in two categories: :ref:`check <helper_functions_check>` and :ref:`map <helper_functions_map_value>`.
 
 How helper functions work
 -------------------------
 
-You call helper functions inside assets. An asset is a :doc:`decoder </user-manual/data-analysis/decoders>`, :doc:`filter </user-manual/data-analysis/filters>`, or :ref:`output <output_process>` that the normalization engine loads into its processing pipeline. Each asset is made of stages, such as ``check`` and ``normalize``. The engine builds each asset before it processes events, and a helper error, such as a wrong helper category or argument count, makes that build fail.
+You call helper functions inside assets. An asset is a :doc:`decoder </user-manual/data-analysis/decoders>`, :doc:`filter </user-manual/data-analysis/filters>`, or :ref:`output <output_process>` that the normalization engine loads into its processing pipeline. Each asset is made of stages, such as ``check`` and ``normalize``.
 
 Each helper call operates on one event field, called the *target field*. The helper category determines what the call does to that field and where you can use it.
 
 You can use helper functions in two stages:
 
 -  ``check``: Evaluates conditions on the event. It runs at the top level of decoders and filters, inside ``normalize`` blocks, and in the ``first_of`` branches of outputs.
--  ``map``: Sets or modifies event fields. It runs inside the ``normalize`` blocks of a decoder.
+-  ``map``: Sets or modifies event fields. It runs inside the ``normalize`` blocks of decoders and outputs.
 
 The ``parse|<FIELD>`` stage uses :ref:`parser expressions <data_analysis_parser_expressions>`, not helper functions. To parse a field within a ``map`` operation, use a ``parse_*`` map helper.
 
@@ -63,9 +63,7 @@ Where:
 Arguments
 ^^^^^^^^^
 
-Each argument is a literal value or a reference to another field. The normalization engine resolves each argument using the first matching rule.
-
-The rules are applied in the following order:
+Each argument is a literal value or a reference to another field. The normalization engine resolves each argument with the first of the following rules that matches:
 
 #. **Quoted string**: Text between single quotes, such as ``'192.168.0.0'``. Escape a single quote or a backslash with ``\``.
 #. **Reference**: A field path that starts with ``$``, such as ``$source.ip``. The engine reads the value of that field when it processes each event.
@@ -134,7 +132,7 @@ Combine conditions with the ``AND``, ``OR``, and ``NOT`` operators, and group th
 Failed helper behavior
 ----------------------
 
-Every helper call succeeds or fails for each event. The stage that holds the call determines how the engine handles a failure.
+Every helper call succeeds or fails for each event.
 
 A failed helper call has the following effect in each stage:
 
