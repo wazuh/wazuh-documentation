@@ -80,6 +80,7 @@ All notable changes to this project will be documented in this file.
 - Updated the *Upgrade guide*: removed the steps and sample output that only applied to 4.x, updated the sample output and manager configuration path, and added the `node.options` backup, the `opensearch.yml` prompt note and the `ossec.conf.new` note. ([#10845](https://github.com/wazuh/wazuh-documentation/pull/10845))
 - Updated the *Integrations guide* documentation to Wazuh 5.0, covering the export of the findings and events data streams to Elasticsearch, OpenSearch, and Splunk. ([#10983](https://github.com/wazuh/wazuh-documentation/pull/10983))
 - Updated the *Virtual machine (VM)* documentation to Wazuh 5.0, covering the first start and first login steps, the enrollment token, the Wazuh indexer and Wazuh manager API password change, the certificate reissue steps, and the troubleshooting for a failed first start. ([#11044](https://github.com/wazuh/wazuh-documentation/pull/11044))
+- Updated the links in the *Release notes* of earlier versions that pointed to pages the 5.0 documentation no longer has, so they point to those pages in the 4.14 documentation. ([#11049](https://github.com/wazuh/wazuh-documentation/pull/11049))
 
 ### Removed
 
