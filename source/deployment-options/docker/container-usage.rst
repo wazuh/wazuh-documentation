@@ -6,7 +6,7 @@
 Wazuh Docker utilities
 ======================
 
-These tasks manage a running Wazuh Docker deployment: opening a shell in a container, backing up volumes, changing the configuration and passwords, and switching stacks.
+These tasks manage a running Wazuh Docker deployment: opening a shell in a container, backing up volumes, and changing the configuration and passwords.
 
 Access to services and containers
 ---------------------------------
