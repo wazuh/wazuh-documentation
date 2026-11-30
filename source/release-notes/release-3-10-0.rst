@@ -27,7 +27,7 @@ Wazuh core
 - Policies present at the default folder are now automatically loaded.
 - The Manager will request the last assessment results when the DB is empty between scans.
 
-For further information, check our :ref:`SCA documentation <manual_sec_config_assessment>`.
+For further information, check our `SCA documentation <https://documentation.wazuh.com/3.10/user-manual/capabilities/sec-config-assessment/index.html>`__.
 
 **HIPAA/NIST support**
 

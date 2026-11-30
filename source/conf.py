@@ -143,7 +143,6 @@ exclude_patterns = [
     'migration-guide/**',
     'cloud-service/**',
     'development/**',
-    'release-notes/**',
     'transitioning/**',
 ]
 

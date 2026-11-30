@@ -135,6 +135,11 @@ Map Wazuh detections and capabilities to regulatory compliance frameworks.
 ## Development & Support
 Resources for getting help for Wazuh.
 
+### Release Notes
+Review what changed in each Wazuh release.
+
+- **[Release Notes](https://documentation.wazuh.com/current/release-notes/index.md)** Changelogs for current and past versions of Wazuh.
+
 ### Community & Support
 Find help, share knowledge, and access professional services through Wazuh's user community and official support channels.
 
