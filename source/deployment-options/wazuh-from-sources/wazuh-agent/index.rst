@@ -19,7 +19,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
       .. note::
 
-         You need root user privileges to run all the commands described below. The build downloads external dependencies, so it requires an Internet connection. Building the Wazuh agent requires GCC 13 or later and CMake 3.22.1 or later.
+         You need root user privileges to run all the commands described below. The build downloads external dependencies, so it requires an Internet connection. Building the Wazuh agent requires GCC 13 or later and CMake 3.12.4 or later.
 
       #. Install the development tools and compilers with the package manager of your distribution. We tested these commands on Ubuntu 26.04, Ubuntu 24.04, CentOS Stream 10, and Amazon Linux 2023. Other systems and versions are likely to work, but we can't guarantee it.
 
@@ -82,7 +82,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
    .. group-tab:: macOS
 
-      The build needs the Xcode Command Line Tools and CMake 3.22.1 or later.
+      The build needs the Xcode Command Line Tools and CMake 3.12.4 or later.
 
       .. tabs::
 
@@ -346,11 +346,11 @@ Uninstall
 
    .. group-tab:: Linux
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. Replace ``/WAZUH/INSTALLATION/PATH`` with that path, ``/var/ossec`` by default:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The first command uses the default path, ``/var/ossec``. Change it if you installed the Wazuh agent in another path:
 
          .. code-block:: console
 
-            # WAZUH_HOME="/WAZUH/INSTALLATION/PATH"
+            # WAZUH_HOME="/var/ossec"
 
       #. Stop the service:
 
@@ -419,11 +419,11 @@ Uninstall
 
    .. group-tab:: macOS
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The installation steps above use ``/Library/Ossec``. Replace ``/WAZUH/INSTALLATION/PATH`` with that path:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The first command uses ``/Library/Ossec``, the path of the installation steps above. Change it if you installed the Wazuh agent in another path:
 
          .. code-block:: console
 
-            # WAZUH_HOME="/WAZUH/INSTALLATION/PATH"
+            # WAZUH_HOME="/Library/Ossec"
 
       #. Stop the service:
 
