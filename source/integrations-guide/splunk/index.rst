@@ -8,20 +8,19 @@ Splunk integration
 
 The Splunk integration exports the Wazuh findings and events from the Wazuh indexer to Splunk through Logstash
 and the HTTP Event Collector (HEC). A Splunk app provides the indexes, sourcetypes, and dashboards to explore
-them. Before you start, read the :doc:`overview </integrations-guide/index>` at the beginning of this guide. It describes what the integrations
-export, the export window, and the settings that all integrations share.
+them. Before you start, read the :doc:`overview </integrations-guide/index>` at the beginning of this guide.
+It describes what the integrations export, the export window, and the settings that all integrations share.
 
 Architecture
 ------------
 
-Logstash reads the ``wazuh-findings-v5-*`` data streams and, optionally, the ``wazuh-events-v5-*`` data
-streams from the Wazuh indexer with the ``wazuh-export`` user. It sends every document to the Splunk HEC
-endpoint with an HEC token, in batches of one HEC request per pipeline batch (125 events by default). Splunk
+Logstash reads the ``wazuh-findings-v5-*`` and ``wazuh-events-v5-*`` data streams from the Wazuh indexer with
+the ``wazuh-export`` user. It sends every document to the Splunk HEC endpoint with an HEC token. Splunk
 stores the events in the ``wazuh-findings``, ``wazuh-events``, or ``wazuh-custom`` index, and the
 ``wazuh_integration`` app shows them in its dashboards.
 
-Every document becomes an HEC event in the index of its kind of source, with the data stream it was read from
-as its source. See :ref:`integrations_destination_of_every_source`. The HEC event has the following fields:
+Every document becomes an HEC event in the findings, events, or custom index. Its HEC source is the data
+stream the document was read from. See :ref:`integrations_destination_of_every_source`. The HEC event has the following fields:
 
 +----------------+---------------------------------------------------------------------+
 | HEC field      | Value                                                               |
@@ -52,11 +51,11 @@ Prerequisites
 -  Splunk Enterprise, in a version listed in :ref:`integrations_compatibility`.
 -  Logstash, with the ``logstash-input-opensearch`` plugin to read from the Wazuh indexer. The ``http``
    output plugin is bundled with Logstash.
--  The ``integrations`` folder of the same version as the Wazuh indexer.
+-  The ``integrations`` folder is the same version as the Wazuh indexer.
 
 The commands in this section use ``splunk-ca.pem`` for the CA certificate of Splunk, and ``root-ca.pem`` for
-the CA certificate of the Wazuh indexer. The REST API commands connect to the Splunk management port, 8089,
-which uses the certificate set in ``serverCert`` of the ``[sslConfig]`` stanza of ``server.conf``, not the HEC
+the CA certificate of the Wazuh indexer. The REST API commands connect to the Splunk management port, ``8089``.
+That port uses the certificate set in ``serverCert`` of the ``[sslConfig]`` stanza of ``server.conf``, not the HEC
 certificate. The default certificate, ``SplunkServerDefaultCert``, isn't issued for the Splunk host name, so
 curl rejects it. Replace it with a certificate issued for the Splunk host name, or use Splunk Web instead.
 
@@ -83,8 +82,8 @@ The app includes the following dashboards:
 
 -  Threat hunting, MITRE ATT&CK, Malware detection, and Case management.
 -  Docker, AWS, Azure, Google Cloud, GitHub, and Office: the findings of each integration.
--  PCI, GDPR, HIPAA, NIST 800-53, NIST 800-171, ISO 27001, TSC, CMMC, FedRAMP, and NIS2: the findings
-   of the rules of each compliance framework.
+-  PCI, GDPR, HIPAA, NIST 800-53, NIST 800-171, ISO 27001, TSC, CMMC, FedRAMP, and NIS2: findings for
+   each compliance framework.
 -  The Agent dashboard of each module, which the Wazuh dashboard shows when you pin a Wazuh agent.
    Select the Wazuh agent in the input at the top.
 -  The drilldowns of GitHub and Office, which the Wazuh dashboard shows when you click a value in a
@@ -124,8 +123,8 @@ them and override the macros in ``local/macros.conf``. For example:
 Setting up the HTTP Event Collector
 -----------------------------------
 
-Enable HEC with TLS from Settings > Data inputs > HTTP Event Collector > Global Settings, with All Tokens
-enabled and Enable SSL selected, or with the REST API:
+To enable HEC with TLS, select **Settings** > **Data inputs** > **HTTP Event Collector** and click **Global
+Settings**. Set **All Tokens** to **Enabled** and select **Enable SSL**. You can also use the REST API:
 
 .. code-block:: bash
    :emphasize-lines: 1
@@ -135,7 +134,7 @@ enabled and Enable SSL selected, or with the REST API:
 
 Logstash verifies the HEC certificate and its host name. The default Splunk certificate is issued to
 ``SplunkServerDefaultCert``, not to the Splunk host name, so the connection fails with it. Configure HEC with
-a certificate issued for the host name in ``SPLUNK_HEC_URL``, with ``serverCert`` in the ``[http]`` stanza of
+a certificate issued for the hostname in ``SPLUNK_HEC_URL``, with ``serverCert`` in the ``[http]`` stanza of
 ``inputs.conf``.
 
 Create a token that can write to the Wazuh indexes only, from New Token on the same page, or with the REST
@@ -245,8 +244,8 @@ Troubleshooting
 | The Logstash log shows HTTP ``403`` or        | The HEC token is wrong or disabled.                                   |
 | ``Invalid token``.                            |                                                                       |
 +-----------------------------------------------+-----------------------------------------------------------------------+
-| The Logstash log shows a certificate or host  | The HEC certificate isn't issued for the host name in                 |
-| name error.                                   | ``SPLUNK_HEC_URL``, or ``SPLUNK_CA`` isn't its CA.                    |
+| The Logstash log shows a certificate or       | The HEC certificate isn't issued for the hostname in                  |
+| hostname error.                               | ``SPLUNK_HEC_URL``, or ``SPLUNK_CA`` isn't its CA.                    |
 +-----------------------------------------------+-----------------------------------------------------------------------+
 | The Logstash log shows HTTP ``400``           | The token can't write to one of the indexes, or the index doesn't     |
 | ``Incorrect index``.                          | exist.                                                                |
