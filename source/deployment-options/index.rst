@@ -61,11 +61,11 @@ After you install the Wazuh central components, choose a method from the followi
    :maxdepth: 1
 
    virtual-machine/virtual-machine
+   amazon-machine-images/amazon-machine-images
    docker/index
    deploying-with-kubernetes/index
    offline-installation/index
    wazuh-from-sources/index
    deploying-with-ansible/index
 ..
-   amazon-machine-images/amazon-machine-images
    deploying-with-puppet/index
