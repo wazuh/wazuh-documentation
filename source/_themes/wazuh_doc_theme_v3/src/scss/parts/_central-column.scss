@@ -24,15 +24,25 @@
   }
 }
 
+// Below xl, the header, the mobile bar and the breadcrumbs are all fixed at the
+// top, so a heading reached from a link must stop below the three of them.
 #central-column * {
   @include media-max(sm){
-    scroll-margin-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar});
+    scroll-margin-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar} + #{$breadcrumbs-height-xl});
   }
   @include media-only(sm, xl){
-    scroll-margin-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar} + #{$breadcrumbs-height-xs});
+    scroll-margin-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar} + #{$breadcrumbs-height-xl});
   }
   @include media-min(xl){
     scroll-margin-top: calc(#{$header-height-xl} + #{$breadcrumbs-height-xl});
+  }
+}
+
+// At the top of the page the header still shows its top bar, so the skip link
+// target needs that height too. The top bar hides after 60px of scroll.
+@include media-min(xl){
+  .inner-body:not(.not-top) #main-content {
+    scroll-margin-top: calc(#{$header-height-xl} + #{$nav-top-height} + #{$breadcrumbs-height-xl});
   }
 }
 
