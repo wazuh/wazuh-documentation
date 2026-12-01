@@ -169,14 +169,14 @@ Using the Wazuh dashboard console and the Wazuh indexer API
 
 Run the following checks from the Wazuh dashboard console, at **Indexer management** > **Dev Tools**, or with the Wazuh indexer API. If the node joined, it appears in the node list and the cluster status is green. Yellow means replica shards are still allocating, so check again after a few minutes.
 
-Replace ``<INDEXER_USERNAME>``, ``<INDEXER_PASSWORD>``, and ``<INDEXER_IP_ADDRESS>`` with the Wazuh indexer username, password, and IP address values:
+Replace ``<INDEXER_USERNAME>``, ``<INDEXER_PASSWORD>``, and ``<WAZUH_INDEXER_IP>`` with the Wazuh indexer username, password, and IP address values:
 
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
 | Action                                             | Wazuh dashboard console        | Wazuh indexer API                                                                                             |
 +====================================================+================================+===============================================================================================================+
-| Confirm the new node joined the cluster            | ``GET _cat/nodes?v``           | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cat/nodes?v``           |
+| Confirm the new node joined the cluster            | ``GET _cat/nodes?v``           | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cat/nodes?v``             |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
-| Check the cluster health                           | ``GET _cluster/health?pretty`` | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cluster/health?pretty`` |
+| Check the cluster health                           | ``GET _cluster/health?pretty`` | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cluster/health?pretty``   |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
-| Confirm shards are being allocated to the new node | ``GET _cat/shards/wazuh-*?v``  | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cat/shards/wazuh-*?v``  |
+| Confirm shards are being allocated to the new node | ``GET _cat/shards/wazuh-*?v``  | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cat/shards/wazuh-*?v``    |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+

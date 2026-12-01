@@ -123,9 +123,9 @@ Simulate the attack
 
       $ sudo docker run --name test-container -p 80:80 -d nginx
 
-#. Wait 30 seconds. The Wazuh agent checks periodically for new files that match the wildcard. It forwards only the lines written after it starts reading the log file of the new container.
+#. Wait 2 minutes. The Wazuh agent checks for new files that match the wildcard every 64 seconds by default. It forwards only the lines written after it starts reading the log file of the new container.
 
-#. Run the following command on the Wazuh manager to simulate an SQL injection attack. Replace ``<DOCKER_HOST_IP>`` with the IP address of the Docker host:
+#. Run the following command from the Wazuh manager or any host that reaches port 80 of the Docker host. It simulates an SQL injection attack. The finding title ends with the IP address of that host. Replace ``<DOCKER_HOST_IP>`` with the IP address of the Docker host:
 
    .. code-block:: console
 
@@ -136,7 +136,7 @@ Simulate the attack
 View the findings on the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab. Wazuh generates the high-level SQL injection strings in URI finding a few minutes after the attack.
+On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab. Wazuh generates the high-level SQL injection strings in URI finding a few minutes after the attack. The ``apache-http`` integration decodes the container log, so this finding is in Threat Hunting. The Docker dashboard shows docker integration data only.
 
 .. thumbnail:: /images/manual/container-security/docker-sql-injection-finding.png
    :title: SQL injection finding
@@ -145,6 +145,12 @@ On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and c
    :width: 80%
 
 The ``wazuh.protocol.location`` field shows the log file of the container where the event was generated.
+
+Remove ``test-container`` to free port 80 of the Docker host:
+
+.. code-block:: console
+
+   $ sudo docker rm -f test-container
 
 .. _container_security_use_cases_detecting_suspicious_activity_in_docker_containers:
 
@@ -219,5 +225,5 @@ Run the following commands on the Docker host to remove the containers, the imag
 .. code-block:: console
 
    $ sudo docker rm -f web-container host-net-container
-   $ sudo docker rmi web-container-modified
+   $ sudo docker rmi web-container-modified nginx
    $ sudo rm /tmp/web-container-passwd /tmp/web-container.tar

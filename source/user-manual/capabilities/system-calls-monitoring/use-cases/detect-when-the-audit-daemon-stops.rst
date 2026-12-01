@@ -11,7 +11,7 @@ Wazuh generates the Audit daemon stopped finding when ``auditd`` stops. An unpla
 Ubuntu endpoint
 ---------------
 
-Perform the following actions to test the configuration:
+Perform the following actions on the endpoint to generate the event:
 
 #. Stop the Audit daemon:
 
@@ -25,7 +25,7 @@ Perform the following actions to test the configuration:
 
       # systemctl status auditd
 
-Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard to view the Audit daemon stopped finding:
+Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard. Filter by ``event.code: DAEMON_END`` to view the Audit daemon stopped finding, which appears within five minutes:
 
 .. thumbnail:: /images/manual/system-calls-monitoring/audit-daemon-stopped-finding.png
    :title: Audit daemon stopped finding

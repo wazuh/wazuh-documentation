@@ -66,7 +66,7 @@ For example, the following command defines a rule that logs all write access and
 Control rules
 -------------
 
-These rules enforce security policies on the system, including implementing access controls and limiting the actions that specific users or processes can perform. For example, a policy that prevents processes from executing certain commands or accessing specific system resources. 
+Control rules configure the Linux Audit system itself, such as its backlog buffer, its failure mode, and whether auditing is enabled. 
 
 The table illustrates some examples of how to modify the behavior of the audit system.
 

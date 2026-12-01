@@ -18,7 +18,7 @@ The Wazuh Docker listener module allows the Wazuh agent to capture Docker events
 Prerequisites
 ^^^^^^^^^^^^^
 
-#. :doc:`Install the Wazuh agent </installation-guide/wazuh-agent/index>` on the Docker host and enroll it on a Wazuh manager.
+#. :doc:`Install the Wazuh agent </installation-guide/wazuh-agent/index>` on the Docker host and enroll it on the Wazuh manager.
 
 #. Install Python and pip:
 
@@ -28,7 +28,7 @@ Prerequisites
 
          .. code-block:: console
 
-            $ sudo apt install -y python3 python3-pip
+            $ sudo apt update && sudo apt install -y python3 python3-pip
 
       .. group-tab:: Yum
 
@@ -46,7 +46,7 @@ Prerequisites
 
    .. warning::
 
-      The ``urllib3`` and ``requests`` versions are pinned to the versions compatible with the Wazuh Docker listener. The command removes the ``python3-urllib3`` package and every package that depends on it, then installs the pinned version. On Ubuntu 24.04, that removes ten packages, including ``cloud-init`` and ``ubuntu-server``.
+      The ``urllib3`` and ``requests`` versions are pinned to the versions compatible with the Wazuh Docker listener. The Yum and DNF commands remove the ``python3-urllib3`` package and every package that depends on it, then install the pinned version. The APT commands install the packages in a virtual environment instead, so they don't remove any system packages.
 
    .. tabs::
 
@@ -54,26 +54,27 @@ Prerequisites
 
          .. code-block:: console
 
-            $ sudo apt remove python3-urllib3
-            $ sudo pip3 install docker==7.1.0 urllib3==1.26.20 requests==2.32.2 --ignore-installed --break-system-packages
+            $ sudo apt install -y python3-venv
+            $ sudo python3 -m venv /opt/wazuh-docker-venv
+            $ sudo /opt/wazuh-docker-venv/bin/pip install docker==7.1.0 urllib3==1.26.20 requests==2.32.2
 
       .. group-tab:: Yum
 
          .. code-block:: console
 
             $ sudo yum remove python3-urllib3
-            $ sudo pip3 install docker==7.1.0 urllib3==1.26.20 requests==2.32.2 --ignore-installed --break-system-packages
+            $ sudo pip3 install docker==7.1.0 urllib3==1.26.20 requests==2.32.2 --ignore-installed
 
       .. group-tab:: DNF
 
          .. code-block:: console
 
             $ sudo dnf remove python3-urllib3
-            $ sudo pip3 install docker==7.1.0 urllib3==1.26.20 requests==2.32.2 --ignore-installed --break-system-packages
+            $ sudo pip3 install docker==7.1.0 urllib3==1.26.20 requests==2.32.2 --ignore-installed
 
    .. note::
 
-      The above commands modify the default externally managed Python environment. See the `PEP 668 <https://peps.python.org/pep-0668/>`__ description for more information. To prevent the modification, create a virtual environment and install the dependencies inside it. Then update the Docker ``/var/ossec/wodles/docker/DockerListener`` script shebang with your virtual environment interpreter, for example, ``#!<VIRTUAL_ENVIRONMENT_PATH>/bin/python3``.
+      The APT commands install the dependencies in the ``/opt/wazuh-docker-venv`` virtual environment because Ubuntu 24.04 marks its Python environment as externally managed. See the `PEP 668 <https://peps.python.org/pep-0668/>`__ description for more information. The virtual environment leaves the system Python packages unchanged, so packages that depend on ``python3-urllib3``, such as ``cloud-init``, stay installed.
 
 .. _enable-wazuh-docker-listener:
 
@@ -81,6 +82,16 @@ Enable the Wazuh Docker listener module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Perform the following steps on the Docker host to configure the Wazuh agent to forward Docker events to the Wazuh manager.
+
+#. If you installed the dependencies with APT, configure the Docker listener script to use the Python interpreter of the virtual environment:
+
+   .. code-block:: console
+
+      $ sudo sed -i '1s|.*|#!/opt/wazuh-docker-venv/bin/python3|' /var/ossec/wodles/docker/DockerListener
+
+   .. warning::
+
+      Upgrading the Wazuh agent might overwrite the ``/var/ossec/wodles/docker/DockerListener`` script and reset its first line to the default Python interpreter. After each upgrade, check the first line of the script with ``head -n 1 /var/ossec/wodles/docker/DockerListener``. If it isn't ``#!/opt/wazuh-docker-venv/bin/python3``, run the ``sed`` command above again and restart the Wazuh agent.
 
 #. Add the following configuration within an ``<ossec_config>`` block in the Wazuh agent ``/var/ossec/etc/ossec.conf`` configuration file to enable the Wazuh Docker listener module:
 
@@ -129,7 +140,7 @@ Enable the Wazuh Docker integration
 
 Perform the following steps on the Wazuh dashboard to enable the Wazuh Docker integration. The integration is disabled by default. Enable it before you expect Docker findings.
 
-#. Navigate to **Ruleset management** > **Overview**.
+#. Navigate to **Ruleset management** > **Overview** and select the **Standard** space.
 #. Enter ``docker`` into the search box and click **docker**.
 #. Click **Actions** and select **Enable**.
 

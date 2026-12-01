@@ -11,13 +11,13 @@ This use case demonstrates how Wazuh detects when the Linux Audit daemon (``audi
 Ubuntu endpoint
 ---------------
 
-Perform the following actions to test the configuration:
+Perform the following actions on the endpoint to generate the event:
 
-#. Start the Audit daemon:
+#. Restart the Audit daemon. A restart writes a ``DAEMON_START`` record even when the daemon is already running:
 
    .. code-block:: console
 
-      # systemctl start auditd
+      # systemctl restart auditd
 
 #. Verify that the service has started:
 
@@ -25,7 +25,7 @@ Perform the following actions to test the configuration:
 
       # systemctl status auditd
 
-Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard to view the Audit daemon started or resumed finding:
+Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard. Filter by ``event.code: DAEMON_START`` to view the Audit daemon started or resumed finding, which appears within five minutes:
 
 .. thumbnail:: /images/manual/system-calls-monitoring/audit-daemon-started-finding.png
    :title: Audit daemon started finding
