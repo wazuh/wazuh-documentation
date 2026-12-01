@@ -32,7 +32,7 @@ Follow these steps to create an internal user with full access to the Wazuh dash
 
    .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -44,7 +44,7 @@ Follow these steps to create an internal user with full access to the Wazuh dash
 
       .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -75,7 +75,7 @@ Follow these steps to create an internal user with read access to agents, findin
 
    .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -102,7 +102,7 @@ Follow these steps to create an internal user with read access to agents, findin
 
       .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -124,7 +124,7 @@ Follow these steps to create an internal user with read access to agents, findin
 
    .. note::
 
-      The read-only user gets errors or empty lists on **Index Management**, **Snapshot Management**, **Notifications**, **Reporting**, **API access control**, **Detectors**, and **Log test**. To add read access, map the user to more roles in **Indexer management** > **Users and data access** > **Roles**. Use ``reports_read_access``, ``notifications_read_access``, and ``snapshot_management_read_access`` for **Reporting**, **Notifications**, and **Snapshot Management**. Use ``security_analytics_read_access`` for **Ruleset management** > **Detectors**. For **Log test**, create a role with the ``cluster:monitor/content_manager/logtest`` permission. Don't map the user to ``kibana_user``, which gives write access to the Wazuh dashboard configuration.
+      The read-only user gets errors or empty lists on **Index Management**, **Snapshot Management**, **Notifications**, **Reporting**, **API access control**, **Detectors**, and **Log test**. To add read access, map the user to more roles in **Indexer management** > **Users and data access** > **Roles**. Use ``reports_read_access``, ``notifications_read_access``, and ``snapshot_management_read_access`` for **Reporting**, **Notifications**, and **Snapshot Management**. Use ``security_analytics_read_access`` for **Ruleset management** > **Detectors**. For **Log test**, create a role with the ``cluster:monitor/content_manager/logtest`` permission. Don't map the user to ``kibana_user``, which gives write access to the Wazuh dashboard configuration. Ruleset management permissions apply per action and cover every resource of that type. For example, ``plugin:content_manager/rule/update`` lets a user update any custom rule. To build a role that edits rules, see the `Wazuh indexer permissions list <https://wazuh.github.io/wazuh-indexer-plugins/ref/security/permissions.html>`__.
 
 Creating an internal user and mapping it to Wazuh
 -------------------------------------------------
@@ -137,7 +137,7 @@ Follow these steps to create an internal user and map it to the Wazuh indexer an
 
    .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -157,7 +157,7 @@ Follow these steps to create an internal user and map it to the Wazuh indexer an
 
       .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -193,7 +193,7 @@ Follow these steps to let an internal user see only the Wazuh agents of one grou
 
    .. thumbnail:: /images/manual/user-administration/rbac/new-policy-agent-group.png
       :title: New policy form
-      :alt: New policy form with empty Policy name, Action, Resource, Resource identifier and Select an effect fields
+      :alt: API access control Policies tab with the New policy panel open, showing the Policy name, Action, Resource, Resource identifier, and effect fields.
       :align: center
       :width: 80%
 
@@ -212,7 +212,7 @@ Follow these steps to let an internal user see only the Wazuh agents of one grou
 
    .. thumbnail:: /images/manual/user-administration/rbac/agents-management-summary-restricted.png
       :title: Agents management summary restricted to one agent group
-      :alt: Agents management summary listing a single agent, Ubuntu24
+      :alt: Agents management Summary page for the limited user, listing one agent, Ubuntu24, in the default and grp1 groups.
       :align: center
       :width: 80%
 

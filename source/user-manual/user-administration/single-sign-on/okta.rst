@@ -37,6 +37,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/01-directory-people-page.png
          :title: Navigate to Directory - People
+         :alt: Okta Admin Console Directory > People page with the Add person button highlighted.
          :align: center
          :width: 80%
 
@@ -44,6 +45,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/02-add-person-form.png
          :title: Select add person
+         :alt: Okta Add Person form with the first name Wazuh, the last name Admin, and the username and primary email wazuh-admin@example.com.
          :align: center
          :width: 80%
 
@@ -51,13 +53,15 @@ Okta configuration
 
    Navigate to **Directory** > **Groups** and click **Add group**.
 
-   .. thumbnail:: /images/single-sign-on/okta/03-groups-page-add-group.png
+   .. thumbnail:: /images/single-sign-on/okta/03-groups-page-add-group-admin.png
       :title: Navigate to directory groups
+      :alt: Okta Directory > Groups page with the Add group button highlighted.
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/single-sign-on/okta/04-add-group-wazuh-admins.png
       :title: Add group dialog
+      :alt: Okta Add group dialog with the name wazuh-admins.
       :align: center
       :width: 80%
 
@@ -69,6 +73,7 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/05-assign-people-wazuh-admins.png
       :title: Assign people to the group
+      :alt: Okta Assign people to wazuh-admins page with Wazuh Admin assigned.
       :align: center
       :width: 80%
 
@@ -76,8 +81,9 @@ Okta configuration
 
    #. Navigate to **Applications and Resources** > **Applications** and click **Create App Integration**.
 
-      .. thumbnail:: /images/single-sign-on/okta/06-applications-page.png
+      .. thumbnail:: /images/single-sign-on/okta/06-applications-page-admin.png
          :title: Navigate to the Applications section in Okta
+         :alt: Okta Applications page with the Create App Integration button highlighted.
          :align: center
          :width: 80%
 
@@ -85,6 +91,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/07-create-app-saml-selected.png
          :title: Create a new application integration
+         :alt: Okta Create app integration dialog with SAML 2.0 selected as the sign-in method.
          :align: center
          :width: 80%
 
@@ -92,6 +99,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/08-saml-general-settings-app-name.png
          :title: Assign a name to the application
+         :alt: Okta Create SAML Integration General Settings step with the app name wazuh-sso-app.
          :align: center
          :width: 80%
 
@@ -105,11 +113,13 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/09-saml-settings-sso-url-audience.png
          :title: SAML settings section
+         :alt: Okta Configure SAML step with a single sign-on URL ending in /_opendistro/_security/saml/acs and the audience URI wazuh-saml.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/okta/10-advanced-settings-requestable-sso-urls.png
          :title: Other Requestable SSO URLs
+         :alt: Okta SAML advanced settings with a signed response and assertion, the RSA-SHA256 and SHA256 algorithms, and another requestable SSO URL.
          :align: center
          :width: 80%
 
@@ -117,6 +127,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/11-feedback-step-internal-app.png
          :title: Feedback step
+         :alt: Okta Create SAML Integration Feedback step with This is an internal app that we have created selected.
          :align: center
          :width: 80%
 
@@ -124,6 +135,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/12-group-attribute-statements-roles.png
          :title: Group Attribute Statements section
+         :alt: Okta group attribute statement named Roles with the filter Matches regex .*.
          :align: center
          :width: 80%
 
@@ -133,11 +145,13 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/13-group-applications-tab-assign.png
       :title: Select Assign Applications
+      :alt: Okta wazuh-admins group Applications tab with the Assign applications button highlighted.
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/single-sign-on/okta/14-assign-applications-wazuh-admins.png
       :title: Assign the app to the group
+      :alt: Okta Assign Applications to wazuh-admins dialog with wazuh-sso-app assigned.
       :align: center
       :width: 80%
 
@@ -158,6 +172,7 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/15-sign-on-metadata-details.png
       :title: View SAML setup instructions
+      :alt: Okta wazuh-sso-app Metadata details with the Metadata URL and the Issuer highlighted.
       :align: center
       :width: 80%
 
@@ -392,6 +407,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/18-directory-people-page-readonly.png
          :title: Navigate to Directory - People
+         :alt: Okta People page listing Wazuh Admin, with the Add person button highlighted.
          :align: center
          :width: 80%
 
@@ -399,6 +415,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/19-add-person-readonly-user.png
          :title: Add read-only user
+         :alt: Okta Add Person form with the first name ReadOnly, the last name User, and the username and primary email wazuh-readonly@example.com.
          :align: center
          :width: 80%
 
@@ -408,11 +425,13 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/03-groups-page-add-group.png
       :title: Navigate to directory groups
+      :alt: Okta Directory > Groups page with the Add group button highlighted.
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/single-sign-on/okta/20-add-group-dialog-readonly-group.png
       :title: Add group dialog
+      :alt: Okta Add group dialog with the name wazuh-readonly.
       :align: center
       :width: 80%
 
@@ -424,6 +443,7 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/21-assign-people-wazuh-readonly.png
       :title: Assign people to the group
+      :alt: Okta Assign people to wazuh-readonly page with ReadOnly User assigned.
       :align: center
       :width: 80%
 
@@ -433,6 +453,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/06-applications-page.png
          :title: Navigate to the Applications section in Okta
+         :alt: Okta Applications page with the Create App Integration button highlighted.
          :align: center
          :width: 80%
 
@@ -440,6 +461,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/07-create-app-saml-selected.png
          :title: Create a new application integration
+         :alt: Okta Create app integration dialog with SAML 2.0 selected as the sign-in method.
          :align: center
          :width: 80%
 
@@ -447,6 +469,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/08-saml-general-settings-app-name.png
          :title: Assign a name to the application
+         :alt: Okta Create SAML Integration General Settings step with the app name wazuh-sso-app.
          :align: center
          :width: 80%
 
@@ -460,11 +483,13 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/09-saml-settings-sso-url-audience.png
          :title: SAML settings section
+         :alt: Okta Configure SAML step with a single sign-on URL ending in /_opendistro/_security/saml/acs and the audience URI wazuh-saml.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/okta/10-advanced-settings-requestable-sso-urls.png
          :title: Other Requestable SSO URLs
+         :alt: Okta SAML advanced settings with a signed response and assertion, the RSA-SHA256 and SHA256 algorithms, and another requestable SSO URL.
          :align: center
          :width: 80%
 
@@ -472,6 +497,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/11-feedback-step-internal-app.png
          :title: Feedback step
+         :alt: Okta Create SAML Integration Feedback step with This is an internal app that we have created selected.
          :align: center
          :width: 80%
 
@@ -479,6 +505,7 @@ Okta configuration
 
       .. thumbnail:: /images/single-sign-on/okta/12-group-attribute-statements-roles.png
          :title: Group Attribute Statements section
+         :alt: Okta group attribute statement named Roles with the filter Matches regex .*.
          :align: center
          :width: 80%
 
@@ -494,6 +521,7 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/23-assign-applications-dialog-readonly.png
       :title: Assign the app to the group
+      :alt: Okta Assign Applications to wazuh-readonly dialog with wazuh-sso-app assigned.
       :align: center
       :width: 80%
 
@@ -514,6 +542,7 @@ Okta configuration
 
    .. thumbnail:: /images/single-sign-on/okta/15-sign-on-metadata-details.png
       :title: View SAML setup instructions
+      :alt: Okta wazuh-sso-app Metadata details with the Metadata URL and the Issuer highlighted.
       :align: center
       :width: 80%
 

@@ -39,7 +39,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/01-proceed-choose-application-type-section.png
          :title: Proceed to the Choose Application Type section
-         :alt: PingOne Add Application pane with the SAML Application type selected and the Configure button
+         :alt: Proceed to the Choose Application Type section | PingOne Add Application pane with the SAML Application type selected and the Configure button
          :align: center
          :width: 80%
 
@@ -50,7 +50,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/02-select-manually-enter-provide-app-metadata.png
          :title: Select Manually Enter on the Provide App Metadata
-         :alt: PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
+         :alt: Select Manually Enter on the Provide App Metadata | PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
          :align: center
          :width: 80%
 
@@ -71,6 +71,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
+         :alt: PingOne wazuh-sso Edit Configuration panel with the SLO endpoint, the HTTP Redirect binding, an assertion validity of 3600 seconds, and the Wazuh verification certificate.
          :align: center
          :width: 80%
 
@@ -80,7 +81,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/04-click-attribute-mappings-tab.png
          :title: Click on the Attribute Mappings tab
-         :alt: PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
+         :alt: Click on the Attribute Mappings tab | PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
          :align: center
          :width: 80%
 
@@ -94,7 +95,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/05-navigate-identities-groups.png
          :title: Navigate to Identities > Groups
-         :alt: PingOne Directory > Groups page, Add Group pane with the wazuh-admins group name
+         :alt: Navigate to Identities > Groups | PingOne Directory > Groups page, Add Group pane with the wazuh-admins group name
          :align: center
          :width: 80%
 
@@ -102,13 +103,13 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/06-assign-users-group-page.png
          :title: Assign users
-         :alt: PingOne group page, Users tab with the Add Individually button
+         :alt: Assign users | PingOne group page, Users tab with the Add Individually button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/pingone/07-assign-users-edit-users.png
          :title: Assign users
-         :alt: PingOne Edit Users pane with users selected for the wazuh-admins group and the Save button
+         :alt: Assign users | PingOne Edit Users pane with users selected for the wazuh-admins group and the Save button
          :align: center
          :width: 80%
 
@@ -118,7 +119,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/08-navigate-to-connections.png
          :title: Navigate to Connections
-         :alt: PingOne Applications page with the wazuh-sso application and its enable toggle
+         :alt: Navigate to Connections | PingOne Applications page with the wazuh-sso application and its enable toggle
          :align: center
          :width: 80%
 
@@ -129,6 +130,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/09-take-note-of-parameters.png
          :title: Take note of parameters from the configuration page
+         :alt: PingOne wazuh-sso Overview with the Issuer ID and the IDP Metadata URL highlighted under Connection Details.
          :align: center
          :width: 80%
 
@@ -374,7 +376,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/01-proceed-choose-application-type-section.png
          :title: Proceed to the Choose Application Type section
-         :alt: PingOne Add Application pane with the SAML Application type selected and the Configure button
+         :alt: Proceed to the Choose Application Type section | PingOne Add Application pane with the SAML Application type selected and the Configure button
          :align: center
          :width: 80%
 
@@ -385,7 +387,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/02-select-manually-enter-provide-app-metadata.png
          :title: Select Manually Enter on the Provide App Metadata
-         :alt: PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
+         :alt: Select Manually Enter on the Provide App Metadata | PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
          :align: center
          :width: 80%
 
@@ -406,6 +408,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
+         :alt: PingOne wazuh-sso Edit Configuration panel with the SLO endpoint, the HTTP Redirect binding, an assertion validity of 3600 seconds, and the Wazuh verification certificate.
          :align: center
          :width: 80%
 
@@ -415,7 +418,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/04-click-attribute-mappings-tab.png
          :title: Click on the Attribute Mappings tab
-         :alt: PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
+         :alt: Click on the Attribute Mappings tab | PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
          :align: center
          :width: 80%
 
@@ -429,7 +432,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/12-navigate-identities-groups.png
          :title: Navigate to Identities > Groups
-         :alt: PingOne Directory > Groups page, Add Group pane with the wazuh-readonly group name
+         :alt: Navigate to Identities > Groups | PingOne Directory > Groups page, Add Group pane with the wazuh-readonly group name
          :align: center
          :width: 80%
 
@@ -437,13 +440,13 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/06-assign-users-group-page.png
          :title: Assign users
-         :alt: PingOne group page, Users tab with the Add Individually button
+         :alt: Assign users | PingOne group page, Users tab with the Add Individually button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/pingone/13-assign-users-edit-users.png
          :title: Assign users
-         :alt: PingOne Edit Users pane with users selected for the wazuh-readonly group and the Save button
+         :alt: Assign users | PingOne Edit Users pane with users selected for the wazuh-readonly group and the Save button
          :align: center
          :width: 80%
 
@@ -453,7 +456,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/08-navigate-to-connections.png
          :title: Navigate to Connections
-         :alt: PingOne Applications page with the wazuh-sso application and its enable toggle
+         :alt: Navigate to Connections | PingOne Applications page with the wazuh-sso application and its enable toggle
          :align: center
          :width: 80%
 
@@ -464,6 +467,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/09-take-note-of-parameters.png
          :title: Take note of parameters from the configuration page
+         :alt: PingOne wazuh-sso Overview with the Issuer ID and the IDP Metadata URL highlighted under Connection Details.
          :align: center
          :width: 80%
 
