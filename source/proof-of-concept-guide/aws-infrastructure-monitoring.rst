@@ -122,6 +122,8 @@ In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and s
    :align: center
    :width: 80%
 
+The same findings also appear in **Threat intelligence** > **Threat Hunting** with the query ``wazuh.integration.name: aws``.
+
 .. thumbnail:: /images/poc/aws-findings-details.png
    :title: Amazon Web Services finding details
    :alt: Document details of an Amazon Web Services finding about a new user account created
