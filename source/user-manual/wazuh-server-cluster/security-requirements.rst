@@ -6,7 +6,7 @@
 Security requirements
 =====================
 
-Cluster nodes store agent keys and enrollment credentials and control the configuration distributed to Wazuh agents. Protect the cluster port, cluster key, and nodes to prevent attackers from joining the cluster or intercepting its traffic.
+Cluster nodes store client keys and enrollment credentials and control the configuration distributed to Wazuh agents. Protect the cluster port, cluster key, and nodes to prevent attackers from joining the cluster or intercepting its traffic.
 
 Network isolation
 -----------------
@@ -17,7 +17,6 @@ Worker nodes connect to the master node on the cluster port, ``1516`` by default
 -  Place the cluster nodes on a dedicated virtual LAN (VLAN) or private subnet.
 -  Use a VPN or a private link when the nodes run in different data centers.
 -  Keep the cluster port out of any load balancer that serves Wazuh agents.
--  Test after setup that only the worker nodes can open a connection to the cluster port.
 
 The master node listens on the address in ``<bind_addr>``, which is ``127.0.0.1`` by default. On a master node with more than one interface, set it to the private address that the worker nodes use, rather than ``0.0.0.0``.
 
@@ -32,6 +31,7 @@ The cluster key in ``<cluster><key>`` protects the cluster connection. Each node
 -  Keep a copy of the key in a secrets manager. The key lives in plain text in ``/etc/wazuh-manager/wazuh-manager.conf`` on every node.
 -  Keep the owner ``root:wazuh-manager`` and mode ``0660`` that the installer sets on the configuration file. Grant no other user access to it.
 -  Never commit the configuration file with the key to a version control system.
+-  After the installation assistant installs every node, move ``wazuh-install-files.tar`` off the nodes to secure storage, or delete it. It holds the cluster key, the private keys of every node and the admin certificate, and the passwords of the deployment.
 -  Rotate the key on a schedule and after staff changes. Set the new key on every node, then restart each node.
 
 Node hardening
@@ -51,7 +51,7 @@ Monitoring
 
 Early detection of cluster anomalies lets you respond before an attacker reaches the Wazuh agents. Watch the cluster logs and the cluster port on every node.
 
--  Monitor ``/var/wazuh-manager/logs/cluster.log`` on every node. The ``wazuh-manager-clusterd`` daemon writes all its messages to this file.
+-  Monitor ``/var/wazuh-manager/logs/cluster.log`` on every node.
 -  Investigate repeated errors with code ``3025``, ``Could not decrypt message``. They mean that a peer uses a different cluster key.
 -  Investigate worker connections that the master node rejects. Rejection reasons include a duplicate node name, a different cluster name, or a different Wazuh version.
 -  Track unexpected node disconnections and connections to the cluster port from unknown sources.

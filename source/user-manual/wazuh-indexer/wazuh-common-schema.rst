@@ -6,14 +6,7 @@
 Wazuh Common Schema (WCS)
 =========================
 
-WCS is a standardized structure for organizing and categorizing security event data from any source, ensuring consistent analysis, correlation, and reporting across data types. The WCS definitions, templates, and mappings are maintained in the `wazuh-indexer-plugins repository <https://github.com/wazuh/wazuh-indexer-plugins>`__.
-
-Every event category, including ``unclassified``, shares a single baseline template, ``plugins/setup/src/main/resources/templates/streams/events.json``. Findings categories share their own baseline template, ``plugins/setup/src/main/resources/templates/streams/findings.json``. During deployment, the Setup module generates one index template per category from the shared template. It overrides only the ``index_patterns`` field, for example to ``wazuh-events-v5-security*``. Specialized data streams, such as ``raw`` and ``active-responses``, use dedicated template files instead.
-
-Template priority
------------------
-
-Every Wazuh-managed index template has priority 1, and each one matches a single data stream or index. When more than one index template matches a new index, the Wazuh indexer applies only the template with the highest priority. It does not merge them.
+The Wazuh Common Schema (WCS) is the set of field names and types that every Wazuh event uses, whatever its source. Each event belongs to one category. The category key names its data stream, and you use the same key in integrations, decoders, and rules.
 
 Categories
 ----------

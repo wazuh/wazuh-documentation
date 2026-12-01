@@ -3,12 +3,13 @@
 .. meta::
    :description: Learn how to export the Wazuh events and findings data streams from the Wazuh indexer to Elasticsearch, OpenSearch, and Splunk.
 
-Integrations guide: Elastic, OpenSearch, Splunk, Amazon Security Lake
-=====================================================================
+Integrations guide: Elastic, OpenSearch, Splunk
+===============================================
 
-The Wazuh integrations export the data stored in the Wazuh indexer to third-party platforms. A Logstash
-pipeline reads the events and findings data streams of the :doc:`Wazuh Common Schema (WCS) </user-manual/wazuh-indexer/wazuh-common-schema>` and delivers
-them to the following platforms:
+Use the Wazuh integrations to analyze Wazuh 5.0 findings and events in Elasticsearch, OpenSearch, or Splunk,
+alongside your other security data. A Logstash pipeline reads the events and findings data streams of the
+:doc:`Wazuh Common Schema (WCS) </user-manual/wazuh-indexer/wazuh-common-schema>` from the Wazuh indexer. It
+delivers them to the following platforms:
 
 -  :doc:`Elasticsearch <elastic-stack/index>`
 -  :doc:`OpenSearch <opensearch/index>`
@@ -19,7 +20,7 @@ the repository at the tag that matches the version of your Wazuh indexer, for ex
 
 .. code-block:: bash
 
-   git clone --depth 1 --branch v|WAZUH_CURRENT|-|WAZUH_INDEXER_CURRENT_REV| https://github.com/wazuh/wazuh-indexer-plugins.git
+   git clone --depth 1 --branch v|WAZUH_CURRENT_TAG| https://github.com/wazuh/wazuh-indexer-plugins.git
    cd wazuh-indexer-plugins
 
 Run the commands in this guide from the ``wazuh-indexer-plugins`` folder.
@@ -49,8 +50,8 @@ The pipeline consists of the following files, in this order. All the integration
 +--------------------------------------------------------------------------------+------------------------------------------------------------------------+
 
 The pipelines read every setting from environment variables or from the `Logstash keystore
-<https://www.elastic.co/docs/reference/logstash/keystore>`__, so you don't need to edit any pipeline file to
-deploy an integration.
+<https://www.elastic.co/docs/reference/logstash/keystore>`__. You deploy an integration without editing any
+pipeline file.
 
 .. _integrations_what_is_exported:
 
@@ -75,14 +76,15 @@ data stream names or patterns:
 +-------------------------------+----------------------------------------------------------------+
 
 The read-only user that Logstash uses must have read access to every data stream in the list. See
-:ref:`integrations_wazuh_indexer_user`.
+:ref:`integrations_wazuh_indexer_user`. The integrations export only documents with an ``@timestamp`` field, so
+they don't export the ``wazuh-states-*`` indices, which hold vulnerability and inventory data.
 
 .. note::
 
    **Findings embed their event.** A finding is a copy of the event that matched a rule, plus the rule
    (``wazuh.rule.*``) and a reference to the event (``event.doc_id`` and ``event.index``). If you
-   export both events and findings, the destination stores every matched event twice. This uses more
-   storage and, on platforms licensed by volume, more licenses. Export events only if the destination
+   export both events and findings, the destination stores every matched event twice. The second copy uses more
+   storage and, on platforms licensed by volume, more license capacity. Export events only if the destination
    needs the events that matched no rule.
 
 The integrations export documents as they are stored in the Wazuh indexer, as WCS documents. The Elasticsearch
@@ -93,7 +95,10 @@ and OpenSearch integrations add the ``data_stream`` fields that name the destina
 Destination of every source
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The destination keeps every source separate:
+The destination keeps every source separate, as the following table shows. In data stream names, uppercase
+letters become lowercase, and every character other than a letter, digit, dot, or underscore becomes an
+underscore. For example, ``wazuh-findings-v5-system-activity`` goes to
+``logs-wazuh.findings.system_activity-default``.
 
 +----------------------------------+-------------------------------------------------+--------------------------------------------------------------------+
 | Source                           | Elasticsearch and OpenSearch data stream        | Splunk index, sourcetype, and source                               |
@@ -130,14 +135,14 @@ The ``@timestamp`` field is the time the Wazuh engine received the event, and a 
 every ``plugins.content_manager.security_analytics.detector_interval`` minutes, 2 by default. As a result, a
 finding is indexed up to one detector interval plus the detector run duration after its ``@timestamp``.
 
-The scheduled export never reads a document that is indexed after the run that covers its window. To avoid
-this, keep the delay longer than the following sum:
+Logstash exports a document only if it is indexed before the run that reads its window. Keep the delay longer
+than the following sum:
 
 .. code-block:: none
 
    WAZUH_EXPORT_DELAY > longest detector interval + detector run time + refresh interval
 
-The default delay of 5 minutes covers the default detector interval with a margin. Increase the delay if you
+The default 5-minute delay covers the default detector interval with a margin. Increase the delay if you
 increase the detector interval, or if the detectors fall behind under load. The delay is also the export
 latency: Logstash reads a document between ``WAZUH_EXPORT_DELAY`` and ``WAZUH_EXPORT_DELAY +
 WAZUH_EXPORT_LOOKBACK`` after its ``@timestamp``.
@@ -147,10 +152,10 @@ WAZUH_EXPORT_LOOKBACK`` after its ``@timestamp``.
 Interruptions
 ^^^^^^^^^^^^^
 
-The export doesn't keep a checkpoint. While Logstash or the Wazuh indexer is down, it doesn't export the
-missed windows. To export a missed time range, run ``wazuh-indexer-backfill.conf`` once in place of
-``wazuh-indexer-input.conf``, and set the range in ``WAZUH_BACKFILL_FROM`` and ``WAZUH_BACKFILL_TO``, in ISO
-8601 format and UTC.
+Each run reads its own window once. To export the windows missed while Logstash or the Wazuh indexer was down,
+run ``wazuh-indexer-backfill.conf`` once in place of ``wazuh-indexer-input.conf``. Keep the same filter and
+output files. Set the range in ``WAZUH_BACKFILL_FROM`` and ``WAZUH_BACKFILL_TO``, in ISO 8601 format and UTC.
+Logstash stops when it has read the range, and the Wazuh indexer must still hold it.
 
 .. _integrations_duplicates:
 
@@ -170,8 +175,8 @@ Duplicates
 Security
 --------
 
-The integrations need two users, and neither needs administrator privileges: a read-only user on the Wazuh
-indexer, described below, and a writer user on the destination, described in the section of each integration.
+The integrations need two users, and neither needs administrator privileges. Create a read-only user on the
+Wazuh indexer, as described below, and a writer user on the destination, as each integration section describes.
 Logstash connects to the Wazuh indexer on port ``9200``, and to the destination on its own port: ``9200`` for
 Elasticsearch and OpenSearch, and ``8088`` for the Splunk HEC.
 
@@ -180,9 +185,10 @@ Elasticsearch and OpenSearch, and ``8088`` for the Splunk HEC.
 Wazuh indexer user
 ^^^^^^^^^^^^^^^^^^
 
-Logstash reads from the Wazuh indexer with a read-only user. Using a Wazuh indexer user with permission to
-manage security, create a role that can search the exported data streams, and a user mapped to that role. For
-example, with the security REST API:
+Logstash reads from the Wazuh indexer with a read-only user. As a Wazuh indexer user that can manage security,
+create a role that can search the exported data streams. Then create a user and map it to that role. On a Wazuh
+indexer node, ``root-ca.pem`` is ``/etc/wazuh-indexer/certs/root-ca.pem``. Copy it to the Logstash host for
+``WAZUH_INDEXER_CA``. For example, with the security REST API:
 
 .. code-block:: bash
    :emphasize-lines: 1,9,10,11
@@ -207,10 +213,10 @@ To export custom data streams, add them to ``index_patterns``.
 TLS and credentials
 ^^^^^^^^^^^^^^^^^^^
 
-All connections use TLS and are verified against the CA certificate of each side, set in ``WAZUH_INDEXER_CA``,
+All connections use TLS. Logstash verifies each side against its CA certificate, set in ``WAZUH_INDEXER_CA``,
 ``ELASTIC_CA``, ``OPENSEARCH_CA``, and ``SPLUNK_CA``. If a side uses a certificate from a public certificate
-authority, such as Elastic Cloud, set its CA setting to the CA bundle of the operating system, for example,
-``/etc/ssl/certs/ca-certificates.crt``.
+authority, such as Elastic Cloud, use the CA bundle of the operating system. On Debian and Ubuntu, the bundle
+is ``/etc/ssl/certs/ca-certificates.crt``.
 
 Store the passwords and the HEC token in the `Logstash keystore
 <https://www.elastic.co/docs/reference/logstash/keystore>`__, not in environment variables.
@@ -219,8 +225,12 @@ Settings
 --------
 
 The following settings apply to the shared pipeline files. The section of each integration lists the settings
-of its output. Set them in the environment of the Logstash service, in ``/etc/default/logstash`` on Debian and
-Ubuntu or ``/etc/sysconfig/logstash`` on Red Hat, and store the secrets in the Logstash keystore.
+of its output. Set them in the environment of the Logstash service: ``/etc/default/logstash`` on Debian and
+Ubuntu, or ``/etc/sysconfig/logstash`` on Red Hat. Store the secrets in the Logstash keystore. For example, add
+``WAZUH_INDEXER_HOST=<WAZUH_INDEXER_IP>:9200`` to that file. To store a secret, run
+``sudo /usr/share/logstash/bin/logstash-keystore --path.settings /etc/logstash add WAZUH_INDEXER_PASSWORD``. If
+the keystore doesn't exist yet, run the same command with ``create`` in place of
+``add WAZUH_INDEXER_PASSWORD`` first.
 
 The defaults for the settings marked required only fit the repository's development environments. Set them in
 every deployment.
@@ -282,7 +292,7 @@ queue:
    curl -s "http://localhost:9600/_node/stats/pipelines/<PIPELINE_ID>?pretty"
 
 -  ``events.in`` and ``events.out`` grow with every run. If ``events.in`` stops growing, the runs are
-   failing. Check the Logstash log for errors of the ``wazuh-indexer`` input.
+   failing. Check the Logstash log for errors in the ``wazuh-indexer`` input.
 -  ``queue.events_count`` grows while the destination doesn't accept documents.
 
 Upgrading
@@ -291,8 +301,8 @@ Upgrading
 Upgrade the integration every time you upgrade the Wazuh indexer. Run these steps from the
 ``wazuh-indexer-plugins`` folder of the new version:
 
-#. Install the index template again and, for OpenSearch, the ISM policy, as described in the
-   integration section. A new template applies only to backing indices created after it. To apply it
+#. Install the index template again and, for OpenSearch, the ISM policy, as described in
+   :ref:`elastic_preparing_elasticsearch` or :ref:`opensearch_preparing_opensearch`. A new template applies only to backing indices created after it. To apply it
    immediately, roll over every data stream with ``POST <DATA_STREAM>/_rollover``.
 #. Replace the pipeline files and restart Logstash.
 #. Import the dashboards again with ``overwrite=true``. For Splunk, install the new package of the

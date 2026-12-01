@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Learn about the rootcheck configuration section of ossec.conf, which configures policy monitoring and anomaly detection.
+   :description: Learn about the rootcheck configuration section of ossec.conf, which configures the anomaly detection checks of the Wazuh agent.
 
 .. _reference_ossec_rootcheck:
 
@@ -15,7 +15,7 @@ rootcheck
       <rootcheck>
       </rootcheck>
 
-Configuration options for policy monitoring and anomaly detection.
+The ``<rootcheck>`` section configures the anomaly detection checks of the Wazuh agent: hidden files and processes, hidden ports, network interfaces in promiscuous mode, and unexpected files in ``/dev``.
 
 Options
 -------
@@ -52,10 +52,12 @@ The base directory that will be prefixed to the following options:
 ignore
 ^^^^^^
 
-List of files or directories to be ignored (one entry per line). Multiple lines may be entered to include multiple files or directories. These files and directories will be ignored during scans.
+A file or directory to ignore during scans. Add one ``<ignore>`` element for each entry. Without the ``type`` attribute, the entry is a full path that must match exactly, ignoring case on Windows. With ``type="sregex"``, the entry is an sregex pattern.
 
 +----------------------+-------------------------+
-| **Allowed values**   | Simple regex (sregex)   |
+| **Allowed values**   | A full path, or an      |
+|                      | sregex pattern with     |
+|                      | ``type="sregex"``       |
 +----------------------+-------------------------+
 | **Valid for**        | check_sys, check_dev    |
 +----------------------+-------------------------+

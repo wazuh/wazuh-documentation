@@ -113,7 +113,7 @@ The :doc:`Wazuh central components </upgrade-guide/upgrading-central-components>
 Upgrade the Wazuh agents
 ------------------------
 
-You can upgrade the Wazuh agents either remotely or locally. For remote upgrades, you can use either the Wazuh manager (``agent_upgrade`` tool ) or the Wazuh API (via the Wazuh dashboard or a command-line tool). For details, refer to the :doc:`remote agent upgrade </user-manual/agent/agent-management/remote-upgrading/upgrading-agent>` section.
+You can upgrade the Wazuh agents either remotely or locally. For remote upgrades, you can use either the Wazuh manager (``agent_upgrade`` tool ) or the Wazuh API (via the Wazuh dashboard or a command-line tool). For details, refer to the :doc:`remote agent upgrade </user-manual/agent/agent-management/upgrade-agents-remotely>` section.
 
 To perform the upgrade locally, select your operating system and follow the instructions.
 

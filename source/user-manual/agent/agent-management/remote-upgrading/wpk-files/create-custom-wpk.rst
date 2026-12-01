@@ -79,6 +79,7 @@ Requirements
       :class: output
 
       Usage: ./generate_wpk_package.sh [OPTIONS]
+      It is required to use -k or --aws-wpk-key, --aws-wpk-cert parameters
 
           -t,   --target-system <target>              [Required] Select target wpk to build [linux/windows/macos].
           -b,   --branch <branch>                     [Required] Select Git branch.
@@ -134,7 +135,7 @@ This script builds a Wazuh |WAZUH_CURRENT_WINDOWS| Windows WPK package named ``w
 
 Replace ``/<PATH_TO_GENERATED_WPK_KEYS>`` with the directory path of the previously generated keys and ``<PATH_TO>/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi`` with the directory path to the downloaded MSI package.
 
-If the ``-c`` or ``--checksum`` option is used, a file is created containing the SHA512 checksum in the same output path. The location of this file is configurable, and you can indicate where you want to store it.
+If the ``-c`` or ``--checksum`` option is used, a file is created containing the SHA512 checksum in the same output path. The file is stored in the destination path set with ``-d``.
 
 macOS WPK
 ~~~~~~~~~
@@ -175,13 +176,13 @@ This script builds a Wazuh |WAZUH_CURRENT_OSX| macOS WPK package named ``wazuh-a
 
 Replace ``/<PATH_TO_GENERATED_WPK_KEYS>`` with the directory path of the previously generated keys.
 
-If the ``-c`` or ``--checksum`` option is used, a file is created containing the SHA512 checksum in the same output path. The location of this file is configurable, and you can indicate where you want to store it.
+If the ``-c`` or ``--checksum`` option is used, a file is created containing the SHA512 checksum in the same output path. The file is stored in the destination path set with ``-d``.
 
 Below is an example of how to build a WPK generation with checksum:
 
 .. code-block:: console
 
-   # ./generate_wpk_package.sh -t linux -b v|WAZUH_CURRENT_OSX| -d /<DESTINATION_PATH> -k /<PATH_TO_GENERATED_WPK_KEYS> -o LinuxAgent.wpk -c /tmp/wpk_checksum
+   # ./generate_wpk_package.sh -t linux -b v|WAZUH_CURRENT_OSX| -d /<DESTINATION_PATH> -k /<PATH_TO_GENERATED_WPK_KEYS> -pn /<PATH_TO_LINUX_PACKAGE> -o LinuxAgent.wpk -c
 
 Generating WPK packages manually
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -6,17 +6,19 @@
 Install Wazuh agents on hosts without Internet access
 =====================================================
 
-The ``wazuh-offline.tar.gz`` file doesn't include the Wazuh agent. On the system with Internet access, download the Wazuh agent package for each endpoint from :doc:`Packages list </installation-guide/packages-list>`, and copy it to the endpoint. Create an enrollment token on the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. On the Wazuh manager master node, run:
+Download the Wazuh agent packages separately. On the system with Internet access, download the package for each endpoint from :doc:`Packages list </installation-guide/packages-list>`, and copy it to the endpoint. Create an enrollment token on the Wazuh manager, as :ref:`Generate the enrollment token <generate_enrollment_token>` describes. On the Wazuh manager master node, run:
 
 .. code-block:: console
 
    # /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS>
 
-The token is the only line on standard output, and it starts with ``eyJ``. Copy only that line. The ``id``, ``endpoint``, ``expires``, ``pin``, and ``credential`` lines go to standard error and describe the token. Don't paste the ``pin`` value as the token.
+The token is the only line on standard output, and it starts with ``eyJ``. Copy only that line. The ``id``, ``endpoint``, ``expires``, ``pin``, and ``credential`` lines go to standard error and describe the token. Don't paste the ``pin`` value as the token. If ``<WAZUH_MANAGER_ADDRESS>`` is an IP address, the command also prints a ``WARNING`` that the token stops working if that address changes. The token still works. Use a DNS name if the Wazuh manager's address can change.
 
 In the following commands, replace ``<ENROLLMENT_TOKEN>`` with the token and ``<AGENT_NAME>`` with a name that no other agent uses. Use the file name of the package you downloaded.
 
 For the graphical installers, the deployment variables, and troubleshooting, see the :doc:`Linux </installation-guide/wazuh-agent/wazuh-agent-package-linux>`, :doc:`Windows </installation-guide/wazuh-agent/wazuh-agent-package-windows>`, and :doc:`macOS </installation-guide/wazuh-agent/wazuh-agent-package-macos>` agent pages.
+
+After you start the Wazuh agent, it shows as active in **Agents management** > **Summary** in the Wazuh dashboard.
 
 Linux
 -----
@@ -44,7 +46,20 @@ Linux
       # systemctl daemon-reload
       # systemctl enable --now wazuh-agent
 
-   If the token is malformed, the package still installs, but the Wazuh agent has no Wazuh manager configured. The installer prints ``deployment variables refused [ERR_BAD_TOKEN]`` and adds it to ``/var/ossec/logs/ossec.log``. To fix it, save a correct token to a file on the endpoint, and run ``/var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE_PATH>``, as :doc:`wazuh-agent-auth </user-manual/reference/tools/wazuh-agent-auth>` describes. Or remove the package with ``apt remove wazuh-agent``, ``dpkg --purge wazuh-agent``, or ``rpm -e wazuh-agent``, and install it again with all the deployment variables. Reinstalling the same version without removing it, for example with ``apt install --reinstall`` or ``dnf reinstall``, keeps the existing configuration: it reads only ``WAZUH_ENROLLMENT_TOKEN`` and ignores ``WAZUH_AGENT_NAME`` and the group.
+#. Check that the Wazuh agent is connected. Run the following command as root:
+
+   .. code-block:: console
+
+      # grep status= /var/ossec/var/run/wazuh-agentd.state
+
+   The output shows ``status='connected'``.
+
+   If the token is malformed, the package still installs, but the Wazuh agent has no Wazuh manager configured. The installer prints ``deployment variables refused [ERR_BAD_TOKEN]`` and adds it to ``/var/ossec/logs/ossec.log``. To fix it, do one of the following:
+
+   -  **Enroll the agent again.** The installer didn't write the name or group you gave, so first set them in the ``<enrollment>`` block of ``/var/ossec/etc/ossec.conf``, with ``<agent_name>`` and ``<groups>``. Without ``<agent_name>``, the agent enrolls with the host name. Then save a correct token to a file on the endpoint, and run ``/var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE_PATH>``, as :doc:`wazuh-agent-auth </user-manual/reference/tools/wazuh-agent-auth>` describes.
+   -  **Reinstall the package.** Remove it with ``apt remove wazuh-agent``, ``dpkg --purge wazuh-agent``, or ``rpm -e wazuh-agent``, and install it again with all the deployment variables.
+
+   Don't reinstall the same version without removing it, for example with ``apt install --reinstall`` or ``dnf reinstall``. That keeps the existing configuration: it reads only ``WAZUH_ENROLLMENT_TOKEN`` and ignores ``WAZUH_AGENT_NAME`` and the group.
 
 Windows
 -------
@@ -94,7 +109,7 @@ macOS
 
             # (umask 077 && echo "WAZUH_ENROLLMENT_TOKEN='<ENROLLMENT_TOKEN>'" > /tmp/wazuh_envs && echo "WAZUH_AGENT_NAME='<AGENT_NAME>'" >> /tmp/wazuh_envs) && installer -pkg wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg -target /
 
-      .. group-tab:: Apple Silicon
+      .. group-tab:: Apple silicon
 
          .. code-block:: console
 

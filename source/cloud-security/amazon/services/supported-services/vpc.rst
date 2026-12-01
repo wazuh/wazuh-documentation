@@ -6,7 +6,7 @@
 Amazon Virtual Private Cloud (VPC)
 ==================================
 
-`Amazon Virtual Private Cloud <https://aws.amazon.com/vpc/?nc1=h_ls>`__ (Amazon VPC) lets users provision a logically isolated section of the AWS Cloud. There, they can launch AWS resources in a virtual network they define. Users have complete control over their virtual networking environment. That environment includes their IP address range, subnets, route tables, and network gateways. Users can use both IPv4 and IPv6 in their VPC for secure and easy access to resources and applications.
+`Amazon Virtual Private Cloud <https://aws.amazon.com/vpc/?nc1=h_ls>`__ (Amazon VPC) flow logs record the IP traffic of the network interfaces in your VPC. Wazuh raises a finding when a security group or network ACL rejects a connection.
 
 AWS configuration
 -----------------
@@ -40,7 +40,7 @@ Amazon VPC configuration
       :align: center
       :width: 80%
 
-#. Set **Filter** to **All** so that the flow log records accepted and rejected traffic, and choose a **Maximum aggregation interval**. For **Destination**, select **Send to an Amazon S3 bucket** and paste the ARN of the bucket from step 1 in **S3 bucket ARN**. Keep **AWS default format** as the **Log record format** and click **Create flow log**.
+#. Set **Filter** to **All** to record accepted and rejected traffic, and choose a **Maximum aggregation interval**. For **Destination**, select **Send to an Amazon S3 bucket** and paste the ARN of the bucket from step 1 in **S3 bucket ARN**. Keep **AWS default format** as the **Log record format** and click **Create flow log**.
 
    .. thumbnail:: /images/cloud-security/aws/vpc/04-flow-log-settings-1.png
       :title: Flow log settings with the filter, aggregation interval, and S3 bucket ARN
@@ -61,9 +61,9 @@ To send the flow logs to a CloudWatch Logs log group instead, select **Send to C
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/read_only_policy_description.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
 .. code-block:: json
    :emphasize-lines: 12,13
@@ -92,7 +92,7 @@ Policy configuration
        ]
    }
 
-.. include:: /_templates/cloud/amazon/delete_policy_description.rst
+To delete the log files after Wazuh collects them, use the following policy instead:
 
 .. code-block:: json
    :emphasize-lines: 13,14
@@ -126,9 +126,9 @@ Policy configuration
 
    ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to yes in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to yes in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
-.. include:: /_templates/cloud/amazon/attach_policy.rst
+After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on how to use other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
 Both policies above include the ``DescribeFlowLogs`` statement, because the Wazuh module for AWS calls ``ec2:DescribeFlowLogs`` to find the flow logs before it reads the bucket. If you prefer to grant this permission in a separate policy, remove the statement from the policy above and attach the following policy as well:
 
@@ -180,17 +180,17 @@ Configure Wazuh to process Amazon VPC logs
 VPC use cases
 -------------
 
+Monitor changes to your VPCs, because they control how your AWS resources are isolated from the rest of your cloud infrastructure.
+
 -  :ref:`Create a VPC <aws_vpc_create_vpc>`
 -  :ref:`Monitor rejected network traffic <aws_vpc_monitor_rejected_network_traffic>`
-
-Monitor changes to your VPCs, because they control how your AWS resources are isolated from the rest of your cloud infrastructure.
 
 .. _aws_vpc_create_vpc:
 
 Create a VPC
 ^^^^^^^^^^^^
 
-If a VPC is created, the AWS VPC created finding is shown on the Wazuh dashboard. This finding comes from AWS CloudTrail logs, so it needs the :doc:`AWS CloudTrail configuration </cloud-security/amazon/services/supported-services/cloudtrail>`.
+If a VPC is created, the AWS VPC created finding is shown on the Wazuh dashboard. This finding comes from AWS CloudTrail logs and needs the :doc:`AWS CloudTrail configuration </cloud-security/amazon/services/supported-services/cloudtrail>`.
 
 .. thumbnail:: /images/cloud-security/aws/vpc/1-create-a-vpc.png
    :title: AWS VPC created finding

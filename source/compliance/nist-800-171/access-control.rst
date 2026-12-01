@@ -298,7 +298,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-After you finish this use case, delete the ``account_lockout_ar_monitor`` monitor in **Explore** > **Alerting** and the ``account_lockout_ar`` active response in **Explore** > **Active Responses**. Then unlock the account on the Ubuntu endpoint, or delete it:
+After you finish this use case, delete the ``account_lockout_ar_monitor`` monitor in **Explore** > **Alerting** and the ``account_lockout_ar`` active response in **Explore** > **Active Responses**. Then unlock the account on the Ubuntu endpoint:
 
 .. code-block:: console
 

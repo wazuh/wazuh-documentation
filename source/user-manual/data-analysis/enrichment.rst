@@ -31,13 +31,13 @@ Enrichment only adds context when lookups or matches succeed. Events continue ev
 Geo enrichment
 ^^^^^^^^^^^^^^
 
-Geo enrichment evaluates the event fields declared in the geo/ASN source definitions and, when applicable, adds geographic and autonomous system context to the event. Typically, the observed fields are IP addresses that appear in standard WCS locations such as ``source.ip`` or ``destination.ip``.
+Geo enrichment adds geographic and autonomous system context for the IP addresses in an event, such as ``source.ip`` and ``destination.ip``.
 
 When a valid IP is found and a lookup succeeds, geo enrichment may populate fields such as:
 
 -  Geographic attributes: country, city, region, continent, timezone.
 
--  Coordinate data: latitude and longitude (for mapping and geo-dashboards).
+-  Coordinate data: latitude and longitude, for mapping and geo-dashboards.
 
 -  ASN attributes: AS number and AS organization name.
 
@@ -64,12 +64,10 @@ When a valid IP is found and a lookup succeeds, geo enrichment may populate fiel
      }
    }
 
-By attaching geo/ASN context at the normalization level, Wazuh enables location-aware detections, AS-based allow/deny logic, and richer visualizations without requiring every integration to implement its own geo logic.
-
 IOC enrichment
 ^^^^^^^^^^^^^^
 
-IOC enrichment inspects the fields declared in the IOC source definitions and checks them against known indicators of compromise. The observation rules can cover different indicator types, for example:
+IOC enrichment checks event fields against the indicators of compromise in the Wazuh CTI feed. It covers these indicator types:
 
 -  IP addresses and connection-based indicators.
 
@@ -79,9 +77,9 @@ IOC enrichment inspects the fields declared in the IOC source definitions and ch
 
 -  Hashes and other supported indicator values.
 
-For network IOC enrichment, the normalization engine explicitly supports connection-based semantics: it builds a connection key (for example, ``source.ip:source.port``) from the event and matches it against CTI data, rather than restricting matching to standalone IPs.
+For network indicators, IOC enrichment matches the IP address and port of the event as a pair, such as ``source.ip`` and ``source.port``.
 
-If an IOC match is found, the event is enriched with threat context under ``wazuh.threat``, which can include:
+If an IOC match is found, the event is enriched with threat context in the ``wazuh.threat.enrichments`` list, which can include:
 
 -  Indicator metadata (type, ID, feed/provider, first/last seen).
 
@@ -112,8 +110,6 @@ If an IOC match is found, the event is enriched with threat context under ``wazu
        }
      }
    }
-
-This model makes IOC enrichment an augmenting step: the event continues to output, now carrying CTI-backed context that downstream detection rules, dashboards, or response playbooks can consume.
 
 .. thumbnail:: /images/manual/data-analysis/ruleset-management-enrichment.png
    :title: Ruleset Management enrichment

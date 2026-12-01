@@ -6,15 +6,15 @@
 Wazuh agent connections
 =======================
 
-Wazuh agents 5.x connect to the Wazuh manager cluster over the HTTPS agent API on port ``1517``. Any node accepts them, so you choose one address for the agents and let the cluster handle the rest.
+Wazuh 5.x agents connect to the Wazuh manager cluster over the HTTPS agent API on port ``1517``. Any node accepts them, so you choose one address for the agents and let the cluster handle the rest.
 
-Each Wazuh agent 5.x has exactly one manager endpoint, set in the ``<agent><manager><endpoint>`` option of the agent configuration file. The file is:
+Each Wazuh 5.x agent has exactly one manager endpoint, set in the ``<agent><manager><endpoint>`` option of the agent configuration file. The file is:
 
 -  ``/var/ossec/etc/ossec.conf`` on Linux
 -  ``/Library/Ossec/etc/ossec.conf`` on macOS
 -  ``C:\Program Files (x86)\ossec-agent\ossec.conf`` on Windows
 
-The agent doesn't keep a list of nodes and doesn't fail over between them. If the file has more than one ``<manager>`` block, the agent uses the last one and logs a warning.
+The agent reports to that one endpoint only. If the file has more than one ``<manager>`` block, the agent uses the last one and logs a warning.
 
 You can point the agents at the cluster in one of the following ways:
 
@@ -23,23 +23,12 @@ You can point the agents at the cluster in one of the following ways:
 
 We recommend a load balancer for any cluster with more than one node. For the load balancer setup, see :ref:`Load balancers <wazuh_manager_cluster_load_balancers_for_the_wazuh_manager_cluster>`. To connect the agents through it, see :ref:`Point the Wazuh agents at the load balancer <wazuh_manager_cluster_point_the_wazuh_agents_at_the_load_balancer>`.
 
-What every node serves
-----------------------
-
-Every node serves the same agent API, so an agent works with whichever node answers. The master node also owns the operations that create or change an agent identity.
-
--  Events, inventory, and configuration downloads work on any node.
--  Enrollment requests reach any node. A worker node forwards them to the master node, which creates the agent identity.
--  Group changes and agent deletion go through the Wazuh manager API on the master node.
-
-A newly enrolled agent is known to the worker nodes after the next synchronization cycle. Until then, a worker node can reject its requests. The agent retries and recovers on its own.
-
 Connect Wazuh agents to a single node
 -------------------------------------
 
 Without a load balancer, each agent reports to the one node in its endpoint. You can spread agents by giving different agents different node addresses.
 
-Wazuh agents 5.x don't support the failover list of Wazuh agents 4.x. If you upgrade a Wazuh agent 4.x that lists several ``<server>`` blocks, the upgraded agent uses only the last address, on port ``1517``.
+If you upgrade a Wazuh 4.x agent that lists several ``<server>`` blocks, the upgraded agent uses only the last address, on port ``1517``.
 
 You can also use an enrollment token minted for the master node address. Enroll new agents with it, and move enrolled agents with ``--certs-only``, as described in :ref:`Point the Wazuh agents at the load balancer <wazuh_manager_cluster_point_the_wazuh_agents_at_the_load_balancer>`. The master node mints tokens only for addresses in the SAN of its agent listener certificate. For a worker node address that it doesn't name, set the address by hand.
 
@@ -66,14 +55,14 @@ To set the node address by hand, complete these steps on each Wazuh agent.
 
    The output lists the agent with the active status.
 
-Wazuh agents 4.x
+Wazuh 4.x agents
 ----------------
 
-Each node also accepts Wazuh agents 4.x on the legacy channel while the ``<remote><legacy>`` block is enabled. The installer enables it, with agent traffic on port ``1514`` and legacy enrollment on port ``1515``.
+Each node also accepts Wazuh 4.x agents on the legacy channel while the ``<remote><legacy>`` block is enabled. The installer enables it, with agent traffic on port ``1514`` and legacy enrollment on port ``1515``.
 
--  Wazuh agents 4.x keep their ``<client><server>`` configuration and connect to port ``1514``.
+-  Wazuh 4.x agents keep their ``<client><server>`` configuration and connect to port ``1514``.
 -  A worker node forwards legacy enrollment requests on port ``1515`` to the master node, like requests on port ``1517``.
--  Wazuh agents 4.x enroll on port 1515 with the enrollment password, because the installer sets ``<auth><use_password>`` to yes. The cluster copies the password file, ``authd.pass``, to every node.
+-  Wazuh 4.x agents enroll on port 1515 with the enrollment password, because ``<auth><use_password>`` is ``yes``, the default. The password is in ``/etc/wazuh-manager/authd.pass``, which the cluster copies to every node. Give it to the agent in ``/var/ossec/etc/authd.pass`` or with ``agent-auth -P``.
 -  A Wazuh agent upgraded to 5.x keeps its identity and switches to port ``1517``. It logs the ``<endpoint>`` line that replaces its ``<client><server>`` block. Without a trust anchor, it runs with TLS verification disabled. To give it one, run ``wazuh-agent-auth`` with ``--certs-only``, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
 
 To balance the legacy ports, send ``1514`` and ``1515`` to every node, as described in :ref:`Balance the legacy channels for Wazuh 4.x agents <wazuh_manager_cluster_balance_the_legacy_channels_for_wazuh_4_x_agents>`.

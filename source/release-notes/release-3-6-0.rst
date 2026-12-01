@@ -71,4 +71,4 @@ The Splunk app has been redesigned from the ground based on Material Design.
 - Dynamic visualizations, granting improved performance.
 - Dynamic filter queries.
 
-You can follow our installation guide to test it out: https://documentation.wazuh.com/current/installation-guide/installing-splunk/index.html
+You can follow our installation guide to test it out: https://documentation.wazuh.com/3.6/installing-splunk/index.html

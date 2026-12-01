@@ -6,7 +6,7 @@
 Removing a malicious file with active response
 ====================================================
 
-In this use case, you download a malicious test file to a Windows 11 endpoint. Wazuh file integrity monitoring detects the file, and Wazuh matches its hash against known malicious indicators. Wazuh then evaluates the resulting ``Malicious hash detected`` finding against the configured Alerting monitor. When the finding meets the monitor conditions, Wazuh runs a custom ``remove-file`` script on the endpoint to delete the file.
+In this use case, you download a malicious test file to a Windows 11 endpoint. Wazuh file integrity monitoring detects the file, and Wazuh matches its hash against known malicious indicators. Wazuh then evaluates the resulting ``Malicious hash detected`` finding against the configured Active Response monitor. When the finding meets the monitor conditions, Wazuh runs a custom ``remove-file`` script on the endpoint to delete the file.
 
 Infrastructure
 -----------------
@@ -146,7 +146,7 @@ Perform the following steps to configure the Wazuh agent to monitor filesystem c
       if __name__ == "__main__":
           main(sys.argv)
 
-   Before it removes the file, the script checks that ``file.path`` doesn't resolve to another location, for example through a directory junction that a user creates after the detection, and that the file hash still matches the hash in the finding. The Wazuh agent runs the script as the Local System account, so any active response that deletes or changes a path taken from a finding needs similar checks.
+   Before it removes the file, the script checks that ``file.path`` doesn't resolve to another location and that the file hash still matches the finding. The Wazuh agent runs the script as the Local System account. Any active response that deletes or changes a path taken from a finding needs similar checks.
 
 #. Install Python 3 for Windows from `https://www.python.org/downloads/windows/ <https://www.python.org/downloads/windows/>`__ and select **Add python.exe to PATH** during the installation. Then open a new PowerShell window with administrator privileges and install PyInstaller:
 
@@ -192,7 +192,7 @@ On the Wazuh dashboard, create the active response configuration as described in
    :align: center
    :width: 80%
 
-Then create an Alerting monitor that runs the active response when a finding matches your conditions. This use case uses the Extraction query editor to match findings whose rule title contains ``Malicious hash detected``. Wazuh generates these findings when the hash of a file that file integrity monitoring detects matches a known malicious indicator, so the active response removes only malicious files, not every file in the monitored directory.
+Then create an Active Response monitor that runs the active response when a finding matches your conditions. This use case uses the Extraction query editor to match findings whose rule title contains ``Malicious hash detected``. Wazuh generates these findings when file integrity monitoring detects a file whose hash matches a known malicious indicator. The active response then removes only those files.
 
 #. Navigate to **Explore** > **Alerting**, switch to the **Monitors** tab, then click **Create monitor**. Fill in the following parameters.
 
@@ -277,6 +277,7 @@ Attack emulation
 Use PowerShell to download an EICAR test file to the ``C:\Users\*\Downloads`` directory:
 
 .. code-block:: powershell
+   :emphasize-lines: 1
 
    > cd "C:\Users\<USER>\Downloads"
    > Invoke-WebRequest -Uri https://secure.eicar.org/eicar.com.txt -OutFile eicar.txt
@@ -290,7 +291,7 @@ Replace ``<USER>`` with your username.
 Visualize the findings
 --------------------------
 
-You can visualize the findings in the Wazuh dashboard. To do this, go to the **Threat Hunting** module and add the filters below in the search bar to query the findings.
+To see the findings, open the **Threat Hunting** module in the Wazuh dashboard and enter the following filter in the search bar. Look for a ``Malicious hash detected`` finding:
 
 -  ``event.dataset:wazuh.fim``
 
@@ -300,10 +301,12 @@ You can visualize the findings in the Wazuh dashboard. To do this, go to the **T
    :align: center
    :width: 80%
 
-The ``remove-file`` active response triggers to remove the malicious file. Navigate to **Security operations** > **Incident Response**. Switch to the **Responses** tab to see details about the triggered Active response.
+The ``remove-file`` active response triggers to remove the malicious file. Navigate to **Security operations** > **Incident Response**. Switch to the **Responses** tab to see details about the triggered active response.
 
 .. thumbnail:: /images/manual/active-response/removing-malicious-file-incident-response.png
    :title: Triggered Active response in Incident Response
    :alt: Incident Response Responses tab showing the triggered remove-file active response
    :align: center
    :width: 80%
+
+Then check that eicar.txt is no longer in the Downloads directory. The C:\\Program Files (x86)\\ossec-agent\\active-response\\active-responses.log file on the endpoint shows a Removed file: line with its path.

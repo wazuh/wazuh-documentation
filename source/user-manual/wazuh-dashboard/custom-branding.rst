@@ -8,6 +8,13 @@ Setting up custom branding
 
 Wazuh supports custom branding, allowing organizations to customize the appearance of the Wazuh dashboard to match their corporate identity. Users can replace the default Wazuh logos and some texts displayed on the loading screen, login page, and dashboard interface with custom logos.
 
+Each procedure on this page edits ``opensearch_dashboards.yml`` and then restarts the Wazuh dashboard. The file is at one of the following paths:
+
+-  ``/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml`` in the Wazuh dashboard container, for Docker installations.
+-  ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, for package installations.
+
+On Docker installations, restart the Wazuh dashboard container instead of running ``systemctl``.
+
 .. note::
 
    The loading logo, home logo, and application title settings all go under one ``opensearchDashboards.branding`` key. If the file already has this key, add the new settings under it. A second ``opensearchDashboards.branding`` key stops the Wazuh dashboard from starting, with a duplicated mapping key error. Indent every setting under it with two spaces, as in the examples.
@@ -31,12 +38,7 @@ Loading logos
 
 Perform the following actions to customize the *global App loading* logo.
 
-#. Edit ``opensearch_dashboards.yml`` at one of the following paths:
-
-   -  ``/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml`` in the Wazuh dashboard container, for Docker installations. Restart the container instead of running ``systemctl``.
-   -  ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, for package installations.
-
-#. Add the URLs of your default and dark theme logos.
+#. Add the URLs of your default and dark theme logos to ``opensearch_dashboards.yml``.
 
    .. code-block:: yaml
       :emphasize-lines: 3,4
@@ -67,12 +69,7 @@ Wazuh dashboard home logo
 
 Perform the following to customize the *Wazuh dashboard home* logo in the top header.
 
-#. Edit ``opensearch_dashboards.yml`` at one of the following paths:
-
-   -  ``/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml`` in the Wazuh dashboard container, for Docker installations. Restart the container instead of running ``systemctl``.
-   -  ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, for package installations.
-
-#. Add the URLs of your default and dark theme logos.
+#. Add the URLs of your default and dark theme logos to ``opensearch_dashboards.yml``.
 
    .. code-block:: yaml
 
@@ -102,12 +99,7 @@ Wazuh dashboard login
 
 Perform the following actions to customize the *Wazuh dashboard login page*.
 
-#. Edit ``opensearch_dashboards.yml`` at one of the following paths:
-
-   -  ``/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml`` in the Wazuh dashboard container, for Docker installations. Restart the container instead of running ``systemctl``.
-   -  ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, for package installations.
-
-#. Add the login page settings:
+#. Add the login page settings to ``opensearch_dashboards.yml``:
 
    .. code-block:: yaml
       :emphasize-lines: 3,4,6
@@ -147,12 +139,7 @@ Application title and favicon
 
 Perform the following actions to customize the *application title and favicon*.
 
-#. Edit ``opensearch_dashboards.yml`` at one of the following paths:
-
-   -  ``/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml`` in the Wazuh dashboard container, for Docker installations. Restart the container instead of running ``systemctl``.
-   -  ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, for package installations.
-
-#. Add the application title and the favicon URL.
+#. Add the application title and the favicon URL to ``opensearch_dashboards.yml``.
 
    .. code-block:: yaml
 

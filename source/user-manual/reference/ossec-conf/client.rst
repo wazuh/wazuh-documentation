@@ -15,15 +15,15 @@ client
       <client>
       </client>
 
-The ``<client>`` section configures the Wazuh agent connection to the Wazuh manager and the agent enrollment settings. It is the Wazuh 4.x agent configuration section. Wazuh 5.0 agents use the :doc:`agent <agent>` section instead.
+The ``<client>`` section configures the Wazuh agent connection to the Wazuh manager and the agent enrollment settings. It is the Wazuh 4.x agent configuration section. Wazuh 5.x agents use the :doc:`agent <agent>` section instead.
 
 .. important::
-   Wazuh 5.0 agents read only two parts of a ``<client>`` block left in place after an upgrade from Wazuh 4.x: the Wazuh manager address in ``<server>`` (``<address>``, with port 1517 by default, or ``<endpoint>``), and the ``<enrollment>`` block. If ``<agent>`` also defines a manager address or ``<enrollment>``, the ``<agent>`` values win. The Wazuh agent ignores every other option in ``<client>`` and logs a warning for each one. Move options such as ``notify_time``, ``config-profile``, ``auto_restart`` and ``disable-active-response`` to the ``<agent>`` section.
+   Wazuh 5.x agents read only two parts of a ``<client>`` block left in place after an upgrade from Wazuh 4.x: the Wazuh manager address in ``<server>`` (``<address>``, with port 1517 by default, or ``<endpoint>``), and the ``<enrollment>`` block. If ``<agent>`` also defines a manager address or ``<enrollment>``, the ``<agent>`` values win. The Wazuh agent ignores every other option in ``<client>`` and logs a warning for each one. Move options such as ``notify_time``, ``config-profile``, ``auto_restart`` and ``disable-active-response`` to the ``<agent>`` section.
 
 Options
 -------
 
-A Wazuh 5.0 agent ignores the ``config-profile``, ``notify_time``, ``time-reconnect``, ``ip_update_interval``, and ``auto_restart`` options in ``<client>``, and the ``port``, ``interface_index``, ``max_retries``, and ``retry_interval`` options of ``<server>``. Their descriptions and default values below apply to Wazuh 4.x agents. For a Wazuh 5.0 agent, set ``config-profile``, ``notify_time`` and ``auto_restart`` in the :doc:`agent <agent>` section, and give an IPv6 zone ID inside ``<endpoint>``. ``time-reconnect``, ``ip_update_interval``, ``max_retries`` and ``retry_interval`` have no Wazuh 5.0 equivalent.
+A Wazuh 5.x agent ignores the ``config-profile``, ``notify_time``, ``time-reconnect``, ``ip_update_interval``, and ``auto_restart`` options in ``<client>``, and the ``port``, ``interface_index``, ``max_retries``, and ``retry_interval`` options of ``<server>``. Their descriptions and default values below apply to Wazuh 4.x agents. For a Wazuh 5.x agent, set ``config-profile``, ``notify_time`` and ``auto_restart`` in the :doc:`agent <agent>` section, and give an IPv6 zone ID inside ``<endpoint>``. ``time-reconnect``, ``ip_update_interval``, ``max_retries`` and ``retry_interval`` have no Wazuh 5.0 equivalent.
 
 - `server`_
 - `config-profile`_
@@ -36,7 +36,7 @@ A Wazuh 5.0 agent ignores the ``config-profile``, ``notify_time``, ``time-reconn
 server
 ^^^^^^
 
-The ``<server>`` subsection configures the connection parameters for a Wazuh manager. Wazuh 4.x agents can define several ``<server>`` subsections to configure more than one manager. A Wazuh 5.0 agent reads only the address (``<address>`` or ``<endpoint>``) of the last ``<server>`` subsection, with no failover, and ignores ``port``, ``interface_index``, ``max_retries`` and ``retry_interval``.
+The ``<server>`` subsection configures the connection parameters for a Wazuh manager. Wazuh 4.x agents can define several ``<server>`` subsections to configure more than one manager. A Wazuh 5.x agent reads only the address (``<address>`` or ``<endpoint>``) of the last ``<server>`` subsection, with no failover, and ignores ``port``, ``interface_index``, ``max_retries`` and ``retry_interval``.
 
 Server subsection options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -221,7 +221,7 @@ enrollment
 Configures the agent enrollment.
 
 .. note::
-   A Wazuh 5.0 agent reads only ``enabled``, ``agent_name``, ``groups``, ``agent_address``, ``authorization_pass_path``, ``delay_after_enrollment`` and ``use_source_ip`` from this block. It ignores ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, ``agent_key_path`` and ``auto_method``, and logs an INFO message for each one. Enrollment uses the Wazuh manager address and TLS settings of the :doc:`agent <agent>` section (``<manager>`` and ``<ssl>``).
+   A Wazuh 5.x agent reads only ``enabled``, ``agent_name``, ``groups``, ``agent_address``, ``authorization_pass_path``, ``delay_after_enrollment`` and ``use_source_ip`` from this block. It ignores ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, ``agent_key_path`` and ``auto_method``, and logs an INFO message for each one. Enrollment uses the Wazuh manager address and TLS settings of the :doc:`agent <agent>` section (``<manager>`` and ``<ssl>``).
 
 Options
 ~~~~~~~~
@@ -296,7 +296,7 @@ The index by which the agent must send enrollment requests to the manager when s
 agent_name
 """"""""""""
 
-Agent name that will be used for enrollment. Only alphanumeric characters, "-", "_" or "." are allowed, and the minimum length is two characters.
+Agent name that will be used for enrollment. Only alphanumeric characters, "-", "_" or "." are allowed. The name must be between 2 and 128 characters long and can't start with ".". If you don't set it, the agent uses the hostname and removes any characters that aren't allowed.
 
 +----------------------+---------------------------------------------+
 | **Default value**    | Hostname of the machine.                    |

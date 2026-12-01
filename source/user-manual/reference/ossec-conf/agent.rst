@@ -24,14 +24,10 @@ Options
 - `ssl`_
 - `config-profile`_
 - `notify_time`_
-- `time-reconnect`_
 - `auto_restart`_
 - `disable-active-response`_
 - `stats_report`_
 - `config_report`_
-- `ip_update_interval`_
-- `force_reconnect_interval`_
-- `crypto_method`_
 - `enrollment`_
 - `batch`_
 
@@ -60,12 +56,12 @@ The complete connection target: the Wazuh manager's address, optionally a port, 
 address / port (deprecated)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Folded into ``endpoint``. Still read for agents upgraded in place from 4.x (an upgrade never rewrites ``ossec.conf``): the agent composes the target from ``address`` + ``port`` (or its 1517 default), logs the equivalent ``<endpoint>`` line at INFO, and uses that. If ``endpoint`` is also present, it wins and ``address``/``port`` are ignored with a warning.
+Replaced by ``endpoint``. A Wazuh agent upgraded from 4.x still reads ``address`` and ``port``, and logs the equivalent ``<endpoint>`` line. When ``endpoint`` is also set, the agent uses ``endpoint`` and logs a warning.
 
 protocol / max_retries / retry_interval (deprecated, ignored)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Parsed but have no effect - communication is hard-coded to TCP (HTTPS transport), and the connection-retry/server-rotation loop was removed with it.
+These options have no effect. The Wazuh agent always connects over HTTPS.
 
 ssl
 ^^^
@@ -84,19 +80,19 @@ Sub options
 | ``key``                     | Private key matching ``certificate``. Must be set together with       | None                                                            | Path to a PEM-encoded private key file, readable by the agent        |
 |                             | ``certificate``.                                                      |                                                                 |                                                                      |
 +-----------------------------+-----------------------------------------------------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------+
-| ``certificate_authorities`` | CA bundle used to verify the manager's certificate - a flat path      | None                                                            | Path to a PEM-encoded CA bundle file, readable by the agent          |
-|                             | value, not a container. Optional. Without it, ``full`` and            |                                                                 |                                                                      |
-|                             | ``certificate`` use the trust anchor, ``etc/certs/root-ca.pem``.      |                                                                 |                                                                      |
-|                             | Required only when there is no trust anchor: the agent then fails     |                                                                 |                                                                      |
-|                             | closed with error 4118. Must NOT be set when ``verification_mode`` is |                                                                 |                                                                      |
-|                             | ``system``. Ignored (with a warning if unreadable) when               |                                                                 |                                                                      |
-|                             | ``verification_mode`` is ``none``.                                    |                                                                 |                                                                      |
+| ``certificate_authorities`` | CA bundle that the Wazuh agent uses to verify the Wazuh manager       | None                                                            | Path to a PEM-encoded CA bundle file, readable by the agent          |
+|                             | certificate. Optional: without it, the agent uses its trust anchor,   |                                                                 |                                                                      |
+|                             | ``etc/certs/root-ca.pem``. Set it when the agent has no trust anchor. |                                                                 |                                                                      |
+|                             | Otherwise, the agent doesn't connect to the Wazuh manager. Don't set  |                                                                 |                                                                      |
+|                             | it with ``verification_mode`` ``system``. With ``none``, the agent    |                                                                 |                                                                      |
+|                             | ignores it.                                                           |                                                                 |                                                                      |
+|                             |                                                                       |                                                                 |                                                                      |
 +-----------------------------+-----------------------------------------------------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------+
-| ``verification_mode``       | How strictly the agent verifies the manager's TLS certificate.        | Depends on the trust material available: ``certificate`` when   | ``none`` (no verification - insecure, testing only). ``certificate`` |
-|                             |                                                                       | ``certificate_authorities`` is set; otherwise ``full`` when the | (verify against CA, no hostname check) ``full`` (verify + hostname)  |
-|                             |                                                                       | enrollment CA file ``etc/certs/root-ca.pem`` exists; otherwise  | ``system`` (verify against the OS trust store instead of             |
-|                             |                                                                       | ``none``.                                                       | ``certificate_authorities``). Any other value is rejected at config- |
-|                             |                                                                       |                                                                 | parse time.                                                          |
+| ``verification_mode``       | How strictly the agent verifies the manager's TLS certificate.        | Depends on the trust material available: ``certificate`` when   | none: no verification, for testing only. certificate: verify the     |
+|                             |                                                                       | ``certificate_authorities`` is set; otherwise ``full`` when the | ``certificate`` against the CA, without a host name check. full:     |
+|                             |                                                                       | enrollment CA file ``etc/certs/root-ca.pem`` exists; otherwise  | verify the certificate and the host name. system: verify against the |
+|                             |                                                                       | ``none``.                                                       | operating system trust store instead of certificate_authorities. The |
+|                             |                                                                       |                                                                 | agent rejects any other value when it reads the configuration.       |
 +-----------------------------+-----------------------------------------------------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------+
 | ``ciphers``                 | TLS 1.3 ciphersuite list to offer during the handshake.               | None (libcurl/OpenSSL TLS 1.3 default)                          | Colon-separated list of TLS 1.3 ciphersuite names, e.g.              |
 |                             |                                                                       |                                                                 | ``TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256``              |
@@ -131,13 +127,6 @@ Specifies the interval, in seconds, between agent keepalive messages sent to the
 .. note::
    Set this value lower than the :ref:`agents_disconnection_time <reference_manager_agents_disconnection_time>` option of the Wazuh manager, 15 minutes by default. This ensures that the agent sends a keepalive before the manager marks it as disconnected.
 
-time-reconnect
-^^^^^^^^^^^^^^^
-
-.. deprecated:: 5.0.0
-
-   This option has no effect in Wazuh 5.0. The Wazuh agent sends its data over HTTPS and keeps no persistent connection to reconnect. The option is still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs a deprecation warning when it finds it.
-
 auto_restart
 ^^^^^^^^^^^^^
 
@@ -152,7 +141,7 @@ Toggles on and off the automatic restart of agents when a new valid configuratio
 disable-active-response
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Disables active response on the Wazuh agent. When set to ``yes``, the Wazuh agent doesn't run active response commands.
+Deprecated. Linux and macOS agents ignore this option. On Windows agents, ``yes`` drops every active response that the Wazuh manager sends. To turn off active response, set ``<disabled>`` to ``yes`` in the ``<active-response>`` section.
 
 +--------------------+---------+
 | **Default value**  | no      |
@@ -163,7 +152,7 @@ Disables active response on the Wazuh agent. When set to ``yes``, the Wazuh agen
 stats_report
 ^^^^^^^^^^^^
 
-Periodically sends Wazuh agent statistics to the Wazuh manager. These statistics fill the agent's **Stats** view in the Wazuh dashboard. The option is disabled by default, so enable it to see them. The first report arrives after one interval, 60 seconds by default.
+Periodically sends Wazuh agent statistics to the Wazuh manager. These statistics fill the agent's **Stats** view in the Wazuh dashboard. The option is disabled by default, so enable it to see them. Set it in the Wazuh agent's local ``ossec.conf`` and restart the agent. The agent then sends a report every interval, 60 seconds by default.
 
 +--------------+--------------------------------+---------+--------------------------------------------------+
 | Option       | Description                    | Default | Allowed values                                   |
@@ -174,10 +163,25 @@ Periodically sends Wazuh agent statistics to the Wazuh manager. These statistics
 |              |                                |         | or d. Maximum 86400s (1d).                       |
 +--------------+--------------------------------+---------+--------------------------------------------------+
 
+.. note::
+
+   Set this option in the Wazuh agent's local ``ossec.conf`` and restart the agent. It cannot be set from a group's ``agent.conf``: there, ``<agent>`` only accepts ``<batch>``, and the Wazuh manager rejects any other option with ``Invalid element in the configuration``.
+
+Sample configuration:
+
+.. code-block:: xml
+
+   <agent>
+     <stats_report>
+       <enabled>yes</enabled>
+       <interval>60s</interval>
+     </stats_report>
+   </agent>
+
 config_report
 ^^^^^^^^^^^^^
 
-Periodically sends a snapshot of the Wazuh agent configuration to the Wazuh manager.
+Periodically sends a snapshot of the Wazuh agent configuration to the Wazuh manager. Set it in the Wazuh agent's local ``ossec.conf`` and restart the agent. It cannot be set from a group's ``agent.conf``, where ``<agent>`` only accepts ``<batch>``.
 
 +--------------+-----------------------------------+------------+--------------------------------------------------+
 | Option       | Description                       | Default    | Allowed values                                   |
@@ -188,35 +192,25 @@ Periodically sends a snapshot of the Wazuh agent configuration to the Wazuh mana
 |              |                                   |            | or d. Maximum 86400s (1d).                       |
 +--------------+-----------------------------------+------------+--------------------------------------------------+
 
+Sample configuration:
+
+.. code-block:: xml
+
+   <agent>
+     <config_report>
+       <enabled>yes</enabled>
+       <interval>3600s</interval>
+     </config_report>
+   </agent>
+
 The report shows the value of an inline credential as ``*****``: ``access_key`` and ``secret_key`` (aws-s3), ``api_token`` (github), ``client_secret`` (office365), ``secret_value`` (ms-graph), and ``application_key`` and ``account_key`` (azure-logs). Paths to files that hold a credential, such as ``client_secret_path``, ``auth_path`` or ``credentials_file``, are reported as they are, and so are free-text options such as a ``command`` line, so don't put credentials in them. To report credentials in clear, set ``wazuh_modules.unmask_credentials=1`` in ``local_internal_options.conf``.
-
-ip_update_interval
-^^^^^^^^^^^^^^^^^^^
-
-.. deprecated:: 5.0.0
-
-   This option has no effect in Wazuh 5.0. It is still accepted, and the Wazuh agent logs a deprecation warning when it finds it.
-
-force_reconnect_interval
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. deprecated:: 5.0.0
-
-   This option has no effect in Wazuh 5.0. It is still accepted, and the Wazuh agent logs a warning when it finds it.
-
-crypto_method
-^^^^^^^^^^^^^^
-
-.. deprecated:: 5.0.0
-
-   This option has no effect in Wazuh 5.0. The Wazuh agent always uses AES. The option is still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs an INFO message when it finds it.
 
 .. _reference_ossec_agent_enrollment:
 
 enrollment
 ^^^^^^^^^^^
 
-Agent auto-enrollment configuration block (optional). Runs over the same HTTPS channel and TLS material as everything else since 5.0.0 — it dials ``<agent><manager>`` and presents ``<agent><ssl>``, instead of opening a second connection to authd on port 1515. There is no longer a separate address/port/cert configuration for enrollment.
+Agent enrollment settings (optional). Enrollment uses the Wazuh manager address in ``<manager>`` and the TLS settings in ``<ssl>``. It runs over the same HTTPS connection as the rest of the agent traffic.
 
 Sub options
 
@@ -245,14 +239,16 @@ Sub options
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 
 .. note::
-   In Wazuh 5.0 the enrollment password is removed from the endpoint. A fresh installation never creates ``etc/authd.pass``, and ``WAZUH_REGISTRATION_PASSWORD`` is accepted but ignored. The package upgrade to 5.0 deletes an existing ``etc/authd.pass`` at the default path. A path you set explicitly in ``authorization_pass_path`` is never touched. Enroll agents with an enrollment token instead (``WAZUH_ENROLLMENT_TOKEN`` at installation time).
+   Wazuh 5.x agents enroll with an enrollment token, set with ``WAZUH_ENROLLMENT_TOKEN`` at installation. The enrollment password is no longer used: ``WAZUH_REGISTRATION_PASSWORD`` is accepted but ignored, a fresh installation doesn't create ``etc/authd.pass``, and the upgrade to 5.0 deletes it from the default path. A path you set in ``authorization_pass_path`` is kept.
 
-After it enrolls with a Wazuh 5.0 manager, the agent stores a per-agent re-enrollment secret in ``etc/reenroll.secret`` (``reenroll.secret`` on Windows) and uses it to re-enroll when its key stops working. The Wazuh manager keeps the secret with the agent's entry, so the secret doesn't bring back an agent that was removed from the Wazuh manager: the agent keeps retrying and logs ``Enrollment rejected by the manager: invalid_request: Invalid client authentication. Retrying.`` Agents enrolled before the upgrade to 5.0 don't have this secret either. To enroll a removed agent again, stop it, run ``wazuh-agent-auth --token-file <TOKEN_FILE> --force-enroll`` with a new enrollment token, and start it. It gets a new agent ID.
+After it enrolls, the Wazuh agent stores a re-enrollment secret in ``etc/reenroll.secret`` (``reenroll.secret`` on Windows) and uses it when its key stops working. Agents enrolled before the upgrade to 5.0 don't have this secret. The secret doesn't restore an agent that was removed from the Wazuh manager. To enroll a removed agent again, stop it, run ``wazuh-agent-auth --token-file <TOKEN_FILE> --force-enroll`` with a new enrollment token, and start it. The agent gets a new agent ID. See :doc:`wazuh-agent-auth </user-manual/reference/tools/wazuh-agent-auth>`.
 
-Removed options
-^^^^^^^^^^^^^^^^
+Deprecated and removed options
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The following options are no longer read. The Wazuh agent ignores them and logs an INFO message for each one: ``manager_address``, ``port``, ``interface_index`` (superseded by ``<agent><manager>`` - a link-local IPv6 manager's zone id now lives inside ``<endpoint>`` itself, e.g. ``[fe80::1%eth0]:1517``), ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, ``agent_key_path`` (superseded by ``<agent><ssl>``), and ``auto_method`` (enrollment always negotiates TLS 1.3).
+The Wazuh agent ignores these options and logs an INFO message for each one: ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, ``agent_key_path``, and ``auto_method``. Set the Wazuh manager address in ``<manager><endpoint>``, including the zone ID of a link-local IPv6 address, such as ``[fe80::1%eth0]:1517``. Set the TLS files in ``<ssl>``.
+
+The ``time-reconnect``, ``ip_update_interval``, ``force_reconnect_interval``, and ``crypto_method`` options have no effect in Wazuh 5.0. The Wazuh agent accepts them so that Wazuh 4.x configurations don't fail, and logs a message for each one.
 
 Sample configuration
 ---------------------
@@ -285,9 +281,7 @@ batch
         <batch></batch>
       </agent>
 
-This replaces ``<client_buffer>`` in Wazuh 5.0. It is nested inside ``<agent>``, not a top-level section like the old ``<client_buffer>``.
-
-Configures the HTTPS transport's event-batching accumulator (buffering and pacing).
+The ``<batch>`` section sets how the Wazuh agent groups events before it sends them to the Wazuh manager. It goes inside ``<agent>`` and replaces the Wazuh 4.x ``<client_buffer>`` section. It is the only ``<agent>`` option that can be set in a group's ``agent.conf``. The other ``<agent>`` options only work in the local ``ossec.conf``.
 
 Options
 ^^^^^^^
@@ -295,8 +289,8 @@ Options
 +--------------+---------------------------------------------------+------------+--------------------------------------------------+
 | Option       | Description                                       | Default    | Allowed values                                   |
 +==============+===================================================+============+==================================================+
-| ``size``     | Maximum size of a batch of events.                | 1M (1 MiB) | Size in bytes, or with a K, M or G suffix (for   |
-|              |                                                   |            | example ``512K`` or ``10MB``). Maximum 1G.       |
+| ``size``     | Maximum size of a batch of events.                | 1M (1 MiB) | Size in bytes, or with a K, M, or G suffix, such |
+|              |                                                   |            | as ``512K`` or ``10M``. Maximum ``1G``.          |
 +--------------+---------------------------------------------------+------------+--------------------------------------------------+
 | ``interval`` | Maximum time the Wazuh agent waits before sending | 10s        | Positive time value with optional suffix s, m, h |
 |              | a batch.                                          |            | or d. Maximum 86400s (1d).                       |
@@ -312,7 +306,7 @@ Sample configuration
        <endpoint>192.168.1.100</endpoint>
      </manager>
      <batch>
-       <size>10MB</size>
+       <size>10M</size>
        <interval>5s</interval>
      </batch>
    </agent>

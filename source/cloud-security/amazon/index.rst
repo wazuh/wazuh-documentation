@@ -6,9 +6,7 @@
 Monitoring Amazon Web Services (AWS)
 ====================================
 
-Amazon Web Services (AWS) is a widely used cloud computing platform provided by Amazon. It offers a broad set of services, including computing power, storage, databases, machine learning, analytics, security, and more. AWS enables individuals, businesses, and organizations to access and use computing resources without the need to invest in and maintain physical infrastructure.
-
-Wazuh, an open source security platform, provides a comprehensive suite of features to monitor and improve the security of your AWS infrastructure. You can install Wazuh agents on your EC2 instances or integrate the Wazuh module for AWS with supported AWS services. Both options let you analyze events and get near real-time findings on anomalies within your AWS infrastructure.
+You can monitor your AWS infrastructure with Wazuh in two ways. Install the Wazuh agent on your EC2 instances to monitor activity inside them. Use the Wazuh module for AWS to collect logs from AWS services, such as CloudTrail and GuardDuty, and raise findings from them.
 
 You can learn how to monitor your AWS infrastructure in the following sections:
 

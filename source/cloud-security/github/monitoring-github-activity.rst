@@ -6,20 +6,21 @@
 Monitoring GitHub audit logs
 ============================
 
-Organization administrators use GitHub audit logs to review the actions that members perform within their organization. Each log includes details such as the user who performs the action, the nature of the action, and the timestamp of its execution. The Wazuh module for GitHub enables the collection of audit logs from GitHub through its API. Wazuh initiates an HTTP GET request to the GitHub API endpoint ``/orgs/{org}/audit-log`` to collect the audit logs. For further details, refer to the `GitHub REST API <https://docs.github.com/en/rest>`__ documentation.
+The Wazuh module for GitHub runs on a Wazuh agent and reads your organization's audit log through the GitHub API. Each audit event records who acted, what they did, and when. Wazuh analyzes these events and shows them in **Cloud security** > **GitHub** on the Wazuh dashboard.
 
 Requirements for monitoring GitHub audit logs
 ---------------------------------------------
 
-You need the following requirements on GitHub to access the audit logs with Wazuh.
+You need the following to collect GitHub audit logs with Wazuh.
 
 -  **GitHub organization**: You can only view audit logs for GitHub organizations.
 -  **GitHub Enterprise Cloud subscription**: Only organizations with a GitHub Enterprise Cloud subscription can use the GitHub audit log REST API.
+-  **Wazuh agent:** A Wazuh agent on a Linux, macOS, or Windows endpoint that can reach the GitHub API. The Wazuh module for GitHub runs on this agent.
 
 Create a GitHub personal access token
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Perform the following steps on GitHub to generate the required personal access token. This access token is required to read audit logs.
+The Wazuh module for GitHub reads the audit log with a personal access token (classic) that has the ``read:audit_log`` scope. Perform the following steps on GitHub to create it.
 
 #. Sign in to GitHub with an account that is an owner of the organization.
 #. Navigate to https://github.com/settings/tokens/new to create a new personal access token (classic).
@@ -50,13 +51,14 @@ Perform the following steps on GitHub to generate the required personal access t
 Configure the Wazuh module for GitHub
 -------------------------------------
 
-Perform the following steps to allow Wazuh to monitor, collect, and analyze the GitHub audit logs. The Wazuh module for GitHub runs on the Wazuh agent. The Wazuh manager does not run the module.
+Perform the following steps to collect and analyze your GitHub audit logs. You enable the integration on the Wazuh dashboard, then configure the module on the Wazuh agent from the requirements.
 
-Before you configure the module, enable the ``github`` integration in the standard ruleset on the Wazuh dashboard. The integration ships disabled. Until you enable it, the Wazuh manager receives the GitHub events but does not classify or index them. Events that arrive while the integration is disabled are not processed again after you enable it. To enable it, open **Ruleset management** > **Overview** on the Wazuh dashboard, make sure you are in the **Standard** space, search for ``github``, click github, and then click **Actions** > **Enable**.
+Before you configure the module, enable the ``github`` integration in the standard ruleset on the Wazuh dashboard. The integration ships disabled, and the Wazuh manager indexes GitHub events only while it is enabled. Events that arrive earlier are discarded. To enable it, open **Ruleset management** > **Overview**, select the **Standard** space, search for ``github``, click ``github``, and then click **Actions** > **Enable**. The Wazuh manager loads the change within about two minutes, without a restart.
 
 #. Append the following configuration to the ``/var/ossec/etc/ossec.conf`` file on the Wazuh agent.
 
    .. code-block:: xml
+      :emphasize-lines: 9,10
 
       <ossec_config>
         <github>
@@ -77,9 +79,9 @@ Before you configure the module, enable the ``github`` integration in the standa
 
    Where:
 
-   -  ``<enabled>``: Enables the Wazuh module for GitHub. The default value is ``yes``, and the allowed values are ``yes`` and ``no``.
-   -  ``<interval>``: Defines the time interval between each execution of the Wazuh module for GitHub. The default value is ``1m``. The value is a positive number with an optional time unit suffix: s (seconds), m (minutes), h (hours), d (days), or w (weeks). A value without a suffix is in seconds. Use a value greater than ``0``. With ``0``, the module queries the GitHub API continuously.
-   -  ``<time_delay>``: Specifies the delay time of the scan with respect to the current time. The default value is ``30s``. The value uses the same format as ``<interval>``.
+   -  ``<ORG_NAME>`` is the name of your GitHub organization.
+   -  ``<API_TOKEN>`` is the personal access token that you created in the previous section.
+   -  With ``<only_future_events>`` set to ``yes``, the module collects only events that GitHub records after the Wazuh agent starts. For every option and its default value, see the :doc:`github </user-manual/reference/ossec-conf/github-module>` reference page.
    -  ``<curl_max_size>``: Specifies the maximum size allowed for the GitHub API response. The default value is ``1M``. The value is a positive number with an optional unit suffix in uppercase or lowercase: B (bytes), K (kilobytes), M (megabytes), or G (gigabytes). The minimum value is ``1K``.
    -  ``<only_future_events>``: When set to ``yes``, the Wazuh module for GitHub collects only events generated after you start the Wazuh agent. When set to ``no``, the module resumes from the last event it collected before the Wazuh agent stopped. On its first run, the module has no saved position and starts at the current time. The default value is ``yes``, and the allowed values are ``yes`` and ``no``.
    -  ``<api_auth>``: This block configures the credentials for authentication with the GitHub REST API. The module requires at least one ``<api_auth>`` block. Each block requires the ``<org_name>`` and ``<api_token>`` tags, and neither tag can be empty.
@@ -103,7 +105,7 @@ Before you configure the module, enable the ``github`` integration in the standa
 
       # grep "github" /var/ossec/logs/ossec.log
 
-   The output includes the ``Module GitHub started.`` message. On the first start, and on every start when ``<only_future_events>`` is ``yes``, the module saves the current time as its starting point and sends its first query to GitHub one ``<interval>`` later. Each run of the module sends one request to the GitHub API for each organization and event type, plus one request for each additional page of 100 events. If a request fails, for example because GitHub rejects the token or applies its API rate limit, the module keeps its starting point and queries the same time window again on the next run. After three consecutive failures for the same organization and event type, the Wazuh agent log shows a ``Sending GitHub internal message`` warning that includes the GitHub response, such as ``Bad credentials``.
+   The output includes the ``Module GitHub started.`` message. The module sends its first query to GitHub one ``<interval>`` after it starts. If a request fails, the module queries the same time window again on the next run. After three consecutive failures, the Wazuh agent log shows a ``Sending GitHub internal message`` warning with the GitHub response, such as ``Bad credentials``. Events then appear in **Cloud security** > **GitHub** on the Wazuh dashboard.
 
 Monitoring multiple GitHub organizations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -111,6 +113,7 @@ Monitoring multiple GitHub organizations
 You can monitor multiple GitHub organizations with Wazuh by specifying the organization credentials in individual ``<api_auth>`` sections. For example, the following ``<github>`` block monitors two organizations named ``organization1`` and ``organization2``. Place it inside ``<ossec_config>`` in the ``/var/ossec/etc/ossec.conf`` file on the Wazuh agent, and then restart the Wazuh agent.
 
 .. code-block:: xml
+   :emphasize-lines: 10,15
 
    <github>
      <enabled>yes</enabled>
@@ -138,7 +141,7 @@ Where:
 
 -  ``<API_TOKEN>`` is the personal access token with the ``read:audit_log`` scope for each organization.
 
-After the module collects events, the **GitHub** module of the Wazuh dashboard shows them on the **Dashboard** and **Panel** tabs.
+After the module collects events, open **Cloud security** > **GitHub** on the Wazuh dashboard. The **Dashboard** tab charts the activity. The **Panel** tab lets you drill down by organization, actor, action, or repository.
 
 .. thumbnail:: /images/cloud-security/github/github-dashboard-tab.png
    :title: GitHub dashboard tab
@@ -207,11 +210,12 @@ Detecting manipulation of organization members
 Invite a member
 """""""""""""""
 
-Perform the following steps to invite a member to your organization.
+GitHub records each invitation in the organization audit log. Perform the following steps to invite a member to your organization.
 
 #. Run the following command on the Ubuntu endpoint:
 
    .. code-block:: console
+      :emphasize-lines: 4,6,7
 
       $ curl -L \
         -X POST \
@@ -277,6 +281,7 @@ The administrator role gives a member full administrative access to the organiza
 Run the following command to promote a member of your organization to the role of an administrator:
 
 .. code-block:: console
+   :emphasize-lines: 4,6
 
    $ curl -L \
      -X PUT \
@@ -349,6 +354,7 @@ Teams group organization members and control their access to repositories. GitHu
 Run the following command to create a new team in your organization:
 
 .. code-block:: console
+   :emphasize-lines: 2,3,4
 
    $ curl -L -X POST -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" \
         -H "Authorization: Bearer <API_TOKEN>" \
@@ -417,7 +423,7 @@ Sample output:
 View the member findings
 """"""""""""""""""""""""
 
-The Wazuh dashboard shows the findings that Wazuh generates from the previous actions on the monitored GitHub organization.
+The Wazuh dashboard shows the findings that Wazuh generates from the previous actions on the monitored GitHub organization. Allow at least one ``<interval>`` after the last change, because the module queries GitHub once per interval.
 
 #. Click the menu icon, then navigate to **Cloud security** > **GitHub**.
 #. Switch to the **Findings** tab.
@@ -439,6 +445,7 @@ GitHub records each new repository in the organization audit log.
 Run the following command to create a new repository:
 
 .. code-block:: console
+   :emphasize-lines: 4,6,7
 
    $ curl -L \
      -X POST \
@@ -620,6 +627,7 @@ Run the following commands to list teams and add a team to your repository:
 #. Add the team to your repository using its slug.
 
    .. code-block:: console
+      :emphasize-lines: 2,4
 
       $ curl -L -X PUT -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" \
            -H "Authorization: Bearer <API_TOKEN>" \
@@ -641,6 +649,7 @@ Administrator access gives team members full control of the repository. GitHub r
 Run the following command to grant members of your team administrator privileges on the repository:
 
 .. code-block:: console
+   :emphasize-lines: 2,5
 
    $ curl -L -H "X-GitHub-Api-Version: 2026-03-10" \
      -H "Authorization: Bearer <API_TOKEN>" \
@@ -668,6 +677,7 @@ GitHub records repository deletion in the organization audit log.
 Run the following command to delete a repository in your organization:
 
 .. code-block:: console
+   :emphasize-lines: 4,6
 
    $ curl -L \
      -X DELETE \
@@ -690,6 +700,7 @@ GitHub records team deletion in the organization audit log.
 Run the following command to delete the team you created:
 
 .. code-block:: console
+   :emphasize-lines: 4,6
 
    $ curl -L \
      -X DELETE \
@@ -707,7 +718,7 @@ Where:
 View the repository findings
 """"""""""""""""""""""""""""
 
-The Wazuh dashboard shows the findings that Wazuh generates from the previous actions on the monitored GitHub organization.
+The Wazuh dashboard shows the findings that Wazuh generates from the previous actions on the monitored GitHub organization. Allow at least one ``<interval>`` after the last change, because the module queries GitHub once per interval.
 
 #. Click the menu icon, then navigate to **Cloud security** > **GitHub**.
 #. Switch to the **Findings** tab.
@@ -717,3 +728,44 @@ The Wazuh dashboard shows the findings that Wazuh generates from the previous ac
       :alt: Repository monitoring findings dashboard
       :align: center
       :width: 80%
+
+Clean up the test resources
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Remove the test member and the use case token after you finish the use cases.
+
+#. Run the following command to remove the invited member from your organization. If the member hasn't accepted the invitation, the command cancels it.
+
+   .. code-block:: console
+      :emphasize-lines: 4,6
+
+      $ curl -L \
+           -X DELETE \
+           -H "Accept: application/vnd.github+json" \
+           -H "Authorization: Bearer <API_TOKEN>" \
+           -H "X-GitHub-Api-Version: 2026-03-10" \
+           https://api.github.com/orgs/<ORG_NAME>/memberships/<MEMBER_USERNAME>
+
+   Where:
+
+   -  ``<API_TOKEN>`` is the GitHub personal access token created within the ``admin:org`` scope.
+   -  ``<ORG_NAME>`` is your organization's name.
+   -  ``<MEMBER_USERNAME>`` is the username of the member you invited.
+
+   If you promoted an existing member instead, run the command in **Promote a member to administrator** with ``{"role":"member"}`` to restore their role.
+
+Navigate to `GitHub settings <https://github.com/settings/tokens>`__, find the use case token by its note, and click **Delete**.
+
+Troubleshooting
+---------------
+
+If GitHub events don't appear on the Wazuh dashboard, check the following:
+
+-  **Integration status:** Open **Ruleset management** > **Overview**, select the **Standard** space, and search for ``GitHub``. The integration must be enabled. Until then, the Wazuh manager discards GitHub events without logging them.
+-  **Module logs:** Run the following command on the Wazuh agent and look for request failures or the Sending GitHub internal message warning:
+
+   .. code-block:: console
+
+      # grep "wazuh-modulesd:github" /var/ossec/logs/ossec.log
+
+Debug output: Add ``wazuh_modules.debug=2`` to ``/var/ossec/etc/local_internal_options.conf`` on the Wazuh agent, and restart the Wazuh agent. Remove the line when you finish troubleshooting.

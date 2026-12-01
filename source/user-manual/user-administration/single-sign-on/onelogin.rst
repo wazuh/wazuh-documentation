@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on OneLogin and map them w
 Set up OneLogin single sign-on with administrator role
 ------------------------------------------------------
 
-Follow these steps to integrate OneLogin IdP with Wazuh for single sign-on and grant administrator role to the authenticated OneLogin users on the Wazuh platform:
+Follow these steps to give OneLogin users the administrator role in Wazuh:
 
 #. :ref:`configuration_onelogin_admin`
 #. :ref:`indexer_configuration_onelogin_admin`
@@ -37,29 +37,33 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/01-log-in-web-console.png
          :title: Log in to OneLogin web console
+         :alt: OneLogin Users page with the New User button.
          :align: center
          :width: 80%
 
-   #. Complete the mandatory fields, and assign a value in the **Department** field and click on **Save User**. In our case, this is ``wazuh-admins``. This field will be used later in the Wazuh indexer configuration as the backend role.
+   #. Complete the mandatory fields, and assign a value in the **Department** field and click **Save User**. In our case, this is ``wazuh-admins``. This field will be used later in the Wazuh indexer configuration as the backend role.
 
       .. thumbnail:: /images/single-sign-on/onelogin/02-complete-mandatory-fields.png
          :title: Complete the mandatory fields
+         :alt: OneLogin New User form with wazuh-admins in the Department field and the Save User button.
          :align: center
          :width: 80%
 
-   #. Select the user, navigate to **More Actions** and click on **Change Password** to assign a password to the user.
+   #. Select the user, navigate to **More Actions** and click **Change Password** to assign a password to the user.
 
       .. thumbnail:: /images/single-sign-on/onelogin/03-change-user-password.png
          :title: Click on Save User
+         :alt: OneLogin user page with wazuh-admins as the department and the More Actions menu open on Change Password.
          :align: center
          :width: 80%
 
 #. Create a new app using the **SAML Custom Connector (Advanced)** template and configure the SAML settings.
 
-   #. Go to **Applications** tab > **Applications** and then click on **Add app**.
+   #. Go to **Applications** tab > **Applications** and then click **Add app**.
 
       .. thumbnail:: /images/single-sign-on/onelogin/04-add-new-app.png
          :title: Create a new app using the SAML Custom Connector (Advanced)
+         :alt: Create a new app using the SAML Custom Connector (Advanced) | OneLogin Applications page with the Add App button
          :align: center
          :width: 80%
 
@@ -81,18 +85,21 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/05-saml-connector-audience-recipient-acs.png
          :title: Search for SAML Custom Connector (Advanced) application
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/onelogin/06-saml-connector-initiator-nameid.png
          :title: Search for SAML Custom Connector (Advanced) application
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
          :align: center
          :width: 80%
 
-   #. Go to the **Parameters** tab and click on **+** to add a new parameter to the app:
+   #. Go to the **Parameters** tab and click **+** to add a new parameter to the app:
 
       .. thumbnail:: /images/single-sign-on/onelogin/07-parameters-tab.png
          :title: Go to the Parameters tab
+         :alt: Go to the Parameters tab | OneLogin app, Parameters tab with the Add parameter button
          :align: center
          :width: 80%
 
@@ -100,26 +107,29 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/08-roles-parameter.png
          :title: We named the new parameter as Roles
+         :alt: We named the new parameter as Roles | OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
          :align: center
          :width: 80%
 
-   #. Click on **Save** to apply the configuration.
+   #. Click **Save** to apply the configuration.
 
 #. Add the created user to the new app.
 
-   #. Go to **Users** and select the created user. Go to **Applications** and click on **+**, select the **Allow the user to sign in** checkbox, and click on **Save**:
+   #. Go to **Users** and select the created user. Go to **Applications** and click **+**, select the **Allow the user to sign in** checkbox, and click **Save**:
 
       .. thumbnail:: /images/single-sign-on/onelogin/09-add-user-to-app.png
          :title: Add the created user to the new app
+         :alt: OneLogin Edit Wazuh login dialog with Allow the user to sign in selected and wazuh-admins as the role.
          :align: center
          :width: 80%
 
 #. Get the required parameters from the application.
 
-   #. Go to **Applications** > **Applications** then select the **Wazuh** app. Click on **More Actions** and then select **SAML Metadata**.
+   #. Go to **Applications** > **Applications** then select the **Wazuh** app. Click **More Actions** and then select **SAML Metadata**.
 
       .. thumbnail:: /images/single-sign-on/onelogin/10-saml-metadata.png
          :title: Click on More Actions and then select SAML Metadata
+         :alt: Click on More Actions and then select SAML Metadata | OneLogin app, More Actions menu with the SAML Metadata option
          :align: center
          :width: 80%
 
@@ -129,6 +139,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/11-issuer-url.png
          :title: Save the file as XML
+         :alt: OneLogin SAML Custom Connector (Advanced) SSO page with the Issuer URL highlighted.
          :align: center
          :width: 80%
 
@@ -136,6 +147,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/12-audience-entity-id.png
          :title: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration
+         :alt: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration | OneLogin app, Configuration tab with the Audience (EntityID) field
          :align: center
          :width: 80%
 
@@ -213,7 +225,7 @@ Edit the Wazuh indexer security configuration files.
             # ... other existing auth domains ...
 
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    - ``idp.metadata_file``
    - ``idp.entity_id``
@@ -301,7 +313,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -314,10 +326,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/onelogin/13-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/onelogin/13-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -333,6 +346,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/14-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -354,7 +368,9 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your OneLogin account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your OneLogin account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up OneLogin single sign-on with read-only role
 --------------------------------------------------
@@ -378,29 +394,33 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/01-log-in-web-console.png
          :title: Log in to OneLogin web console
+         :alt: OneLogin Users page with the New User button.
          :align: center
          :width: 80%
 
-   #. Complete the mandatory fields, and assign a value in the **Department** field and click on **Save User**. In our case, this is ``wazuh-readonly``. This field will be used later in the Wazuh indexer configuration as the backend role.
+   #. Complete the mandatory fields, and assign a value in the **Department** field and click **Save User**. In our case, this is ``wazuh-readonly``. This field will be used later in the Wazuh indexer configuration as the backend role.
 
       .. thumbnail:: /images/single-sign-on/onelogin/15-complete-mandatory-fields-read-only.png
          :title: Complete the mandatory fields
+         :alt: OneLogin New User form with wazuh-readonly in the Department field and the Save User button.
          :align: center
          :width: 80%
 
-   #. Select the user, navigate to **More Actions** and click on **Change Password** to assign a password to the user.
+   #. Select the user, navigate to **More Actions** and click **Change Password** to assign a password to the user.
 
       .. thumbnail:: /images/single-sign-on/onelogin/16-change-password-read-only.png
          :title: Click on Save User
+         :alt: OneLogin user page with wazuh-readonly as the department and the More Actions menu open on Change Password.
          :align: center
          :width: 80%
 
 #. Create a new app using the **SAML Custom Connector (Advanced)** template and configure the SAML settings.
 
-   #. Go to **Applications** tab > **Applications** and then click on **Add app**.
+   #. Go to **Applications** tab > **Applications** and then click **Add app**.
 
       .. thumbnail:: /images/single-sign-on/onelogin/04-add-new-app.png
          :title: Create a new app using the SAML Custom Connector (Advanced)
+         :alt: Create a new app using the SAML Custom Connector (Advanced) | OneLogin Applications page with the Add App button
          :align: center
          :width: 80%
 
@@ -422,18 +442,21 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/05-saml-connector-audience-recipient-acs.png
          :title: Search for SAML Custom Connector (Advanced) application
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/onelogin/06-saml-connector-initiator-nameid.png
          :title: Search for SAML Custom Connector (Advanced) application
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
          :align: center
          :width: 80%
 
-   #. Go to the **Parameters** tab and click on **+** to add a new parameter to the app:
+   #. Go to the **Parameters** tab and click **+** to add a new parameter to the app:
 
       .. thumbnail:: /images/single-sign-on/onelogin/07-parameters-tab.png
          :title: Go to the Parameters tab
+         :alt: Go to the Parameters tab | OneLogin app, Parameters tab with the Add parameter button
          :align: center
          :width: 80%
 
@@ -441,26 +464,29 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/08-roles-parameter.png
          :title: We named the new parameter as Roles
+         :alt: We named the new parameter as Roles | OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
          :align: center
          :width: 80%
 
-   #. Click on **Save** to apply the configuration.
+   #. Click **Save** to apply the configuration.
 
 #. Add the created user to the new app.
 
-   #. Go to **Users** and select the created user. Go to **Applications** and click on **+**, select the **Allow the user to sign in** checkbox, and click on **Save**:
+   #. Go to **Users** and select the created user. Go to **Applications** and click **+**, select the **Allow the user to sign in** checkbox, and click **Save**:
 
       .. thumbnail:: /images/single-sign-on/onelogin/17-add-user-to-app-read-only.png
          :title: Add the created user to the new app
+         :alt: OneLogin Edit Wazuh login dialog with Allow the user to sign in selected and wazuh-readonly as the role.
          :align: center
          :width: 80%
 
 #. Get the required parameters from the application.
 
-   #. Go to **Applications** > **Applications** then select the **Wazuh** app. Click on **More Actions** and then select **SAML Metadata**.
+   #. Go to **Applications** > **Applications** then select the **Wazuh** app. Click **More Actions** and then select **SAML Metadata**.
 
       .. thumbnail:: /images/single-sign-on/onelogin/10-saml-metadata.png
          :title: Click on More Actions and then select SAML Metadata
+         :alt: Click on More Actions and then select SAML Metadata | OneLogin app, More Actions menu with the SAML Metadata option
          :align: center
          :width: 80%
 
@@ -470,6 +496,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/11-issuer-url.png
          :title: Save the file as XML
+         :alt: OneLogin SAML Custom Connector (Advanced) SSO page with the Issuer URL highlighted.
          :align: center
          :width: 80%
 
@@ -477,6 +504,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/18-audience-entity-id-read-only.png
          :title: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration
+         :alt: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration | OneLogin app, Configuration tab with the Audience (EntityID) field
          :align: center
          :width: 80%
 
@@ -552,7 +580,7 @@ Edit the Wazuh indexer security configuration files.
                 type: noop
             # ... other existing auth domains ...
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    - ``idp.metadata_file``
    - ``idp.entity_id``
@@ -600,7 +628,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -611,7 +639,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the value of the ``Department`` field in OneLogin configuration and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -624,10 +652,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/onelogin/13-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/onelogin/13-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -643,6 +672,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/19-create-wazuh-role-mapping-read-only.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -664,4 +694,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your OneLogin account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your OneLogin account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

@@ -21,7 +21,7 @@ GDPR Support
 
 The `General Data Protection Regulation <https://www.eugdpr.org/>`_ took effect on 25th May 2018. Wazuh helps with most technical requirements, taking advantage of features such as File Integrity or Policy monitoring. In addition, the entire Ruleset has been mapped following the GDPR regulation, enriching all the alerts related to this purpose.
 
-You can read more information about the GDPR regulation and how Wazuh faces it on the this section: :doc:`/compliance/gdpr/index`.
+You can read more information about the GDPR regulation and how Wazuh faces it on the this section: `Using Wazuh for GDPR <https://documentation.wazuh.com/3.2/gdpr/index.html>`__.
 
 Wazuh cluster
 -------------
@@ -32,21 +32,21 @@ Now, the client nodes initialize the communication and only the master node is i
 
 The number of daemons has been reduced to one: ``wazuh-clusterd``.
 
-You can check our documentation for Wazuh cluster in the following :doc:`Cluster basics </user-manual/wazuh-server-cluster/index>`.
+You can check our documentation for Wazuh cluster in the following `Cluster basics <https://documentation.wazuh.com/3.2/user-manual/manager/wazuh-cluster.html>`__.
 
 Core improvements
 -----------------
 
 These are the most relevant changes in the Wazuh core:
 
-- :doc:`Vulnerability-detector </user-manual/capabilities/vulnerability-detection/index>` continues to expand its scope, now adding support for Amazon Linux. A bug when comparing epoch versions has also been fixed.
+- `Vulnerability-detector <https://documentation.wazuh.com/3.2/user-manual/capabilities/vulnerability-detection.html>`__ continues to expand its scope, now adding support for Amazon Linux. A bug when comparing epoch versions has also been fixed.
 - The agent limit has been increased to ``14000`` by default, improving the manager availability in large environments.
 - More internal bugs reported by the community have been fixed for this version.
 
 Wazuh app for Splunk
 --------------------
 
-New section describing the installation process for the `Wazuh app for Splunk <https://documentation.wazuh.com/3.13/installation-guide/installing-splunk/index.html>`_.
+New section describing the installation process for the `Wazuh app for Splunk <https://documentation.wazuh.com/3.2/installation-guide/installing-splunk/index.html>`__.
 
 Wazuh app for Kibana
 --------------------

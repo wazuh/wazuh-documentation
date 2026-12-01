@@ -8,9 +8,9 @@
 Event fields
 ============
 
-Event fields describe the normalized events that Wazuh stores in the ``wazuh-events-v5-<CATEGORY>`` data streams. The tables come from the `fields.csv <|WCS_FIELDS_PAGE_URL|>`__ file of the main WCS module, grouped by field set.
+Event fields describe the normalized events that Wazuh stores in the ``wazuh-events-v5-<CATEGORY>`` data streams. The following tables show the `WCS field reference <|WCS_FIELDS_PAGE_URL|>`__, grouped by field set.
 
-Each field set starts with a one-sentence description of the field set. ECS field sets use their short description from `ECS 9.1.0 <https://github.com/elastic/ecs/tree/v9.1.0/schemas>`__. The field sets that WCS adds use the following descriptions:
+Each field set table starts with a one-sentence description of the field set. ECS field sets use their short description from `ECS 9.1.0 <https://github.com/elastic/ecs/tree/v9.1.0/schemas>`__. The field sets that WCS adds use the following descriptions:
 
 -  ``wazuh``: Fields Wazuh adds to describe how it collected and processed the event.
 -  ``check``: The results of Security Configuration Assessment (SCA) checks, including the condition, the result, the rationale, and the remediation.

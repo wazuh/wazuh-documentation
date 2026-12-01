@@ -3,10 +3,12 @@
 .. meta::
    :description: Learn about the logs on the Wazuh manager and Wazuh agent when enrollment fails.
 
-Troubleshooting
-===============
+.. _troubleshooting_wazuh_agent_enrollment:
 
-We recommend checking the logs on the Wazuh manager and Wazuh agent for errors when a Wazuh agent fails to enroll. The location of the Wazuh manager log file is ``/var/wazuh-manager/logs/wazuh-manager.log``. The location of the Wazuh agent log file is dependent on the operating system:
+Troubleshooting Wazuh agent enrollment
+======================================
+
+When a Wazuh agent fails to enroll or connect, check the Wazuh manager log, ``/var/wazuh-manager/logs/wazuh-manager.log``, and the Wazuh agent log for your operating system:
 
 ================ =================================================
 Operating system Wazuh agent log file
@@ -27,7 +29,7 @@ In the list below, you can access the different cases included in this troublesh
 Verifying communication with the Wazuh manager
 ----------------------------------------------
 
-In some scenarios, the Wazuh agent may be unable to enroll or establish a connection with the Wazuh manager because the necessary ports on the Wazuh manager are unreachable.
+The Wazuh agent can't enroll or connect if it can't reach the required ports on the Wazuh manager.
 
 The Wazuh manager listens on 1517/TCP (HTTPS) for both enrollment and agent communication, and on 55000/TCP for the Wazuh manager API, which you need only if you enroll agents through it or for agents with anti-tampering that remove themselves.
 
@@ -39,7 +41,7 @@ On Linux and macOS systems (with netcat installed) open a terminal and run the f
 
 If you enroll through the Wazuh manager API, also run ``nc -zv <WAZUH_MANAGER_ADDRESS> 55000``.
 
-If there is connectivity, the output should be a connection success message:
+If there is connectivity, the output is a connection success message:
 
 .. code-block:: none
    :class: output
@@ -72,7 +74,7 @@ Authentication error
 
 The ``client.keys`` file stores the data used to authenticate the Wazuh agent and the Wazuh manager. The Wazuh agent may be unable to authenticate with the Wazuh manager if the ``client.keys`` on the Wazuh manager and the Wazuh agent are different.
 
-**Location**: Wazuh agent log file
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log**:
 
@@ -101,9 +103,7 @@ Invalid agent name for enrollment
 
 Each Wazuh agent must have a unique name before successfully enrolling in the Wazuh manager. If you do not specify a Wazuh agent name during the deployment process, Wazuh will use the endpoint's hostname. If two or more endpoints have the same hostname, the Wazuh agent enrollment will not be successful.
 
-**Location:** Wazuh agent log file
-
-Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for the Wazuh agent log file location.
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log**:
 
@@ -137,7 +137,7 @@ If it's a different endpoint, ensure the Wazuh agent hostname is unique and does
 Enrollment token refused: address not in certificate SAN
 --------------------------------------------------------
 
-The Wazuh manager creates an enrollment token only for an address that is a subject alternative name (SAN) of its agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``. Wazuh agents verify the Wazuh manager against these names, so a token for any other address would fail when the Wazuh agent connects. This happens when the address is, for example, a public or NAT address, a load balancer, a DNS name that isn't in the certificate, or an IP address that changed after the certificate was issued.
+The Wazuh manager creates an enrollment token only for an address that is a subject alternative name (SAN) of its agent listener certificate, ``/etc/wazuh-manager/certs/remoted.pem``. Wazuh agents verify the Wazuh manager against these names, so a token for any other address fails when the Wazuh agent connects. This happens when the address is, for example, a public or NAT address, a load balancer, a DNS name that isn't in the certificate, or an IP address that changed after the certificate was issued.
 
 **Location**: the output of the command, the Wazuh manager API response, or the Wazuh dashboard notification that creates the token.
 
@@ -170,7 +170,7 @@ If the Wazuh agents must use an address that isn't in the list, issue the agent 
 Unable to read CA certificate file
 ----------------------------------
 
-The Wazuh agent may not be able to authenticate with the Wazuh manager if the root certificate authority is missing on either the Wazuh manager or the Wazuh agent. This applies when additional security options such as :doc:`Wazuh manager identity verification <security-options/manager-identity-verification>` and :doc:`Wazuh agent identity verification <security-options/agent-identity-verification>` are used.
+The Wazuh agent can't authenticate with the Wazuh manager if the root certificate authority is missing on either side. This applies when additional security options such as :doc:`Wazuh manager identity verification <security-options/manager-identity-verification>` and :doc:`Wazuh agent identity verification <security-options/agent-identity-verification>` are used.
 
 **Location**: Wazuh manager log file at ``/var/wazuh-manager/logs/wazuh-manager.log``.
 
@@ -184,9 +184,7 @@ The same error names ``/remote/https/ca`` when the file set in ``<remote><https>
 
 **Resolution**: Ensure the certificate authority file exists at the path set in ``<auth><ssl_agent_ca>`` and ``<remote><https><ca>`` in the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, then restart the Wazuh manager.
 
-**Location**: Wazuh agent log file
-
-Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for the Wazuh agent log file location.
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log**:
 
@@ -199,20 +197,13 @@ Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for t
 
 -  Ensure the certificate authority file exists and is readable at the path set in ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``). If ``<certificate_authorities>`` is not set, the Wazuh agent uses the trust anchor ``etc/certs/root-ca.pem`` in its installation directory, which is installed when the Wazuh agent enrolls with an enrollment token.
 
-You can find the ``ossec.conf`` file at the following locations:
-
--  Linux/Unix endpoints - ``/var/ossec/etc/ossec.conf``
--  macOS endpoint - ``/Library/Ossec/etc/ossec.conf``
--  Windows endpoints - ``C:\Program Files (x86)\ossec-agent\ossec.conf``
 
 The Wazuh agent can't verify the Wazuh manager certificate
 -----------------------------------------------------------
 
 The Wazuh agent doesn't connect if the CA it trusts didn't sign the Wazuh manager certificate, for example after you replace the Wazuh manager certificate.
 
-**Location**: Wazuh agent log file
-
-Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for the Wazuh agent log file location.
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log**:
 
@@ -220,16 +211,14 @@ Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for t
 
    wazuh-agentd:https-client: WARNING: Could not verify the manager's certificate at 'https://<WAZUH_MANAGER_ADDRESS>:1517/wazuh-manager/control': (60) SSL peer certificate or SSH remote key was not OK: SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
 
-**Resolution**: Set ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``) to the CA that signs the Wazuh manager certificate, or add that CA to the Wazuh manager CA bundle with ``wazuh-manager-certs add`` so that it's published to the Wazuh agents.
+**Resolution**: Set ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``) to the CA that signs the Wazuh manager certificate. Or add that CA to the Wazuh manager CA bundle with ``wazuh-manager-certs add`` so that it's published to the Wazuh agents.
 
 Unable to read the client certificate or key
 --------------------------------------------
 
 The Wazuh agent doesn't start if :doc:`Wazuh agent identity verification <security-options/agent-identity-verification>` is configured and the client certificate or key file is missing or unreadable.
 
-**Location**: Wazuh agent log file
-
-Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for the Wazuh agent log file location.
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log**:
 
@@ -239,20 +228,14 @@ Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for t
    2026/10/04 20:32:35 wazuh-agentd: ERROR: https_client: failed to start (configuration rejected).
    2026/10/04 20:32:35 wazuh-agentd: CRITICAL: https_client: startup failed. Exiting.
 
-**Resolution**: Ensure that the files set in ``<ssl><certificate>`` and ``<ssl><key>`` in the Wazuh agent configuration file (``ossec.conf``) exist and are readable by the Wazuh agent. Set ``<certificate>`` and ``<key>`` together. If only one is set, the Wazuh agent logs ``Config rejected: client certificate and key must be set together.`` You can find the ``ossec.conf`` file at the following locations:
-
--  Linux/Unix endpoints - ``/var/ossec/etc/ossec.conf``
--  macOS endpoint - ``/Library/Ossec/etc/ossec.conf``
--  Windows endpoints - ``C:\Program Files (x86)\ossec-agent\ossec.conf``
+**Resolution**: Ensure that the files set in ``<ssl><certificate>`` and ``<ssl><key>`` in the Wazuh agent configuration file (``ossec.conf``) exist and are readable by the Wazuh agent. Set ``<certificate>`` and ``<key>`` together. If only one is set, the Wazuh agent logs ``Config rejected: client certificate and key must be set together.``
 
 Invalid password
 ----------------
 
-If you enable :doc:`password authentication <security-options/using-password-authentication>` for agent enrollment, the Wazuh agent may not be able to authenticate with the Wazuh manager if there's an invalid or missing password.
+If you enable :doc:`password authentication <security-options/using-password-authentication>` for agent enrollment, the Wazuh agent can't enroll if its password is wrong or missing.
 
-**Location**: Wazuh agent log file
-
-Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for the Wazuh agent log file location.
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
 
 **Error log** (wrong password):
 
@@ -271,6 +254,24 @@ Refer to the table in the :doc:`Troubleshooting <troubleshooting>` section for t
 
 **Resolution**:
 
-#. Ensure the same password is used by the Wazuh manager and the Wazuh agent
+#. Make sure the Wazuh manager and the Wazuh agent use the same password.
 #. Ensure that the ``authd.pass`` password file is in the ``/etc/wazuh-manager/`` directory of the Wazuh manager and that the ``wazuh-manager`` group can read it: ``640`` with ``root:wazuh-manager`` if you created it, or ``660`` with ``wazuh-manager:wazuh-manager`` if the Wazuh manager generated it.
 #. If password authentication is not needed, set ``<use_password>no</use_password>`` in the ``<auth>`` section of the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, and restart the Wazuh manager.
+
+.. _agent_no_manager_configured:
+
+The Wazuh agent doesn't start: no manager configured
+----------------------------------------------------
+
+A Wazuh agent installed without ``WAZUH_ENROLLMENT_TOKEN`` isn't enrolled, so it doesn't start.
+
+**Location**: Wazuh agent log file at ``/var/ossec/logs/ossec.log`` (Linux/Unix), ``/Library/Ossec/logs/ossec.log`` (macOS), or ``C:\Program Files (x86)\ossec-agent\ossec.log`` (Windows).
+
+**Error log**:
+
+.. code-block:: none
+   :class: output
+
+   No manager configured [INFO_NO_MANAGER]: WAZUH_ENROLLMENT_TOKEN was not supplied, so the agent does not know where to connect. Enroll it as root before starting it: echo '<TOKEN>' | /var/ossec/bin/wazuh-agent-auth
+
+**Resolution**: Enroll the Wazuh agent with a token, as :doc:`Installing without a token <deployment-variables/installing-without-token>` describes, and then start it.

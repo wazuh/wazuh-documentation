@@ -6,17 +6,9 @@
 Setup module
 ============
 
-The Setup module prepares and maintains the storage resources required by the Wazuh indexer. These resources include:
+The Setup module prepares and maintains the storage resources required by the Wazuh indexer.
 
--  :ref:`Data streams <wazuh_indexer_indices_data_streams>`
--  :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>`
--  :ref:`Index State Management (ISM) policies <index_state_management>`
-
-During startup, the module creates or updates the index templates, data streams, ISM policies, and internal indices that Wazuh requires. This ensures that the storage layer is ready before Wazuh begins indexing data. The module uses the following internal indices:
-
--  ``.wazuh-setup-status``: a hidden, single-document index that records the initialization state: ``running``, ``ready``, or ``failed``.
--  ``.wazuh-settings``: stores the cluster-wide Wazuh settings managed through the `Update settings`_ endpoint.
--  ``.wazuh-internal-state``: a hidden system index that holds the AI assistant providers configuration, settings, and field policy, and the Content Manager internal state, such as its CTI credentials. Users can't read or change it directly. Manage the AI assistant through the :ref:`AI assistant administrative API <wazuh_indexer_setup_ai_assistant_admin_api>`. Only the Content Manager module accesses its own part.
+During startup, the module creates or updates the index templates, data streams, ISM policies, and internal indices that Wazuh requires.
 
 The Setup module is installed by default with the Wazuh indexer packages as ``wazuh-indexer-setup``. You can verify that the module is installed by running the following command:
 
@@ -69,6 +61,45 @@ The Setup module settings are configured in the ``/etc/wazuh-indexer/opensearch.
 | ``plugins.setup.settings_update.enabled`` | ``true`` | Allows changes through the ``PUT /_plugins/_setup/settings`` endpoint. When ``false``, the endpoint returns ``403`` for every caller, regardless of role. |
 +-------------------------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
 
+.. _wazuh_indexer_setup_customizing_templates:
+
+Customizing index templates and ISM policies
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml`` file changes the settings of the Wazuh index templates and replaces default ISM policies. The Setup module reads it each time it initializes the cluster, so its values survive a restart and an upgrade, unlike changes made directly to the templates or policies.
+
+The same directory holds a ``README.md`` file and an editable copy of each default ISM policy, named ``<POLICY_ID>.json``. As installed, ``setup.yml`` changes nothing: every key is commented out, followed by its default value and its valid values.
+
+Each template setting has a key in the format ``templates.<GROUP>.<TEMPLATE>.settings.<SETTING>``, where ``<GROUP>`` is ``streams``, ``states``, or ``content``. The supported settings are ``index.number_of_shards``, ``index.number_of_replicas``, ``index.auto_expand_replicas``, ``index.refresh_interval``, ``index.codec``, and ``index.translog.durability``. ``index.number_of_replicas`` takes effect only when ``index.auto_expand_replicas`` is ``false``. For example, the following keys give every events data stream three primary shards and up to two replicas:
+
+.. code-block:: yaml
+
+   templates.streams.events.settings.index.number_of_shards: 3
+   templates.streams.events.settings.index.auto_expand_replicas: "0-2"
+
+A new value applies to indices created after the change. A data stream takes it at its next rollover. To change the number of primary shards on a cluster, see :doc:`Shards and replicas </user-manual/wazuh-indexer-cluster/cluster-management>` in the Wazuh indexer cluster documentation.
+
+To replace a default ISM policy, edit its ``<POLICY_ID>.json`` file, set ``last_updated_time`` to the current time in milliseconds, and set ``policies.<POLICY_ID>.custom: true`` in ``setup.yml``. The policy keeps its ID, and indices created after the change, including the backing indices of the next rollover, run the edited policy. Existing indices keep the policy version they run. To move them to the new version, see :ref:`Applying a new policy version to existing indices <wazuh_indexer_indices_applying_new_policy_version>`. To restore the default policy, set the switch back to ``false``.
+
+To apply a change, perform the following steps:
+
+#. Remove the ``#`` in front of each key you change and set its value. Set each key only once. A key that appears twice stops the initialization.
+
+#. On a multi-node cluster, copy the same ``setup.yml`` and policy files to every cluster manager-eligible Wazuh indexer node.
+
+#. Restart the Wazuh indexer. On a multi-node cluster, restart the cluster manager-eligible nodes one at a time, and restart the elected cluster manager last.
+
+   .. code-block:: console
+
+      # systemctl restart wazuh-indexer
+
+#. Check that the Setup module applied the file. The Wazuh indexer log shows one line for each overridden setting and each replaced policy:
+
+   .. code-block:: console
+
+      # grep -E "Setup configuration file|Index template setting override|is replaced by the policy" /var/log/wazuh-indexer/wazuh-cluster.log
+
+If the file has an error, such as invalid YAML, an unknown key, or a value out of range, the Setup module stops the initialization, marks the setup status as failed, and logs the key or the file in ``/var/log/wazuh-indexer/wazuh-cluster.log``. Fix the file and restart the Wazuh indexer.
 
 API reference
 -------------
@@ -192,22 +223,11 @@ The status codes in the responses have the following meanings:
 AI assistant sessions
 ^^^^^^^^^^^^^^^^^^^^^
 
-The Wazuh dashboard stores AI assistant conversations in the ``wazuh-ai-assistant-sessions`` data stream through the following endpoints. Each one requires the ``plugin:wazuh/ai_assistant/session/write`` cluster permission, which the ``wazuh_ai_assistant`` role grants to every user. The Wazuh indexer sets the session owner from the authenticated user and ignores a ``user`` value in the request body.
-
--  ``POST /_plugins/_setup/ai_assistant/sessions``: creates a session.
--  ``PUT /_plugins/_setup/ai_assistant/sessions/{id}``: replaces the transcript of a session.
--  ``PATCH /_plugins/_setup/ai_assistant/sessions/{id}``: renames a session.
--  ``DELETE /_plugins/_setup/ai_assistant/sessions/{id}``: deletes a session.
-
-A request body must be 5 MiB or smaller, and a session can hold up to 1000 messages. Larger requests are rejected with ``400``. Each user can own up to 500 sessions, and creating another one returns ``409`` until the user deletes a session. Updating, renaming, or deleting a session that belongs to another user returns ``404``. There are no read endpoints: to list sessions or read a transcript, query the data stream. Document-level security limits the results to the user's own sessions.
+The Wazuh dashboard stores AI assistant conversations in the ``wazuh-ai-assistant-sessions`` data stream. It requires the ``plugin:wazuh/ai_assistant/session/write`` cluster permission, which the ``wazuh_ai_assistant`` role grants to every user. The Wazuh indexer sets the session owner from the authenticated user and ignores a ``user`` value in the request body.
 
 .. _wazuh_indexer_setup_ai_assistant_admin_api:
 
 AI assistant administrative API
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The AI assistant providers configuration, assistant-wide settings, and field policy are stored in the hidden ``.wazuh-internal-state`` index and managed through the following endpoints. Reading them requires the ``plugin:wazuh/ai_assistant/settings/read`` cluster permission, and changing them requires ``plugin:wazuh/ai_assistant/settings/write``. Only the ``all_access`` role holds these permissions by default.
-
--  ``GET`` and ``PUT /_plugins/_setup/ai_assistant/settings``: read and update the assistant settings.
--  ``GET`` and ``POST /_plugins/_setup/ai_assistant/providers``: list and add providers.
--  ``PUT`` and ``DELETE /_plugins/_setup/ai_assistant/providers/{id}``: update and delete a provider.
+The AI assistant providers configuration, assistant-wide settings, and field policy are stored in the hidden ``.wazuh-internal-state``. Reading them requires the ``plugin:wazuh/ai_assistant/settings/read`` cluster permission, and changing them requires ``plugin:wazuh/ai_assistant/settings/write``. Only the ``all_access`` role holds these permissions by default.

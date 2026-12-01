@@ -15,9 +15,9 @@ remote
       <remote>
       </remote>
 
-The ``<remote>`` section configures the Wazuh manager listeners that receive connections from Wazuh agents. Wazuh 5.0 managers accept two kinds of agent connections at once: a legacy TCP/UDP listener for Wazuh 4.x agents (``<legacy>``), and an HTTPS listener for Wazuh 5.0 agents (``<https>``). Both can be active simultaneously; ``<https>`` has no enable/disable toggle of its own; it always starts. If the certificate, the private key or the CA certificate (``ca_certificate``) that it uses is missing or can't be read, the Wazuh manager refuses to start.
+The ``<remote>`` section configures the listeners that receive Wazuh agent connections. The HTTPS listener (``<https>``) serves Wazuh 5.x agents and always starts. The legacy listener (``<legacy>``) serves Wazuh 4.x agents and can run at the same time. If the HTTPS listener certificate, private key, or CA certificate is missing or unreadable, the Wazuh manager doesn't start.
 
-Each listener needs its own port. These ports must all be different: the legacy listener port (``<legacy><port>``, when the legacy listener is enabled), the HTTPS listener port (``<https><port>``), the agent enrollment port (``<auth><port>``, unless ``<auth><disabled>`` is ``yes``), and the cluster port (``<cluster><port>``). The Wazuh manager doesn't start when two of them are the same.
+Each listener needs its own port. The legacy port (``<legacy><port>``), the HTTPS port (``<https><port>``), the enrollment port (``<auth><port>``), and the cluster port (``<cluster><port>``) must all differ. The legacy port counts only when the legacy listener is enabled, and the enrollment port only when ``<auth><disabled>`` is ``no`` and ``<auth><remote_enrollment>`` and ``<auth><legacy_enrollment>`` are ``yes``. The Wazuh manager doesn't start when two of them match.
 
 Legacy listener options (``<legacy>``)
 ----------------------------------------
@@ -54,7 +54,7 @@ Enables the classic TCP/UDP listener that serves 4.x agents.
 +--------------------+-----------------------------------------------------------------------------------+
 
 .. note::
-   With ``no``, remoted binds no legacy socket and only 5.x agents (served over ``<https>``) can connect. Disabling this also causes remote-upgrade task creation for agents below v5.0.0 to be rejected at creation time.
+   With ``no``, only Wazuh 5.x agents can connect, through the HTTPS listener. The Wazuh manager also refuses to create remote upgrade tasks for agents older than 5.0.
 
 ca_delivery
 ^^^^^^^^^^^^
@@ -128,14 +128,15 @@ Maximum number of messages that the internal queue can hold while worker threads
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 131072                                                                                       |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | Positive integer (minimum: 1). Values above 262144 generate a startup warning about          |
-|                      | potential increase in memory usage.                                                          |
+| **Allowed values**   | Integer from 1 to 134217728. Values above 262144 generate a startup warning. The Wazuh       |
+|                      | manager allocates the whole queue at start, so a size the host can't allocate stops          |
+|                      | wazuh-manager-remoted at start, even if wazuh-manager-control check passes.                  |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 rids_closing_time
 ^^^^^^^^^^^^^^^^^^
 
-Time after which the Wazuh manager closes the RIDS (remote IDs) files of inactive Wazuh agents to release file descriptors. The Wazuh manager keeps one RIDS file per Wazuh agent in ``/var/wazuh-manager/queue/rids/``. The file stores the agent's message counters, which the Wazuh manager uses to detect duplicated or replayed messages.
+Time after which the Wazuh manager closes the message counter files of inactive Wazuh agents to free file descriptors. The Wazuh manager uses these counters to detect duplicated or replayed messages.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 300 (5 minutes)                                                                              |
@@ -181,7 +182,7 @@ Controls whether agents running a newer Wazuh version than the Wazuh manager can
 +----------------------+-----------+
 
 .. note::
-   This option controls the connection gate. There is an independent option with the same name under ``<auth><agents>`` that controls the enrollment gate, both through HTTPS ``POST /enroll`` and through the enrollment service on port 1515. Both must be set to ``yes`` for a higher-version agent to enroll and connect. If you set them differently, for example allowing connection but not enrollment, agents cannot obtain keys and therefore cannot communicate.
+   ``<auth><agents><allow_higher_versions>`` is a separate option that controls enrollment. Set both options to ``yes`` so that a newer Wazuh agent can enroll and connect. With only one set to ``yes``, the agent can't communicate with the Wazuh manager.
 
 The ``<allow_higher_versions>`` option is nested under an ``<agents>`` sub-element:
 
@@ -227,7 +228,7 @@ All options are optional. An absent ``<https>`` block, or an absent individual o
 port
 ^^^^
 
-Port of the HTTPS listener, which serves Wazuh 5.0 agents.
+Port of the HTTPS listener, which serves Wazuh 5.x agents.
 
 +----------------------+---------------------------+
 | **Default value**    | 1517                      |
@@ -250,7 +251,7 @@ Address the HTTPS listener binds to.
 global_prefix
 ^^^^^^^^^^^^^
 
-URL path prefix every HTTPS endpoint is served under (for example, with ``/wazuh-manager/`` configured, the health probe is ``GET /wazuh-manager/``). This is a URL routing path, unrelated to the ``/var/wazuh-manager`` install directory.
+URL path prefix of every HTTPS listener endpoint. It's a URL path, not the ``/var/wazuh-manager`` installation directory.
 
 +--------------------+-------------------------------------+
 | **Default value**  | ``/wazuh-manager/``                 |
@@ -307,6 +308,8 @@ Path to a CA bundle (PEM) used to verify client (agent) certificates.
 |                    | characters                                                                                  |
 +--------------------+---------------------------------------------------------------------------------------------+
 
+.. _remote_ca_certificate:
+
 ca_certificate
 ^^^^^^^^^^^^^^
 
@@ -341,9 +344,6 @@ TLS 1.3 ciphersuite override for the HTTPS listener (``SSL_CTX_set_ciphersuites(
 +--------------------+--------------------------------------------------------------------------------+
 | **Default value**  | TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256     |
 +--------------------+--------------------------------------------------------------------------------+
-| **Allowed values** | Colon-separated combination of TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, |
-|                    | TLS_CHACHA20_POLY1305_SHA256, TLS_AES_128_CCM_SHA256, TLS_AES_128_CCM_8_SHA256 |
-+--------------------+--------------------------------------------------------------------------------+
 
 groups
 ^^^^^^
@@ -362,7 +362,7 @@ TLS 1.3 key exchange groups that the HTTPS listener offers, in order of preferen
 +--------------------+----------------------------------------------------------------------------------------------+
 
 .. note::
-   The configuration file of the TLS library is the file that the ``OPENSSL_CONF`` environment variable names in the service environment, for example through a systemd drop-in with ``Environment=OPENSSL_CONF=<PATH>``. The Wazuh manager reads it as root when ``wazuh-manager-remoted`` starts. A ``Groups`` line under ``system_default`` in that file applies to this listener, as it does to the Wazuh manager API. An explicit ``groups`` value overrides it.
+   A ``Groups`` line under ``system_default`` in the OpenSSL configuration file also applies to this listener. That file is the one the ``OPENSSL_CONF`` variable sets in the service environment. An explicit ``groups`` value overrides it.
 
 Example:
 
@@ -389,7 +389,7 @@ Maximum accepted HTTP request body size.
 enroll_rate_limit
 ^^^^^^^^^^^^^^^^^
 
-Maximum sustained number of ``POST /enroll`` requests per second that the Wazuh manager forwards to ``wazuh-manager-authd``. The limit uses two buckets with this rate: one for enrollments whose password or enrollment token was verified, and one for everything else, such as re-enrollments and enrollments without a credential. A request is charged only after it passes the credential check. The limit applies to the manager as a whole, not per agent. Requests above the limit receive HTTP 429. Short bursts of up to twice the value are absorbed. Set it to ``0`` to disable the limit.
+Maximum sustained number of enrollment requests per second that the HTTPS listener accepts, for the whole Wazuh manager. Requests with a verified password or token get this rate, and all other requests get a separate limit of the same rate. Requests above the limit get HTTP 429, and bursts of up to twice the value pass. Set it to ``0`` to remove the limit.
 
 +--------------------+--------------------------+
 | **Default value**  | 100                      |
@@ -420,6 +420,7 @@ Sample configuration
        <global_prefix>/wazuh-manager/</global_prefix>
        <certificate>/etc/wazuh-manager/certs/remoted.pem</certificate>
        <key>/etc/wazuh-manager/certs/remoted-key.pem</key>
+       <ca_certificate>/etc/wazuh-manager/certs/root-ca.pem</ca_certificate>
      </https>
      <legacy>
        <enabled>yes</enabled>

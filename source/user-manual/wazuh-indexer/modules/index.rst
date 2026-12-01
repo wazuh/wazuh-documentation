@@ -6,16 +6,22 @@
 Wazuh indexer modules
 =====================
 
-The Wazuh indexer provides its core Wazuh-specific capabilities through a set of plugin modules. These modules initialize and manage index resources, manage detection content, enforce access control, deliver notifications, and generate reports. Together, they support Wazuh detection, investigation, and operational workflows.
+The Wazuh indexer adds its Wazuh features through these modules:
 
-.. topic:: Contents
+-  **Setup**: creates the Wazuh indices, templates, and retention policies at startup.
+-  **Content Manager**: downloads Wazuh CTI content and moves your own content through the **Draft**, **Test**, and **Custom** spaces.
+-  **Security Analytics**: evaluates events against Sigma rules and stores findings. The Wazuh dashboard shows it as **Ruleset management**.
+-  **Alerting**: runs monitors on your data, including Active Response monitors.
+-  **Notifications**: sends messages to Slack, email, webhooks, and other channels.
+-  **Reporting**: creates scheduled and on-demand reports.
 
-   .. toctree::
-      :titlesonly:
+.. toctree::
+   :hidden:
+   :titlesonly:
 
-      setup
-      content-manager
-      reporting
-      security-analytics
-      notifications
-      alerting
+   setup
+   content-manager
+   reporting
+   security-analytics
+   notifications
+   alerting

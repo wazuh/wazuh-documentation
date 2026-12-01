@@ -6,7 +6,7 @@
 Blocking web attacks with active response
 ==============================================
 
-In this use case, you simulate a Cross-Site Scripting (XSS) attack against a web server running on an Ubuntu endpoint. Wazuh detects the attack and evaluates the resulting finding against the configured Alerting monitor. When the finding meets the monitor conditions, Wazuh runs the ``block-ip`` script on the Ubuntu endpoint to block the attacker's IP address.
+In this use case, you simulate a Cross-Site Scripting (XSS) attack against a web server running on an Ubuntu endpoint. Wazuh detects the attack and evaluates the resulting finding against the configured Alerting monitor. When the finding meets the monitor conditions, Wazuh runs the block-ip script on the Ubuntu endpoint to block the attacker's IP address.
 
 Infrastructure
 -----------------
@@ -165,16 +165,10 @@ Then create an Alerting monitor that runs the active response when a finding mat
 
 #. Click **Create** to save the monitor.
 
-.. note::
-
-   Extraction queries use the query string syntax. The ``*`` wildcard matches any sequence of characters. For example, ``wazuh.rule.title:*scripting*`` matches any rule title that contains scripting. Matching is case-sensitive, so ``*Scripting*`` doesn't match the same findings. Use ``AND``, ``OR``, and ``NOT`` to combine conditions.
-
 Attack emulation
 -------------------
 
 Wait at least one minute after you create the monitor, so that it runs once before the attack. The monitor doesn't evaluate findings indexed before its first run.
-
-Perform the following attack emulation from the RHEL 9.0 endpoint:
 
 Replace ``<WEBSERVER_IP_ADDRESS>`` with the Ubuntu IP address and execute the following command from the attacker endpoint:
 
@@ -202,7 +196,7 @@ The command output looks similar to this:
 Visualize the findings
 --------------------------
 
-You can visualize the findings in the Wazuh dashboard. To do this, go to the **Threat Hunting** module and add the filters below in the search bar to query the findings.
+To see the findings, open the **Threat Hunting** module in the Wazuh dashboard and enter the following filter in the search bar. Look for a ``Cross site scripting strings - <ATTACKER_IP>`` finding:
 
 -  ``event.dataset:apache-access``
 

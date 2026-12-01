@@ -95,11 +95,11 @@ The Wazuh dashboard shows a vulnerability finding for installed software, includ
    :align: center
    :width: 80%
 
-The finding details show the compliance requirements mapped to the detected activity. They include PCI DSS, HIPAA, NIST SP 800-53, ISO 27001, NIS2, CMMC, FedRAMP, GDPR, and TSC.
+The finding details show the compliance requirements mapped to the detected activity. In the finding below, they include CMMC, FedRAMP, ISO 27001, NIS2, NIST SP 800-171, NIST SP 800-53, and TSC.
 
 .. thumbnail:: /images/getting-started/use-cases/regulatory-compliance/vulnerability-compliance-mapping.png
-   :title: Vulnerability finding details mapped to PCI DSS, HIPAA, NIST SP 800-53, ISO 27001, and other frameworks
-   :alt: Vulnerability finding details mapped to PCI DSS, HIPAA, NIST SP 800-53, ISO 27001, and other frameworks
+   :title: Vulnerability finding details mapped to CMMC, FedRAMP, ISO 27001, NIS2, NIST SP 800-171, NIST SP 800-53, and TSC
+   :alt: Vulnerability finding details mapped to CMMC, FedRAMP, ISO 27001, NIS2, NIST SP 800-171, NIST SP 800-53, and TSC
    :align: center
    :width: 80%
 

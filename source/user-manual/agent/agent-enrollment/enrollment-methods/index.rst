@@ -6,7 +6,7 @@
 Enrollment methods
 ==================
 
-Wazuh supports two methods for enrolling Wazuh agents. Both methods configure the Wazuh agent to request or receive a client key and use it to connect to the Wazuh manager. We recommend enrolling with an enrollment token instead. See :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>`. To enroll Wazuh 4.x agents, see :doc:`Enrolling Wazuh 4.x agents </user-manual/agent/agent-enrollment/enrolling-4x-agents>`.
+You can enroll a Wazuh agent in two ways. We recommend an enrollment token: pass it when you install the package, or run ``wazuh-agent-auth`` later. The token carries the Wazuh manager address and its CA, so you edit no files. See the :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` section. To enroll Wazuh 4.x agents, see :doc:`Enrolling Wazuh 4.x agents </user-manual/agent/agent-enrollment/enrolling-4x-agents>`.
 
 #. :doc:`Enrollment through agent configuration <via-agent-configuration/index>`: Configure the IP address or fully qualified domain name (FQDN) of the Wazuh manager on the Wazuh agent. The Wazuh agent requests the client key from the Wazuh manager and imports it automatically.
 

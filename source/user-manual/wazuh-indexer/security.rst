@@ -6,11 +6,7 @@
 Security
 ========
 
-The Wazuh indexer includes a Security plugin to secure access to the cluster and the data it stores. The plugin provides authentication, authorization, transport encryption, and role-based access control (RBAC), ensuring that only authenticated users and trusted services can access cluster resources.
-
-The Security plugin is enabled by default and is configured during the Wazuh installation process. It secures communication between cluster nodes using TLS, authenticates users and services, and enforces permissions that control access to cluster operations, indices, and other resources.
-
-In addition to protecting the cluster, the Security plugin manages security resources such as internal users, roles, role mappings, action groups, and tenants. These resources define how users authenticate and the permissions they receive when interacting with the Wazuh indexer.
+The Wazuh indexer Security plugin controls who can reach the Wazuh indexer and what each user can do. It encrypts traffic between nodes with TLS, authenticates users and services, and checks every request against the user's roles. The installation turns it on and configures it.
 
 Security configuration
 ----------------------
@@ -28,7 +24,7 @@ For routine administration, Wazuh recommends using the Wazuh dashboard Security 
 Security configuration files
 ----------------------------
 
-The Security plugin stores its configuration across several YAML files, each responsible for a specific aspect of the security configuration. These files define the security resources and settings that control authentication, authorization, access control, and cluster trust. During installation, the security configuration is initialized using these files, and they can also be used during administrative tasks such as backup and restore or migration.
+The Security plugin stores its configuration across several YAML files, each responsible for a specific aspect of the security configuration.
 
 The following table describes the primary configuration files used by the Wazuh indexer.
 
@@ -60,16 +56,10 @@ Access control
 
 The Wazuh indexer uses Role-Based Access Control (RBAC) to regulate access to cluster resources and data. RBAC provides a flexible authorization model by assigning permissions to roles instead of directly to users. Users are then associated with one or more roles, which determine the actions they can perform and the resources they can access.
 
-The Security plugin uses several security resources to implement access control, including internal users, roles, role mappings, action groups, and tenants. Together, these resources define how users authenticate, how permissions are assigned, and how access to cluster operations, indices, and dashboard resources is controlled.
-
 Access control supports both locally managed users and users authenticated through external identity providers such as LDAP, Active Directory, SAML, or OpenID Connect (OIDC). Regardless of the authentication method, authorization is performed using the same RBAC model.
-
-The following sections describe the access control model and the security resources used to manage authorization in the Wazuh indexer.
 
 Access control model
 ^^^^^^^^^^^^^^^^^^^^
-
-The Wazuh indexer determines whether a user can perform an operation by evaluating the user's assigned security roles. Rather than granting permissions directly to users, the Security plugin uses role mappings to associate users or backend roles with one or more security roles. Each role defines the cluster, index, and tenant permissions available to the user.
 
 The authorization process follows these steps:
 
@@ -135,25 +125,23 @@ The following example shows the structure of the ``internal_users.yml`` configur
 
 The following table describes the main elements of the configuration file:
 
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Element                       | Description                                                                                                                                                                                            |
-+===============================+========================================================================================================================================================================================================+
-| ``_meta``                     | Defines metadata for the configuration file, including the configuration type (internalusers) and the configuration version.                                                                           |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``User name``                 | Each top-level key represents an internal user account. For example, ``admin``, ``kibanaserver``, and ``wazuh-manager``.                                                                               |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``hash``                      | Stores the *bcrypt* hash of the user's password. Passwords are never stored in plain text. Password hashes can be generated using the Security plugin password hashing tool.                           |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``reserved``                  | Indicates whether the user is a reserved system account. Reserved users are protected from modification or deletion through standard administrative operations.                                        |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``backend_roles``             | Lists the backend roles assigned to the user. Backend roles are mapped to security roles in roles_mapping.yml and determine the permissions granted to the user.                                       |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``opendistro_security_roles`` | Assigns security roles directly to the user. This field is retained for compatibility with legacy Open Distro/OpenSearch Security configurations and is generally not recommended for new deployments. |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``attributes``                | Defines optional custom attributes that can be associated with the user. These attributes can be used by the Security plugin or external integrations.                                                 |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``description``               | Provides a human-readable description of the user account and its intended purpose.                                                                                                                    |
-+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Element           | Description                                                                                                                                                                |
++===================+============================================================================================================================================================================+
+| ``_meta``         | Defines metadata for the configuration file, including the configuration type (internalusers) and the configuration version.                                               |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``User name``     | Each top-level key represents an internal user account. For example, admin, kibanaserver, and wazuh-manager.                                                               |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``hash``          | Stores the bcrypt hash of the user's password. Passwords are never stored in plain text. Password hashes can be generated using the Security plugin password hashing tool. |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``reserved``      | Indicates whether the user is a reserved system account. Reserved users are protected from modification or deletion through standard administrative operations.            |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``backend_roles`` | Lists the backend roles assigned to the user. Backend roles are mapped to security roles in ``roles_mapping.yml`` and determine the permissions granted to the user.       |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``attributes``    | Defines optional custom attributes that can be associated with the user. These attributes can be used by the Security plugin or external integrations.                     |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``description``   | Provides a human-readable description of the user account and its intended purpose.                                                                                        |
++-------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Default internal users
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -183,7 +171,7 @@ Roles
 
 Roles define the permissions granted to users within the Wazuh indexer. Rather than assigning permissions directly to users, the Security plugin groups permissions into roles, which are then assigned to users or backend roles through role mappings.
 
-Each role can define permissions for cluster operations, indices, data streams, and tenants. This enables administrators to implement fine-grained access control based on operational responsibilities while following the principle of least privilege.
+Each role can define permissions for cluster operations, indices, data streams, and tenants.
 
 Role configuration
 ~~~~~~~~~~~~~~~~~~
@@ -259,20 +247,7 @@ The default ``/etc/wazuh-indexer/opensearch-security/roles.yml`` file contains r
 
 **OpenSearch Security roles**
 
-The underlying OpenSearch Security plugin provides a large number of predefined roles that support the Wazuh indexer features and plugins. These include roles for:
-
--  Alerting
--  Notifications
--  Anomaly Detection
--  Security Analytics
--  Snapshot Management
--  Index Management
--  Machine Learning
--  Observability
--  Flow Framework
--  Forecasting
--  Search Relevance
--  Other plugins
+The underlying OpenSearch Security plugin provides a large number of predefined roles that support the Wazuh indexer features and plugins.
 
 These roles are intended to support the corresponding Wazuh indexer functionality and are not to be modified.
 
@@ -287,7 +262,7 @@ Wazuh defines the following reserved roles that provide the permissions required
 +------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``dashboard_server``   | Used by the Wazuh dashboard. Grants ``read`` and ``indices:admin/mappings/get`` on ``wazuh-*``, and the cluster permission ``cluster:admin/opensearch/notifications/configs/get``.                                                                                                                                                                                                                                                                                                                                                                                                     |
 +------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wazuh_ai_assistant`` | Grants ``read`` on ``wazuh-ai-assistant-sessions*``, limited by document-level security to the user's own sessions, and the ``plugin:wazuh/ai_assistant/session/write`` permission. The document-level security filter applies to every user, including ``admin``.                                                                                                                                                                                                                                                                                                                     |
+| ``wazuh_ai_assistant`` | Grants ``read`` on ``wazuh-ai-assistant-sessions*``, limited by document-level security to the user's own sessions, and the ``plugin:wazuh/ai_assistant/session/write`` permission. The document-level security filter applies to every user, including admin.                                                                                                                                                                                                                                                                                                                         |
 +------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 These roles are assigned to Wazuh reserved internal user accounts through role mappings and provide the minimum permissions required for normal platform operation.
@@ -299,8 +274,6 @@ Role mappings associate users or backend roles with one or more security roles. 
 
 When a user successfully authenticates, the Security plugin evaluates the configured role mappings and assigns the corresponding security roles. The permissions granted by those roles are then used to authorize requests to the Wazuh indexer.
 
-Role mappings support both internal users managed by the Security plugin and users authenticated through external identity providers such as LDAP, Active Directory, SAML, or OpenID Connect (OIDC).
-
 Role mapping configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -310,7 +283,7 @@ The Security plugin stores role mappings in the following configuration file:
 
    /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
 
-This file defines the association between users, backend roles, and security roles. During installation, these mappings are loaded into the security index and are subsequently used to determine the permissions assigned to authenticated users. The configuration includes role mappings provided by the underlying OpenSearch Security plugin and additional mappings required by Wazuh components.
+This file defines the association between users, backend roles, and security roles. During installation, these mappings are loaded into the security index and are subsequently used to determine the permissions assigned to authenticated users.
 
 Role mapping definition
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -380,8 +353,6 @@ Wazuh adds the following role mappings that associate its reserved internal user
 | ``wazuh_ai_assistant`` | ``*`` (all users) |
 +------------------------+-------------------+
 
-These mappings ensure that the Wazuh manager and Wazuh dashboard have only the permissions required to perform their respective functions.
-
 Wazuh permissions
 ^^^^^^^^^^^^^^^^^
 
@@ -414,7 +385,7 @@ Security Analytics module permissions
 -  ``cluster:admin/wazuh/securityanalytics/rule/write``, ``rule/delete``, ``rule/custom/write``, and ``rule/custom/delete``
 -  ``cluster:admin/wazuh/securityanalytics/rules/evaluate`` and ``space/delete``
 
-No Wazuh role and no default role mapping grants the upstream ``cluster:admin/opensearch/securityanalytics/*`` actions, so out of the box only users with the ``all_access`` role, such as ``admin``, can call them. The reserved ``security_analytics_full_access`` role includes them, but it isn't mapped to any user by default. This includes ``cluster:admin/opensearch/securityanalytics/detector/write``, which turns a detector on or off.
+No Wazuh role and no default role mapping grants the upstream ``cluster:admin/opensearch/securityanalytics/*`` actions, so out of the box only users with the ``all_access`` role, such as admin, can call them. The reserved ``security_analytics_full_access`` role includes them, but it isn't mapped to any user by default. This includes ``cluster:admin/opensearch/securityanalytics/detector/write``, which turns a detector on or off.
 
 Sensitive configuration endpoints
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -8,12 +8,12 @@ Wazuh agent
 
 The Wazuh agent is the endpoint component that collects security data and responds to threats. It runs on Linux, Windows, and macOS, on laptops, desktops, servers, cloud instances, containers, and virtual machines.
 
-The Wazuh agent collects system and application data and sends it to the :doc:`Wazuh manager <wazuh-manager>` through an encrypted and authenticated channel. It also provides threat prevention, detection, and response capabilities on monitored endpoints.
+The Wazuh agent collects system and application data and sends it to the :doc:`Wazuh manager <wazuh-manager>`.
 
 Wazuh agent architecture
 ------------------------
 
-The Wazuh agent has a modular architecture. Each module handles its own tasks, such as monitoring the file system, reading log files, collecting inventory data, checking the configuration, or looking for malware. You can manage Wazuh agent modules through configuration settings, adapting the solution to your specific use cases.
+The Wazuh agent has a modular architecture. Each module handles its own tasks, such as monitoring the file system, reading log files, collecting inventory data, checking the configuration, or looking for malware. You can enable and configure each module to fit your security needs.
 
 The diagram below shows the Wazuh agent architecture and modules.
 
@@ -28,34 +28,26 @@ The diagram below shows the Wazuh agent architecture and modules.
 Wazuh agent modules
 -------------------
 
-All agent modules are configurable and perform different security tasks. This modular architecture allows you to configure each module according to your security needs. The following list summarizes the purposes of the Wazuh agent modules.
+The Wazuh agent includes the following modules:
 
--  **Log data collection:** Reads flat log files and Windows events, collecting operating system and application log messages. It supports XPath filters for Windows events and recognizes multi-line formats such as Linux Audit logs.
-
--  **Command monitoring:** Runs authorized commands periodically, collecting their output and reporting it to the Wazuh manager. You can use this module for different purposes, such as monitoring available disk space or getting a list of recently logged-in users.
-
--  **File integrity monitoring (FIM):** Monitors the file system, reporting when files are created, deleted, or modified. It keeps track of changes in file attributes, permissions, ownership, and content. When an event occurs, it captures who, what, and when details in real time.
-
--  **Security Configuration Assessment (SCA):** Provides continuous configuration assessment, using out-of-the-box checks based on the Center for Internet Security (CIS) benchmarks. You can also create custom SCA checks to monitor and enforce your security policies.
-
--  **System inventory:** Periodically runs scans to collect inventory data such as the operating system version, network interfaces, running processes, installed applications, and open ports. The Wazuh agent stores the inventory locally to detect changes and synchronizes it with the Wazuh manager. The Wazuh manager keeps the inventory state in the Wazuh indexer.
-
--  **Malware detection (Rootcheck):** Uses a non-signature-based approach to detect anomalies and the possible presence of rootkits. It also looks for hidden processes, hidden files, and hidden ports while monitoring system calls.
-
--  **Active Response:** Retrieves response tasks from the Wazuh manager and runs the matching action. Examples include blocking a network connection, stopping a running process, or deleting a malicious file. You can also create custom responses, for example, running a binary in a sandbox, capturing network traffic, or scanning a file with an antivirus.
-
--  **Container security:** Listens to the Docker daemon on the monitored endpoint and forwards every Docker event it reports to the Wazuh manager. These events include changes to containers, images, networks, and volumes.
-
--  **Cloud security monitoring:** Collects logs from cloud providers such as Amazon Web Services, Microsoft Azure, and Google Cloud through their native APIs. Sources include AWS CloudTrail, Google Cloud Pub/Sub, and Microsoft Entra ID audit logs. These logs record infrastructure changes, such as a new user, a modified security group, or a stopped cloud instance.
+-  :doc:`Log data collection </user-manual/capabilities/log-data-collection/index>`: Reads operating system and application logs, including Windows event logs.
+-  :doc:`Command monitoring </user-manual/capabilities/command-monitoring/index>`: Runs commands that you authorize at regular intervals and reports their output, for example, to monitor available disk space.
+-  :doc:`File integrity monitoring (FIM) </user-manual/capabilities/file-integrity/index>`: Reports when files are created, modified, or deleted, with details of what changed.
+-  :doc:`Security Configuration Assessment (SCA) </user-manual/capabilities/sec-config-assessment/index>`: Checks endpoint configurations against CIS benchmarks and your own custom policies.
+-  :doc:`System inventory </user-manual/capabilities/system-inventory/index>`: Collects inventory data, such as the operating system, installed applications, running processes, and open ports.
+-  :doc:`Malware detection (Rootcheck) </user-manual/capabilities/malware-detection/rootkit-detection>`: Detects signs of rootkits, such as hidden processes, files, and ports.
+-  :doc:`Active Response </user-manual/capabilities/active-response/index>`: Runs the response actions that the Wazuh manager sends, such as blocking a network connection or deleting a malicious file.
+-  :doc:`Container security </user-manual/capabilities/container-security/index>`: Collects Docker events, such as changes to containers, images, networks, and volumes. Not available on Windows.
+-  :doc:`Cloud security monitoring </cloud-security/monitoring>`: Collects logs from cloud providers, such as Amazon Web Services, Microsoft Azure, and Google Cloud. Not available on Windows.
 
 Communication with the Wazuh manager
 ------------------------------------
 
-The Wazuh agent communicates with the :doc:`Wazuh manager <wazuh-manager>` to send collected data and security events. It also sends operational data, including its configuration and status. The Wazuh agent retrieves pending tasks from the Wazuh manager through the same channel, including upgrades, configuration changes, and Active Response commands.
+The Wazuh agent sends collected data and its status to the Wazuh manager. Through the same channel, it retrieves pending tasks, such as :doc:`upgrades </user-manual/agent/agent-management/upgrade-agents-remotely>`, configuration changes, and Active Response commands.
 
-The Wazuh agent communicates with the Wazuh manager over an encrypted and authenticated HTTPS connection on port 1517. The Wazuh agent sends events in batches and queues them locally when the Wazuh manager is unreachable. Local queuing helps prevent event loss during temporary connection failures and reduces repeated connection attempts. Wazuh 4.x agents use a legacy channel on port 1514.
+The connection is encrypted and authenticated. If the Wazuh manager is unreachable, the Wazuh agent queues events locally and sends them when the connection returns.
 
-The Wazuh agent enrolls with the Wazuh manager before it can send data. Enrollment provides the Wazuh agent with a unique client key. The Wazuh agent uses this key to authenticate its requests.
+The Wazuh agent :doc:`enrolls </user-manual/agent/agent-enrollment/index>` with the Wazuh manager before it can send data. Enrollment provides the Wazuh agent with a unique client key. The Wazuh agent uses this key to authenticate its requests.
 
 Next step
 ---------

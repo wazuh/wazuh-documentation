@@ -116,7 +116,7 @@ Configure the proxy and the certificates
       :emphasize-lines: 2
 
       server.host: 0.0.0.0
-      server.port: 443
+      server.port: 8443
       opensearch.hosts: https://localhost:9200
       opensearch.ssl.verificationMode: full
       #opensearch.username:
@@ -219,10 +219,11 @@ Configure the proxy and the certificates
          return 404; # managed by Certbot
       }
 
-#. Restart the NGINX service:
+#. Check the NGINX configuration, then restart the NGINX service:
 
    .. code-block:: console
 
+      # nginx -t
       # systemctl restart nginx
 
 #. Access the Wazuh dashboard via the configured domain name.

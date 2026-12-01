@@ -10,7 +10,7 @@ Daemons
 
 The Wazuh platform includes several daemons that work together to collect, process, store, and manage security data.
 
-In Wazuh 5.0 and later, the manager binaries are installed under the ``/var/wazuh-manager`` directory and use the ``wazuh-manager-`` prefix. Agent binaries retain the existing installation layout under ``/var/ossec``.
+In Wazuh 5.0, the Wazuh manager daemons are in ``/var/wazuh-manager/bin`` and use the ``wazuh-manager-`` prefix. The Wazuh agent daemons keep the 4.x layout, in ``/var/ossec/bin`` on Linux.
 
 The following sections describe the daemons available for the Wazuh manager and the Wazuh agent.
 

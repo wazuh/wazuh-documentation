@@ -103,7 +103,7 @@ Wazuh 4.x manager
 
    .. code-block:: console
 
-      # curl -fsSLO https://raw.githubusercontent.com/wazuh/wazuh/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/tools/migration/wazuh-migrate-identity.py
+      # curl -fsSLO https://raw.githubusercontent.com/wazuh/wazuh/v|WAZUH_CURRENT_TAG|/tools/migration/wazuh-migrate-identity.py
       # chmod +x wazuh-migrate-identity.py
 
 #. Stop the Wazuh 4.x manager. The tool doesn't export the data while the Wazuh manager is running:
@@ -155,7 +155,7 @@ Perform the following steps on the master node in the Wazuh manager cluster. The
 
    .. code-block:: console
 
-      # curl -fsSLO https://raw.githubusercontent.com/wazuh/wazuh/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/tools/migration/wazuh-migrate-identity.py
+      # curl -fsSLO https://raw.githubusercontent.com/wazuh/wazuh/v|WAZUH_CURRENT_TAG|/tools/migration/wazuh-migrate-identity.py
       # chmod +x wazuh-migrate-identity.py
 
 #. Preview the import. Use the same options as for the export:
@@ -385,7 +385,7 @@ Perform the following steps on each Wazuh agent after you migrate the agent regi
 Upgrade the migrated Wazuh agents
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can upgrade the Wazuh agents remotely, as described in :doc:`Upgrading the Wazuh agent </user-manual/agent/agent-management/remote-upgrading/upgrading-agent>`. Before you upgrade them, make sure that:
+You can upgrade the Wazuh agents remotely, as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. Before you upgrade them, make sure that:
 
 -  Each Wazuh agent runs Wazuh 4.14.0 or later. Upgrade older agents to the latest Wazuh 4.14 version first.
 -  Each Wazuh agent reaches the Wazuh 5.x manager on port 1517/TCP. Otherwise, the agent doesn't install the upgrade. To check the connection, run ``nc -zv <WAZUH_MANAGER_IP> 1517`` on Linux and macOS agents, or ``Test-NetConnection -ComputerName <WAZUH_MANAGER_IP> -Port 1517`` in PowerShell on Windows agents. Keep port 1514 open until every agent runs Wazuh 5.x.

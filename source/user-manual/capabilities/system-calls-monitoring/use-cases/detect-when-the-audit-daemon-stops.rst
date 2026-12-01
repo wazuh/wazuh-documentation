@@ -6,12 +6,12 @@
 Detect when the Audit daemon stops
 ===================================
 
-This use case demonstrates how Wazuh detects when the Linux Audit daemon (auditd) stops unexpectedly. Stopping the audit daemon can prevent the system from recording security-relevant events and may indicate an attempt to evade auditing.
+Wazuh generates the Audit daemon stopped finding when ``auditd`` stops. An unplanned stop can mean someone is hiding their activity from the audit log. The next use case starts it again.
 
 Ubuntu endpoint
 ---------------
 
-Perform the following actions to test the configuration:
+Perform the following actions on the endpoint to generate the event:
 
 #. Stop the Audit daemon:
 
@@ -25,7 +25,7 @@ Perform the following actions to test the configuration:
 
       # systemctl status auditd
 
-Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard to view the generated finding:
+Navigate to **Threat intelligence > Threat Hunting > Findings** on the Wazuh dashboard. Filter by ``event.code: DAEMON_END`` to view the Audit daemon stopped finding, which appears within five minutes:
 
 .. thumbnail:: /images/manual/system-calls-monitoring/audit-daemon-stopped-finding.png
    :title: Audit daemon stopped finding

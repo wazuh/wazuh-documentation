@@ -38,6 +38,8 @@ In Wazuh 5.0, the default values for manager internal options are compiled into 
 
 You can add any of the following settings to ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``. Edit the file and restart the Wazuh manager service for changes to take effect.
 
+.. _internal_options_manager_analysisd:
+
 Analysisd
 ^^^^^^^^^^
 
@@ -105,7 +107,7 @@ The ``analysisd.*`` internal options configure the Wazuh normalization engine (`
 | **analysisd.ioc_indexer_connector_sync_batch_size**          | Maximum number of IoC documents streamed per Wazuh indexer page while synchronizing IoC      | 1000                                                       |
 |                                                              | databases.                                                                                   |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
-| **analysisd.geo_sync_interval**                              | Interval, in seconds, between GeoIP database synchronization cycles. A value of 0 disables   | 360                                                        |
+| **analysisd.geo_sync_interval**                              | Interval, in seconds, between GeoIP database synchronization cycles. A value of 0 disables   | 86400                                                      |
 |                                                              | GeoIP synchronization.                                                                       |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.orchestrator_threads**                           | Number of orchestrator worker threads. A value of 0 uses one thread per CPU core. Allowed    | 0                                                          |
@@ -187,7 +189,7 @@ The ``analysisd.*`` internal options configure the Wazuh normalization engine (`
 |                                                              | enabled.                                                                                     |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.geo_manifest_url**                               | URL of the GeoIP database manifest used to check for updates:                                | See description                                            |
-|                                                              | https://api.pre.cloud.wazuh.com/maxmind_geoip/manifest.json.                                 |                                                            |
+|                                                              | https://api.cloud.wazuh.com/maxmind_geoip/manifest.json.                                     |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.pid_path**                                       | Directory of the engine PID file. Don't change it: wazuh-manager-control looks for the PID   | /var/wazuh-manager/var/run/                                |
 |                                                              | file only in the default directory, and the start fails without it.                          |                                                            |
@@ -219,7 +221,7 @@ The ``remoted.*`` internal options configure the agent connection service (``waz
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.worker_pool**                          | Number of worker threads used to process agent messages.                                       | 4                        | Integer from 1 to 16                 |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
-| **remoted.sender_pool**                          | Number of threads that deliver ``merged.mg`` to legacy (Wazuh 4.x) agents by push. Wazuh 5.0   | 8                        | Integer from 1 to 64                 |
+| **remoted.sender_pool**                          | Number of threads that deliver ``merged.mg`` to legacy (Wazuh 4.x) agents by push. Wazuh 5.x   | 8                        | Integer from 1 to 64                 |
 |                                                  | agents download it themselves.                                                                 |                          |                                      |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.control_msg_queue_size**               | Queue capacity for agent keepalive and control messages.                                       | 16384                    | Integer from 4096 to 1048576         |
@@ -398,7 +400,7 @@ The ``remoted.*`` internal options configure the agent connection service (``waz
 Agent module limits
 ^^^^^^^^^^^^^^^^^^^
 
-Remoted also reads the ``fim.*_limit``, ``syscollector.*_limit`` and ``sca.checks_limit`` internal options. They are the inventory limits the Wazuh manager sends to every Wazuh 5.0 agent, which applies them. Remoted reads them when it starts. Set the same values on every cluster node.
+Remoted also reads the ``fim.*_limit``, ``syscollector.*_limit`` and ``sca.checks_limit`` internal options. They are the inventory limits the Wazuh manager sends to every Wazuh 5.x agent, which applies them. Remoted reads them when it starts. Set the same values on every cluster node.
 
 +----------------------------------------------+-----------------+--------------------------------+
 | Setting                                      | Default value   | Allowed values                 |
@@ -880,7 +882,7 @@ The ``agent.*`` internal options configure the Wazuh agent daemon. The ``monitor
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **monitord.size_rotate**                 | Maximum log-file size, in megabytes, before rotation. A value of 0 means unlimited.          | 512             | Integer from 0 to 4096                                            |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
-| **monitord.daily_rotations**             | Number of daily log rotations to retain.                                                     | 12              | Positive integer                                                  |
+| **monitord.daily_rotations**             | Number of daily log rotations to retain.                                                     | 12              | Integer from 1 to 256                                             |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **monitord.rotate_log**                  | Controls whether automatic log rotation is enabled.                                          | 1               | 0 (disabled), 1 (enabled)                                         |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
@@ -909,6 +911,8 @@ The ``execd.*`` internal options configure additional Active response settings.
 | **execd.request_timeout**    | Timeout, in seconds, for running the upgrade installer during a | 60              | Any integer between 1 and 3600.        |
 |                              | WPK agent upgrade.                                              |                 |                                        |
 +------------------------------+-----------------------------------------------------------------+-----------------+----------------------------------------+
+
+.. _internal_options_wazuh_command:
 
 Wazuh command
 ^^^^^^^^^^^^^^
@@ -965,9 +969,9 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | Setting                                   | Description                                                                                  | Default value   | Allowed values                         |
 +===========================================+==============================================================================================+=================+========================================+
-| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes.                          | 2               | Positive integer                       |
+| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes.                          | 2               | Integer from 1 to 120                  |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.open_attempts**            | Number of attempts to open a log file before stopping retries. A value of 0 means unlimited  | 0               | 0 or integer from 2 to 998             |
+| **logcollector.open_attempts**            | Number of attempts to open a log file before stopping retries. A value of 0 means unlimited  | 0               | 0 or integer from 1 to 998             |
 |                                           | retries.                                                                                     |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.remote_commands**          | Controls whether Logcollector accepts commands, sockets, and socket targets from centralized | 0               | 0 (disabled), 1 (enabled)              |
@@ -978,11 +982,13 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 | **logcollector.max_lines**                | Maximum number of lines read from one file during a single iteration. A value of 0 disables  | 10000           | 0 or integer from 100 to 1000000       |
 |                                           | the limit.                                                                                   |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.max_files**                | Maximum number of files that Logcollector can monitor simultaneously.                        | 1000            | Integer from 1 to 100000               |
+| **logcollector.max_files**                | Maximum number of files that Logcollector can monitor simultaneously. On Linux and macOS, it | 1000            | Integer from 1 to 100000               |
+|                                           | must be at most ``logcollector.rlimit_nofile`` minus 100, or ``wazuh-logcollector`` doesn't  |                 |                                        |
+|                                           | start. On Windows, Logcollector caps it at 200.                                              |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.sock_fail_time**           | Wait time, in seconds, before retrying a failed socket connection.                           | 300             | Integer from 1 to 3600                 |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.input_threads**            | Number of threads used to read log files.                                                    | 4               | Positive integer                       |
+| **logcollector.input_threads**            | Number of threads used to read log files.                                                    | 4               | Integer from 1 to 128                  |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.queue_size**               | Size of the internal output queue for collected log events.                                  | 1024            | Integer from 128 to 220000             |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
@@ -1003,7 +1009,8 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 |                                           | state-file creation and updates.                                                             |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.ip_update_interval**       | Interval, in seconds, for refreshing the host IP address that Logcollector uses in output    | 60              | Integer from 0 to 3600                 |
-|                                           | formats (``$(host_ip)``). A value of 0 disables the refresh.                                 |                 |                                        |
+|                                           | formats (``$(host_ip)``). A value of 0 means Logcollector never resolves the address, so     |                 |                                        |
+|                                           | ``$(host_ip)`` is always ``0.0.0.0``.                                                        |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.debug**                    | Debug logging level for the Logcollector module.                                             | 0               | 0 (disabled), 1 (basic), 2 (verbose)   |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+

@@ -6,13 +6,11 @@
 Configuration
 =============
 
-Wazuh uses the Command module to run and monitor commands, executables, and scripts on Windows, Linux, and macOS endpoints. You can configure the module locally on each endpoint or centrally from the Wazuh dashboard, using the :ref:`configuration file <command_monitoring_configuration_files>` that suits your use case.
+You can configure the Command module locally on each endpoint, or centrally for an agent group from the Wazuh dashboard.
 
 The Command module provides the following features:
 
 -  **Checksum verification**: It compares the hash of a binary or script against the MD5, SHA1, or SHA256 values you configure before each execution. When a hash doesn't match, the Command module doesn't run the command.
-
--  **Encrypted communication**: Wazuh agents send every command output to the Wazuh manager over the HTTPS agent API, which uses TLS 1.3 and per-agent authentication.
 
 -  **Scheduling execution**: You can configure the Command module to run commands on endpoints in the following schedules:
 
@@ -38,78 +36,18 @@ A standard Command module configuration block looks like this:
      <verify_sha256><SHA256_HASH></verify_sha256>
    </wodle>
 
-In this configuration, replace the following:
+Where:
 
--  ``<COMMAND_NAME>`` with a descriptive name for the command
--  ``<COMMAND_OR_PATH_TO_SCRIPT>`` with the command or script
--  ``<SHA256_HASH>`` with the SHA256 hash of the command or script
+-  ``disabled`` set to ``no`` enables the Command module.
+-  ``tag`` is a descriptive name for the command. Replace ``<COMMAND_NAME>`` with your own name.
+-  ``command`` is the command, or the path to the binary or script, to run. Replace ``<COMMAND_OR_PATH_TO_SCRIPT>`` with it.
+-  ``interval`` sets how often the command runs. ``1d`` runs it once a day.
+-  ``ignore_output`` set to ``no`` forwards the command output to the Wazuh manager.
+-  ``run_on_start`` set to ``yes`` runs the command when the Wazuh agent starts.
+-  ``timeout`` set to ``0`` waits for the command to finish, with no time limit.
+-  ``verify_sha256`` is the SHA256 hash of the command or script. Replace ``<SHA256_HASH>`` with the hash. The Command module runs the command only when the hash matches.
 
-Configuration options
-----------------------
-
-The table below shows the configuration options available for the Command module.
-
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| Options                | Default value | Allowed values                                                             | Description                                                                   | Note                                                                        |
-+========================+===============+============================================================================+===============================================================================+=============================================================================+
-| **Main options**                                                                                                                                                                                                                                                                  |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``disabled``           | no            | yes, no                                                                    | Disables the Command module when set to ``yes``.                              |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``tag``                | N/A           | Characters set                                                             | Tags the command with a descriptive name in the command output.               |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``command``            |               | Command                                                                    | Specifies the path to a command, binary, or script to execute.                | Commands and scripts must be on local file systems. UNC network paths or    |
-|                        |               | Path to a binary                                                           |                                                                               | mapped network drives are not supported.                                    |
-|                        |               | Path to a script                                                           |                                                                               |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``ignore_output``      | no            | yes, no                                                                    | Specifies whether the output of a command is ignored. When this option is set |                                                                             |
-|                        |               |                                                                            | to ``yes``, the command output is not forwarded to the Wazuh manager.         |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``timeout``            | 0             | A positive number                                                          | Specifies the time (in seconds) for each command to wait for the completion   |                                                                             |
-|                        |               |                                                                            | of its execution. When this option is set to ``0``, it waits indefinitely for |                                                                             |
-|                        |               |                                                                            | the end of the process. If the timeout is any value other than ``0``, the     |                                                                             |
-|                        |               |                                                                            | execution finishes when the set value expires.                                |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``verify_md5``         | N/A           | MD5 checksum                                                               | Verifies the MD5 sum of the binary or the script to be executed against this  | Verifies only the first argument of the command option if you passed two or |
-|                        |               |                                                                            | value. If the checksum does not match, the Command module doesn't run the     | more arguments.                                                             |
-|                        |               |                                                                            | command.                                                                      |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``verify_sha1``        | N/A           | SHA1 checksum                                                              | Verifies the SHA1 sum of the binary or the script to be executed against this | Verifies only the first argument of the command option if you passed two or |
-|                        |               |                                                                            | value. If the checksum does not match, the Command module doesn't run the     | more arguments.                                                             |
-|                        |               |                                                                            | command.                                                                      |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``verify_sha256``      | N/A           | SHA256 checksum                                                            | Verifies the SHA256 sum of the binary or the script to be executed against    | Verifies only the first argument of the command option if you passed two or |
-|                        |               |                                                                            | this value. If the checksum does not match, the Command module doesn't run    | more arguments.                                                             |
-|                        |               |                                                                            | the command.                                                                  |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``skip_verification``  | no            | yes, no                                                                    | Runs the command defined even if the checksum does not match. When set to     |                                                                             |
-|                        |               |                                                                            | ``yes`` and there is a verification failure, the agent logs that the checksum |                                                                             |
-|                        |               |                                                                            | verification failed but runs the specified command regardless of the failure. |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| **Scheduling options**                                                                                                                                                                                                                                                            |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``run_on_start``       | yes           | yes, no                                                                    | Runs the configured command immediately when the Wazuh service starts.        |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``interval``           | 2s            | A positive number with an optional time unit suffix: s (seconds), m        | Specifies how often a defined command executes.                               |                                                                             |
-|                        |               | (minutes), h (hours), d (days), w (weeks), or M (months). A number without |                                                                               |                                                                             |
-|                        |               | a suffix is in seconds.                                                    |                                                                               |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``day``                | N/A           | Day of the month [1..31]                                                   | Day of the month to run the configured command.                               | When the ``day`` option is set, the interval value must be a multiple of    |
-|                        |               |                                                                            |                                                                               | months. By default, the interval is set to a month.                         |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``wday``               | N/A           | Day of the week:                                                           | Day of the week to run the configured command. This option is not compatible  | When the ``wday`` option is set, the interval value must be a multiple of   |
-|                        |               |                                                                            | with the ``day`` option.                                                      | weeks. By default, the interval is set to a week.                           |
-|                        |               | - sunday/sun                                                               |                                                                               |                                                                             |
-|                        |               | - monday/mon                                                               |                                                                               |                                                                             |
-|                        |               | - tuesday/tue                                                              |                                                                               |                                                                             |
-|                        |               | - wednesday/wed                                                            |                                                                               |                                                                             |
-|                        |               | - thursday/thu                                                             |                                                                               |                                                                             |
-|                        |               | - friday/fri                                                               |                                                                               |                                                                             |
-|                        |               | - saturday/sat                                                             |                                                                               |                                                                             |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
-| ``time``               | N/A           | Time of day [hh:mm]                                                        | Time of the day to run the configured command. It has to be represented in    | When only the ``time`` option is set, the interval value must be a multiple |
-|                        |               |                                                                            | the format ``hh:mm``.                                                         | of days or weeks. By default, the interval is set to a day.                 |
-+------------------------+---------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------+
+See the :ref:`Command module reference <reference_ossec_wodle_command>` for all the options.
 
 .. _command_monitoring_configuration_files:
 
@@ -146,15 +84,7 @@ The table below shows the location of the Wazuh agent configuration file on each
 The centralized configuration file
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Use the centralized configuration file to manage a group of monitored endpoints remotely. The Wazuh manager distributes the commands to monitor to the Wazuh agents through the ``wazuh-manager-remoted`` daemon. You can enable this functionality by adding the commands to the :doc:`centralized configuration </user-manual/reference/centralized-configuration>` (``agent.conf``) file using the Wazuh dashboard. Go to **Agents management** > **Groups**, select the group, and open the **Files** tab. Click **Edit group configuration**, add the ``<wodle name="command">`` block inside ``<agent_config>``, and click **Save**.
-
-By default, the Wazuh agents cannot accept remote commands configured on the Wazuh manager. Remote command execution is disabled on Wazuh agents for security reasons. You must explicitly configure Wazuh agents to accept remote commands from the Wazuh manager.
-
-Add the setting below to the ``local_internal_options.conf`` file of the Wazuh agent on every monitored endpoint to accept remote commands:
-
-.. code-block:: ini
-
-   wazuh_command.remote_commands=1
+Use the centralized configuration file to manage a group of monitored endpoints remotely. You can enable this functionality by adding the commands to the :doc:`centralized configuration </user-manual/reference/centralized-configuration>` (``agent.conf``) file using the Wazuh dashboard. Go to **Agents management** > **Groups**, select the group, and open the **Files** tab. Click **Edit group configuration**, add the ``<wodle name="command">`` block inside ``<agent_config>``, and click **Save**.
 
 .. warning:: Enable remote command execution with caution. After you enable it, anyone who can edit the centralized configuration can run commands with root or Local System privileges on the monitored endpoint.
 
@@ -192,8 +122,6 @@ The configurations below show how to enable and disable remote command execution
 
 Example configuration
 -----------------------
-
-The Command module configuration consists of the command or script, its status, the execution interval, and the script checksum. You can apply the configuration centrally on the Wazuh manager or locally on the monitored endpoints.
 
 To monitor the current user logged into a Linux endpoint, perform the steps below to configure the Command module.
 
@@ -233,6 +161,8 @@ Linux endpoint
 
 Wazuh dashboard
 ^^^^^^^^^^^^^^^^
+
+Before you create the rule, check that the command output reaches Wazuh. Go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``event.dataset: wazuh.command_monitoring`` in the last 15 minutes. You see an event from the Linux endpoint, with the ``whoami`` output in ``process.io.text``.
 
 Wazuh must analyze the command output to generate findings on the Wazuh dashboard. Perform the steps below to create a detection rule to analyze the event received from the monitored Linux endpoint.
 
@@ -341,7 +271,7 @@ Wazuh must analyze the command output to generate findings on the Wazuh dashboar
       :align: center
       :width: 80%
 
-#. Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab to view the generated finding as shown below:
+#. Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab to view the generated finding. Its title is ``Wazuh CM - The currently logged in user is root``. Allow up to 4 minutes: the 2-minute command interval plus the 2-minute detector schedule.
 
    .. thumbnail:: /images/manual/command-monitoring/wazuh-dashboard.png
       :title: Generated finding
@@ -357,123 +287,4 @@ Click the **Inspect document details** button at the far left of the finding to 
    :align: center
    :width: 80%
 
-The Wazuh dashboard assigns a new ID to each rule you create, so ``wazuh.rule.id`` in the finding differs from the ``id`` in the rule YAML. The full JSON data of the generated finding looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-     "_index": ".ds-wazuh-findings-v5-system-activity-000001",
-     "_id": "vE-Afx2yr0w3c1fEfww84Q",
-     "_score": null,
-     "_source": {
-       "wazuh": {
-         "cluster": {
-           "node": "node01",
-           "name": "wazuh"
-         },
-         "protocol": {
-           "location": "command",
-           "queue": 49
-         },
-         "agent": {
-           "host": {
-             "hostname": "ip-10-42-1-41",
-             "os": {
-               "name": "Ubuntu",
-               "type": "linux",
-               "version": "24.04.5 LTS (Noble Numbat)",
-               "platform": "ubuntu"
-             },
-             "architecture": "x86_64"
-           },
-           "name": "Ubuntu-24.04",
-           "groups": [
-             "default"
-           ],
-           "id": "001",
-           "version": "v5.0.0"
-         },
-         "integration": {
-           "name": "wazuh-command-monitoring",
-           "decoders": [
-             "decoder/core-wazuh-message/0",
-             "decoder/wazuh-command-monitoring/0"
-           ],
-           "category": "system-activity"
-         },
-         "rule": {
-           "level": "informational",
-           "mitre": {
-             "technique": {
-               "name": [
-                 "System Owner/User Discovery"
-               ],
-               "id": [
-                 "T1033"
-               ]
-             }
-           },
-           "id": "d1e04c51-65fd-433d-a2b6-d9101f2f63eb",
-           "title": "Wazuh CM - The currently logged in user is root",
-           "tags": [
-             "informational",
-             "command-integration"
-           ],
-           "status": "experimental"
-         },
-         "event": {
-           "id": "6a775c92-d27e-4574-9480-81146d44e7a6"
-         },
-         "space": {
-           "name": "standard"
-         }
-       },
-       "process": {
-         "io": {
-           "text": [
-             "root"
-           ]
-         },
-         "name": "whoami",
-         "exit_code": 0,
-         "command_line": "whoami",
-         "executable": "/usr/bin/whoami"
-       },
-       "@timestamp": "2026-11-23T19:49:10.685471013Z",
-       "event": {
-         "original": "{\"event\":{\"module\":\"wazuh-wodle-cmd\",\"start\":\"2026-11-23T19:49:03.771Z\"},\"tags\":[\"who-user\"],\"process\":{\"args\":[],\"name\":\"whoami\",\"path\":\"/usr/bin/whoami\",\"command_line\":\"whoami\",\"exit_code\":0,\"io\":{\"text\":\"root\\n\"}}}",
-         "kind": "event",
-         "start": "2026-11-23T19:49:03.771Z",
-         "action": "scheduled-task-executed",
-         "index": ".ds-wazuh-events-v5-system-activity-000001",
-         "category": [
-           "process"
-         ],
-         "type": [
-           "start"
-         ],
-         "dataset": "wazuh.command_monitoring",
-         "doc_id": "GOrEZ5ji2KuJWpVPd0TJnyYtoj4",
-         "outcome": "success"
-       },
-       "data_stream": {
-         "type": "logs",
-         "dataset": "wazuh.command_monitoring"
-       },
-       "tags": [
-         "who-user"
-       ]
-     },
-     "fields": {
-       "@timestamp": [
-         "2026-11-23T19:49:10.685471013Z"
-       ],
-       "event.start": [
-         "2026-11-23T19:49:03.771Z"
-       ]
-     },
-     "sort": [
-       1795463350685471000
-     ]
-   }
+In the finding details, ``process.command_line`` shows the command, ``process.io.text`` shows its output, and ``tags`` shows the configured tag.

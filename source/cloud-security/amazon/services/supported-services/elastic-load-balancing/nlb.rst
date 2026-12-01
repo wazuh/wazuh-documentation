@@ -6,7 +6,7 @@
 Amazon NLB
 ==========
 
-`Network Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html>`__ (Amazon NLB) are one of the load balancer types that Elastic Load Balancing offers. A Network Load Balancer functions at the fourth layer of the Open Systems Interconnection (OSI) model. It can handle millions of requests per second. After the load balancer receives a connection request, it selects a target from the target group for the default rule. It attempts to open a TCP connection to the selected target on the port specified in the listener configuration.
+`Network Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html>`__ (Amazon NLB) route TCP and TLS connections to targets. Their access logs record each TLS connection, with the client, the target, and the TLS version.
 
 AWS configuration
 -----------------
@@ -34,7 +34,7 @@ Amazon NLB configuration
       :align: center
       :width: 80%
 
-#. In the **Monitoring** tab, enable **Access logs** and define the S3 bucket and the path where the logs are stored. Network Load Balancers write access logs only for TLS listeners, so the load balancer needs a TLS listener to produce logs. The Wazuh configuration below uses ``NLB`` as the path. If you enter a different path, set the ``<path>`` value to match it.
+#. In the **Monitoring** tab, enable **Access logs** and define the S3 bucket and the path where the logs are stored. Network Load Balancers write access logs only for TLS listeners. The Wazuh configuration below uses ``NLB`` as the path. If you enter a different path, set the ``<path>`` value to match it.
 
    .. thumbnail:: /images/cloud-security/aws/elastic-load-balancers/nlb/03-enable-access-logs.png
       :title: Enable NLB access logs
@@ -51,11 +51,60 @@ Amazon NLB configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 .. include:: /_templates/cloud/amazon/attach_policy.rst
 
@@ -96,7 +145,7 @@ NLB use case
 Monitoring TLS connections
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Network Load Balancer access logs record the TLS connections to the load balancer, and they appear as events on the Wazuh dashboard. To see them, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and filter by ``observer.type: tls``. These events don't raise findings.
+Network Load Balancer access logs record the TLS connections to the load balancer, and they appear as events on the Wazuh dashboard. To see them, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and filter by ``observer.type: tls``.
 
 .. thumbnail:: /images/cloud-security/aws/elastic-load-balancers/nlb/1-monitoring-tls-connections.png
    :title: NLB TLS connection events

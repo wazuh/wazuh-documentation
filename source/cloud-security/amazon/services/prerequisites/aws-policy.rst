@@ -6,10 +6,6 @@
 Configure AWS policy
 ====================
 
-In AWS, a policy is an entity that links permissions with an identity or resource. The permissions in a policy determine whether a request is allowed or denied.
-
-The following sections describe how to create an AWS policy and attach it to a group.
-
 .. _creating_an_AWS_policy:
 
 Create an AWS policy

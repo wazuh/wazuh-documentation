@@ -91,7 +91,8 @@ Controls the page size by limiting the items returned per page on every API requ
 +----------------------+-----------------------------------+
 | **Default value**    | 50                                |
 +----------------------+-----------------------------------+
-| **Allowed values**   | A positive number between 1-50.   |
+| **Allowed values**   | Any integer greater than or equal |
+|                      | to 1.                             |
 +----------------------+-----------------------------------+
 
 time_delay

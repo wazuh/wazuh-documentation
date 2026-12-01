@@ -17,7 +17,7 @@ Prerequisite: the Wazuh module for Azure runs on a Wazuh agent and needs Python 
       <wodle name="azure-logs">
       </wodle>
 
-Configuration options of the Azure-Logs wodle.
+Configures the Wazuh module for Azure, which collects logs from Azure Log Analytics, Microsoft Graph, and Azure Storage.
 
 Options
 -------
@@ -52,11 +52,11 @@ The interval between Azure-Logs executions.
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 1d                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days), w (weeks), M (months)                           |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, s (seconds), m    |
+|                      | (minutes), h (hours), d (days), w (weeks), M (months)                                        |
 +----------------------+----------------------------------------------------------------------------------------------+
 
-The interval option is conditioned by the following described options ``day``, ``wday`` and ``time``. If none of these options are set, the interval can take any allowed value.
+The ``day``, ``wday``, and ``time`` options restrict the interval value, as their notes describe. Without them, ``interval`` takes any allowed value.
 
 run_on_start
 ^^^^^^^^^^^^^
@@ -132,7 +132,6 @@ Timeout for each evaluation. In case the execution takes longer than the specifi
 log_analytics
 ^^^^^^^^^^^^^^
 
-Defines the use of the Azure Log Analytics REST API to get the desired logs.
 
 This block configures the integration with Azure Log Analytics REST API.
 
@@ -145,7 +144,7 @@ This block configures the integration with Azure Log Analytics REST API.
 log_analytics\\application_id
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Identifier of the application that we will use for the authentication and to be able to use the Azure Log Analytics API. It must be used next to the ``application_key`` option obligatorily. Incompatible with ``auth_path`` option.
+ID of the application that authenticates to the Azure Log Analytics API. Use it together with ``application_key``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -156,7 +155,7 @@ Identifier of the application that we will use for the authentication and to be 
 log_analytics\\application_key
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Key to the application we will use for authentication and to be able to use the Azure Log Analytics API. It must be used next to the ``application_id`` option obligatorily. Incompatible with ``auth_path`` option.
+Key of the application that authenticates to the Azure Log Analytics API. Use it together with ``application_id``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -196,7 +195,7 @@ Domain of the Microsoft Entra ID tenant, for example ``wazuh.onmicrosoft.com``. 
 log_analytics\\request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-This option includes all the other options needed to make a query. We can have more than one request entry.
+Holds the options of one query. You can add more than one request block.
 
 Request options
 
@@ -209,7 +208,7 @@ Request options
 log_analytics\\request\\tag
 """"""""""""""""""""""""""""""""
 
-Defines a tag that we will add to the query. This entry is optional and can be used to facilitate searches for events that are tagged or to create custom rules.
+Optional tag added to the collected events, so you can search for them.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -220,7 +219,7 @@ Defines a tag that we will add to the query. This entry is optional and can be u
 log_analytics\\request\\query
 """"""""""""""""""""""""""""""""""
 
-This is the query made to the Azure Log Analytics API. This option is compatible with any valid query accepted by the Log Analytics portal, as long as it does not contains double quotes (``"``). If you need to use double quotes, you must replace them with single ones (``'``) or escape them by using the backslash character (``\"``).
+This is the query made to the Azure Log Analytics API. This option is compatible with any valid query accepted by the Log Analytics portal, as long as it doesn't contain double quotes (``"``). If you need to use double quotes, you must replace them with single ones (``'``) or escape them by using the backslash character (``\"``).
 
 Here are some examples of valid queries:
 
@@ -240,7 +239,7 @@ For more information on Log Analytics query's language, check the `Azure documen
 log_analytics\\request\\workspace
 """"""""""""""""""""""""""""""""""""""
 
-Defines the workspace where we will perform the queries.
+ID of the Log Analytics workspace to query.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -262,13 +261,13 @@ Timeout for each request evaluation. This option overwrites the general `timeout
 log_analytics\\request\\time_offset
 """"""""""""""""""""""""""""""""""""""""
 
-This option sets the time delay in which we will perform the query. For example, if we establish this option with the value "1d", the integration will perform the query on the events that have been generated in the interval of time defined between the current date of the system minus one day (1d) and the current date of the system.
+How far back the query looks from the current time. For example, ``1d`` returns the events generated in the last day.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | Date of execution at 00:00:00                                                                |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, m  |
-|                      | (minutes), h (hours), d (days)                                                               |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, m (minutes), h    |
+|                      | (hours), d (days)                                                                            |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 Example of log_analytics configuration
@@ -307,7 +306,7 @@ This block configures the integration with the Microsoft Graph API.
 graph\\application_id
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Identifier of the application that we will use for the authentication and to be able to use the Microsoft Graph API. It must be used next to the ``application_key`` option obligatorily. Incompatible with ``auth_path`` option.
+ID of the application that authenticates to the Microsoft Graph API. Use it together with ``application_key``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -318,7 +317,7 @@ Identifier of the application that we will use for the authentication and to be 
 graph\\application_key
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Key to the application we will use for authentication and to be able to use the Microsoft Graph API. It must be used next to the ``application_id`` option obligatorily. Incompatible with ``auth_path`` option.
+Key of the application that authenticates to the Microsoft Graph API. Use it together with ``application_id``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -351,7 +350,7 @@ Domain of the Microsoft Entra ID tenant, for example ``wazuh.onmicrosoft.com``. 
 graph\\request
 ~~~~~~~~~~~~~~~~~~
 
-This option includes all the other options needed to make a query. We can have more than one request entry.
+Holds the options of one query. You can add more than one request block.
 
 Request options
 
@@ -371,7 +370,7 @@ Request options
 graph\\request\\tag
 """"""""""""""""""""""""
 
-Defines a tag that we will add to the query. This entry is optional and can be used to facilitate searches for events that are tagged or to create custom rules.
+Optional tag added to the collected events, so you can search for them.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -405,13 +404,13 @@ Timeout for each request evaluation. This option overwrites the general timeout 
 graph\\request\\time_offset
 """"""""""""""""""""""""""""""""
 
-This option sets the time-lapse that the query will request. For example, if this option is set to the value "1d", the integration will request the events generated in the interval of time defined between the current system's date minus one day (1d) and the current system's date.
+How far back the query looks from the current time. For example, ``1d`` returns the events generated in the last day.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | Date of execution at 00:00:00                                                                |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, m  |
-|                      | (minutes), h (hours), d (days)                                                               |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, m (minutes), h    |
+|                      | (hours), d (days)                                                                            |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 Example of graph configuration
@@ -450,7 +449,7 @@ This block configures the integration with Azure Storage.
 storage\\account_name
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Identifier of the account name that we will use for the authentication. It must be used next to the ``account_key`` option obligatorily. Incompatible with ``auth_path`` option.
+Name of the Azure Storage account to authenticate with. Use it together with ``account_key``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -461,7 +460,7 @@ Identifier of the account name that we will use for the authentication. It must 
 storage\\account_key
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Identifier of the account key that we will use for the authentication. It must be used next to the ``account_name`` option obligatorily. Incompatible with ``auth_path`` option.
+Access key of the Azure Storage account. Use it together with ``account_name``, and not with ``auth_path``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -483,7 +482,7 @@ Path of the file that contains the account name and the account key for authenti
 storage\\tag
 ~~~~~~~~~~~~~~~
 
-Defines a tag that we will add to the query. This entry is optional and can be used to facilitate searches for events that are tagged or to create custom rules.
+Optional tag added to the collected events, so you can search for them.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -518,7 +517,7 @@ storage\\container\\blobs
 Specifies the extension of the blobs like ``.json``. Enter ``*`` to access all the containers blobs.
 
 .. note::
-   This option is related to the option ``content_type``, because if any blob has a different content to the one we have indicated, it will not be read correctly. Therefore, we need to be aware of what content we are trying to obtain and take it into consideration when using this option with "*".
+   Every matching blob must have the format set in ``content_type``, or the module can't read it correctly. Take care when you set blobs to ``*``.
 
 +----------------------+-----------------+
 | **Default value**    | *               |
@@ -557,13 +556,13 @@ Timeout for each request evaluation. This option overwrites the general `timeout
 storage\\container\\time_offset
 """"""""""""""""""""""""""""""""""""
 
-This option sets the time delay in which we will perform the query. For example, if we establish this option with the value "1d", the integration will perform the query on the events that have been generated in the interval of time defined between the current date of the system minus one day (1d) and the current date of the system.
+How far back the query looks from the current time. For example, ``1d`` returns the events generated in the last day.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | Date of execution at 00:00:00                                                                |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, m  |
-|                      | (minutes), h (hours), d (days)                                                               |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, m (minutes), h    |
+|                      | (hours), d (days)                                                                            |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 storage\\container\\path
@@ -599,7 +598,7 @@ Example of storage configuration
      </storage>
    </wodle>
 
-Example of all integration
+Example with all integrations
 -----------------------------
 
 .. code-block:: xml

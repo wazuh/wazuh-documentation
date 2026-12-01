@@ -173,15 +173,9 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/command-monitoring/requirements.html',
   '/user-manual/capabilities/command-monitoring/security-considerations.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/index.html',
+  '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuring-wazuh-agent.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/monitoring-log-files.html',
   '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuration.html',
-  '/transitioning/index.html',
-  '/transitioning/transition-plan.html',
-  '/transitioning/wazuh-indexer.html',
-  '/transitioning/wazuh-manager.html',
-  '/transitioning/wazuh-dashboard.html',
-  '/transitioning/wazuh-agents.html',
-  '/transitioning/docker-kubernetes-deployments.html',
   '/proof-of-concept-guide/poc-security-configuration-assessment.html',
   '/proof-of-concept-guide/detect-web-attack-xss.html',
   '/proof-of-concept-guide/detect-known-malicious-file.html',
@@ -194,6 +188,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-when-the-audit-daemon-starts.html',
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-abnormal-process-termination.html',
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-a-network-interface-entering-promiscuous-mode.html',
+  '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-shell-history-file-reads.html',
   '/user-manual/reference/wazuh-manager-conf/index.html',
   '/user-manual/reference/wazuh-manager-conf/global.html',
   '/user-manual/reference/wazuh-manager-conf/logging.html',
@@ -236,6 +231,7 @@ newUrls['5.0'] = [
   '/cloud-security/gcp/prerequisites/proxy.html',
   '/cloud-security/gcp/pubsub.html',
   '/cloud-security/gcp/cloud-storage-buckets.html',
+  '/cloud-security/gcp/troubleshooting.html',
   '/cloud-security/amazon/services/prerequisites/enabling-integration.html',
   '/user-manual/wazuh-indexer/modules/index.html',
   '/user-manual/wazuh-indexer/modules/setup.html',
@@ -282,6 +278,9 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/critical-file-changes.html',
   '/user-manual/capabilities/malware-detection/use-cases/powershell-malware-activity.html',
   '/user-manual/capabilities/malware-detection/use-cases/reverse-shells-persistence.html',
+  '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
+  '/cloud-security/azure/troubleshooting.html',
+  '/deployment-options/virtual-machine/changing-the-vm-address.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -325,6 +324,11 @@ redirections.push(
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/agent/agent-management/remote-upgrading/index.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/upgrading-agent.html',
     '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html',
   },
   {
@@ -624,8 +628,238 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
-    '4.14': '/deployment-options/docker/upgrading-wazuh-docker.html',
-    '5.0': '/transitioning/docker-kubernetes-deployments.html#docker-deployments',
+    '4.14': '/user-manual/capabilities/file-integrity/how-to-configure-fim.html',
+    '5.0': '/user-manual/capabilities/file-integrity/basic-settings.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-filebeat.html',
+    '5.0': '/getting-started/architecture.html#wazuh-manager-to-wazuh-indexer',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-aix.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-hpux.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/installation-guide/wazuh-agent/wazuh-agent-package-solaris.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/aix.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/hp-ux.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/solaris.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-enrollment/deployment-variables/deployment-variables-aix.html',
+    '5.0': '/user-manual/agent/agent-enrollment/requirements.html#supported-operating-systems',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/active-response/ar-use-cases/restarting-wazuh-agent.html',
+    '5.0': '/user-manual/capabilities/active-response/migrating-active-response-scripts.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-dbd.html',
+    '5.0': '/user-manual/manager/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/database-output.html',
+    '5.0': '/user-manual/manager/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/agent-control.html',
+    '5.0': '/user-manual/reference/tools/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/guide/install-ansible.html',
+    '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-agent.html',
+    '5.0': '/deployment-options/deploying-with-ansible/reference.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-dashboard.html',
+    '5.0': '/deployment-options/deploying-with-ansible/reference.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-indexer.html',
+    '5.0': '/deployment-options/deploying-with-ansible/reference.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/roles/wazuh-manager.html',
+    '5.0': '/deployment-options/deploying-with-ansible/reference.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-ansible/setup-remote-systems.html',
+    '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/docker/changing-default-password.html',
+    '5.0': '/deployment-options/docker/container-usage.html#changing-a-password',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/listing/using-command-line.html',
+    '5.0': '/user-manual/agent/agent-management/list-agents.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remove-agents/remove.html',
+    '5.0': '/user-manual/agent/agent-management/remove-agents.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/active-response/additional-information.html',
+    '5.0': '/user-manual/capabilities/active-response/configuration.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/log-data-collection/syslog.html',
+    '5.0': '/user-manual/capabilities/log-data-collection/use-cases.html#configuring-rsyslog-relay',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/malware-detection/fim-yara.html',
+    '5.0': '/getting-started/use-cases/file-integrity.html#detecting-and-responding-to-malware',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/malware-detection/virus-total-integration.html',
+    '5.0': '/user-manual/capabilities/malware-detection/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/system-calls-monitoring/use-cases/monitoring-commands-run-as-root.html',
+    '5.0': '/compliance/fedramp/index.html#use-case-detecting-privileged-commands-run-with-sudo',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/manager/indexer-integration.html',
+    '5.0': '/user-manual/manager/wazuh-indexer-connector.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/manager/wazuh-server-queue.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#event-queue',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/commands.html',
+    '5.0': '/user-manual/capabilities/active-response/configuration.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/ruleset.html',
+    '5.0': '/user-manual/data-analysis/content-management.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/verifying-configuration.html',
+    '5.0': '/user-manual/reference/tools/wazuh-manager-conf.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/wodle-agent-key-polling.html',
+    '5.0': '/user-manual/agent/agent-enrollment/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/update-ruleset.html',
+    '5.0': '/user-manual/data-analysis/content-management.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/wazuh-logtest.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#dashboard-configurations-logtest',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/active-response/ar-use-cases/blocking-ssh-brute-force.html',
+    '5.0': '/compliance/fedramp/index.html#use-case-blocking-ssh-brute-force-attacks-on-an-ubuntu-endpoint',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/active-response/ar-use-cases/disabling-user-account.html',
+    '5.0': '/compliance/fedramp/index.html#use-case-locking-a-local-account-under-a-password-guessing-attack',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/command-monitoring/use-cases/check-if-the-output-changed.html',
+    '5.0': '/user-manual/capabilities/command-monitoring/use-cases/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/command-monitoring/use-cases/detect-usb-storage.html',
+    '5.0': '/user-manual/capabilities/command-monitoring/use-cases/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/command-monitoring/use-cases/load-average.html',
+    '5.0': '/user-manual/capabilities/command-monitoring/use-cases/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/system-calls-monitoring/use-cases/monitoring-file-and-directory-access.html',
+    '5.0': '/user-manual/capabilities/system-calls-monitoring/use-cases/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/system-calls-monitoring/use-cases/privilege-abuse.html',
+    '5.0': '/user-manual/capabilities/system-calls-monitoring/use-cases/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/fluent-forward.html',
+    '5.0': '/user-manual/reference/ossec-conf/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/clear-stats.html',
+    '5.0': '/user-manual/reference/tools/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/fim-migrate.html',
+    '5.0': '/user-manual/reference/tools/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/tools/wazuh-regex.html',
+    '5.0': '/user-manual/reference/tools/index.html',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
+    '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',
   }
 );
 
@@ -670,7 +904,6 @@ removedUrls['5.0'] = [
   '/cloud-service/your-environment/send-syslog-data.html',
   '/cloud-service/your-environment/settings.html',
   '/cloud-service/your-environment/technical-faq.html',
-  '/deployment-options/amazon-machine-images/amazon-machine-images.html',
   '/deployment-options/deploying-with-puppet/index.html',
   '/deployment-options/deploying-with-puppet/setup-puppet/index.html',
   '/deployment-options/deploying-with-puppet/setup-puppet/install-puppet-agent.html',
@@ -720,6 +953,7 @@ removedUrls['5.0'] = [
   '/user-manual/agent/agent-management/key-request.html',
   '/user-manual/agent/agent-management/labels.html',
   '/user-manual/agent/agent-management/remote-upgrading/agent-upgrade-module.html',
+  '/user-manual/agent/agent-management/remote-upgrading/upgrading-agent.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/create-custom-wpk.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/index.html',
   '/user-manual/agent/agent-management/remote-upgrading/wpk-files/install-custom-wpk.html',
@@ -730,6 +964,7 @@ removedUrls['5.0'] = [
   '/user-manual/capabilities/agentless-monitoring/index.html',
   '/user-manual/capabilities/agentless-monitoring/use-cases.html',
   '/user-manual/capabilities/agentless-monitoring/visualization.html',
+  '/user-manual/capabilities/file-integrity/how-to-configure-fim.html',
   '/user-manual/capabilities/log-data-collection/journald.html',
   '/user-manual/capabilities/malware-detection/cdb-lists-threat-intelligence.html',
   '/user-manual/capabilities/malware-detection/clam-av-logs-collection.html',
@@ -873,10 +1108,12 @@ removedUrls['5.0'] = [
   '/cloud-security/gcp/supported-services/index.html',
   '/cloud-security/gcp/supported-services/pubsub.html',
   '/cloud-security/gcp/supported-services/cloud-storage-buckets.html',
+  '/cloud-security/gcp/prerequisites/gcloud-python-script.html',
   '/getting-started/components/wazuh-server.html',
   '/installation-guide/wazuh-server/index.html',
   '/installation-guide/wazuh-server/installation-assistant.html',
   '/installation-guide/wazuh-server/step-by-step.html',
+  '/user-manual/wazuh-server-cluster/types-of-nodes.html',
 ];
 
 /* *** RELEASE 4.14 ****/
@@ -1922,6 +2159,7 @@ redirections.push(
     '4.7': '/user-manual/wazuh-dashboard/settings.html',
     '4.8': '/user-manual/wazuh-dashboard/management.html',
   },
+  /* 4.14 => 5.0 entry for the same path. moved-content.js uses the last matching entry in this array, so it must come after the 4.7 => 4.8 one above. */
   {
     'target': ['4.7=>4.8', '4.8=>4.7'],
     '4.7': '/user-manual/ruleset/rules-classification.html',
@@ -4547,6 +4785,12 @@ redirections.push(
     'target': ['4.2=>4.3'],
     '4.2': '/user-manual/kibana-app/features/settings.html',
     '4.3': '/user-manual/wazuh-dashboard/settings.html',
+  },
+  /* 4.2 => 5.0 entry for the same path, so it keeps following the UI settings page (4.8 management.html) instead of the 4.14 settings page that reused its later path. moved-content.js uses the last matching entry in this array, so it must come after the 4.2 => 4.3 one above. */
+  {
+    'target': ['4.2=>5.0'],
+    '4.2': '/user-manual/kibana-app/features/settings.html',
+    '5.0': '/user-manual/wazuh-dashboard/navigating-the-wazuh-dashboard.html#dashboard-management',
   },
   {
     'target': ['4.2=>4.3'],

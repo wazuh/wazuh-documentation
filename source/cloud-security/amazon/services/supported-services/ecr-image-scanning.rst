@@ -6,12 +6,12 @@
 Amazon ECR image scanning
 =========================
 
-`Amazon ECR image scanning <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html>`__ detects software vulnerabilities in container images and lists them as scan findings. Amazon ECR basic scanning uses AWS native technology and more than 50 data feeds to detect common vulnerabilities and exposures (CVEs). Wazuh collects these findings from :doc:`Amazon CloudWatch Logs </cloud-security/amazon/services/supported-services/cloudwatchlogs>`. This method covers Amazon ECR basic scanning only. If your registry uses enhanced scanning, collect the findings with :doc:`Amazon Inspector </cloud-security/amazon/services/supported-services/inspector>` instead.
+`Amazon ECR image scanning <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html>`__ detects software vulnerabilities in container images and lists them as scan findings. Wazuh collects these findings from :doc:`Amazon CloudWatch Logs </cloud-security/amazon/services/supported-services/cloudwatchlogs>`. This method covers Amazon ECR basic scanning only. If your registry uses enhanced scanning, collect the findings with :doc:`Amazon Inspector </cloud-security/amazon/services/supported-services/inspector>` instead.
 
-Amazon ECR sends an event to Amazon EventBridge when an image scan is completed. The event itself is only a summary and does not contain the details of the scan findings. However, you can configure a Lambda function to request the scan findings details and store them in CloudWatch Logs. The following list and diagram summarize the workflow:
+When a scan completes, Amazon ECR sends a summary event to Amazon EventBridge. A Lambda function then requests the full scan findings and writes them to CloudWatch Logs, where Wazuh reads them. The following list and diagram summarize the workflow:
 
 #. An image scan is triggered.
-#. Once the scan is completed, Amazon ECR sends an event to EventBridge.
+#. After the scan completes, Amazon ECR sends an event to EventBridge.
 #. The "Scan completed" event triggers a Lambda function.
 #. The Lambda function takes the data from the "Scan completed" event and requests the scan details.
 #. The Lambda function creates a log group and a log stream in CloudWatch Logs to store the response received.
@@ -31,11 +31,9 @@ The following sections cover configuring AWS to store scan findings in CloudWatc
 Amazon ECR image scan configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-AWS provides a `template <https://github.com/aws-samples/ecr-image-scan-findings-logger/blob/main/Template-ECR-SFL.yml>`__ that logs findings from Amazon ECR image scans to CloudWatch. The template uses an AWS Lambda function to accomplish this. The Lambda function runs when an Amazon ECR basic scan completes. If your registry uses enhanced scanning with Amazon Inspector, Amazon ECR doesn't send this event, so the function writes no logs. In that case, use basic scanning for the repository, or collect the findings with Amazon Inspector.
+AWS provides a `template <https://github.com/aws-samples/ecr-image-scan-findings-logger/blob/main/Template-ECR-SFL.yml>`__ that logs findings from Amazon ECR image scans to CloudWatch. It deploys an AWS Lambda function that runs when an Amazon ECR basic scan completes. You need an Amazon ECR private repository. If you don't have one, see `Creating an Amazon ECR private repository to store images <https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-create.html>`__.
 
-Deploying the stack, pushing and scanning images, and reading the scan findings require specific permissions, so you need to create custom policies. Attach the first five policies below to the user who deploys the stack and pushes the images. They cover the IAM roles, the CloudFormation stack, the Amazon ECR registry, image pushing and scanning, and AWS Lambda and Amazon EventBridge. Attach the CloudWatch Logs policy to the IAM user that the Wazuh module for AWS uses. After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In the policies below, replace ``<REGION>``, ``<ACCOUNT_ID>``, and ``<REPOSITORY_NAME>`` with your AWS Region, AWS account ID, and Amazon ECR repository name.
-
-Note that the policies below follow the principle of least privilege, ensuring that only the minimum permissions are granted to the AWS IAM user.
+Deploying the stack, pushing and scanning images, and reading the scan findings require specific permissions. Create custom policies for them. Attach the first five policies below to the user who deploys the stack and pushes the images. They cover the IAM roles, the CloudFormation stack, the Amazon ECR registry, image pushing and scanning, and AWS Lambda and Amazon EventBridge. Attach the CloudWatch Logs policy to the IAM user that the Wazuh module for AWS uses. After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In the policies below, replace ``<REGION>``, ``<ACCOUNT_ID>``, and ``<REPOSITORY_NAME>`` with your AWS Region, AWS account ID, and Amazon ECR repository name.
 
 .. _ecr_policy_configuration:
 
@@ -85,7 +83,7 @@ You need the permissions listed below inside the statements for ``RoleCreator`` 
 CloudFormation stack permissions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A CloudFormation stack is a collection of AWS resources that can be managed as a single unit, including creation, update, or deletion. You need the following permissions to create and delete any template-based CloudFormation stack.
+You need the following permissions to create and delete any template-based CloudFormation stack.
 
 .. code-block:: json
 
@@ -143,7 +141,7 @@ You need the following permissions to authenticate to the Amazon ECR registry an
 Image pushing and scanning permissions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You need the following Amazon ECR permissions to `push images <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push.html#image-push-iam>`__. They are scoped down to a specific repository. The steps to push Docker images are described in the `Amazon ECR - pushing a Docker image <https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html>`__ documentation. They also include ``ecr:CreateRepository``, so you can create the repository if it doesn't exist yet.
+You need the following Amazon ECR permissions to `push images <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push.html#image-push-iam>`__. They are scoped down to a specific repository. The steps to push Docker images are described in the `Amazon ECR - pushing a Docker image <https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html>`__ documentation. They also include ``ecr:CreateRepository``, which lets you create the repository if it doesn't exist yet.
 
 .. code-block:: json
    :emphasize-lines: 20
@@ -175,7 +173,7 @@ You need the following Amazon ECR permissions to `push images <https://docs.aws.
 AWS Lambda and Amazon EventBridge permissions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You need the following permissions to create and delete the resources handled by the Scan Findings Logger template.
+You need the following permissions to create and delete the resources that the ECR Image Scan findings logger template creates.
 
 .. code-block:: json
    :emphasize-lines: 14,26
@@ -269,7 +267,7 @@ Create the CloudFormation stack
       :align: center
       :width: 80%
 
-If you don't have a private repository yet, create one first. See `Creating an Amazon ECR private repository to store images <https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-create.html>`__. After the stack is created, you can test the Lambda function by manually triggering an `image scan <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-basic.html>`__ of a container in `Amazon ECR private registry <https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html>`__. The scan results in the creation of a CloudWatch log group called ``/aws/ecr/image-scan-findings/<REPOSITORY_NAME>`` containing the scan results. For every new scan, the corresponding log streams are created inside the log group. If the scan returns no findings, check that Amazon ECR scanning still supports the image's operating system version. Images based on end-of-life versions return no results. The following images show the log group that the scan creates and the scan findings in its log events.
+After the stack is created, you can test the Lambda function by manually triggering an `image scan <https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-basic.html>`__ of a container in `Amazon ECR private registry <https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html>`__. The scan results in the creation of a CloudWatch log group called ``/aws/ecr/image-scan-findings/<REPOSITORY_NAME>`` containing the scan results. For every new scan, the corresponding log streams are created inside the log group. If the scan returns no findings, check that Amazon ECR scanning still supports the image's operating system version. Images based on end-of-life versions return no results. The following images show the log group that the scan creates and the scan findings in its log events.
 
 .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/04-log-group.png
    :title: CloudWatch log group created by the image scan
@@ -326,7 +324,7 @@ When Amazon ECR completes a basic scan, the Lambda function writes each finding 
 -  AWS ECR critical or high image vulnerability, for each critical or high vulnerability
 -  AWS ECR image vulnerability, for each medium or low vulnerability
 
-The scan summary doesn't raise a finding. To see only Amazon ECR findings, go to **Amazon Web Services** > **Findings** and filter by ``vulnerability.scanner.vendor:"Amazon ECR"``. To see only the critical and high findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(CRITICAL or HIGH)``:
+To see only Amazon ECR findings, go to **Amazon Web Services** > **Findings** and filter by ``vulnerability.scanner.vendor:"Amazon ECR"``. To see only the critical and high findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(CRITICAL or HIGH)``:
 
 .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/1-critical-and-high-findings.png
    :title: Amazon ECR critical and high vulnerability findings

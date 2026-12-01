@@ -6,14 +6,12 @@
 Installing the Wazuh agent from sources
 =======================================
 
-The Wazuh agent is a lightweight monitoring software. It is a multi-platform component that provides visibility into the endpoint’s security by collecting critical system and application logs/events. The following section explains how to install it from sources across different operating systems.
-
-This section covers installing dependencies, downloading and compiling the source code, running the installation wizard, and uninstalling the Wazuh agent if necessary.
+On Linux and macOS, you build and install the Wazuh agent on the endpoint. For Windows, you compile the Wazuh agent on an Ubuntu host and build the MSI installer on a Windows machine.
 
 Installing dependencies
 -----------------------
 
-Before compiling Wazuh from sources, you need to install the required build tools and libraries for the destination operating system. This section covers the essential development tools, compilers, and build utilities needed to compile the Wazuh agent successfully on different platforms.
+Before compiling Wazuh from sources, you need to install the required build tools and libraries for the destination operating system.
 
 .. tabs::
 
@@ -21,20 +19,24 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
       .. note::
 
-         You need root user privileges to run all the commands described below. The build downloads external dependencies, so it requires an Internet connection. Building the Wazuh agent requires GCC 13 or later and CMake 3.22.1 or later.
+         You need root user privileges to run all the commands described below. The build downloads external dependencies, so it requires an Internet connection. Building the Wazuh agent requires GCC 13 or later and CMake 3.12.4 or later.
 
-      #. Install the development tools and compilers with the package manager of your distribution. These commands are tested with the Wazuh 5.0.0 RC2 sources on Ubuntu 26.04, Ubuntu 24.04, CentOS Stream 10, and Amazon Linux 2023. Other systems and versions are likely to work, but we can't guarantee it.
+      #. Install the development tools and compilers with the package manager of your distribution. We tested these commands on Ubuntu 26.04, Ubuntu 24.04, CentOS Stream 10, and Amazon Linux 2023. Other systems and versions are likely to work, but we can't guarantee it.
 
          .. tabs::
 
             .. group-tab:: APT
 
+               **Ubuntu 24.04 and Ubuntu 26.04**
+
                .. code-block:: console
 
                   # apt-get update
-                  # apt-get install gcc g++ make cmake curl procps policycoreutils
+                  # apt-get install gcc g++ make cmake curl procps policycoreutils autoconf automake libtool pkg-config libexpat1-dev
 
             .. group-tab:: Yum
+
+               **Amazon Linux 2023**
 
                .. code-block:: console
 
@@ -45,6 +47,8 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
             .. group-tab:: DNF
 
+               **CentOS Stream 10**
+
                .. code-block:: console
 
                   # dnf install make cmake gcc gcc-c++ curl procps-ng policycoreutils dnf-plugins-core
@@ -53,7 +57,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
    .. group-tab:: Windows
 
-      This section covers installing dependencies on Ubuntu and Windows endpoints. For Windows agent installation, Wazuh uses cross-compilation from a Linux environment to build the Windows installer package.
+      You compile the Wazuh agent for Windows on Ubuntu, then build the MSI installer on a Windows machine. Each machine needs the tools below.
 
       .. note::
 
@@ -67,7 +71,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
       #. Set up the Windows build environment. To generate the installer, the following dependencies must be in place on the Windows machine:
 
-         -  `WIX Toolset v3.11 <http://wixtoolset.org/>`__
+         -  `WiX Toolset v3.11 <http://wixtoolset.org/>`__
 
             .. note::
 
@@ -78,7 +82,7 @@ Before compiling Wazuh from sources, you need to install the required build tool
 
    .. group-tab:: macOS
 
-      The build needs the Xcode Command Line Tools and CMake 3.22.1 or later.
+      The build needs the Xcode Command Line Tools and CMake 3.12.4 or later.
 
       .. tabs::
 
@@ -89,17 +93,6 @@ Before compiling Wazuh from sources, you need to install the required build tool
                .. code-block:: console
 
                   $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-               .. note::
-
-                  In some macOS versions, this first command may fail, reporting that ``homebrew/core`` is a shallow clone. If this happens, run the following commands to solve it.
-
-                  .. code-block:: console
-
-                     $ rm -rf "/usr/local/Homebrew/Library/Taps/homebrew/homebrew-core"
-                     $ brew tap homebrew/core
-
-                  Then, re-run the Homebrew installation command above.
 
             #. Add Homebrew to the PATH of your shell:
 
@@ -136,8 +129,6 @@ Before compiling Wazuh from sources, you need to install the required build tool
 Installing the Wazuh agent
 --------------------------
 
-This section covers downloading the Wazuh source code, compiling it, and running the installation wizard.
-
 .. tabs::
 
    .. group-tab:: Linux
@@ -146,8 +137,8 @@ This section covers downloading the Wazuh source code, compiling it, and running
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|
 
       #. If you have previously compiled for another platform, you must clean the build using the Makefile in ``src/``:
 
@@ -205,26 +196,22 @@ This section covers downloading the Wazuh source code, compiling it, and running
             # systemctl daemon-reload
             # systemctl enable --now wazuh-agent
 
-      #. On the Wazuh manager, check that the Wazuh agent is connected. The status of a connected agent is ``active``. The password of the ``wazuh`` user is the ``WAZUH_MANAGER_API_PASSWORD`` value in ``/etc/wazuh-manager/export/credentials.env``:
+      #. Wait a few seconds. Then check on the endpoint that the Wazuh agent is connected to the Wazuh manager. The output must be ``status='connected'``:
 
          .. code-block:: console
-            :emphasize-lines: 1
 
-            # TOKEN=$(curl -s --cacert /etc/wazuh-manager/export/ca.pem -u wazuh:<WAZUH_PASSWORD> -X POST "https://localhost:55000/security/user/authenticate?raw=true")
-            # curl -s --cacert /etc/wazuh-manager/export/ca.pem -X GET "https://localhost:55000/agents?select=id,name,status,ip&pretty=true" -H "Authorization: Bearer $TOKEN"
+            # grep ^status /var/ossec/var/run/wazuh-agentd.state
 
-         You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|`` source directory. The Wazuh agent doesn't need it after ``install.sh``.
+         You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|`` source directory. The Wazuh agent doesn't need it after ``install.sh``.
 
    .. group-tab:: Windows
 
-      This process involves compiling the Wazuh agent and generating an MSI installer package.
-
-      #. Download the Wazuh source code on the Ubuntu machine and unzip it:
+      #. Download the Wazuh source code on the Ubuntu machine and extract it:
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|
 
       #. Compile the Wazuh agent by running the ``make`` command:
 
@@ -233,41 +220,43 @@ This section covers downloading the Wazuh source code, compiling it, and running
             # make -C src TARGET=winagent deps
             # make -C src TARGET=winagent
 
-         The following output will appear at the end of the building process:
+         The build ends with the following output:
 
          .. code-block:: none
             :class: output
 
             Done building winagent
 
-      #. Move the repository to the Windows machine. We recommend compressing it to speed up the process:
+      #. Compress the repository and move it to the Windows machine:
 
          .. code-block:: console
 
-            # cd .. && zip -r wazuh.zip wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|
+            # cd .. && zip -r wazuh.zip wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|
 
-      #. Decompress the repository on the Windows machine, run the ``wazuh-installer-build-msi.bat`` script from the win32 folder:
+      #. Decompress the repository on the Windows machine. Then run the ``wazuh-installer-build-msi.bat`` script from the win32 folder:
 
          .. code-block:: doscon
 
-            > cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32
+            > cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32
             > .\wazuh-installer-build-msi.bat
 
          The script signs the installer with ``signtool`` after it generates the MSI file. Without a code-signing certificate, the signing step fails, but the MSI file is still generated.
 
-      #. Specify the version and the revision number when prompted. In the following output, the version is set to ``5.0.0``, and the revision is set to rc2. This generates the Windows installer ``wazuh-agent-5.0.0-rc2.msi``.
+      #. Specify the version and the revision number when prompted. The script names the installer wazuh-agent-<VERSION>-<REVISION>.msi. In the following output, the version is set to ``|WAZUH_CURRENT_WIN_FROM_SOURCES|`` and the revision to |WAZUH_REVISION_WINDOWS|, which generates ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi``. Use this file name in the install and uninstall commands.
 
          .. code-block:: doscon
 
-            C:\wazuh\wazuh-5.0.0-rc2\src\win32>REM IF VERSION or REVISION are empty, ask for their value
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>REM IF VERSION or REVISION are empty, ask for their value
 
-            C:\wazuh\wazuh-5.0.0-rc2\src\win32>IF [] == [] set /p VERSION=Enter the version of the Wazuh agent (x.y.z):
-            Enter the version of the Wazuh agent (x.y.z):5.0.0
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>IF [] == [] set /p VERSION=Enter the version of the Wazuh agent (x.y.z):
+            Enter the version of the Wazuh agent (x.y.z):|WAZUH_CURRENT_WIN_FROM_SOURCES|
 
-            C:\wazuh\wazuh-5.0.0-rc2\src\win32>IF [] == [] set /p REVISION=Enter the revision of the Wazuh agent:
-            Enter the revision of the Wazuh agent:rc2
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>IF [] == [] set /p REVISION=Enter the revision of the Wazuh agent:
+            Enter the revision of the Wazuh agent:|WAZUH_REVISION_WINDOWS|
 
-            C:\wazuh\wazuh-5.0.0-rc2\src\win32>SET MSI_NAME=wazuh-agent-5.0.0-rc2.msi
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>SET MSI_NAME=wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi
+
+      #. Create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management > Enrollment tokens**.
 
       #. Install the ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi`` package with an enrollment token created on the Wazuh manager. Replace ``<TOKEN>`` with the token:
 
@@ -275,24 +264,23 @@ This section covers downloading the Wazuh source code, compiling it, and running
 
             > start /wait msiexec.exe /i wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /q WAZUH_ENROLLMENT_TOKEN="<TOKEN>"
 
-      #. Run the following command to start the Wazuh agent.
+      #. Run the following commands to start the Wazuh agent and, after a few seconds, check that it's connected. The output must be ``status='connected'``:
 
          .. code-block:: doscon
 
             > NET START WazuhSvc
+            > findstr /b status "C:\Program Files (x86)\ossec-agent\wazuh-agent.state"
 
          For more installation options, see the :doc:`installation guide </installation-guide/wazuh-agent/wazuh-agent-package-windows>`.
 
    .. group-tab:: macOS
 
-      This section covers installing the Wazuh agent from sources on macOS systems.
-
       #. Download and extract the Wazuh source code:
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_OSX_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_OSX_TAG|
 
          .. note::
 
@@ -305,7 +293,7 @@ This section covers downloading the Wazuh source code, compiling it, and running
             # make -C src clean
             # make -C src clean-deps
 
-      #. Run the ``install.sh`` script. The script starts a wizard that guides you through the installation:
+      #. Run the ``install.sh`` script. The script asks the questions below, then downloads the external dependencies and builds and installs the Wazuh agent:
 
          .. code-block:: console
 
@@ -335,13 +323,16 @@ This section covers downloading the Wazuh source code, compiling it, and running
 
             To install without prompts, set the variables described in ``etc/preloaded-vars.conf`` before you run ``install.sh``.
 
-      #. Save the token created on the Wazuh manager to a file, for example, ``/var/root/token``. Then enroll the Wazuh agent, delete the token file, and start the Wazuh agent:
+      #. Create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management > Enrollment tokens**.
+
+      #. Save the token created on the Wazuh manager to a file, for example, ``/var/root/token``. Then enroll the Wazuh agent, delete the token file, start the Wazuh agent, and check that it's connected. Wait a few seconds before the last command. Its output must be ``status='connected'``:
 
          .. code-block:: console
 
             # /Library/Ossec/bin/wazuh-agent-auth --token-file /var/root/token
             # rm -f /var/root/token
             # /Library/Ossec/bin/wazuh-control start
+            # grep ^status /Library/Ossec/var/run/wazuh-agentd.state
 
 Next steps
 ----------
@@ -355,11 +346,11 @@ Uninstall
 
    .. group-tab:: Linux
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path, ``/var/ossec`` by default:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The first command uses the default path, ``/var/ossec``. Change it if you installed the Wazuh agent in another path:
 
          .. code-block:: console
 
-            # WAZUH_HOME="/WAZUH/INSTALLATION/PATH"
+            # WAZUH_HOME="/var/ossec"
 
       #. Stop the service:
 
@@ -412,11 +403,11 @@ Uninstall
 
    .. group-tab:: Windows
 
-      To uninstall the agent, the original MSI file will be needed to perform the unattended process:
+      To uninstall the Wazuh agent, run this command with the original MSI file:
 
       .. code-block:: doscon
 
-         msiexec.exe /x wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /qn
+         > msiexec.exe /x wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /qn
 
       The uninstall keeps ``C:\Program Files (x86)\ossec-agent`` with copies of the agent key and configuration as .save files.
 
@@ -428,11 +419,11 @@ Uninstall
 
    .. group-tab:: macOS
 
-      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The installation steps above use ``/Library/Ossec``:
+      #. To uninstall the Wazuh agent, set ``WAZUH_HOME`` to the installation path. The first command uses ``/Library/Ossec``, the path of the installation steps above. Change it if you installed the Wazuh agent in another path:
 
          .. code-block:: console
 
-            # WAZUH_HOME="/WAZUH/INSTALLATION/PATH"
+            # WAZUH_HOME="/Library/Ossec"
 
       #. Stop the service:
 

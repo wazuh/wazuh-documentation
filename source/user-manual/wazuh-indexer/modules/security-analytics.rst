@@ -34,24 +34,6 @@ A finding is generated when a monitored event matches a Sigma detection rule. Th
 
 A raw finding contains references to the matching event and detector, but does not include the event payload or Sigma rule metadata. Raw findings are stored only when ``plugins.alerting.alert_finding_enabled`` is ``true`` (default ``false``). With the default settings, the ``wazuh-findings-v5-*`` indices hold the only copy of each finding. For the same reason, ``GET /_plugins/_security_analytics/findings/_search``, which searches only the raw findings indices, returns no results with the default settings. Query ``wazuh-findings-v5-*`` instead.
 
-The following fields are included in a raw finding:
-
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| Field               | Description                                                                                                       |
-+=====================+===================================================================================================================+
-| ``id``              | Unique finding identifier.                                                                                        |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| ``monitor_id``      | Identifier of the detector's monitor. The Security Analytics findings API returns the detector as ``detectorId``. |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| ``related_doc_ids`` | Identifiers of the source documents that triggered the match.                                                     |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| ``queries``         | Sigma rule or rules that matched the event.                                                                       |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| ``index``           | Source index containing the triggering event.                                                                     |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-| ``timestamp``       | The time when the finding was created.                                                                            |
-+---------------------+-------------------------------------------------------------------------------------------------------------------+
-
 To provide a complete alert context in the Wazuh dashboard, the Security Analytics module enriches each raw finding with additional information.
 
 The enriched finding includes:
@@ -65,21 +47,6 @@ The enriched finding includes:
 +-------------------------+-------------------------------------------------------------------------------+
 
 Enriched findings are stored in indices matching the ``wazuh-findings-v5-<CATEGORY>*`` pattern, where ``<CATEGORY>`` represents the log category associated with the triggering event.
-
-Finding workflow
-^^^^^^^^^^^^^^^^
-
-When the Security Analytics module receives an event from a Wazuh manager, it performs the following actions:
-
-#. Evaluates the event against active Sigma rules for the corresponding log category.
-#. Creates a raw finding if a rule match occurs.
-#. Executes the correlation engine.
-#. Retrieves the triggering event and associated rule metadata.
-#. Creates an enriched finding and stores it in the findings index.
-
-.. note::
-
-   Finding enrichment is performed asynchronously and does not block finding creation. If enrichment fails, the raw finding is kept only if ``plugins.alerting.alert_finding_enabled`` is ``true``.
 
 .. _wazuh_indexer_security_analytics_configuration:
 
@@ -222,39 +189,6 @@ The table below summarizes the Security Analytics history-index settings for ale
 | Retention       | ``alert_history_retention_period`` | ``finding_history_retention_period``    | ``correlation_history_retention_period`` |
 +-----------------+------------------------------------+-----------------------------------------+------------------------------------------+
 
-.. warning::
-
-   ``plugins.security_analytics.alert_finding_max_docs`` is deprecated.
-
-Correlation tuning
-^^^^^^^^^^^^^^^^^^
-
-The correlation engine runs after every matched finding and consults two in-memory caches plus a concurrency limiter. The following blocks in the ``/etc/wazuh-indexer/opensearch.yml`` file are responsible for correlation tuning:
-
-.. code-block:: yaml
-
-   plugins.security_analytics.correlation_time_window: 5m
-   plugins.security_analytics.auto_correlations_enabled: false
-   plugins.security_analytics.correlation.detector_cache_ttl: 5m
-   plugins.security_analytics.correlation.metadata_cache_ttl: 5m
-   plugins.security_analytics.correlation.max_in_flight_findings: 50
-
-Both ``detector_cache_ttl`` and ``metadata_cache_ttl`` accept ``0s`` to disable the cache entirely, which forces a lookup against the corresponding system index on every finding. Lower ``correlation.max_in_flight_findings`` on resource-constrained nodes to bound peak demand on the search thread pool.
-
-Detector behavior
-^^^^^^^^^^^^^^^^^
-
-.. code-block:: yaml
-
-   plugins.security_analytics.enable_detectors_with_dedicated_query_indices: true
-   plugins.security_analytics.enriched_findings_index_enabled: true
-   plugins.security_analytics.enable_workflow_usage: true
-   plugins.security_analytics.filter_by_backend_roles: false
-
-.. note::
-
-   Setting ``enriched_findings_index_enabled`` to ``false`` disables the Wazuh enriched findings pipeline, so no ``wazuh-findings-v5-<CATEGORY>*`` documents are produced. Raw Security Analytics module findings are written to ``.opensearch-sap-<CATEGORY>-findings-*`` only when ``plugins.alerting.alert_finding_enabled`` is ``true`` (default ``false``). With the default, disabling enriched findings means that no finding is stored.
-
 Updating a setting at runtime
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -279,28 +213,12 @@ Almost every Security Analytics setting is dynamic. To change one without restar
 
    {"acknowledged":true,"persistent":{"plugins":{"security_analytics":{"correlation":{"max_in_flight_findings":"100"}}}},"transient":{}}
 
-.. note::
-
-   Changes to ``/etc/wazuh-indexer/opensearch.yml`` require a restart of the Wazuh indexer to take effect. Dynamic settings can additionally be updated at runtime through the Cluster Settings API shown above.
-
-   ``index.correlation`` is an index-scope setting and must be applied to individual indices (for example, through an index template or the ``_settings`` API), not to the cluster as a whole.
-
-   The OpenSearch Job Scheduler enforces rollover jobs. Actual rollover timing may vary slightly depending on cluster load.
-
 Case management
 ---------------
 
 Case management enables analysts to track and manage the lifecycle of findings generated by the Security Analytics detectors.
 
 By default, findings contain only detection information. Case management extends findings with a ``wazuh.case`` object that supports investigation and triage workflows directly from the Wazuh dashboard.
-
-Case management provides the following capabilities:
-
--  Status tracking throughout the investigation lifecycle.
--  Analyst comments and investigation notes.
--  Tags for classification and filtering.
--  User attribution for case updates.
--  Creation and modification timestamps.
 
 .. _wazuh_indexer_security_analytics_case_fields:
 
@@ -422,7 +340,7 @@ A typical investigation workflow consists of the following stages:
 #. The analyst adds investigation notes and tags to the case.
 #. The finding status is updated to ``completed`` when the investigation is finished.
 
-Case management operations are typically performed through the Wazuh dashboard, which automatically manages user attribution and timestamps.
+Case management operations are typically performed through the Wazuh dashboard, which automatically manages user attribution and timestamps. In the Wazuh dashboard, go to **Threat intelligence > Case Management** and open the **Cases** tab. You can also open a finding from the **Findings** tab of a module, select its **Case** tab, set **Status**, and click **Create case** or **Update case**.
 
 Querying findings by status
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

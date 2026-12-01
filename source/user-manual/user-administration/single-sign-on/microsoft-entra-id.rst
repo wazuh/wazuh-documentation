@@ -6,7 +6,7 @@
 Microsoft Entra ID
 ==================
 
-`Microsoft Entra ID <https://portal.azure.com/>`_ (ME-ID) is a cloud-based identity and access management service by Microsoft. It provides single sign-on, multifactor authentication, and access to internal and cloud developed applications. In this guide, we integrate the Microsoft Entra ID IdP to authenticate users into the Wazuh platform.
+`Microsoft Entra ID <https://portal.azure.com/>`_ is a cloud-based identity and access management service by Microsoft. It provides single sign-on, multifactor authentication, and access to internal and cloud developed applications. In this guide, we integrate the Microsoft Entra ID IdP to authenticate users into the Wazuh platform.
 
 Learn how to create administrator and read-only roles on Microsoft Entra ID and map them with Wazuh in the sections below.
 
@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on Microsoft Entra ID and 
 Set up Microsoft Entra ID single sign-on with administrator role
 ----------------------------------------------------------------
 
-Follow these steps to integrate Microsoft Entra ID IdP with Wazuh for single sign-on and grant administrator role to the authenticated Microsoft Entra ID users on the Wazuh platform:
+Follow these steps to give Microsoft Entra ID users the administrator role in Wazuh:
 
 #. :ref:`configuration_entra_id_admin`
 #. :ref:`indexer_configuration_entra_id_admin`
@@ -26,7 +26,7 @@ Follow these steps to integrate Microsoft Entra ID IdP with Wazuh for single sig
 
 .. note::
 
-   You may have to request a free trial at least to complete the configuration.
+   Request a Microsoft Entra ID free trial if you don't have a paid license.
 
 .. _configuration_entra_id_admin:
 
@@ -43,15 +43,17 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/01-create-app-own-application.png
          :title: Create an app in Microsoft Entra ID
+         :alt: Create an app in Microsoft Entra ID | Microsoft Entra ID Create your own application pane with the app name and non-gallery option
          :align: center
          :width: 80%
 
 #. Create a role for your application.
 
-   #. Go back to **Microsoft Entra ID** and click on **App registrations**:
+   #. Go back to **Microsoft Entra ID** and click **App registrations**:
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/02-app-registrations-page.png
          :title: Click on App registrations
+         :alt: Microsoft Entra ID App registrations page listing the wazuh-sso application.
          :align: center
          :width: 80%
 
@@ -59,6 +61,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/03-app-roles-create-app-role.png
          :title: Select your new app
+         :alt: Select your new app | Microsoft Entra ID app, App roles page with the Create app role button
          :align: center
          :width: 80%
 
@@ -68,10 +71,11 @@ Microsoft Entra ID configuration
       -  **Allowed member types**: Select ``Users/Groups``.
       -  **Value**: defines the name of the role. In this case ``Wazuh_role``, which will be the backend role for Wazuh role mapping.
       -  **Description**: This can be any value that you want. In our case this is ``Wazuh Admin Role``.
-      -  **Do you want to enable this app role**: Click on the checkmark to enable the role.
+      -  **Do you want to enable this app role**: Click the checkmark to enable the role.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/04-create-app-role-admin.png
          :title: Add a new role to your application's Manifest
+         :alt: Add a new role to your application's Manifest | Microsoft Entra ID Create app role pane with the Wazuh admin role name, value and Apply button
          :align: center
          :width: 80%
 
@@ -79,48 +83,55 @@ Microsoft Entra ID configuration
 
 #. Assign a user to the app.
 
-   #. In **Microsoft Entra ID**, go to **Enterprise applications** > select your application and then click on **Assign users and groups** (or **Users and Groups** in the panel to the left):
+   #. In **Microsoft Entra ID**, go to **Enterprise applications** and select your application. Click **Assign users and groups**, or **Users and Groups** in the left panel:
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/05-users-and-groups-add-user.png
          :title: Assign a user to the app
+         :alt: Assign a user to the app | Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
          :align: center
          :width: 80%
 
-   #. Go to **Add user/group**, assign a **user** and select the role we created in **App roles**. Click on **Assign** to save the configuration.
+   #. Go to **Add user/group**, assign a **user** and select the role we created in **App roles**. Click **Assign** to save the configuration.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/06-add-assignment-admin-role.png
          :title: Click on Add user/group
+         :alt: Click on Add user/group | Microsoft Entra ID Add Assignment page with the Wazuh admin role selected and the Assign button
          :align: center
          :width: 80%
 
 #. Configure Single sign-on.
 
-   #. Go to **Enterprise applications**, select your application and then click on **Set up single sign on** > **SAML**
+   #. Go to **Enterprise applications**, select your application and then click **Set up single sign on** > **SAML**
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/07-enterprise-app-overview-sso.png
          :title: Configure Single sign-on
+         :alt: Microsoft Entra ID wazuh-sso enterprise application Overview with the Set up single sign on card highlighted.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/08-single-sign-on-saml-method.png
          :title: Set up single sign-on > SAML
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID Single sign-on page with the SAML method selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/09-saml-sign-on-basic-config.png
          :title: Set up single sign-on > SAML
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/10-saml-certificates-set-up-section.png
          :title: Set up single sign-on > SAML
+         :alt: Microsoft Entra ID wazuh-sso SAML-based Sign-on page with the SAML certificates, the login and identifier URLs, and the Test section.
          :align: center
          :width: 80%
 
-   #. In option 1, under **Basic SAML Configuration**, click **edit** and set ``wazuh-saml`` as **Identifier (Entity ID)**, ``https://<WAZUH_DASHBOARD_URL>/_opendistro/_security/saml/acs`` as **Reply URL (Assertion Consumer Service URL)**, and ``https://<WAZUH_DASHBOARD_URL>`` as **Sign on URL (Optional)**. Replace ``<WAZUH_DASHBOARD_URL>`` with the corresponding value. Save and proceed to the next step.
+   #. In option 1, under **Basic SAML Configuration**, click **edit**. Set ``wazuh-saml`` as **Identifier (Entity ID)**, ``https://<WAZUH_DASHBOARD_URL>/_opendistro/_security/saml/acs`` as **Reply URL (Assertion Consumer Service URL)**, and ``https://<WAZUH_DASHBOARD_URL>`` as **Sign on URL (Optional)**. Replace ``<WAZUH_DASHBOARD_URL>`` with the corresponding value. Save and proceed to the next step.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/11-basic-saml-configuration-edited.png
          :title: Click edit and set wazuh-saml
+         :alt: Click edit and set wazuh-saml | Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
          :align: center
          :width: 80%
 
@@ -128,12 +139,13 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/12-manage-claim-roles.png
          :title: Click edit and select Add new claim
+         :alt: Click edit and select Add new claim | Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
          :align: center
          :width: 80%
 
 #. Note the necessary parameters.
 
-   In the **Enterprise applications** menu, select your application and then click on **Single sign-on**. Note some parameters that will be used in the Wazuh indexer configuration.
+   In the **Enterprise applications** menu, select your application and then click **Single sign-on**. Note some parameters that will be used in the Wazuh indexer configuration.
 
    -  In option 3 **SAML Certificate**, the **App Federation Metadata Url** will be the ``idp.metadata_url`` in the Wazuh indexer configuration file.
    -  In option 4 **Set up <YOUR APPLICATION>**, the **Microsoft Entra ID Identifier** will be our ``idp.entity_id``.
@@ -143,7 +155,7 @@ Microsoft Entra ID configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -199,7 +211,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -239,7 +251,7 @@ Edit the Wazuh indexer security configuration files.
 
 #. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
 
-   Configure the ``roles_mapping.yml`` file to map the role we have in Microsoft Entra ID to the appropriate Wazuh indexer role, in our case, we map it to the ``all_access`` role:
+   Configure the ``roles_mapping.yml`` file to map the Microsoft Entra ID role to a Wazuh indexer role. In this example, it maps to the ``all_access`` role:
 
    .. code-block:: console
       :emphasize-lines: 7
@@ -287,7 +299,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -300,10 +312,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-#. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+#. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-   .. thumbnail:: /images/single-sign-on/azure-active-directory/13-wazuh-role-mapping-page.gif
+   .. thumbnail:: /images/single-sign-on/azure-active-directory/13-wazuh-role-mapping-page.png
       :title: Wazuh role mapping
+      :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
       :align: center
       :width: 80%
 
@@ -319,6 +332,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/14-create-wazuh-role-mapping-admin.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND Wazuh_role rule.
          :align: center
          :width: 80%
 
@@ -340,12 +354,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Microsoft account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Microsoft account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up Microsoft Entra ID single sign-on with read-only role
 ------------------------------------------------------------
 
-Follow these steps to integrate Microsoft Entra ID IdP with Wazuh for single sign-on and grant read-only role to the authenticated Microsoft Entra ID users on the Wazuh platform:
+Follow these steps to give Microsoft Entra ID users the read-only role in Wazuh:
 
 #. :ref:`configuration_entra_id_ro`
 #. :ref:`indexer_configuration_entra_id_ro`
@@ -353,7 +369,7 @@ Follow these steps to integrate Microsoft Entra ID IdP with Wazuh for single sig
 
 .. note::
 
-   You may have to request a free trial at least to complete the configuration.
+   Request a Microsoft Entra ID free trial if you don't have a paid license.
 
 .. _configuration_entra_id_ro:
 
@@ -370,15 +386,17 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/15-create-app-own-application-readonly.png
          :title: Create an app in Microsoft Entra ID
+         :alt: Create an app in Microsoft Entra ID | Microsoft Entra ID Create your own application pane with the app name and non-gallery option
          :align: center
          :width: 80%
 
 #. Create a role for your application.
 
-   #. Go back to **Microsoft Entra ID** and click on **App registrations**:
+   #. Go back to **Microsoft Entra ID** and click **App registrations**:
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/16-app-registrations-page-readonly.png
          :title: Click on App registrations
+         :alt: Microsoft Entra ID App registrations page listing the wazuh-sso application.
          :align: center
          :width: 80%
 
@@ -386,6 +404,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/03-app-roles-create-app-role.png
          :title: Select your new app
+         :alt: Select your new app | Microsoft Entra ID app, App roles page with the Create app role button
          :align: center
          :width: 80%
 
@@ -395,10 +414,11 @@ Microsoft Entra ID configuration
       -  **Allowed member types**: Select ``Users/Groups``.
       -  **Value**: defines the name of the role. In this case ``wazuh-readonly``, which will be the backend role for Wazuh role mapping.
       -  **Description**: This can be any value that you want. In our case this is ``Wazuh Read Only Role``.
-      -  **Do you want to enable this app role**: Click on the checkmark to enable the role.
+      -  **Do you want to enable this app role**: Click the checkmark to enable the role.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/17-create-app-role-readonly.png
          :title: Create app role
+         :alt: Create app role | Microsoft Entra ID app, App roles page with the Create app role pane for the Wazuh read-only role
          :align: center
          :width: 80%
 
@@ -406,48 +426,55 @@ Microsoft Entra ID configuration
 
 #. Assign a user to the app.
 
-   #. In **Microsoft Entra ID**, go to **Enterprise applications** > select your application and then click on **Assign users and groups** (or **Users and Groups** in the panel to the left):
+   #. In **Microsoft Entra ID**, go to **Enterprise applications** and select your application. Click **Assign users and groups**, or **Users and Groups** in the left panel:
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/18-users-and-groups-add-user-readonly.png
          :title: Assign a user to the app
+         :alt: Assign a user to the app | Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
          :align: center
          :width: 80%
 
-   #. Go to **Add user/group**, assign a **user** and select the role we created in **App roles**. Click on **Assign** to save the configuration.
+   #. Go to **Add user/group**, assign a **user** and select the role we created in **App roles**. Click **Assign** to save the configuration.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/19-add-assignment-readonly-role.png
          :title: Click on Add user/group
+         :alt: Click on Add user/group | Microsoft Entra ID Add Assignment page with the Wazuh read-only role selected and the Assign button
          :align: center
          :width: 80%
 
 #. Configure Single sign-on.
 
-   #. Go to **Enterprise applications**, select your application and then click on **Set up single sign on** > **SAML**
+   #. Go to **Enterprise applications**, select your application and then click **Set up single sign on** > **SAML**
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/20-enterprise-app-overview-sso-readonly.png
          :title: Configure Single sign-on
+         :alt: Configure Single sign-on | Microsoft Entra ID enterprise application Overview with the Set up single sign on tile
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/21-single-sign-on-saml-method-readonly.png
          :title: Set up single sign-on > SAML
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID Single sign-on page with the SAML method selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/22-saml-sign-on-basic-config-readonly.png
          :title: Set up single sign-on > SAML
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/23-saml-certificates-set-up-readonly.png
          :title: Set up single sign-on > SAML
+         :alt: Microsoft Entra ID wazuh-sso SAML-based Sign-on page with the token signing certificate and the login, identifier, and logout URLs.
          :align: center
          :width: 80%
 
-   #. In option 1, under **Basic SAML Configuration**, click **edit** and set ``wazuh-saml`` as **Identifier (Entity ID)**, ``https://<WAZUH_DASHBOARD_URL>/_opendistro/_security/saml/acs`` as **Reply URL (Assertion Consumer Service URL)**, and ``https://<WAZUH_DASHBOARD_URL>`` as **Sign on URL (Optional)**. Replace ``<WAZUH_DASHBOARD_URL>`` with the corresponding value. Save and proceed to the next step.
+   #. In option 1, under **Basic SAML Configuration**, click **edit**. Set ``wazuh-saml`` as **Identifier (Entity ID)**, ``https://<WAZUH_DASHBOARD_URL>/_opendistro/_security/saml/acs`` as **Reply URL (Assertion Consumer Service URL)**, and ``https://<WAZUH_DASHBOARD_URL>`` as **Sign on URL (Optional)**. Replace ``<WAZUH_DASHBOARD_URL>`` with the corresponding value. Save and proceed to the next step.
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/11-basic-saml-configuration-edited.png
          :title: Click edit and set wazuh-saml
+         :alt: Click edit and set wazuh-saml | Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
          :align: center
          :width: 80%
 
@@ -455,12 +482,13 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/12-manage-claim-roles.png
          :title: Click edit and select Add new claim
+         :alt: Click edit and select Add new claim | Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
          :align: center
          :width: 80%
 
 #. Note the necessary parameters.
 
-   In the **Enterprise applications** menu, select your application and then click on **Single sign-on**. Note some parameters that will be used in the Wazuh indexer configuration.
+   In the **Enterprise applications** menu, select your application and then click **Single sign-on**. Note some parameters that will be used in the Wazuh indexer configuration.
 
    -  In option 3 **SAML Certificate**, the **App Federation Metadata Url** will be the ``idp.metadata_url`` in the Wazuh indexer configuration file.
    -  In option 4 **Set up <YOUR APPLICATION>**, the **Microsoft Entra ID Identifier** will be our ``idp.entity_id``.
@@ -470,7 +498,7 @@ Microsoft Entra ID configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -526,7 +554,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -574,7 +602,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -586,7 +614,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the value attribute of the app role you created in Microsoft Entra ID and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` **is set to** ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -599,10 +627,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/azure-active-directory/13-wazuh-role-mapping-page.gif
+      .. thumbnail:: /images/single-sign-on/azure-active-directory/13-wazuh-role-mapping-page.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -618,6 +647,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/24-create-wazuh-role-mapping-readonly.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -639,4 +669,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your Microsoft account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your Microsoft account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

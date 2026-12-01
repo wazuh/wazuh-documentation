@@ -6,12 +6,12 @@
 System and Information Integrity (SI)
 =====================================
 
-SI.L1-3.14.2 Malicious Code Protection
+SI.L2-3.14.2 Malicious Code Protection
 --------------------------------------
 
-SI.L1-3.14.2 requires you to provide protection from malicious code at designated locations within your systems. It is a Level 1 practice, so it applies to every contractor that handles FCI.
+SI.L2-3.14.2 requires you to provide protection from malicious code at designated locations within your systems.
 
-Wazuh helps meet SI.L1-3.14.2 by turning antivirus engine detections, such as ClamAV, into findings. The ClamAV finding doesn't map to a CMMC practice by default. To count it on the CMMC dashboard, create a custom rule that maps to SI.L1-3.14.2, as described in :doc:`Wazuh CMMC dashboard <wazuh-cmmc-dashboard>`.
+Wazuh helps meet SI.L2-3.14.2 by turning antivirus engine detections, such as ClamAV, into findings. The ClamAV finding doesn't map to a CMMC practice by default. To count it on the CMMC dashboard, create a custom rule that maps to SI.L2-3.14.2, as described in :doc:`Wazuh CMMC dashboard <wazuh-cmmc-dashboard>`.
 
 Use case: Detecting malware with ClamAV
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
