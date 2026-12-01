@@ -17,7 +17,7 @@ Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Pytho
       <gcp-pubsub>
       </gcp-pubsub>
 
-This configuration section is used to configure the Google Cloud Pub/Sub module.
+Configures the Google Cloud Pub/Sub module, which pulls logs from a Pub/Sub subscription.
 
 .. note::
    The Wazuh GCP module supports only one gcp-pubsub section per Wazuh configuration file ``<ossec_config>``. To configure more than one service, you need to deploy multiple agents.
@@ -150,8 +150,8 @@ Time interval between module executions.
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 1h                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as s   |
-|                      | (seconds), m (minutes), h (hours), d (days), w (weeks), M (months)                           |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as s (seconds), m     |
+|                      | (minutes), h (hours), d (days), w (weeks), M (months)                                        |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 day

@@ -110,7 +110,7 @@ You can define multiple ``<api_auth>`` blocks to collect events from more than o
 - `api_auth\\api_token`_
 
 .. note::
-   After three failed collection attempts caused by an invalid configuration, the module writes a warning to the agent log and generates an alert.
+   After three failed collection attempts caused by an invalid configuration, the module writes a warning to the Wazuh agent log and sends an event about the failure to the Wazuh manager.
 
 api_auth\\org_name
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -171,8 +171,8 @@ Sample configuration
      <curl_max_size>1M</curl_max_size>
      <only_future_events>yes</only_future_events>
      <api_auth>
-       <org_name>dummy</org_name>
-       <api_token>ghp_oiasd6efbvptrfdua8fyepnfdc78ewf324jg</api_token>
+       <org_name><ORGANIZATION_NAME></org_name>
+       <api_token><GITHUB_TOKEN></api_token>
      </api_auth>
      <api_parameters>
        <event_type>all</event_type>
@@ -191,12 +191,12 @@ Sample configuration of multiple organizations
      <curl_max_size>1M</curl_max_size>
      <only_future_events>no</only_future_events>
      <api_auth>
-       <org_name>dummy1</org_name>
-       <api_token>ghp_oiasd6efbvptrfdua8fyepnfdc78ewf324jg</api_token>
+       <org_name><ORGANIZATION_NAME_1></org_name>
+       <api_token><GITHUB_TOKEN></api_token>
      </api_auth>
      <api_auth>
-       <org_name>dummy2</org_name>
-       <api_token>ghp_oiasd6efbvptrfdua8fyepnfdc78ewf324jg</api_token>
+       <org_name><ORGANIZATION_NAME_2></org_name>
+       <api_token><GITHUB_TOKEN></api_token>
      </api_auth>
      <api_parameters>
        <event_type>git</event_type>

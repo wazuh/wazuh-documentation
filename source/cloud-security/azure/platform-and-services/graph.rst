@@ -1,17 +1,21 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: In this section, you will learn how to monitor your Microsoft Entra ID activity using the Microsoft Graph REST API.
+   :description: Use the Wazuh module for Azure to collect Microsoft Entra ID audit, sign-in, and provisioning logs through the Microsoft Graph REST API.
 
-Microsoft Graph
-===============
+Microsoft Graph activity logs with the Wazuh module for Azure
+=============================================================
 
-You can use the Wazuh module for Azure to collect Microsoft Graph activity logs from multiple Azure services (including Microsoft Entra ID) via the Microsoft Graph REST API.
+Use the Wazuh module for Azure to collect Microsoft Entra ID activity logs through the Microsoft Graph REST API.
 
-In this section, you learn how to monitor your Microsoft Entra ID activity using the Microsoft Graph REST API. This section contains:
+.. note::
+
+   Use this section to collect Microsoft Entra ID audit, sign-in, and provisioning logs with the ``<graph>`` block of the Wazuh module for Azure. To collect security alerts, incidents, Microsoft Intune data, or other Microsoft Graph resources, use the Wazuh module for Microsoft Graph instead. See :doc:`/cloud-security/azure/monitoring-ms-graph`.
+
+This section contains:
 
 -  :ref:`Azure configuration <azure_graph_block_configuration>`
--  :ref:`Wazuh configuration <wazuh_graph_block_agent>`
+-  :ref:`Wazuh agent configuration <wazuh_graph_block_agent>`
 -  :ref:`Microsoft Entra ID use case <microsoft_entra_ID_graph_block_use_case>`
 
 The following Microsoft Graph REST API endpoints support auditing and monitoring activities in Microsoft Entra ID.
@@ -26,8 +30,6 @@ The following Microsoft Graph REST API endpoints support auditing and monitoring
 | `Provisioning <https://docs.microsoft.com/en-us/graph/api/provisioningobjectsummary-list?view=graph-rest-1.0&tabs=http>`_ | ``auditLogs/provisioning``    |
 +---------------------------------------------------------------------------------------------------------------------------+-------------------------------+
 
-These endpoints let administrators and developers monitor and audit Microsoft Entra ID activities for security, compliance, and operational purposes.
-
 Wazuh can process Microsoft Entra ID activity reports using the above endpoints. Each requires a different query. Place these queries in the ``<query>`` field of the ``<request>`` block in your :ref:`Wazuh module for Azure configuration <wazuh_graph_block_agent>`.
 
 .. _azure_graph_block_configuration:
@@ -36,14 +38,14 @@ Configuration
 -------------
 
 Create the application
-^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
 
-This section explains how to create an application that uses the Microsoft Graph REST API. You can also configure an existing application. Skip this step if you already have an existing application.
+If you already have an application, skip this step.
 
 #. In the **Microsoft Entra ID** panel, select **App registrations**. Then, select **New registration**.
 
    .. thumbnail:: /images/cloud-security/azure/new-app-registration.png
-      :alt: New registration option on the Microsoft Entra ID App registrations page in the Azure portal
+      :alt: New registration button highlighted on the Microsoft Entra ID App registrations page in the Azure portal
       :align: center
       :width: 80%
 
@@ -62,7 +64,7 @@ This section explains how to create an application that uses the Microsoft Graph
       :width: 80%
 
 Grant permissions to the application
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Click on the application, go to the **Overview** section, and save the **Application (client) ID** for later authentication.
 
@@ -100,11 +102,11 @@ Grant permissions to the application
       :width: 80%
 
 Obtain the application key for authentication
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To use the Microsoft Graph API to retrieve logs, we must generate an application key to authenticate. Follow the steps below to generate the application key.
+Create a client secret. The Wazuh module for Azure uses its value as the ``application_key``.
 
-#. Select **Certificates & secrets**, then select **New client secret** to generate a key.
+#. Select **Certificates & secrets,** then select **New client secret** to generate a key.
 
    .. thumbnail:: /images/cloud-security/azure/new-client-secret2.png
       :alt: New client secret option highlighted on the Certificates & secrets page in the Azure portal
@@ -131,10 +133,10 @@ To use the Microsoft Graph API to retrieve logs, we must generate an application
 
 .. _wazuh_graph_block_agent:
 
-Wazuh agent
-^^^^^^^^^^^
+Configure the Wazuh agent
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
-We use the ``(client) ID`` and ``key`` of the application saved during the previous steps here. In this case, both fields were saved in a file for authentication. Check the :ref:`authentication <configure_azure_credentials>` section for more information about configuring Azure credentials.
+First, store the application (client) ID and the secret value in a credentials file on the Wazuh agent, as ``application_id`` and ``application_key``. Check the :ref:`authentication <configure_azure_credentials>` section for more information about configuring Azure credentials.
 
 #. Apply the following configuration to the local configuration file ``/var/ossec/etc/ossec.conf`` of the Wazuh agent, inside an ``<ossec_config>`` block:
 
@@ -142,20 +144,21 @@ We use the ``(client) ID`` and ``key`` of the application saved during the previ
       :emphasize-lines: 8, 9, 12
 
       <wodle name="azure-logs">
-         <disabled>no</disabled>
-         <wday>Monday</wday>
-         <time>2:00</time>
-         <run_on_start>yes</run_on_start>
+        <disabled>no</disabled>
+        <wday>Monday</wday>
+        <time>2:00</time>
+        <run_on_start>yes</run_on_start>
 
-         <graph>
-            <auth_path>/var/ossec/wodles/credentials/<GRAPH_CREDENTIALS></auth_path>
-            <tenantdomain><YOUR_TENANT_DOMAIN></tenantdomain>
-            <request>
-               <tag>microsoft-entra_id</tag>
-               <query>auditLogs/directoryAudits</query>
-               <time_offset>1d</time_offset>
-            </request>
-         </graph>
+        <graph>
+          <auth_path>/var/ossec/wodles/credentials/<GRAPH_CREDENTIALS></auth_path>
+          <tenantdomain><YOUR_TENANT_DOMAIN></tenantdomain>
+          <request>
+              <tag>microsoft-entra_id</tag>
+              <query>auditLogs/directoryAudits</query>
+              <time_offset>1d</time_offset>
+          </request>
+        </graph>
+
       </wodle>
 
    Where:
@@ -163,8 +166,9 @@ We use the ``(client) ID`` and ``key`` of the application saved during the previ
    -  ``<auth_path>`` is the full path of the file holding the application ID and application key. Replace ``<GRAPH_CREDENTIALS>`` with your authentication credentials file name.
    -  ``<tenantdomain>`` is the tenant domain name. You can obtain this from the **Overview** section in Microsoft Entra ID. Replace the ``<YOUR_TENANT_DOMAIN>`` value with your tenant domain.
    -  ``<wday>`` is the day of the week scheduled for the scan.
+   -  ``<tag>`` is a label added to the collected events to identify the request that produced them. In this example, it's ``microsoft-entra_id``.
    -  ``<query>`` is the Microsoft Graph endpoint to request.
-   -  ``<time>`` is the time scheduled for the scan.
+   -  ``<time>`` is the time scheduled for the scan. With this schedule, the module scans when the Wazuh agent starts, because ``<run_on_start>`` is ``yes``, and then every Monday at 2:00. To collect the events of the use case below sooner, restart the Wazuh agent after you create the user.
    -  ``<time_offset>`` set to ``1d`` means that only the log data from the last day is parsed.
 
 #. Restart the Wazuh agent to apply the configuration changes:
@@ -173,11 +177,11 @@ We use the ``(client) ID`` and ``key`` of the application saved during the previ
 
       # systemctl restart wazuh-agent
 
-Check the :doc:`Wazuh module for Azure </user-manual/reference/ossec-conf/wodle-azure-logs>` reference for more information about using the different available parameters. See the :ref:`Wazuh Azure authentication file <wazuh_azure_authentication_file>` section for guidance on setting up credentials to monitor your Microsoft Entra ID.
+Check the :doc:`Wazuh module for Azure </user-manual/reference/ossec-conf/wodle-azure-logs>` reference for more information about using the different available parameters.
 
 .. note::
 
-   The field ``tenantdomain`` is mandatory. You can obtain it from the **Overview** section in Microsoft Entra ID.
+   The field ``tenantdomain`` is mandatory. You can obtain it from the **Overview** section in **Microsoft Entra ID**.
 
 .. _microsoft_entra_ID_graph_block_use_case:
 
@@ -185,28 +189,24 @@ Use case
 --------
 
 Monitor Microsoft Entra ID
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-`Microsoft Entra ID <https://docs.microsoft.com/en-us/azure/active-directory/fundamentals/active-directory-whatis>`__ is the identity and directory management service that combines essential directory services, application access management, and identity protection in a single solution.
-
-Wazuh can monitor the Microsoft Entra ID (ME-ID) service using the activity reports provided by the `Microsoft Graph REST API <https://docs.microsoft.com/en-us/graph/overview>`__. Microsoft Graph API can perform read operations on directory data and objects in Microsoft Entra ID applications.
+Wazuh can monitor the Microsoft Entra ID service using the activity reports provided by the `Microsoft Graph REST API <https://docs.microsoft.com/en-us/graph/overview>`__.
 
 .. thumbnail:: /images/cloud-security/azure/microsoft-entra-ID.png
    :alt: Diagram of the Wazuh agent monitoring Microsoft Entra ID, synced with Active Directory through Azure AD Connect
    :align: center
    :width: 80%
 
-Here is an example of Microsoft Entra ID activity monitoring using the above configuration.
-
 Monitor a new user creation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Create a new user in Azure. A successful user creation activity produces a log entry. You can retrieve this log using the ``auditLogs/directoryAudits`` query.
 
-#. Navigate to **Users** \> **All users**, select **New user** \> **Create new user**.
+#. Navigate to **Users** > **All users**, select **New user** > **Create new user.**
 
    .. thumbnail:: /images/cloud-security/azure/click-new-user.png
-      :alt: New user menu on the Microsoft Entra ID All users page in the Azure portal
+      :alt: New user menu highlighted on the Microsoft Entra ID All users page in the Azure portal
       :align: center
       :width: 80%
 
@@ -219,14 +219,14 @@ Create a new user in Azure. A successful user creation activity produces a log e
       :align: center
       :width: 80%
 
-   The results are available in the **Threat Hunting** tab of the Wazuh dashboard.
+The results are available on the Wazuh dashboard, in the **Findings** tab of **Threat Hunting**.
 
-   .. thumbnail:: /images/cloud-security/azure/ms-graph-results-in-wazuh-dashboard1.png
-      :alt: Threat Hunting Findings tab in the Wazuh dashboard, listing Azure user account creation findings
-      :align: center
-      :width: 80%
+.. thumbnail:: /images/cloud-security/azure/ms-graph-results-in-wazuh-dashboard1.png
+   :alt: Threat Hunting Findings tab in the Wazuh dashboard, listing Azure user account creation findings
+   :align: center
+   :width: 80%
 
-   .. thumbnail:: /images/cloud-security/azure/ms-graph-results-in-wazuh-dashboard2.png
-      :alt: Document Details flyout in the Wazuh dashboard, showing the fields of the Azure user creation finding
-      :align: center
-      :width: 80%
+.. thumbnail:: /images/cloud-security/azure/ms-graph-results-in-wazuh-dashboard2.png
+   :alt: Document Details flyout in the Wazuh dashboard, showing the fields of the Azure user creation finding
+   :align: center
+   :width: 80%

@@ -1,14 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: An integration is a logical grouping of decoders, KVDBs, and rules that belong to a common log source or product. Learn how to create one in this section.
+   :description: An integration groups the decoders, KVDBs, and rules that add support for one log source or product. Learn how to create and enable integrations in this section.
 
 .. _data_analysis_integration:
 
 Integration
 ===========
 
-An integration is a logical grouping of decoders, KVDBs, and rules that belong to a common log source or product. Every decoder must belong to exactly one integration and integrations are the unit you use to organize, enable, and order content.
+An integration groups the decoders, KVDBs, and rules that add support for one log source or product. You enable, disable, and order content by integration, and every decoder belongs to exactly one integration.
 
 Follow these steps to create an integration:
 
@@ -37,19 +37,20 @@ Each integration must be assigned a category. The available categories are descr
 +===================+==============================================================+
 | Access Management | Authentication, authorization, identity, and access events   |
 +-------------------+--------------------------------------------------------------+
-| Applications      | Application-layer events (web servers, databases,            |
-|                   | middleware, etc.)                                            |
+| Applications      | Application-layer events, such as web server, database, and  |
+|                   | middleware logs                                              |
 +-------------------+--------------------------------------------------------------+
-| Cloud Services    | Events from cloud provider services (AWS, Azure, GCP, etc.)  |
+| Cloud Services    | Events from cloud provider services, such as AWS, Azure, and |
+|                   | GCP                                                          |
 +-------------------+--------------------------------------------------------------+
-| Network Activity  | Network-level events (firewalls, proxies, DNS, flow logs,    |
-|                   | etc.)                                                        |
+| Network Activity  | Network-level events, such as firewall, proxy, DNS, and flow |
+|                   | logs                                                         |
 +-------------------+--------------------------------------------------------------+
-| Security          | Security platform and tooling events (EDR, SIEM feeds,       |
-|                   | scanners, etc.)                                              |
+| Security          | Security platform and tooling events, such as EDR, SIEM      |
+|                   | feeds, and scanners                                          |
 +-------------------+--------------------------------------------------------------+
-| System Activity   | Operating system and host-level events (audit logs, syslog,  |
-|                   | etc.)                                                        |
+| System Activity   | Operating system and host-level events, such as audit logs   |
+|                   | and syslog                                                   |
 +-------------------+--------------------------------------------------------------+
 | Other             | Events that do not fit any of the above categories           |
 +-------------------+--------------------------------------------------------------+

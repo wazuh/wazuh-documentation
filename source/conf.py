@@ -112,7 +112,6 @@ language = 'en-US'
 # This pattern also affects html_static_path and html_extra_path .
 exclude_patterns = [
     'redirects.js',
-    'deployment-options/amazon-machine-images/**',
     'deployment-options/deploying-with-puppet/**',
     'user-manual/capabilities/agentless-monitoring/**',
     'user-manual/capabilities/log-data-collection/journald.rst',
@@ -143,7 +142,7 @@ exclude_patterns = [
     'migration-guide/**',
     'cloud-service/**',
     'development/**',
-    'release-notes/**',
+    'transitioning/**',
 ]
 
 # The reST default role (used for this markup: `text`) to use for all

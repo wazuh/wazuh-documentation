@@ -19,7 +19,6 @@ Learn more about remote upgrading of the Wazuh agents in the following sections:
 .. toctree::
    :maxdepth: 2
 
-   upgrading-agent
    wpk-files/index
    agent-upgrade-module
 

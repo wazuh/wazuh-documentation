@@ -1,18 +1,18 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Detectors evaluate normalized events against detection rules at scheduled intervals to generate findings. Learn how to create custom detectors in this section.
+   :description: A detector runs a set of rules against the events of one integration on a schedule. Each match creates a finding. Learn how to create custom detectors in this section.
 
 .. _data_analysis_detectors:
 
 Detectors
 =========
 
-Detectors evaluate normalized events against a defined set of rules to identify relevant security activity and potential threats. They run at scheduled intervals, continuously processing indexed events. When an event matches a rule during execution, the detector generates a finding, which is then displayed in the Wazuh dashboard for investigation and analysis.
+A detector runs a set of rules against the events of one integration on a schedule. Each match creates a finding, which you investigate on the Wazuh dashboard.
 
-Detectors fall outside the space promotion logic because they can only be under the custom or standard space. Wazuh includes several built-in detectors that run predefined rule sets out of the box at configured intervals, enabling organizations to begin monitoring for common threats immediately. Users can also create and customize their own detectors, defining detection logic and execution schedules to meet their security, operational, and compliance requirements.
+Detectors belong to the custom or standard space, and promotion doesn't move them. Wazuh provides the standard detectors, and you create custom detectors to choose your own rules and schedule.
 
-Wazuh provides one standard detector for each integration, created from the CTI content. Standard detectors have no alerting triggers: they record findings, but they don't raise alerts or call notification channels. You can stop and start a standard detector, but you can't change its other settings or delete it.
+Wazuh provides one standard detector for each standard integration that has rules. Standard detectors have no alerting triggers: they record findings, but they don't raise alerts or call notification channels. You can stop and start a standard detector, but you can't change its other settings or delete it.
 
 .. thumbnail:: /images/manual/data-analysis/ruleset-management-detectors.png
    :title: Detectors
@@ -25,7 +25,7 @@ Creating custom detectors
 
 Follow the steps below to create a custom detector:
 
-#. Navigate to **Ruleset Management** > **Detection** > **Detectors** and click on **Create detector**.
+#. Navigate to **Ruleset Management** > **Detection** > **Detectors** and click **Create detector**.
 
 #. Enter a name for the detector and select a data source.
 
@@ -35,7 +35,7 @@ Follow the steps below to create a custom detector:
       :align: center
       :width: 80%
 
-#. Select the indices you want the detector to monitor, a **Space** (in our case Custom), and an **Integration**. You can include or exclude which rules the detector covers. The **Integration** list shows only the integrations in the selected space. To use an integration you created with the Custom space, promote it to the custom space first. In the indices, select the ``wazuh-events-v5-<category>`` index that matches the integration's category, for example ``wazuh-events-v5-system-activity``.
+#. In **Data source**, select the ``wazuh-events-v5-<category>`` index that matches the category of the integration, for example ``wazuh-events-v5-system-activity``. Select the **Space** and the **Integration**. The Integration list shows only the integrations in the selected space, so promote your own integration to the custom space first. You can include or exclude the rules the detector covers.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-detectors-2.png
       :title: Configure the detector
@@ -45,7 +45,7 @@ Follow the steps below to create a custom detector:
 
    In **Detector schedule**, set **Run every** to how often the detector runs, in minutes, hours, or days. The default is every 1 minute.
 
-#. Click on **Create detector** to save the detector.
+#. Click **Create detector** to save the detector.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-detectors-3.png
       :title: Detector schedule
@@ -58,11 +58,9 @@ Disabling or tuning a Standard rule
 
 Standard content is read-only because Wazuh continuously syncs it from the CTI feed (see :doc:`Space <space>`), so you cannot edit or disable a Standard rule directly. To stop it from generating findings, exclude it through a detector instead.
 
-You can also stop or start a standard detector with the Wazuh indexer API. Send ``PUT /_plugins/_security_analytics/detectors/<DETECTOR_ID>`` with the detector body and change only ``enabled``. Any other change, and any ``DELETE`` request, returns ``400 Bad Request``. Write ``last_update_time`` and ``enabled_time`` as epoch milliseconds: a ``GET`` request returns them as ISO 8601 strings, and sending them back unchanged fails with ``Malformed detector request body``. The request needs the ``cluster:admin/opensearch/securityanalytics/detector/write`` permission, which only the ``all_access`` role has by default.
-
 To silence a specific Standard rule:
 
-#. Go to **Ruleset Management** > **Detection** > **Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its Integration field, content in the standard space can have more than one similarly named integration (for example, ``windows`` and ``windows-rules``), so confirm you have the right one before proceeding.
+#. Go to **Ruleset Management** > **Detection** > **Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its **Integration** field. The standard space can have more than one similarly named integration, such as ``windows`` and ``windows-rules``, so confirm you have the right one.
 
 #. Go to **Ruleset Management** > **Detection** > **Detectors**, apply a filter for content in the standard space, and open the detector that covers that integration.
 
@@ -101,7 +99,7 @@ Suppose the standard ``windows`` integration's "Windows event log cleared - {{us
       :align: center
       :width: 80%
 
-#. Click **Create detector** and configure a new detector on the same index and integration. This example uses the following parameters:
+#. Click **Create detector** and configure a new detector on the same index and integration. Under **Rules**, set **Space** to **Standard**, because the windows integration is in the standard space. This example uses the following parameters:
 
    -  Name: windows-Custom
    -  Data source (index): wazuh-events-v5-system-activity

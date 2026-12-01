@@ -34,7 +34,7 @@ A log can reach Wazuh some time after the activity it describes, so WCS keeps th
 
 -  The Wazuh dashboard filters events and findings by ``@timestamp``, so a log that arrives late is listed at its arrival time.
 -  To search by the time something happened, filter on ``event.start``.
--  Custom decoders should write the time found in the log to ``event.start`` and leave ``@timestamp`` as the engine sets it.
+-  In custom decoders, write the time from the log to ``event.start``, and leave ``@timestamp`` as the engine sets it.
 
 Findings keep the ``@timestamp`` of the event that matched. No field records when the finding itself was created.
 

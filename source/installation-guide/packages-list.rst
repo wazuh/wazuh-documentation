@@ -6,9 +6,29 @@
 Packages list
 =============
 
-Direct download links for the Wazuh |WAZUH_CURRENT| packages. Use them for offline or manual installations. The installation guides install the same packages from the Wazuh repository. Release candidate files carry the stage in their names, for example ``wazuh-agent_|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|_amd64.deb``, but the packages inside are version ``|WAZUH_CURRENT|-|WAZUH_AGENT_PKG_REV|``, so ``dpkg -l`` and ``rpm -q`` show ``|WAZUH_CURRENT|-|WAZUH_AGENT_PKG_REV|``. Pick the table for the component, then the row for your operating system and CPU architecture. To print the architecture, run ``uname -m``, or ``dpkg --print-architecture`` on Debian and Ubuntu, which prints the ``amd64`` or ``arm64`` of the DEB rows.
+Direct download links for the Wazuh |WAZUH_CURRENT| packages. Use them for offline or manual installations. The installation guides install the same packages from the Wazuh repository. Pick the table for the component, then the row for your operating system and CPU architecture. To print the architecture, run ``uname -m``, or ``dpkg --print-architecture`` on Debian and Ubuntu, which prints the ``amd64`` or ``arm64`` of the DEB rows.
 
-Each package has a SHA512 checksum file. To verify a download, save the ``.sha512`` file in the directory of the package and run ``sha512sum -c <PACKAGE>.sha512`` (macOS: ``shasum -a 512 -c <PACKAGE>.sha512``). The output must be ``<PACKAGE>: OK``. The RPM packages are signed with the Wazuh GPG key. To check one, import the key with ``rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH``, then run ``rpm -K <PACKAGE>``. After you import the key, the output must be ``<PACKAGE>: digests signatures OK``. To check a DEB package, follow step 2 of :ref:`Preparing the packages <offline_installation_preparing_packages>` in the offline installation guide, with this key instead of ``wazuh-offline/GPG-KEY-WAZUH``. The Windows and macOS packages are code-signed by Wazuh, and the operating system checks the signature when you install them.
+.. raw:: html
+
+   <details>
+   <summary><b>Verifying a download</b></summary>
+
+Each package has a SHA512 checksum file. Save the ``.sha512`` file in the directory of the package, then run the command for your system:
+
+-  Linux: ``sha512sum -c <PACKAGE>.sha512``. The output must be ``<PACKAGE>: OK``.
+-  macOS: ``shasum -a 512 -c <PACKAGE>.sha512``. The output must be ``<PACKAGE>: OK``.
+-  Windows PowerShell: ``(Get-FileHash <PACKAGE> -Algorithm SHA512).Hash -eq (Get-Content <PACKAGE>.sha512).Split(' ')[0].ToUpper()``. The output must be ``True``.
+
+The RPM and DEB packages are also signed with the Wazuh GPG key:
+
+-  RPM: import the key with ``rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH``, then run ``rpm -K <PACKAGE>``. The output must be ``<PACKAGE>: digests signatures OK``.
+-  DEB: follow step 2 of :ref:`Preparing the packages <offline_installation_preparing_packages>` in the offline installation guide, with this key instead of ``wazuh-offline/GPG-KEY-WAZUH``.
+
+The Windows and macOS packages are code-signed by Wazuh, and the operating system checks the signature when you install them.
+
+.. raw:: html
+
+   </details>
 
 Wazuh indexer
 -------------

@@ -18,7 +18,6 @@ Each entry uses the following conventions:
 -  **Source**: ``value`` means a literal argument or a reference to a name in the asset ``definitions`` section. The engine replaces a definition reference with its value before it builds the helper. ``reference`` means a field of the event, written with ``$``.
 -  **Build failure**: The asset fails to build, and the engine does not load it.
 -  **Run failure**: The helper fails for the current event. The stage that holds the call decides what happens next, as described in Failed helper behavior.
--  **Map helpers**: For a Wazuh Common Schema (WCS) target field, the engine checks each result against the field type for every event. A result that does not fit is a run failure.
 
 The examples use temporary fields, whose names start with ``_``.
 
@@ -45,7 +44,6 @@ Behavior:
 -  Fails when the target field is missing or not an array.
 -  Fails when at least one element is missing from the array.
 -  Counts a reference to a field that does not exist as a missing element, so the check fails.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no elements or more than 150 elements.
 
 Example:
@@ -84,7 +82,6 @@ Behavior:
 -  Skips a reference to a field that does not exist.
 -  Fails when the target field is missing or not an array.
 -  Fails when no element is in the array, including when every reference is missing.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no elements or more than 150 elements.
 
 Example:
@@ -122,7 +119,6 @@ Behavior:
 -  Fails as soon as it finds one listed element in the array.
 -  Fails when a reference points to a field that does not exist. The engine cannot confirm that a missing value is absent.
 -  Fails when the target field is missing or not an array.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no elements or more than 150 elements.
 
 Example:
@@ -159,7 +155,6 @@ Behavior:
 
 -  Fails when the target field is missing or not an array.
 -  Fails when the array length differs from ``expected_length``.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: a reference, a negative number, a decimal number, or a non-number as ``expected_length``, or not exactly one argument.
 
 Example:
@@ -198,7 +193,6 @@ Behavior:
 -  Fails when the target field is missing or not an object.
 -  Fails when the target object has a key that is not in the list.
 -  Fails when the referenced field is missing, is not an array, or holds an item that is not a string.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: a literal argument that is not an array of strings, or not exactly one argument.
 -  Build failure: a reference to a WCS field that does not hold strings.
 
@@ -276,7 +270,6 @@ Behavior:
 -  Reads the ``index_unclassified_events`` policy setting when it builds the asset. Every policy must set it to ``true`` or ``false``.
 -  Fails for every event when the setting is ``false``.
 -  Fails when ``wazuh.integration.category`` is missing, is not a string, or is not exactly ``unclassified``.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: a target other than ``wazuh.integration.category``, or any argument.
 
 Example, with ``index_unclassified_events`` set to ``true`` in the policy:
@@ -317,7 +310,6 @@ Behavior:
 
 -  Fails when the target field is missing or not a string.
 -  Fails when the expression does not match.
--  Expects a WCS string field as the target.
 -  Build failure: a reference as the argument, a non-string argument, an invalid RE2 expression, or not exactly one argument.
 
 Example:
@@ -340,7 +332,7 @@ The check passes. The string ``ye pcre2`` fails the check.
 Map helpers that produce a value
 --------------------------------
 
-These map helpers build objects from arrays, convert dates and numbers, decode hexadecimal strings, extract text with regular expressions, look up locations, and compute network values. Each one writes its result to the target field and replaces any existing value.
+These map helpers build objects from arrays, convert dates and numbers, decode hexadecimal strings, extract text, look up locations, and compute network values.
 
 .. _helper_function_array_to_object:
 
@@ -368,7 +360,6 @@ Behavior:
 -  Normalizes each key unless ``mode`` is ``raw_keys``. It lowercases ASCII letters, turns spaces and ``/``, ``.``, ``-``, ``\``, and ``:`` into one ``_``, drops other symbols, and removes leading and trailing ``_``.
 -  Skips elements that are not objects, have no non-empty string key, lack the value, or produce an empty key.
 -  Run failure: the referenced field is missing or not an array, or no entry is added.
--  Expects a WCS field of type ``object`` or a temporary field as the target.
 -  Build failure: fewer than three or more than four arguments, or a value as ``source_array``.
 -  Build failure: a path that is not a literal string, is empty, or starts with ``/``, or a ``mode`` other than ``raw_keys``.
 -  Build failure: a WCS ``source_array`` reference that is not an ``object`` field.
@@ -436,7 +427,6 @@ Behavior:
 -  Skips elements that are not objects, have no non-empty string key, lack the new value, or produce an empty key.
 -  Leaves out an old value that is an empty or blank string.
 -  Run failure: the referenced field is missing or not an array, or no entry is added.
--  Expects a WCS field of type ``object`` or a temporary field as the target.
 -  Build failure: fewer than four or more than five arguments, or a value as ``source_array``.
 -  Build failure: a path that is not a literal string, is empty, or starts with ``/``, or a ``mode`` other than ``raw_keys``.
 -  Build failure: a WCS ``source_array`` reference that is not an ``object`` field.
@@ -563,7 +553,6 @@ Behavior:
 -  Treats a date without offset or zone as UTC.
 -  Fails when a local time does not exist or is ambiguous because of a daylight saving change.
 -  Run failure: the referenced field is missing or not a string, the date does not match, or the result is out of range.
--  Expects a WCS field of type ``double`` as the target.
 -  Build failure: a value as ``date``, or more than two arguments.
 -  Build failure: a format that is not a string, is empty, or is longer than 64 characters.
 
@@ -597,7 +586,7 @@ Output event:
 ``decode_hex``
 ^^^^^^^^^^^^^^
 
-Decodes hexadecimal digits into text. Without a mode, the helper decodes one string into ASCII text. With the ``quoted`` mode, it decodes the raw argument values of auditd ``EXECVE`` records, such as the array that :ref:`regex_extract_all <helper_function_regex_extract_all>` returns.
+Decodes hexadecimal digits into text. With the ``quoted`` mode, it decodes the raw argument values of auditd ``EXECVE`` records, such as the array that :ref:`regex_extract_all <helper_function_regex_extract_all>` returns.
 
 +----------+-----------------+------------------+----------------------------------------------------------------------------------+
 | Argument | Type            | Source           | Accepted values                                                                  |
@@ -616,7 +605,7 @@ Behavior:
 -  With quoted, decodes each value by its quoting. auditd writes an argument between double quotes unless it contains a double quote, a space, a control character, or a non-ASCII byte. It then writes the bytes as uppercase hexadecimal digits without quotes.
 -  With quoted, a value between double quotes loses the quotes and stays text, so "10" and "1234" return 10 and 1234.
 -  With quoted, an unquoted value of uppercase hexadecimal digits that decodes to valid UTF-8 is decoded, so 636166C3A9 returns café.
--  With quoted, any other value stays unchanged, such as lowercase hexadecimal digits, digits that do not decode to valid UTF-8, or an array element that is not a string.
+-  With quoted, any other value stays unchanged, such as lowercase or non-UTF-8 hexadecimal digits, or an array element that is not a string.
 -  With quoted, returns a string for a string reference and an array, in the same order, for an array reference. An empty array returns an empty array.
 -  With quoted, run failure: only when the referenced field is missing or is neither a string nor an array.
 -  Expects a WCS string field, such as process.args, as the target. For a keyword target, an array element that is not a string fails the type check, so the helper fails.
@@ -670,7 +659,6 @@ Behavior:
 
 -  Converts integer operands to doubles.
 -  Run failure: a referenced field is missing or not a number, a division by zero occurs, or the result is infinite or not a number.
--  Expects a WCS numeric field as the target.
 -  Build failure: fewer than two operands, an unknown or non-string operator, or a literal operand that is not a number.
 -  Build failure: a literal ``0`` divisor after the first operand of ``div``, or a WCS reference that is not numeric.
 
@@ -713,7 +701,6 @@ Behavior:
 
 -  Can return ``city_name``, ``continent_code``, ``continent_name``, ``country_iso_code``, ``country_name``, ``location.lat``, ``location.lon``, ``postal_code``, ``timezone``, ``region_iso_code``, and ``region_name``.
 -  Run failure: the referenced field is missing or not a string, or the lookup returns no data. An invalid address or an address without an entry returns no data.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: the City database is not available, not exactly one argument, a value as the argument, or a WCS reference that is not an ``ip`` field.
 
 Example, with the test database that the engine helper tests use:
@@ -770,7 +757,6 @@ Behavior:
 
 -  Run failure: a referenced field does not exist or does not hold an integer.
 -  Run failure: a division by zero, or a result outside the 64-bit integer range.
--  Expects a WCS numeric field as the target.
 -  Build failure: fewer than two operands, an unknown or non-string operator, or a literal operand that is not an integer.
 -  Build failure: a literal ``0`` divisor after the first operand of ``div``, or a WCS reference of another type.
 
@@ -817,7 +803,6 @@ Returns ``IPv4`` or ``IPv6`` for an IP address string.
 Behavior:
 
 -  Run failure: the referenced field is missing, is not a string, or is not a valid IPv4 or IPv6 address.
--  Expects a WCS string field as the target.
 -  Build failure: a value as the argument, a WCS reference to a non-string field, or not exactly one argument.
 
 Example:
@@ -864,7 +849,6 @@ Returns the text that the first capture group of an RE2 regular expression captu
 Behavior:
 
 -  Run failure: the referenced field is missing or not a string, or the expression does not match.
--  Expects a WCS string field as the target.
 -  Build failure: a value as ``field_to_match``, a WCS reference to a non-string field, or not exactly two arguments.
 -  Build failure: a reference or a non-string as ``regex``, or an invalid RE2 expression.
 
@@ -915,7 +899,6 @@ Behavior:
 -  Ignores every group after the first one. An optional first group that does not take part in a match adds an empty string.
 -  An expression that can match an empty string, such as ``(x*)``, adds an empty string at each position where it matches nothing.
 -  Run failure: the referenced field is missing or not a string, or the expression does not match.
--  Expects a WCS string field, such as ``process.args``, as the target.
 -  Build failure: a value as ``field_to_match``, a WCS reference to a non-string field, or not exactly two arguments.
 -  Build failure: a reference or a non-string as ``regex``, an invalid RE2 expression, or an expression without a capture group.
 
@@ -965,7 +948,6 @@ Behavior:
 -  Returns an integer input without changes.
 -  Reads a string as a number first, so ``"42"`` returns ``42`` and ``"4.6"`` returns ``4`` in ``truncate`` mode.
 -  Run failure: the referenced field is missing, isn't a number or a string that holds a number, or holds a number outside the 64-bit integer range. A string with more than one sign, such as ``"+-5"``, fails.
--  Expects a WCS numeric field as the target.
 -  Build failure: a value as ``value``, a WCS reference that is neither numeric nor a string, or more than two arguments.
 -  Build failure: a reference, a non-string, or another mode name as ``mode``.
 
@@ -1018,7 +1000,6 @@ Behavior:
 -  Sets the element type from the WCS field type, then from the first item of the existing array, then from the first value.
 -  Run failure: the target exists and is not an array, a referenced field does not exist, or a value has a different JSON type.
 -  Run failure: the new array does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no values, more than 150 values, or a literal value whose type differs from the WCS field type.
 
 Example:
@@ -1065,7 +1046,6 @@ Behavior:
 -  Run failure: the target exists and is not an array, or a value has a different JSON type.
 -  Run failure: nothing is appended because every reference is missing.
 -  Run failure: the new array does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no values, more than 150 values, or a literal value whose type differs from the WCS field type.
 
 Example:
@@ -1114,7 +1094,6 @@ Behavior:
 -  Run failure: nothing new is appended because every value is already in the array.
 -  Run failure: the target exists and is not an array, a referenced field does not exist, or a value has a different JSON type.
 -  Run failure: the new array does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no values, more than 150 values, or a literal value whose type differs from the WCS field type.
 
 Example:
@@ -1163,7 +1142,6 @@ Behavior:
 -  Run failure: nothing new is appended.
 -  Run failure: the target exists and is not an array, or a value has a different JSON type.
 -  Run failure: the new array does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: no values, more than 150 values, or a literal value whose type differs from the WCS field type.
 
 Example:
@@ -1204,7 +1182,6 @@ Behavior:
 -  Reads the ``index_discarded_events`` policy setting when it builds the asset. Every policy must set it to ``true`` or ``false``.
 -  Keeps every event field when the setting is ``false``. The pipeline then drops the event before enrichment.
 -  Erases every event field before it sets the flag when the setting is ``true``. The event continues to the outputs with the flag.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: a target other than ``wazuh.space.event_discarded``, or any argument.
 
 Example, with ``index_discarded_events`` set to ``false`` in the policy:
@@ -1315,7 +1292,6 @@ Behavior:
 -  Replaces the current value of the target field.
 -  Run failure: the key field is missing or not a string, or the key is not in the KVDB.
 -  Run failure: the value does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: the KVDB is not declared, is disabled, or cannot be loaded.
 -  Build failure: a reference or a non-string as ``db``, a non-string literal ``key``, or not exactly two arguments.
 
@@ -1368,7 +1344,6 @@ Behavior:
 -  Replaces a target that is not an array.
 -  Run failure: the referenced field is missing, is not an array, or holds a non-string item.
 -  Run failure: a key is not in the KVDB, the values have different types, or the array does not pass the WCS field validation.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: the KVDB is not declared, is disabled, or cannot be loaded.
 -  Build failure: a reference or a non-string as ``db``, a literal ``keys`` that is not an array of strings, or not exactly two arguments.
 
@@ -1463,7 +1438,7 @@ Replace ``<KVDB_NAME>`` with the name of your KVDB.
 ``lookup_merge``
 ^^^^^^^^^^^^^^^^
 
-Looks up a key in an object and merges the value under that key into the target field, one level deep or, in ``deep`` mode, at every level.
+Merges the value stored under a key of an object into the target field, one level deep or, in ``deep`` mode, at every level.
 
 +------------+--------+--------------------+--------------------------------------------------------------------------------+
 | Argument   | Type   | Source             | Accepted values                                                                |
@@ -1484,8 +1459,7 @@ Behavior:
 -  Run failure: the key field is missing or not a string, or the key is not in the object.
 -  Run failure: the object field is missing or not an object.
 -  Run failure: the value does not pass WCS validation, or the merge fails. The merge needs an existing target of the same type: both objects or both arrays.
--  Expects a WCS field of type ``object`` as the target.
--  Build failure: an ``object`` literal or WCS reference that is not an object, a ``key`` literal that is not a string or is empty, a ``key`` WCS reference that is not a string field, a third argument other than ``deep``, fewer than two or more than three arguments, or a WCS target that is not an object field.
+-  Build failure: an ``object`` literal that is not an object, or an empty or non-string ``key`` literal. A third argument other than ``deep``, or fewer than two or more than three arguments, also fails the build.
 -  Build failure: a WCS ``object`` reference that is not an ``object`` field, or a WCS ``key`` reference that is not a string field.
 
 Example:
@@ -1544,7 +1518,6 @@ Behavior:
 -  Arrays: Appends only the source items that the target array does not hold yet, after the existing items.
 -  Deletes the referenced field after the merge.
 -  Run failure: the target or the referenced field does not exist, their types differ, or they are not objects or arrays. Neither field changes.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: a value as ``source``, a second argument other than ``deep``, or more than two arguments. In ``deep`` mode, a WCS target that is not an ``object`` field also fails the build.
 
 Example:
@@ -1601,7 +1574,6 @@ Behavior:
 -  Stores every value as a string, and an empty value as ``null``.
 -  Run failure: the input field is missing or not a string, or the number of values differs from the number of output names.
 -  Run failure: the quotes are not balanced, or text is left after the last value.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: fewer than two output names, or a reference or non-string as an output name.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 
@@ -1657,7 +1629,6 @@ Behavior:
 -  Stores every value as a string, and an empty value as ``null``.
 -  Run failure: the input field is missing or not a string, or the number of values differs from the number of output names.
 -  Run failure: the quotes are not balanced, or text is left after the last value.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: fewer than two output names, a ``delimiter``, ``quote``, or ``escape`` that is not exactly one character, or a non-string value argument.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 
@@ -1704,7 +1675,6 @@ Behavior:
 
 -  Run failure: the input field is missing or not a string, or the text is not a valid address.
 -  Run failure: text is left after the address, such as a port.
--  Expects a WCS field of type ``ip`` as the target.
 -  Build failure: more than one argument, a value as ``input``, or a WCS input reference to a non-string field.
 
 Example:
@@ -1751,7 +1721,6 @@ Behavior:
 
 -  Run failure: the input field is missing or not a string, or the text is not valid JSON.
 -  Run failure: the JSON is nested more than 256 levels deep, or text is left after the JSON value.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: more than one argument, a value as ``input``, or a WCS input reference to a non-string field.
 
 Example:
@@ -1808,7 +1777,6 @@ Behavior:
 -  Stores every value as a string, and an empty value as ``null``. A ``.`` in a key creates a nested field.
 -  Run failure: the input field is missing or not a string, no pair parses, or text is left after the last pair.
 -  Run failure: a key creates fields nested more than 256 levels deep.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: not exactly five arguments, an empty or equal ``separator`` and ``delimiter``, or a ``quote`` or ``escape`` that is not one character.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 
@@ -1859,7 +1827,6 @@ Behavior:
 -  Accepts the escape character only before the quote character or another escape character.
 -  Run failure: the input field is missing or not a string, or the input does not start with the quote character.
 -  Run failure: the closing quote is missing, an escape character precedes another character, or text is left after the closing quote.
--  Expects a WCS field of type ``text`` as the target.
 -  Build failure: more than three arguments, a ``quote`` or ``escape`` that is not one character, or the same character for both.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 
@@ -1906,7 +1873,6 @@ Behavior:
 -  Writes the parts that the URI has: ``original``, ``scheme``, ``domain``, ``port``, ``path``, ``query``, ``fragment``, ``username``, and ``password``.
 -  Stores every part as a string. The ``original`` part is the normalized URI, so ``http://someurl.com`` becomes ``http://someurl.com/``.
 -  Run failure: the input field is missing or not a string, or the URI does not parse. A URI without a scheme, such as ``www.someurl.com``, fails.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: more than one argument, a value as ``input``, or a WCS input reference to a non-string field.
 
 Example:
@@ -1960,7 +1926,6 @@ Behavior:
 -  The ``windows`` mode: Each ``<Data Name="X">`` element becomes the key ``X`` with the element text as its value. A ``<Data>`` element without ``Name`` adds its text to an array.
 -  Run failure: the input field is missing or not a string.
 -  Run failure: the XML is not valid, or it is nested more than 256 levels deep.
--  Expects a WCS field of type ``object`` as the target.
 -  Build failure: more than two arguments, or a ``mode`` other than ``windows``.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 
@@ -2013,7 +1978,6 @@ Behavior:
 -  Applies no change when it fails.
 -  Run failure: the target is missing or not an object, array, or string, or two keys normalize to the same key.
 -  Run failure: a key or string normalizes to an empty value, or an array holds a number, boolean, or null.
--  Does not check the target type when it builds the asset (no build check).
 -  Build failure: an argument other than ``deep``, or more than one argument.
 
 Example:
@@ -2060,7 +2024,6 @@ Behavior:
 -  Ignores a separator at the start of the string and drops an empty part at the end. Keeps empty parts between two separators.
 -  Replaces any previous value of the target field, including an existing array.
 -  Run failure: the input field is missing or not a string.
--  Expects a WCS string field as the target.
 -  Build failure: a separator that is empty or not a literal string, or not exactly two arguments.
 -  Build failure: a value as ``input``, or a WCS input reference to a non-string field.
 

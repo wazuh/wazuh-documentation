@@ -1,20 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Installing from sources gives you more control over how Wazuh is deployed. Learn more in this section of documentation.
+   :description: Build the Wazuh manager or the Wazuh agent from source code when you need custom build options or an operating system outside the Packages list.
 
 Installation from sources
 =========================
 
-Installing from sources gives you more control over how Wazuh is deployed. You can customize build options and target operating systems that are not covered in existing packages.
+Build the Wazuh manager or the Wazuh agent from source code when you need custom build options or an operating system outside the :doc:`Packages list </installation-guide/packages-list>`. For most deployments, the packages in the :doc:`Installation guide </installation-guide/index>` are quicker.
 
-Benefits of installing from sources
------------------------------------
-
--  More control over compiler, libraries, and paths.
--  Ability to apply local patches or custom build flags.
-
-The Wazuh manager and agent can be installed via sources as an alternative to the installation from packages:
+The Wazuh indexer and the Wazuh dashboard install from packages. Choose the component to build:
 
 .. toctree::
     :maxdepth: 1

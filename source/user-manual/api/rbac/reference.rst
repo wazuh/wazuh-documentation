@@ -8,7 +8,7 @@ RBAC reference
 
 RBAC policies consist of three elements: *actions*, *resources*, and *effect*. Each API endpoint involves one or more actions and can be performed on specific resources.
 
-For example, the :api-ref:`GET /agents <operation/api.controllers.agent_controller.get_agents>` endpoint is used to obtain the information of one or all Wazuh agents. This endpoint applies the action ``agent:read`` on the resource ``agent:id`` or ``agent:group``. For example, ``agent:id:001`` (agent 001) or ``agent:id:*`` (all agents). All the existing resources, available actions, and the endpoints affected by each one can be found on this reference page.
+For example, :api-ref:`GET /agents <operation/api.controllers.agent_controller.get_agents>` needs ``agent:read`` on ``agent:id:001`` to read agent 001, or on ``agent:id:*`` to read every Wazuh agent. The sections below list every resource and action, and the endpoints each action covers.
 
 To list the RBAC actions and resources that your Wazuh manager supports, use the :api-ref:`GET /security/actions <operation/api.controllers.security_controller.get_rbac_actions>` and :api-ref:`GET /security/resources <operation/api.controllers.security_controller.get_rbac_resources>` endpoints. :api-ref:`GET /security/actions <operation/api.controllers.security_controller.get_rbac_actions>` also returns the endpoints related to each action. These endpoints require the ``security:read_config`` action.
 
@@ -39,7 +39,9 @@ The Wazuh manager API also includes default policies, roles, and rules that you 
 -  :ref:`cluster:status <api_rbac_reference_cluster_status>`
 -  :ref:`cluster:update_config <api_rbac_reference_cluster_update_config>`
 -  :ref:`cluster:read_secrets <api_rbac_reference_cluster_read_secrets>`
--  :ref:`Enrollment token <api_rbac_reference_enrollment_token>`
+
+:ref:`Enrollment token <api_rbac_reference_enrollment_token>`
+
 -  :ref:`enrollment_token:create <api_rbac_reference_enrollment_token_create>`
 -  :ref:`enrollment_token:delete <api_rbac_reference_enrollment_token_delete>`
 -  :ref:`enrollment_token:read <api_rbac_reference_enrollment_token_read>`
@@ -146,8 +148,8 @@ The :api-ref:`/agents <tag/Agents>` endpoint of the Wazuh manager API allows use
 agent:create
 ~~~~~~~~~~~~
 
--  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
--  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`*:* <api_rbac_reference_resources>`). With the ``force`` option, it also requires ``agent:delete`` on every agent (:ref:`agent:id:* <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`*:* <api_rbac_reference_resources>`). With the ``force`` option, it also requires ``agent:delete`` on every agent (:ref:`agent:id:* <api_rbac_reference_resources>`)
 -  :api-ref:`POST /agents/insert/quick <operation/api.controllers.agent_controller.post_new_agent>` (:ref:`*:* <api_rbac_reference_resources>`)
 
 .. _api_rbac_reference_agent_delete:
@@ -156,6 +158,8 @@ agent:delete
 ~~~~~~~~~~~~
 
 -  :api-ref:`DELETE /agents <operation/api.controllers.agent_controller.delete_agents>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
+-  :api-ref:`POST /agents <operation/api.controllers.agent_controller.add_agent>` (:ref:`agent:id:* <api_rbac_reference_resources>`). Only when the ``force`` option replaces an existing agent
+-  :api-ref:`POST /agents/insert <operation/api.controllers.agent_controller.insert_agent>` (:ref:`agent:id:* <api_rbac_reference_resources>`). Only when the ``force`` option replaces an existing agent
 
 .. _api_rbac_reference_agent_modify_group:
 
@@ -195,7 +199,7 @@ agent:read_secrets
 agent:reload
 ~~~~~~~~~~~~
 
--  :api-ref:`PUT /agents/group/{group_id}/reload <operation/api.controllers.agent_controller.reload_agents_by_group>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`). It also requires group:read on the group and agent:read on its agents
+-  :api-ref:`PUT /agents/group/{group_id}/reload <operation/api.controllers.agent_controller.reload_agents_by_group>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`). It also requires ``group:read`` on the group and ``agent:read`` on its agents
 -  :api-ref:`PUT /agents/reload <operation/api.controllers.agent_controller.reload_agents>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
 -  :api-ref:`PUT /agents/{agent_id}/reload <operation/api.controllers.agent_controller.reload_agent>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
 
@@ -204,7 +208,7 @@ agent:reload
 agent:restart
 ~~~~~~~~~~~~~
 
--  :api-ref:`PUT /agents/group/{group_id}/restart <operation/api.controllers.agent_controller.restart_agents_by_group>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`). It also requires group:read on the group and agent:read on its agents
+-  :api-ref:`PUT /agents/group/{group_id}/restart <operation/api.controllers.agent_controller.restart_agents_by_group>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`). It also requires ``group:read`` on the group and ``agent:read`` on its agents
 -  :api-ref:`PUT /agents/restart <operation/api.controllers.agent_controller.restart_agents>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
 -  :api-ref:`PUT /agents/{agent_id}/restart <operation/api.controllers.agent_controller.restart_agent>` (:ref:`agent:id <api_rbac_reference_resources>`, :ref:`agent:group <api_rbac_reference_resources>`)
 
@@ -264,7 +268,7 @@ cluster:read
 -  :api-ref:`GET /cluster/{node_id}/daemons/remoted/tls <operation/api.controllers.cluster_controller.get_remoted_tls_node>` (:ref:`node:id <api_rbac_reference_resources>`)
 -  :api-ref:`PUT /cluster/reload <operation/api.controllers.cluster_controller.put_reload>` (:ref:`node:id <api_rbac_reference_resources>`)
 -  :api-ref:`PUT /cluster/restart <operation/api.controllers.cluster_controller.put_restart>` (:ref:`node:id <api_rbac_reference_resources>`)
--  :api-ref:`PUT /cluster/{node_id}/configuration <operation/api.controllers.cluster_controller.update_configuration>` (:ref:`node:id <api_rbac_reference_resources>`)
+-  :api-ref:`PUT /cluster/{node_id}/configuration <operation/api.controllers.cluster_controller.update_configuration>` (node:id)
 
 .. _api_rbac_reference_cluster_read_secrets:
 
@@ -437,6 +441,7 @@ security:delete
 -  :api-ref:`DELETE /security/rules <operation/api.controllers.security_controller.remove_rules>` (:ref:`rule:id <api_rbac_reference_resources>`)
 -  :api-ref:`DELETE /security/users <operation/api.controllers.security_controller.delete_users>` (:ref:`user:id <api_rbac_reference_resources>`)
 -  :api-ref:`DELETE /security/users/{user_id}/roles <operation/api.controllers.security_controller.remove_user_role>` (:ref:`user:id <api_rbac_reference_resources>`, :ref:`role:id <api_rbac_reference_resources>`)
+-  Deleting a policy or a rule that is linked to roles also requires ``security:delete`` over each of those roles (``role:id``).
 
 .. _api_rbac_reference_security_edit_run_as:
 
@@ -499,8 +504,8 @@ Default policies
 
 .. _api_rbac_reference_agents_all:
 
-agents_all\_\*
-^^^^^^^^^^^^^^
+agents_all_*
+^^^^^^^^^^^^
 
 Grant full access to all Wazuh agent-related functionalities.
 
@@ -542,8 +547,8 @@ Grant full access to all Wazuh agent-related functionalities.
 
 .. _api_rbac_reference_agents_read:
 
-agents_read\_\*
-^^^^^^^^^^^^^^^
+agents_read_*
+^^^^^^^^^^^^^
 
 Grant read access to all Wazuh agent-related functionalities.
 
@@ -571,8 +576,8 @@ Grant read access to all Wazuh agent-related functionalities.
 
 .. _api_rbac_reference_cluster_all:
 
-cluster_all\_\*
-^^^^^^^^^^^^^^^
+cluster_all_*
+^^^^^^^^^^^^^
 
 Provide full access to all cluster-related functionalities.
 
@@ -598,8 +603,8 @@ Provide full access to all cluster-related functionalities.
 
 .. _api_rbac_reference_cluster_read_2:
 
-cluster_read\_\*
-^^^^^^^^^^^^^^^^
+cluster_read_*
+^^^^^^^^^^^^^^
 
 Provide read access to all cluster-related functionalities.
 
@@ -623,8 +628,8 @@ Provide read access to all cluster-related functionalities.
 
 .. _api_rbac_reference_mitre_read_2:
 
-mitre_read\_\*
-^^^^^^^^^^^^^^
+mitre_read_*
+^^^^^^^^^^^^
 
 Allow reading MITRE database information.
 
@@ -639,8 +644,8 @@ Allow reading MITRE database information.
 
 .. _api_rbac_reference_security_all:
 
-security_all\_\*
-^^^^^^^^^^^^^^^^
+security_all_*
+^^^^^^^^^^^^^^
 
 Provide full access to all security-related functionalities.
 
@@ -671,8 +676,8 @@ Provide full access to all security-related functionalities.
 
 .. _api_rbac_reference_users_all:
 
-users_all\_\*
-^^^^^^^^^^^^^
+users_all_*
+^^^^^^^^^^^
 
 Provide full access to all user-related functionalities.
 
@@ -697,8 +702,8 @@ Provide full access to all user-related functionalities.
 
 .. _api_rbac_reference_users_modify_run_as:
 
-users_modify_run_as\_\*
-^^^^^^^^^^^^^^^^^^^^^^^
+users_modify_run_as_*
+^^^^^^^^^^^^^^^^^^^^^
 
 Allow changing the ``allow_run_as`` parameter of users. On its own, this policy only allows disabling the parameter. Enabling it also requires ``security:update`` on ``role:id:*``.
 
@@ -713,8 +718,8 @@ Allow changing the ``allow_run_as`` parameter of users. On its own, this policy 
 
 .. _api_rbac_reference_secrets_read:
 
-secrets_read\_\*
-^^^^^^^^^^^^^^^^
+secrets_read_*
+^^^^^^^^^^^^^^
 
 Allow reading the enrollment password, the cluster key, and the agents' pre-shared keys in clear instead of masked.
 
@@ -735,8 +740,8 @@ Allow reading the enrollment password, the cluster key, and the agents' pre-shar
 
 .. _api_rbac_reference_security_read_2:
 
-security_read\_\*
-^^^^^^^^^^^^^^^^^
+security_read_*
+^^^^^^^^^^^^^^^
 
 Provide read-only access to all security-related functionalities.
 
@@ -927,7 +932,7 @@ Read-only permissions for the wazuh-demo user of the Wazuh indexer.
 wazuh_indexer_readonly
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Read-only permissions for the wazuh-readonly user of the Wazuh indexer.
+Read-only permissions for the ``wazuh-readonly`` user of the Wazuh indexer.
 
 .. code-block:: yaml
 
@@ -940,7 +945,7 @@ Read-only permissions for the wazuh-readonly user of the Wazuh indexer.
 wazuh_indexer_admin
 ^^^^^^^^^^^^^^^^^^^
 
-Administrator permissions, with read-only access to security resources, for the wazuh-admin user of the Wazuh indexer.
+Administrator permissions, with read-only access to security resources, for the ``wazuh-admin`` user of the Wazuh indexer.
 
 .. code-block:: yaml
 

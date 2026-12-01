@@ -1,18 +1,18 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh indexer is a highly scalable, full-text search and analytics engine.
+   :description: The Wazuh indexer is the central data store of the Wazuh platform. It indexes and stores security events, findings, vulnerability data, and system inventory.
 
 Wazuh indexer
 =============
 
-The Wazuh indexer is a highly scalable, full-text search and analytics engine. It serves as the central data store for the Wazuh platform. It indexes and stores security events, findings, vulnerability data, and system inventory. Purpose-built plugins provide access control, reporting, threat detection, and content management. Managed content includes rules, decoders, integrations, key-value databases (KVDBs), and indicators of compromise (IoCs). Near real-time search and analytics help security teams investigate threats, monitor compliance, and gain visibility into their infrastructure.
+The Wazuh indexer is the central data store of the Wazuh platform. It indexes and stores security events, findings, vulnerability data, and system inventory, and makes them searchable in near real time. Security teams use this data on the :doc:`Wazuh dashboard <wazuh-dashboard>` to investigate threats, monitor compliance, and gain visibility into their infrastructure.
 
-The Wazuh indexer includes the Security Analytics module, which provides threat detection and analysis. Its detectors apply Sigma-based rules to identify threats, anomalies, and suspicious activity in the monitored environment. The Content Manager module manages the ruleset (rules, decoders, integrations, and KVDBs), synchronizes it from Wazuh Cyber Threat Intelligence (CTI), and deploys it. You manage both from **Ruleset management** in the Wazuh dashboard.
+The Wazuh indexer also runs threat detection. Its :doc:`detectors </user-manual/data-analysis/detectors>` apply :doc:`Sigma-based rules </user-manual/wazuh-indexer/wazuh-sigma-rules>` to identify threats, anomalies, and suspicious activity in the monitored environment. It keeps the detection content, indicators of compromise (IoCs), and vulnerability data up to date from :doc:`Wazuh Cyber Threat Intelligence (CTI) </wazuh-cti/index>`. You manage the ruleset and detectors from **Ruleset management** in the Wazuh dashboard.
 
 You can deploy the Wazuh indexer as a single node for development and small environments. For production workloads that need high availability and horizontal scalability, deploy a multi-node cluster.
 
-The following diagram shows a Wazuh indexer cluster.
+The following diagram shows a :doc:`Wazuh indexer cluster </user-manual/wazuh-indexer-cluster/index>`.
 
 .. thumbnail:: /images/getting-started/indexer-cluster.png
    :title: Wazuh indexer
@@ -20,12 +20,8 @@ The following diagram shows a Wazuh indexer cluster.
    :align: center
    :width: 80%
 
-The Wazuh indexer stores data as JSON documents. Each document maps a set of keys, also called field names or properties, to their values. Values can be strings, numbers, Boolean values, dates, arrays, geolocations, or other data types.
+In a cluster, the Wazuh indexer spreads data across nodes, which protects against hardware failures and increases search capacity as you add nodes. Wazuh stores different event types in separate indices and :ref:`data streams <wazuh_indexer_indices_data_streams>`.
 
-An index is a collection of related documents. The Wazuh indexer distributes documents across containers called shards and spreads the shards across cluster nodes. This distribution provides redundancy against hardware failures and increases query capacity as you add nodes. Wazuh stores different event types in separate indices and data streams.
-
-The Wazuh indexer is well-suited for time-sensitive use cases like security analytics and infrastructure monitoring, as it is a near real-time search platform. Wazuh events and findings become searchable within about 2 seconds of indexing.
-
-The Wazuh indexer also includes built-in features that make storing and searching data more efficient. These features include index rollups, alerting, notifications, and Index State Management (ISM).
+The Wazuh indexer also includes :doc:`alerting </user-manual/wazuh-indexer/modules/alerting>`, :doc:`notifications </user-manual/wazuh-indexer/modules/notifications>`, and :ref:`tools to manage how long it keeps data <wazuh_indexer_indices_data_stream_lifecycle>`.
 
 Visit the :doc:`Wazuh indexer installation guide </installation-guide/wazuh-indexer/index>` to learn how to install the Wazuh indexer.

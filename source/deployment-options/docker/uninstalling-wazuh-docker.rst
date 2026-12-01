@@ -6,11 +6,6 @@
 Uninstalling the Wazuh Docker deployment
 ========================================
 
-Follow these steps to uninstall your Wazuh Docker deployment from your Docker host:
-
-Uninstalling single-node and multi-node deployment
---------------------------------------------------
-
 Follow these steps to remove a single-node or multi-node deployment.
 
 You need root user privileges to run the commands below. If you use Docker as a non-root user, run them with ``sudo``.
@@ -43,6 +38,8 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
       # rm -rf wazuh-certificates/ wazuh-certificates-tool.log config.yml wazuh-certs-tool.sh config/*/certs config/credentials
 
+   In the multi-node stack, if you created a ``.env`` file for the cluster key, also remove it with ``rm -f .env``.
+
    If you kept the volumes in step 2, keep ``config/credentials/``. The volumes hold the passwords from these files, and the files are the only record of them.
 
    In that case, run the following command instead. It keeps ``config/credentials/``:
@@ -63,7 +60,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
    .. code-block:: console
 
-      # docker image rm wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| wazuh/wazuh-indexer:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| wazuh/wazuh-dashboard:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+      # docker image rm wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER_TAG| wazuh/wazuh-indexer:|WAZUH_CURRENT_DOCKER_TAG| wazuh/wazuh-dashboard:|WAZUH_CURRENT_DOCKER_TAG|
 
    A multi-node deployment also uses the ``nginx:stable`` image. Add it to the command unless another container on this host uses it. If you built the images yourself, also remove the build cache, which the build leaves on the Docker host, with ``docker builder prune -a``. The build also leaves its base images, ``amazonlinux:2023`` and ``public.ecr.aws/amazonlinux/amazonlinux:2023-minimal``. A backup, as described in :ref:`Wazuh service data volumes <docker-service-data-volumes>`, leaves the ``ubuntu:24.04`` image. Remove these images with ``docker image rm`` if no other container uses them.
 
@@ -132,7 +129,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
    .. code-block:: console
 
-      # docker image rm wazuh/wazuh-agent:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+      # docker image rm wazuh/wazuh-agent:|WAZUH_CURRENT_DOCKER_TAG|
 
 #. Optional: remove the Wazuh Docker repository clone if you don't need it. From the directory where you cloned the repository, run:
 

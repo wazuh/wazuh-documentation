@@ -1,29 +1,69 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Configure the FIM capability locally on each Wazuh agent or remotely through centralized configuration. Learn more about it in this section of the Wazuh documentation.
+   :description: Configure the Wazuh FIM module to monitor files and directories locally on each Wazuh agent or remotely through centralized configuration. Learn how in this section of the Wazuh documentation.
 
-Basic configuration options
-============================
+Basic configuration
+===================
 
-Configure the FIM capability locally on each Wazuh agent or remotely through centralized configuration. Wazuh agents include a default FIM configuration you can modify as needed. To monitor file integrity on a Wazuh manager endpoint, install a Wazuh agent on the same host. Find all FIM configuration options in the :doc:`syscheck </user-manual/reference/ossec-conf/syscheck>` section.
+The Wazuh FIM module runs scans on Windows, Linux, and macOS. Real-time and who-data monitoring work on Linux and Windows endpoints, and Windows Registry monitoring works on Windows endpoints only. On macOS endpoints, the FIM module detects changes during scheduled scans.
 
-This section covers the common FIM configuration options used for file integrity monitoring. For additional settings, see the :doc:`advanced configuration options </user-manual/capabilities/file-integrity/advanced-settings>`.
+The FIM module reports file events only: files created, modified, or deleted in the monitored directories. Set the monitored paths in the Wazuh agent :doc:`configuration file </user-manual/reference/ossec-conf/index>`, or for a group of Wazuh agents through :doc:`centralized configuration </user-manual/reference/centralized-configuration>`.
+
+To monitor a Wazuh manager host, install a Wazuh agent on it. The :doc:`syscheck </user-manual/reference/ossec-conf/syscheck>` section lists every FIM option.
+
+Use the ``<directories>`` option to specify the files and directories the FIM module monitors. Include multiple entries as a comma-separated list or on separate lines. FIM directories support ``*`` and ``?`` wildcards, as a shell or Command Prompt does. For example, ``C:\Users\*\Downloads``.
+
+This example configures the FIM module to monitor a file and directory. Replace ``<FILEPATH_OF_MONITORED_FILE>`` and ``<FILEPATH_OF_MONITORED_DIRECTORY>`` with your own file paths.
+
+#. Add the following settings inside the ``<ossec_config>`` block of the Wazuh agent configuration file:
+
+   -  Linux: ``/var/ossec/etc/ossec.conf``
+   -  Windows: ``C:\Program Files (x86)\ossec-agent\ossec.conf``
+   -  macOS: ``/Library/Ossec/etc/ossec.conf``
+
+   .. code-block:: xml
+      :emphasize-lines: 2,3
+
+      <syscheck>
+         <directories><FILEPATH_OF_MONITORED_FILE></directories>
+         <directories><FILEPATH_OF_MONITORED_DIRECTORY></directories>
+      </syscheck>
+
+#. Restart the Wazuh agent to apply any configuration change:
+
+   -  Linux: ``systemctl restart wazuh-agent``
+   -  Windows: ``Restart-Service -Name WazuhSvc``
+   -  macOS: ``/Library/Ossec/bin/wazuh-control restart``
+
+.. note::
+
+   If you specify a directory both in a :doc:`centralized configuration </user-manual/reference/centralized-configuration>` and in the :doc:`configuration </user-manual/reference/ossec-conf/index>` file of the Wazuh agent, the centralized configuration takes precedence and overrides the local configuration.
+
+   On Windows, the FIM module monitors local file system paths only, in every FIM mode. It ignores UNC network paths and mapped network drives.
+
+   The Wazuh agent reads only the settings inside the ``<ossec_config>`` block. A ``<syscheck>`` block outside it stops the Wazuh agent with the error ``(1230): Invalid element in the configuration: 'syscheck'.``
+
+To apply FIM settings to a group of Wazuh agents from the Wazuh dashboard, go to **Agents management** > **Groups** and click the **Edit group configuration** icon of the group. Add the ``<syscheck>`` block inside the ``<agent_config>`` block and click **Save**. Each Wazuh agent in the group receives the new configuration and reloads it automatically. See :doc:`centralized configuration </user-manual/reference/centralized-configuration>`.
+
+.. thumbnail:: /images/manual/fim/edit-group-configuration.png
+   :title: Edit group configuration
+   :alt: agent.conf of the default group in the Wazuh dashboard with a syscheck block inside the agent_config block
+   :align: center
+   :width: 80%
 
 .. _real_time_monitoring:
 
 Real-time monitoring
 ---------------------
 
-The ``realtime`` option enables real-time monitoring of file changes in configured directories on Windows and Linux endpoints.
-
-To enable real-time monitoring, set the ``realtime`` option of the ``directories`` option to ``yes``. The allowed values for the ``realtime`` option are ``yes`` and ``no``. Real-time detection pauses during scheduled FIM scans and resumes once they finish.
+Real-time monitoring reports a change to a file within seconds, not at the next scheduled scan. It works on Linux and Windows endpoints. To enable it, set ``realtime="yes"`` in the :ref:`<directories> <reference_ossec_syscheck_directories>` option. Real-time detection pauses during scheduled FIM scans and resumes once they finish.
 
 The following example configures the FIM module to monitor a directory in real time. Replace ``<FILEPATH_OF_MONITORED_DIRECTORY>`` with your own file path.
 
 .. note::
 
-   When configuring a file or directory for real-time monitoring, create it before you restart the Wazuh agent. If the path doesn't exist yet, the FIM module adds it at the next scheduled scan and monitors it in real time from then on. The FIM module does not support monitoring UNC network paths or mapped network drives on Windows. Only local file system paths are supported. This restriction applies to all monitoring modes (realtime, scheduled, and whodata) on Windows.
+   When configuring a file or directory for real-time monitoring, create it before you restart the Wazuh agent. If the path doesn't exist yet, the FIM module adds it at the next scheduled scan and monitors it in real time from then on.
 
 #. Add the following settings inside the ``<ossec_config>`` block of the Wazuh agent configuration file:
 
@@ -42,12 +82,14 @@ The following example configures the FIM module to monitor a directory in real t
    -  Linux: ``systemctl restart wazuh-agent``
    -  Windows: ``Restart-Service -Name WazuhSvc``
 
+After the restart, the Wazuh agent log shows ``(6016): Directory set for real time monitoring: '<FILEPATH_OF_MONITORED_DIRECTORY>'.`` for each monitored directory. When the first scan ends, it shows ``(6012): Real-time file integrity monitoring started``.
+
 .. _record_file_attributes:
 
 Record file attributes
 -----------------------
 
-When you configure the FIM module to monitor specific files and directories, it records the metadata of those files and keeps track of changes. You can use the ``directories`` option to specify which metadata the FIM module collects or ignores; it supports various attributes.
+When you configure the FIM module to monitor specific files and directories, it records the metadata of those files and keeps track of changes. You can use the ``directories`` option to specify which metadata the FIM module collects or ignores.
 
 The table below describes the supported attributes the FIM module records.
 
@@ -117,16 +159,12 @@ The following example shows how to disable SHA-1 hash calculation for a monitore
    -  Windows: ``Restart-Service -Name WazuhSvc``
    -  macOS: ``/Library/Ossec/bin/wazuh-control restart``
 
-.. note::
-
-   Specified files or directories created after the initial FIM scan will be added for monitoring during the next scheduled scan.
-
 .. _scheduled_scans:
 
 Scheduled scans
 ----------------
 
-To modify the FIM scan schedule, configure the ``<frequency>`` option in the Wazuh FIM module. This option is global and defines the interval between scheduled scans for all monitored files and directories. You can also schedule scans for a specific time or day of the week using the ``scan_time`` and ``scan_day`` options. Scheduled scans help prevent finding floods when monitoring frequently updated files, such as log files.
+The FIM module checks every monitored path during scheduled scans, and paths without ``realtime`` or ``whodata`` only then. Scheduled scans suit frequently updated files, such as logs, where real-time monitoring floods you with findings. The :ref:`<frequency> <reference_ossec_syscheck_frequency>` option sets the interval for all monitored files, directories, and registry entries. To scan at a set time or day of the week, use :ref:`scan_time <reference_ossec_syscheck_scan_time>` and :ref:`scan_day <reference_ossec_syscheck_scan_day>`.
 
 By default, the FIM module runs scans every 12 hours (43200 seconds). The following example configures the FIM module to run scans every 15 minutes (900 seconds).
 
@@ -148,7 +186,7 @@ By default, the FIM module runs scans every 12 hours (43200 seconds). The follow
    -  Windows: ``Restart-Service -Name WazuhSvc``
    -  macOS: ``/Library/Ossec/bin/wazuh-control restart``
 
-You can also schedule scans using the ``scan_time`` and the ``scan_day`` options to run FIM scans outside business hours.
+After each scan, the Wazuh agent log shows ``(6009): File integrity monitoring scan ended``.
 
 The configuration example below shows you how to run the scans of the specified directories every *Saturday* at *10 pm*.
 
@@ -176,7 +214,7 @@ The configuration example below shows you how to run the scans of the specified 
 Report changes in file values
 ------------------------------
 
-The ``report_changes`` option allows the FIM module to report the exact content changed in a text file. This records the text added to or deleted from a monitored file. Enable this functionality through the ``report_changes`` option of the ``directories`` options. Allowed values are ``yes`` and ``no``. This works with both directories and individual files on Windows, macOS, and Linux.
+The ``report_changes`` option adds the changed content of a text file to the finding. It works on files and directories on Windows, Linux, and macOS.
 
 Use the ``report_changes`` option with caution, as enabling it copies every monitored file to a private location, increasing storage usage. You can find the copies at:
 
@@ -184,7 +222,7 @@ Use the ``report_changes`` option with caution, as enabling it copies every moni
 -  ``/Library/Ossec/queue/diff/*`` on macOS.
 -  ``C:\Program Files (x86)\ossec-agent\queue\diff\file\*`` on Windows.
 
-The Wazuh agent clears these copies when it restarts, so after a restart, the first change to a file that the FIM module already monitored shows ``Unable to calculate diff due to no previous data stored for this file.`` instead of the changed content. Later changes show the content. The changed content appears in the ``file.diff`` field of the finding and in the ``content_changes`` field inside ``event.original``. The following configuration sets up the FIM module to report file changes. Replace ``<FILEPATH_OF_MONITORED_FILE>`` with your own file path.
+The changed content appears in the ``file.diff`` field of the finding and in the ``content_changes`` field inside ``event.original``. The Wazuh agent clears its copies when it restarts. After a restart, the first change to each file shows ``Unable to calculate diff due to no previous data stored for this file.`` Later changes show the content. The following configuration sets up the FIM module to report file changes. Replace ``<FILEPATH_OF_MONITORED_FILE>`` with your own file path.
 
 #. Add the following settings inside the ``<ossec_config>`` block of the Wazuh agent configuration file:
 
@@ -205,9 +243,7 @@ The Wazuh agent clears these copies when it restarts, so after a restart, the fi
    -  Windows: ``Restart-Service -Name WazuhSvc``
    -  macOS: ``/Library/Ossec/bin/wazuh-control restart``
 
-In the configuration example below, you can see how to use the ``report_changes`` option for all files in the ``<FILEPATH_OF_MONITORED_DIRECTORY>`` directory. You can prevent the FIM module from reporting the exact content changes to the ``<FILEPATH_OF_MONITORED_DIRECTORY>/private.txt`` file. Replace ``<FILEPATH_OF_MONITORED_DIRECTORY>`` with your own file path.
-
-When using the ``report_changes`` option, you can use the ``nodiff`` option to create an exception. This option allows a finding to be created for file modifications, but it prevents the Wazuh FIM module from reporting the exact content changed in a text file. Using the ``nodiff`` option avoids data leakage that might occur by sending the file content changes through findings.
+Use the :ref:`nodiff <reference_ossec_syscheck_nodiff>` option for files whose content must stay out of findings, such as files with credentials. The FIM module still reports changes to these files, without the changed content. The following example reports content changes for every file in ``<FILEPATH_OF_MONITORED_DIRECTORY>`` except ``private.txt``. Replace ``<FILEPATH_OF_MONITORED_DIRECTORY>`` with your own file path.
 
 #. Add the following settings inside the ``<ossec_config>`` block of the Wazuh agent configuration file:
 
@@ -232,7 +268,7 @@ When using the ``report_changes`` option, you can use the ``nodiff`` option to c
 Adding exclusions
 ------------------
 
-Configure the FIM module to ignore findings for specific files or directories using the ``ignore`` option to exclude a path. Each line excludes one file or directory; add multiple lines to exclude multiple paths.
+Configure the FIM module to exclude specific files or directories from FIM scans using the ``ignore`` option. Each line excludes one file or directory; add multiple lines to exclude multiple paths.
 
 The following example shows how to configure the FIM module to ignore a specific file path and files with the ``.log`` and ``.tmp`` extensions using a regular expression. Replace ``<FILEPATH_OF_MONITORED_FILE>`` with your own file paths.
 
@@ -255,3 +291,5 @@ The following example shows how to configure the FIM module to ignore a specific
    -  Linux: ``systemctl restart wazuh-agent``
    -  Windows: ``Restart-Service -Name WazuhSvc``
    -  macOS: ``/Library/Ossec/bin/wazuh-control restart``
+
+#. Check the exclusion. Change the ignored file and a monitored file next to it that isn't ignored. Only the change to the second file appears in **Endpoint security** > **File Integrity Monitoring** > **Findings**. If the directory isn't monitored in real time, the finding appears after the next scheduled scan.

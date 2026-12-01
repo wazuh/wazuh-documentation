@@ -10,7 +10,7 @@ wazuh-manager-control
 
 The ``wazuh-manager-control`` tool manages the Wazuh manager services.
 
-Use this tool to start, stop, restart, reload, enable, disable, or check the status of the Wazuh manager services. It can also display information about the current Wazuh manager installation.
+Use this tool to start, stop, ``restart``, reload, enable, disable, or check the status of the Wazuh manager services. It can also display information about the current Wazuh manager installation.
 
 Options
 -------
@@ -42,7 +42,7 @@ Commands
 | info [-v -r -t]   | Displays information about the Wazuh manager installation. Specify only one option to        |
 |                   | display the version (-v), revision (-r), or installation type (-t).                          |
 +-------------------+----------------------------------------------------------------------------------------------+
-| enable debug      | Runs the Wazuh manager daemons in debug mode, except ``wazuh-manager-analysisd``.            |
+| enable debug      | Run all Wazuh daemons in debug mode.                                                         |
 +-------------------+----------------------------------------------------------------------------------------------+
 | disable debug     | Disables debug mode for all Wazuh manager daemons.                                           |
 +-------------------+----------------------------------------------------------------------------------------------+
@@ -59,13 +59,13 @@ Before it starts any daemon, the ``start``, ``restart``, and ``reload`` commands
 #. The files the configuration names, and each daemon's own configuration test (``-t``). Error 20.
 #. The credentials step that completes what's missing, such as the keystore or an import from the Wazuh indexer (``wazuh-manager-resolve-credentials --prestart``). Error 21.
 
-On ``restart``, the first three checks run before anything is stopped, so a refused restart leaves the running daemons as they are.
+On ``restart`` and ``reload``, the first three checks run before anything is stopped, so a refusal there leaves the running daemons as they are. The fourth check runs after the stop, so its refusal leaves the Wazuh manager stopped. ``wazuh-manager-control check`` runs only the first three checks, so a missing Wazuh indexer password still refuses the next start.
 
 The error numbers appear only in the JSON output, when ``-j`` is the first argument, for example ``{"error":21,"message":"Unresolved credentials."}``. Without ``-j``, the tool prints a message such as ``Unresolved credentials. Exiting``. In both cases it exits with status 1, and it writes the reason to ``/var/wazuh-manager/logs/wazuh-manager.log``.
 
 -  ``status`` exits with 1 when a daemon is not running. It can also report that a daemon refused its configuration or failed to start.
 -  ``wazuh-manager-apid`` is listed and started only on a master node. ``wazuh-manager-authd`` is skipped when ``<auth><disabled>`` is ``yes``.
--  ``enable debug`` and ``disable debug`` take effect at the next start. They don't change ``wazuh-manager-analysisd``, which takes its log level from the ``analysisd.debug`` option in ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``.
+-  ``enable debug`` and ``disable debug`` take effect at the next start.
 -  ``wazuh-manager-analysisd`` counts as started once its API answers a ``GET /status`` request on ``/var/wazuh-manager/queue/sockets/engine-api-http.sock``. The tool waits up to 10 seconds for its PID file, then sends the request once per second, up to 120 times. If the daemon exits or doesn't answer in time, the start fails.
 -  ``help`` exits with 1.
 

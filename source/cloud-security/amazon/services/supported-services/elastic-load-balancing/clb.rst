@@ -6,7 +6,7 @@
 Amazon CLB
 ==========
 
-`Classic Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/introduction.html>`__ (Amazon CLB) are one of the load balancer types that Elastic Load Balancing offers. A Classic Load Balancer distributes incoming traffic across its registered EC2 instances in one or more Availability Zones, and routes traffic only to the healthy instances. It makes routing decisions at either the transport layer (TCP/SSL) or the application layer (HTTP/HTTPS).
+`Classic Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/introduction.html>`__ (Amazon CLB) distribute incoming traffic across registered EC2 instances. Their access logs record each request, its status code, and the client that sent it.
 
 AWS configuration
 -----------------
@@ -51,11 +51,60 @@ Amazon CLB configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 .. include:: /_templates/cloud/amazon/attach_policy.rst
 
@@ -96,7 +145,7 @@ CLB use case
 Monitoring backend errors
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A request through the Classic Load Balancer can fail, for example, with HTTP ``503`` when no registered instance is healthy. The Wazuh dashboard then shows the AWS Classic Load Balancer backend error finding. To see these findings, go to **Amazon Web Services** > **Findings**.
+Wazuh raises the AWS Classic Load Balancer backend error finding when a request through the load balancer fails. For example, a request fails with HTTP ``503`` when no registered instance is healthy. To see these findings, go to **Amazon Web Services** > **Findings**.
 
 .. thumbnail:: /images/cloud-security/aws/elastic-load-balancers/clb/1-monitoring-backend-errors.png
    :title: CLB backend error findings

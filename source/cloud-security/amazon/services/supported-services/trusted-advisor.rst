@@ -6,11 +6,11 @@
 AWS Trusted Advisor
 ===================
 
-`AWS Trusted Advisor <https://aws.amazon.com/premiumsupport/technology/trusted-advisor/>`__ helps users optimize their AWS environment by following AWS best practices and providing real-time guidance to reduce costs, improve performance, and enhance security. Trusted Advisor logs reach an S3 bucket through `Amazon EventBridge <https://aws.amazon.com/eventbridge/>`__ and `Amazon Data Firehose <https://aws.amazon.com/firehose/>`__. Wazuh collects them and indexes each check result as an event. To raise findings from these events, create custom rules.
+`AWS Trusted Advisor <https://aws.amazon.com/premiumsupport/technology/trusted-advisor/>`__ checks your AWS account against AWS best practices for cost, performance, and security. Trusted Advisor logs reach an S3 bucket through `Amazon EventBridge <https://aws.amazon.com/eventbridge/>`__ and `Amazon Data Firehose <https://aws.amazon.com/firehose/>`__. Wazuh collects them and indexes each check result as an event. To raise findings from these events, create custom rules as described in :doc:`Create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>`.
 
 .. note::
 
-   You must have an AWS Business Support+, AWS Enterprise Support, or AWS Unified Operations plan to create an EventBridge rule for Trusted Advisor checks. Trusted Advisor sends all its events to EventBridge in US East (N. Virginia), so create the EventBridge rule and the Firehose stream in that Region. For more information, see `changing AWS support plans <https://docs.aws.amazon.com/awssupport/latest/user/changing-support-plans.html>`__.
+   You must have an AWS Business Support+, AWS Enterprise Support, or AWS Unified Operations plan to create an EventBridge rule for Trusted Advisor checks. Trusted Advisor sends all its events to EventBridge in US East (N. Virginia). Create the EventBridge rule and the Firehose stream in that Region. For more information, see `changing AWS support plans <https://docs.aws.amazon.com/awssupport/latest/user/changing-support-plans.html>`__.
 
 AWS configuration
 -----------------
@@ -26,9 +26,9 @@ The following sections cover how to configure the different services required to
 Amazon Data Firehose configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Create an Amazon Data Firehose delivery stream to store the Trusted Advisor logs into the desired S3 bucket so Wazuh can process them.
+Create an Amazon Data Firehose stream that delivers the Trusted Advisor logs to your S3 bucket, where Wazuh reads them.
 
-#. :doc:`Create a new </cloud-security/amazon/services/prerequisites/S3-bucket>` S3 bucket, or skip this step to use an existing bucket.
+#. :doc:`Create a new S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>`, or skip this step to use an existing bucket.
 
 #. On your AWS console, search for ``amazon data firehose`` in the search bar or go to **Services** > **Analytics** > **Amazon Data Firehose**.
 
@@ -145,7 +145,7 @@ Configure an Amazon EventBridge rule to send Trusted Advisor events to the Amazo
       :align: center
       :width: 80%
 
-After you create the rule, EventBridge sends each Trusted Advisor event to the specified S3 bucket. Make sure you enable the Trusted Advisor service, as described in the next section; otherwise, you won't get any data.
+After you create the rule, EventBridge sends each Trusted Advisor event to the specified S3 bucket. Then enable Trusted Advisor as described in the next section.
 
 AWS Trusted Advisor configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -166,18 +166,67 @@ AWS Trusted Advisor configuration
       :align: center
       :width: 80%
 
-After you enable it, Trusted Advisor reviews the different checks for the AWS account. Check the `official AWS documentation <https://docs.aws.amazon.com/awssupport/latest/user/get-started-with-aws-trusted-advisor.html>`__ to learn more about the available Trusted Advisor checks.
+After you enable it, Trusted Advisor runs its checks on your AWS account. Check the `official AWS documentation <https://docs.aws.amazon.com/awssupport/latest/user/get-started-with-aws-trusted-advisor.html>`__ to learn more about the available Trusted Advisor checks.
 
 .. _tr_advisor_policy_configuration:
 
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 After creating a policy, you can attach it directly to a user or to a group the user belongs to. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on using other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
@@ -212,3 +261,27 @@ Configure Wazuh to process AWS Trusted Advisor logs
    .. code-block:: console
 
       # systemctl restart wazuh-agent
+
+Trusted Advisor use case
+------------------------
+
+Monitoring Trusted Advisor check results
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When a Trusted Advisor check finds an issue, it sets the check status to WARN or ERROR. For example, a security group can allow unrestricted access to a port. EventBridge forwards the check result to the S3 bucket, and Wazuh indexes it as an event.
+
+To see these events, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and filter by ``wazuh.integration.name:aws and not event.kind:*``.
+
+.. thumbnail:: /images/cloud-security/aws/trusted-advisor/1-trusted-advisor-check-events.png
+   :title: Trusted Advisor check results as events in Discover
+   :alt: Trusted Advisor check results as events in Discover
+   :align: center
+   :width: 80%
+
+Expand an event and check ``event.original`` to see the check result: the check name (``check-name``), the result (``status``), the affected resource (``resource_id``), and the check details (``check-item-detail``).
+
+.. thumbnail:: /images/cloud-security/aws/trusted-advisor/2-trusted-advisor-event-details.png
+   :title: Details of a Trusted Advisor check result event
+   :alt: Details of a Trusted Advisor check result event
+   :align: center
+   :width: 80%

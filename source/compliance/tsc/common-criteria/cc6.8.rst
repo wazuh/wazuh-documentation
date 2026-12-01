@@ -235,7 +235,7 @@ Visualize the findings
       :align: center
       :width: 80%
 
-#. Select the finding to view its details. The ``threat.feed.name`` and ``threat.feed.description`` fields come from the KVDB entry.
+#. Select the finding to view its details. The ``threat.feed.description`` field comes from the KVDB entry, and the decoder sets ``threat.feed.name`` to ``malware_hashes``.
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/hash-blocklist-finding-details.png
       :title: Hash blocklist finding details

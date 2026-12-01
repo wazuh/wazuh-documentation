@@ -15,7 +15,7 @@ Highlights
 ----------
 
 
-Wazuh 4.3.0 includes many new additions, such as a remarkable enhancement with the new :doc:`Wazuh indexer </getting-started/components/wazuh-indexer>` and :doc:`Wazuh dashboard </getting-started/components/wazuh-dashboard>` that improve the user experience and facilitate the management of the whole platform.
+Wazuh 4.3.0 includes many new additions, such as a remarkable enhancement with the new `Wazuh indexer <https://documentation.wazuh.com/4.3/getting-started/components/wazuh-indexer.html>`__ and `Wazuh dashboard <https://documentation.wazuh.com/4.3/getting-started/components/wazuh-dashboard.html>`__ that improve the user experience and facilitate the management of the whole platform.
 
 Version 4.3.0 enhances the performance of the Wazuh solution and adds new integrations such as the following:
 

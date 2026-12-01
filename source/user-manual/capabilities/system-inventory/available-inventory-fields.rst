@@ -6,7 +6,7 @@
 Available inventory fields
 ==========================
 
-The Wazuh indexer stores the system inventory data collected by Syscollector from every monitored endpoint in a set of indices, one for each inventory data type, such as hardware, software, and network information. Wazuh agents scan the endpoint and report the results to the Wazuh manager, which forwards the data to the Wazuh indexer for storage. The indexer consolidates this data for querying, visualization, and analysis on the Wazuh dashboard. The following section details the structure of these indices and their corresponding fields. The data available in each index depends on the scan configuration defined for the Syscollector module.
+The tables below list the fields of each inventory index. The fields an index holds depend on the scans you enable.
 
 Common fields
 -------------
@@ -18,7 +18,7 @@ Every system inventory index carries the following fields in addition to its dat
 +===================================+=========+===========================================================================+
 | ``checksum.hash.sha1``            | keyword | SHA1 hash used as checksum of the data collected by the agent             |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
-| ``message``                       | text    | Log message optimized for viewing in a log viewer.                        |
+| ``message``                       | keyword | Log message optimized for viewing in a log viewer.                        |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
 | ``state.document_version``        | integer | Version of the document                                                   |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
@@ -34,9 +34,9 @@ Every system inventory index carries the following fields in addition to its dat
 +-----------------------------------+---------+---------------------------------------------------------------------------+
 | ``wazuh.agent.host.os.name``      | keyword | Operating system name, without the version                                |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
-| ``wazuh.agent.host.os.platform``  | keyword | Operating system platform (such as centos, ubuntu, windows)               |
+| ``wazuh.agent.host.os.platform``  | keyword | Operating system platform (such as CentOS, Ubuntu, Windows)               |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
-| ``wazuh.agent.host.os.type``      | keyword | Commercial OS family: one of linux, macos, unix, windows, ios, or android |
+| ``wazuh.agent.host.os.type``      | keyword | Commercial OS family: one of Linux, macOS, Unix, Windows, iOS, or Android |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
 | ``wazuh.agent.host.os.version``   | keyword | Operating system version as a raw string                                  |
 +-----------------------------------+---------+---------------------------------------------------------------------------+
@@ -80,8 +80,6 @@ This scan collects baseline hardware information from monitored endpoints, inclu
 | ``host.serial_number`` | keyword      | Serial number of the device                                                      | PHWGH00WBCZ54Q                           | 0                                        |
 +------------------------+--------------+----------------------------------------------------------------------------------+------------------------------------------+------------------------------------------+
 
-Data-type fields: 8 (plus 18 common fields).
-
 .. _syscollector_system:
 
 Operating system
@@ -114,21 +112,19 @@ This scan collects system-level details about each monitored endpoint, including
 +----------------------------------+---------+----------------------------------------------------------------------------------------+-------------------------------+------------------------------------------+
 | ``host.os.patch``                | keyword | Patch level of the OS                                                                  |                               | 3                                        |
 +----------------------------------+---------+----------------------------------------------------------------------------------------+-------------------------------+------------------------------------------+
-| ``host.os.platform``             | keyword | Operating system platform (such as centos, ubuntu, or windows).                        | windows                       | ubuntu                                   |
+| ``host.os.platform``             | keyword | Operating system platform (such as CentOS, Ubuntu, or Windows).                        | windows                       | ubuntu                                   |
 +----------------------------------+---------+----------------------------------------------------------------------------------------+-------------------------------+------------------------------------------+
-| ``host.os.type``                 | keyword | Commercial OS family: one of linux, macos, unix, windows, ios, or android              | windows                       | linux                                    |
+| ``host.os.type``                 | keyword | Commercial OS family: one of Linux, macOS, Unix, Windows, iOS, or Android              | windows                       | linux                                    |
 +----------------------------------+---------+----------------------------------------------------------------------------------------+-------------------------------+------------------------------------------+
 | ``host.os.version``              | keyword | Operating system version as a raw string.                                              | 10.0.26100.3775               | 22.04.3 LTS (Jammy Jellyfish)            |
 +----------------------------------+---------+----------------------------------------------------------------------------------------+-------------------------------+------------------------------------------+
-
-Data-type fields: 14 (plus 18 common fields).
 
 .. _syscollector_packages:
 
 Packages
 --------
 
-This scan collects details about the currently installed software on a monitored endpoint, including the package name, installation date, and version. The Vulnerability Detection module uses information from this data to detect vulnerable software. The data is stored in the ``wazuh-states-inventory-packages`` index on the Wazuh indexer.
+This scan collects details about the currently installed software on a monitored endpoint, including the package name, installation date, and version. The Vulnerability Scanner module on the Wazuh manager uses this data for :doc:`vulnerability detection </user-manual/capabilities/vulnerability-detection/index>`. The data is stored in the ``wazuh-states-inventory-packages`` index on the Wazuh indexer.
 
 +--------------------------+---------+---------------------------------------------------------+----------------------------+------------------------------------------+
 | Field                    | Type    | Description                                             | Example (Windows)          | Example (Linux)                          |
@@ -159,8 +155,6 @@ This scan collects details about the currently installed software on a monitored
 +--------------------------+---------+---------------------------------------------------------+----------------------------+------------------------------------------+
 | ``package.version``      | keyword | Package version.                                        | 3.12.150.0                 | 3.118ubuntu5                             |
 +--------------------------+---------+---------------------------------------------------------+----------------------------+------------------------------------------+
-
-Data-type fields: 13 (plus 18 common fields).
 
 .. _syscollector_interfaces:
 
@@ -201,8 +195,6 @@ This scan collects details about the network interfaces on monitored endpoints. 
 | ``interface.type``               | keyword | Interface type.                                          | wireless                         | ethernet          |
 +----------------------------------+---------+----------------------------------------------------------+----------------------------------+-------------------+
 
-Data-type fields: 14 (plus 18 common fields).
-
 .. _syscollector_netaddr:
 
 Network addresses
@@ -228,8 +220,6 @@ The network address scan collects information about the IPv4 and IPv6 addresses 
 | ``network.type``      | keyword | Address family: 0 for IPv4 and 1 for IPv6.                                     | 0                             | 0               |
 +-----------------------+---------+--------------------------------------------------------------------------------+-------------------------------+-----------------+
 
-Data-type fields: 7 (plus 18 common fields).
-
 .. _syscollector_netproto:
 
 Network protocols
@@ -248,10 +238,8 @@ This scan stores details about network routing and supported protocols for each 
 +---------------------+---------+--------------------------------------------------------------------------------+------------------------------+-----------------+
 | ``network.metric``  | long    | Metric of the network protocol.                                                | 65                           | 100             |
 +---------------------+---------+--------------------------------------------------------------------------------+------------------------------+-----------------+
-| ``network.type``    | keyword | In the OSI Model this would be the Network Layer. ipv4, ipv6, ipsec, pim, etc. | ipv4                         | ipv4            |
+| ``network.type``    | keyword | Network protocol, such as IPv4 or IPv6.                                        | ipv4                         | ipv4            |
 +---------------------+---------+--------------------------------------------------------------------------------+------------------------------+-----------------+
-
-Data-type fields: 5 (plus 18 common fields).
 
 .. _syscollector_ports:
 
@@ -286,14 +274,12 @@ This scan retrieves information about the open ports on a monitored endpoint, in
 | ``source.port``                | long    | Local port                                                                             | 2869              | 53              |
 +--------------------------------+---------+----------------------------------------------------------------------------------------+-------------------+-----------------+
 
-Data-type fields: 11 (plus 18 common fields).
-
 .. _syscollector_processes:
 
 Processes
 ---------
 
-The processes scan collects details about processes running on monitored endpoints, including the process name, process ID (PID), and the associated user. The data is stored in the ``wazuh-states-inventory-processes`` index on the Wazuh indexer.
+The processes scan collects details about processes running on monitored endpoints, including the process name, process ID (PID), and command line. The data is stored in the ``wazuh-states-inventory-processes`` index on the Wazuh indexer.
 
 +--------------------------+---------+------------------------------------------------------------------+----------------------------------------------+--------------------------+
 | Field                    | Type    | Description                                                      | Example (Windows)                            | Example (Linux)          |
@@ -319,22 +305,18 @@ The processes scan collects details about processes running on monitored endpoin
 | ``process.utime``        | long    | User mode CPU time used                                          | 0                                            | 0                        |
 +--------------------------+---------+------------------------------------------------------------------+----------------------------------------------+--------------------------+
 
-Data-type fields: 10 (plus 18 common fields).
-
 .. _syscollector_hotfixes:
 
 Windows updates
 ---------------
 
-This scan collects details about the updates installed on Windows endpoints. The Vulnerability Detection module uses the hotfix identifier to discover what vulnerabilities exist on Windows endpoints and the patches you have applied. The data is stored in the ``wazuh-states-inventory-hotfixes`` index on the Wazuh indexer.
+This scan collects details about the updates installed on Windows endpoints. The :doc:`Vulnerability Scanner module </user-manual/capabilities/vulnerability-detection/how-it-works>` on the Wazuh manager uses the hotfix identifiers to find the vulnerabilities that installed updates already resolve. The data is stored in the ``wazuh-states-inventory-hotfixes`` index on the Wazuh indexer.
 
 +-------------------------+---------+--------------------+-------------------+-----------------+
 | Field                   | Type    | Description        | Example (Windows) | Example (Linux) |
 +=========================+=========+====================+===================+=================+
 | ``package.hotfix.name`` | keyword | Name of the Hotfix | KB2267602         |                 |
 +-------------------------+---------+--------------------+-------------------+-----------------+
-
-Data-type fields: 1 (plus 18 common fields).
 
 .. _syscollector_users:
 
@@ -346,11 +328,11 @@ This scan collects user account information on monitored endpoints, including us
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | Field                                            | Type          | Description                                                         | Example (Windows)                        | Example (Linux)   |
 +==================================================+===============+=====================================================================+==========================================+===================+
-| ``host.ip``                                      | ip            | Host ip addresses                                                   |                                          |                   |
+| ``host.ip``                                      | ip            | Host IP addresses                                                   |                                          |                   |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``login.status``                                 | boolean       | Whether the login was successful or the user is currently logged in | False                                    | False             |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
-| ``login.tty``                                    | keyword       | Terminal associated with the login session (e.g., pts/1)            |                                          |                   |
+| ``login.tty``                                    | keyword       | Terminal associated with the login session (such as pts/1)          |                                          |                   |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``login.type``                                   | keyword       | Type of login session. Example values: "user", "system", "remote"   |                                          |                   |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
@@ -368,7 +350,7 @@ This scan collects user account information on monitored endpoints, including us
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.group.id_signed``                         | long          | Signed group ID                                                     | 544                                      | 65534             |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
-| ``user.groups``                                  | keyword       | List of groups the user belongs to                                  | Administrators:Users                     | nogroup           |
+| ``user.groups``                                  | keyword       | List of groups the user belongs to                                  | Administrators: Users                    | nogroup           |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.home``                                    | keyword       | Home directory of the user                                          |                                          | /nonexistent      |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
@@ -396,7 +378,7 @@ This scan collects user account information on monitored endpoints, including us
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.password.min_days_between_changes``       | integer       | Minimum days between password changes                               | 0                                        | 0                 |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
-| ``user.password.status``                         | keyword       | Password status (e.g., active)                                      |                                          | locked            |
+| ``user.password.status``                         | keyword       | Password status (such as active)                                    |                                          | locked            |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.password.warning_days_before_expiration`` | integer       | Days before expiration to warn user                                 | 0                                        | 7                 |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
@@ -404,14 +386,12 @@ This scan collects user account information on monitored endpoints, including us
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.shell``                                   | keyword       | Shell used by the user                                              | C:\\Windows\\system32\\cmd.exe           | /usr/sbin/nologin |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
-| ``user.type``                                    | keyword       | Type of user (e.g., "system", "regular")                            | local                                    |                   |
+| ``user.type``                                    | keyword       | Type of user (such as "system" or "regular")                        | local                                    |                   |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.uid_signed``                              | long          | Signed user ID                                                      | 1005                                     | 100               |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
 | ``user.uuid``                                    | keyword       | UUID of the user                                                    | S-1-5-21-1802346814-1231969593-149649... |                   |
 +--------------------------------------------------+---------------+---------------------------------------------------------------------+------------------------------------------+-------------------+
-
-Data-type fields: 32 (plus 18 common fields).
 
 .. _syscollector_groups:
 
@@ -438,14 +418,12 @@ The scan collects details about user account groups on monitored endpoints, such
 | ``group.uuid``        | keyword         | Unique group ID                           | S-1-5-21-1802346814-1231969593-149649... |                 |
 +-----------------------+-----------------+-------------------------------------------+------------------------------------------+-----------------+
 
-Data-type fields: 7 (plus 18 common fields).
-
 .. _syscollector_services:
 
 Services
 --------
 
-This scan collects services information from monitored endpoints, including service name, description, and state. The data is stored in the ``wazuh-states-inventory-services`` index on the Wazuh indexer.
+This scan collects service information from monitored endpoints, including service name, description, and state. The data is stored in the ``wazuh-states-inventory-services`` index on the Wazuh indexer.
 
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | Field                                     | Type    | Description                                                                       | Example (Windows)                           | Example (Linux)                          |
@@ -474,7 +452,7 @@ This scan collects services information from monitored endpoints, including serv
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.description``                   | keyword | Description of the service                                                        | Network Redirector that provides WebD...    | Load AppArmor profiles                   |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
-| ``service.enabled``                       | keyword | Whether the unit file is enabled, e.g. enabled, masked, disabled, etc.            |                                             | enabled                                  |
+| ``service.enabled``                       | keyword | Whether the unit file is enabled, such as enabled, masked, or disabled            |                                             | enabled                                  |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.exit_code``                     | integer | Service-specific exit code on failure.                                            | 0                                           | 0                                        |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
@@ -486,11 +464,11 @@ This scan collects services information from monitored endpoints, including serv
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.inetd_compatibility``           | boolean | Run job as if launched from inetd                                                 | False                                       | False                                    |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
-| ``service.name``                          | keyword | Name of the service                                                               | WebDav Client Redirector Driver             | apparmor                                 |
+| ``service.name``                          | keyword | Name of the service                                                               | WebDAV Client Redirector Driver             | apparmor                                 |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.object_path``                   | keyword | D-Bus object path of the service                                                  |                                             | /org/freedesktop/systemd1/unit/apparm... |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
-| ``service.restart``                       | keyword | Restart policy for the service, e.g. always, on-failure, never.                   |                                             |                                          |
+| ``service.restart``                       | keyword | Restart policy for the service, such as always, on-failure, or never.             |                                             |                                          |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.start_type``                    | keyword | Service start type: BOOT_START, SYSTEM_START, AUTO_START, DEMAND_START, DISABLED. | DEMAND_START                                |                                          |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
@@ -502,7 +480,7 @@ This scan collects services information from monitored endpoints, including serv
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.state``                         | keyword | Current state of the service.                                                     | STOPPED                                     | active                                   |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
-| ``service.sub_state``                     | keyword | The low-level unit activation state, values depend on unit type                   |                                             | exited                                   |
+| ``service.sub_state``                     | keyword | The low-level unit activation state; values depend on unit type                   |                                             | exited                                   |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.target.address``                | keyword | Address of this service.                                                          |                                             | /                                        |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
@@ -514,8 +492,6 @@ This scan collects services information from monitored endpoints, including serv
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
 | ``service.win32_exit_code``               | integer | Win32 exit code on start/stop.                                                    | 1077                                        | 0                                        |
 +-------------------------------------------+---------+-----------------------------------------------------------------------------------+---------------------------------------------+------------------------------------------+
-
-Data-type fields: 32 (plus 18 common fields).
 
 .. _syscollector_browser:
 
@@ -552,7 +528,7 @@ This scan collects browser extension details from monitored endpoints, including
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
 | ``package.installed``          | date    | Time when the extension was installed, in Unix epoch seconds.                                                            | 1699606516                                     |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
-| ``package.name``               | keyword | Package name                                                                                                             | Mandiant Advantage \\                          | Threat Intelligence |
+| ``package.name``               | keyword | Package name                                                                                                             | Mandiant Advantage \| Threat Intelligence      |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
 | ``package.path``               | keyword | Path where the package is installed                                                                                      | C:\\Users\\user1\\AppData\\Local\\Google\\C... |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
@@ -564,7 +540,7 @@ This scan collects browser extension details from monitored endpoints, including
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
 | ``package.type``               | keyword | Package type.                                                                                                            |                                                |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
-| ``package.vendor``             | keyword | Vendor, author or creator of the browser extension.                                                                      |                                                |                     |
+| ``package.vendor``             | keyword | Vendor, author, or creator of the browser extension.                                                                     |                                                |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
 | ``package.version``            | keyword | Package version                                                                                                          | 3.2.3                                          |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
@@ -572,5 +548,3 @@ This scan collects browser extension details from monitored endpoints, including
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
 | ``user.id``                    | keyword | Unique identifier of the user.                                                                                           | 1003                                           |                     |
 +--------------------------------+---------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------+---------------------+
-
-Data-type fields: 22 (plus 18 common fields).

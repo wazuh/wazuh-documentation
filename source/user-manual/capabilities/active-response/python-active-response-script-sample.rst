@@ -14,36 +14,20 @@ Use the following Python active response script as a template for developing cus
 
 -  **Custom action -** ``disable``: Define the action that reverses or stops the primary action. For example, unblock an IP address after the configured timeout expires.
 
-Stateless active response configuration
-------------------------------------------
-
-A stateless active response performs a one-time action and does not require a recovery action. Configure the following sections:
-
--  Custom key
-
--  Custom action - ``enable``
-
-Stateful active response configuration
-------------------------------------------
-
-A stateful active response performs an action and then reverses it after the configured timeout. Configure all three sections:
-
--  Custom key
-
--  Custom action - ``enable``
-
--  Custom action - ``disable``
+A stateless active response needs only the Custom key and Custom action - ``enable`` sections. A stateful active response needs all three sections.
 
 Configuring the Python active response script sample
 ----------------------------------------------------
 
 Use the ``custom-ar.py`` Python script below as an example of a custom active response on Linux, macOS, and Windows endpoints.
 
-The script demonstrates the active response lifecycle by creating a file named ``ar-test-result.txt`` in the Wazuh agent installation directory (``/var/ossec`` on Linux, ``/Library/Ossec`` on macOS, and ``C:\Program Files (x86)\ossec-agent`` on Windows) when the response receives an ``enable`` command. The file contains the rule ID that triggers the response:
+When the script receives an ``enable`` command, it creates ``ar-test-result.txt`` in the Wazuh agent installation directory. The directory is ``/var/ossec`` on Linux, ``/Library/Ossec`` on macOS, and ``C:\Program Files (x86)\ossec-agent`` on Windows. The file holds the ID of the rule that triggered the response:
 
-``Active response triggered by rule ID: <['RULE_ID']>``
+.. code-block:: none
 
-For a stateful active response, Wazuh sends a disable command after the configured timeout. The script then removes ``ar-test-result.txt``, demonstrating how the response reverts its action. To check this behavior, set Type to Stateful in the active response, trigger it, and confirm that ar-test-result.txt is removed after the Stateful timeout. The active response log on the endpoint shows the ``check_keys`` message and the disable command.
+   Active response triggered by rule ID: <['RULE_ID']>
+
+For a stateful active response, Wazuh sends a disable command after the configured timeout. The script then removes ``ar-test-result.txt``, demonstrating how the response reverts its action. To check this behavior, set **Type** to **Stateful** in the active response, trigger it, and confirm that ``ar-test-result.txt`` is removed after the **Stateful timeout**. The active response log on the endpoint shows the ``check_keys`` message and the disable command.
 
 The script also writes execution and error information to the active response log on the endpoint.
 
@@ -196,7 +180,7 @@ The script also writes execution and error information to the active response lo
 Linux/Unix custom active response configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The script runs with ``/usr/bin/python3``, so the endpoint needs Python 3. Save the script above as ``custom-ar.py`` in your current directory and copy it to ``/var/ossec/active-response/bin/custom-ar`` on the monitored endpoint. Then, set the required permissions and ownership:
+The script runs with ``/usr/bin/python3``, so the endpoint needs Python 3. Save the script above as ``custom-ar.py`` in your current directory and copy it to ``/var/ossec/active-response/bin/custom-ar`` on the monitored endpoint. Then, set the required permissions and ownership. The ``root:wazuh`` owner and group and the ``750`` mode match the default scripts in the directory, such as ``block-ip``:
 
 .. code-block:: console
 
@@ -249,6 +233,7 @@ Use a batch launcher when you want the Wazuh active response module to execute a
 #. Create a ``launcher.cmd`` file in ``C:\Program Files (x86)\ossec-agent\active-response\bin\`` with the following content:
 
    .. code-block:: batch
+      :emphasize-lines: 6
 
       @echo off
       setlocal EnableDelayedExpansion

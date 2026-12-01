@@ -6,18 +6,18 @@
 File integrity monitoring
 =========================
 
-File integrity monitoring (FIM) detects when files are created, changed, or deleted. It helps you audit sensitive files and meet regulatory compliance requirements. In this use case, you configure the :doc:`Wazuh FIM module </user-manual/capabilities/file-integrity/index>` to monitor a directory on the Ubuntu and Windows endpoints. With who-data enabled, each finding also shows the user and the process that made the change.
+File integrity monitoring (FIM) detects when files are created, changed, or deleted. It helps you audit sensitive files and meet regulatory compliance requirements. In this use case, you configure the :doc:`Wazuh FIM module </user-manual/capabilities/file-integrity/index>` to monitor a directory on the Ubuntu and Windows Server endpoints. With who-data enabled, each finding also shows the user and the process that made the change.
 
 Endpoints
 ---------
 
-+--------------+-------------------------------------------------------------------------------+
-| Endpoint     | Role                                                                          |
-+==============+===============================================================================+
-| Ubuntu 24.04 | The Wazuh FIM module monitors the ``/root`` directory.                        |
-+--------------+-------------------------------------------------------------------------------+
-| Windows 11   | The Wazuh FIM module monitors the ``C:\Users\<USER_NAME>\Desktop`` directory. |
-+--------------+-------------------------------------------------------------------------------+
++---------------------+-------------------------------------------------------------------------------+
+| Endpoint            | Role                                                                          |
++=====================+===============================================================================+
+| Ubuntu 24.04        | The Wazuh FIM module monitors the ``/root`` directory.                        |
++---------------------+-------------------------------------------------------------------------------+
+| Windows Server 2022 | The Wazuh FIM module monitors the ``C:\Users\<USER_NAME>\Desktop`` directory. |
++---------------------+-------------------------------------------------------------------------------+
 
 Configuration
 -------------
@@ -49,8 +49,8 @@ Ubuntu endpoint
 
       $ sudo systemctl restart wazuh-agent
 
-Windows endpoint
-^^^^^^^^^^^^^^^^
+Windows Server endpoint
+^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Edit ``C:\Program Files (x86)\ossec-agent\ossec.conf``. Add the following line inside the ``<syscheck>`` block and replace ``<USER_NAME>`` with the name of the user:
 
@@ -106,8 +106,8 @@ Run these commands as root, because the monitored directory is ``/root``.
 
       # rm /root/fim-test.txt
 
-Windows endpoint
-^^^^^^^^^^^^^^^^
+Windows Server endpoint
+^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Create a text file in the monitored directory, then wait 5 seconds:
 
@@ -160,7 +160,7 @@ Expand a finding to see the who-data information, such as the user and process t
       :align: center
       :width: 80%
 
--  On the Windows endpoint
+-  On the Windows Server endpoint
 
    .. thumbnail:: /images/poc/fim-findings-windows.png
       :title: Finding showing who-data information on Windows

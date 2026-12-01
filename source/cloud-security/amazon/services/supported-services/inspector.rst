@@ -6,9 +6,9 @@
 Amazon Inspector
 ================
 
-`Amazon Inspector <https://aws.amazon.com/inspector/>`__ is an automated vulnerability management and security assessment service that helps improve the security posture of workloads running on AWS. It provides continuous scanning for Amazon EC2 instances, container images in Amazon ECR, and AWS Lambda functions, helping identify software vulnerabilities and unintended network exposure.
+`Amazon Inspector <https://aws.amazon.com/inspector/>`__ scans Amazon EC2 instances, container images in Amazon ECR, and AWS Lambda functions for software vulnerabilities and unintended network exposure.
 
-Amazon Inspector generates detailed security findings that are prioritized by severity, enabling teams to focus on the most critical risks. Findings can be reviewed directly or included in reports accessible through the Amazon Inspector console or API. The Wazuh module for AWS collects findings from Amazon Inspector only. Amazon Inspector Classic isn't supported.
+The Wazuh module for AWS reads the Amazon Inspector findings through the Amazon Inspector API and shows them on the Wazuh dashboard.
 
 AWS configuration
 -----------------
@@ -28,16 +28,16 @@ Activate Amazon Inspector in each AWS Region where you want Wazuh to collect fin
 
 .. note::
 
-   Amazon ECR scanning in Amazon Inspector replaces basic scanning with enhanced scanning for your whole private registry. The Amazon ECR image scanning configuration only receives results from basic scanning. If you use that configuration, deactivate Amazon ECR scanning in Amazon Inspector. Otherwise, collect your container image findings through Amazon Inspector instead. For detailed instructions on activating scan types, see the `Amazon Inspector documentation <https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html>`__.
+   Activating Amazon ECR scanning in Amazon Inspector switches your whole private registry from basic to enhanced scanning. The Amazon ECR image scanning section collects basic scan results only. To use that section, deactivate Amazon ECR scanning in Amazon Inspector. Otherwise, collect container image findings through Amazon Inspector. For detailed instructions on activating scan types, see the `Amazon Inspector documentation <https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html>`__.
 
 .. _inspector_policy_configuration:
 
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/read_only_policy_description.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
 .. code-block:: json
 
@@ -55,7 +55,7 @@ Policy configuration
        ]
    }
 
-.. include:: /_templates/cloud/amazon/attach_policy.rst
+After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on how to use other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
 Configure Wazuh to process Amazon Inspector logs
 ------------------------------------------------
@@ -89,7 +89,7 @@ Configure Wazuh to process Amazon Inspector logs
 Inspector use case
 ------------------
 
-Wazuh collects the Inspector findings through the Wazuh module for AWS and displays them on the Wazuh dashboard. The screenshot below shows the ingested findings, including network reachability findings for publicly reachable ports on an EC2 instance.
+To see the Amazon Inspector findings, go to **Amazon Web Services** > **Findings**. The screenshot below shows network reachability findings for publicly reachable ports on an EC2 instance.
 
 .. thumbnail:: /images/cloud-security/aws/inspector/1-inspector-findings.png
    :title: Amazon Inspector findings on the Wazuh dashboard

@@ -6,7 +6,7 @@
 Deployment variables for macOS
 ==============================
 
-Write the variables to ``/tmp/wazuh_envs``, one per line, then run the installer. The installer reads the file and then deletes it. For more variables, such as ``WAZUH_AGENT_GROUP``, see the :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` table.
+Write the variables to ``/tmp/wazuh_envs``, one per line, then run the installer. The installer reads the file and then deletes it. Replace ``<TOKEN>`` with the enrollment token that you created on the Wazuh manager, as :ref:`Wazuh agent enrollment with a token <agent_enrollment_with_token>` describes. For more variables, such as ``WAZUH_AGENT_GROUP``, see the :doc:`Deployment variables </user-manual/agent/agent-enrollment/deployment-variables/index>` table.
 
 .. code-block:: console
 

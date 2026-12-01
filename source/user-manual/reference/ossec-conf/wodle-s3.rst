@@ -17,12 +17,11 @@ Prerequisite: the Wazuh module for AWS runs on a Wazuh agent and needs Python 3 
       <wodle name="aws-s3">
       </wodle>
 
-After adding an aws-s3 section, it is mandatory to define at least one bucket, service or subscriber. It is possible to configure multiple buckets, services and subscribers inside the same aws-s3 section.
+Configures the Wazuh module for AWS, which collects logs from AWS buckets, services, and subscribers. Define at least one of them in the section. You can add several buckets, services, and subscribers to one section.
 
 Options
 -------
 
-The options available to use inside the aws-s3 section are the following:
 
 - `disabled`_
 - `skip_on_error`_
@@ -191,7 +190,7 @@ The available types are: ``cloudtrail``, ``guardduty``, ``vpcflow``, ``config``,
 | service_endpoint      | The AWS S3 endpoint URL                                                                     | Optional                                                        |
 +-----------------------+---------------------------------------------------------------------------------------------+-----------------------------------------------------------------+
 
-name — Name of the S3 bucket from where logs are read.
+name: Name of the S3 bucket from where logs are read.
 
 +----------------------+-------------------------+
 | **Default value**    | N/A                     |
@@ -224,7 +223,7 @@ A user-friendly name for the AWS account.
 access_key
 ~~~~~~~~~~~
 
-**Deprecated since version 4.4.0.**
+**Deprecated since version 4.4.0.** It still works in Wazuh 5.0, and the module logs a deprecation warning. Use another authentication method, such as ``aws_profile`` or ``iam_role_arn``.
 
 The access key ID for the IAM user with the permission to read logs from the bucket.
 
@@ -237,7 +236,7 @@ The access key ID for the IAM user with the permission to read logs from the buc
 secret_key
 ~~~~~~~~~~~
 
-**Deprecated since version 4.4.0.**
+**Deprecated since version 4.4.0.** It still works in Wazuh 5.0, and the module logs a deprecation warning. Use another authentication method, such as ``aws_profile`` or ``iam_role_arn``.
 
 The secret key created for the IAM user with the permission to read logs from the bucket.
 
@@ -283,7 +282,7 @@ A valid number of seconds that defines the duration of the session assumed when 
 path
 ~~~~~
 
-If defined, the path or prefix for the bucket.
+If defined, the path or prefix for the bucket, for example ``dev1/``. Don't start it with ``/``. Wazuh adds the trailing ``/`` if it's missing.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -294,7 +293,7 @@ If defined, the path or prefix for the bucket.
 path_suffix
 ~~~~~~~~~~~~
 
-If defined, the suffix for the bucket. Only works with buckets that contain the folder named AWSLogs (CloudTrail, VPC, and Macie).
+If defined, the suffix for the bucket path. Only works with the bucket types that keep logs under an ``AWSLogs`` folder: ``cloudtrail``, ``config``, and ``vpcflow``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -340,53 +339,10 @@ Name of AWS organization. Only works with CloudTrail buckets.
 discard_regex
 ~~~~~~~~~~~~~~~
 
-A regular expression to determine if an event must be discarded. It requires a mandatory field attribute. If the field is present in the event log, the regex is applied to it. The field path is case-sensitive. For example, ``userIdentity.principalId`` for the following AWS CloudTrail log example:
-
-.. code-block:: json
-
-   {
-     "eventVersion": "1.09",
-     "userIdentity": {
-       "type": "IAMUser",
-       "principalId": "EXAMPLE6E4XEGITWATV6R",
-       "arn": "arn:aws:iam::123456789012:user/Mary_Major",
-       "accountId": "123456789012",
-       "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
-       "userName": "Mary_Major",
-       "sessionContext": {
-         "attributes": {
-           "creationDate": "2023-07-19T21:11:57Z",
-           "mfaAuthenticated": "false"
-         }
-       }
-     },
-     "eventTime": "2023-07-19T21:33:41Z",
-     "eventSource": "cloudtrail.amazonaws.com",
-     "eventName": "StartLogging",
-     "awsRegion": "us-east-1",
-     "sourceIPAddress": "192.0.2.0",
-     "userAgent": "aws-cli/2.13.5 Python/3.11.4 Linux/4.14.255-314-253.539.amzn2.x86_64 exec-env/CloudShell exe/x86_64.amzn.2 prompt/off command/cloudtrail.start-logging",
-     "requestParameters": {
-       "name": "myTrail"
-     },
-     "responseElements": null,
-     "requestID": "9d478fc1-4f10-490f-a26b-EXAMPLE0e932",
-     "eventID": "eae87c48-d421-4626-94f5-EXAMPLEac994",
-     "readOnly": false,
-     "eventType": "AwsApiCall",
-     "managementEvent": true,
-     "recipientAccountId": "123456789012",
-     "eventCategory": "Management",
-     "tlsDetails": {
-       "tlsVersion": "TLSv1.2",
-       "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
-       "clientProvidedHostHeader": "cloudtrail.us-east-1.amazonaws.com"
-     },
-     "sessionCredentialFromConsole": "true"
-   }
+A regular expression to determine if an event must be discarded. It requires the field attribute: without it, ``wazuh-modulesd`` stops with ``Required attribute 'field' is missing in 'discard_regex'``. The regex applies to that field when the event has it. The field path is case-sensitive and uses dots for nested keys, for example ``userIdentity.principalId`` in a CloudTrail record.
 
 .. note::
-   This log is the raw event log fetched from the AWS Bucket.
+   The field path refers to the raw log fetched from the AWS bucket.
 
 +----------------------+----------------------------------+
 | **Default value**    | N/A                              |
@@ -512,7 +468,7 @@ A user-friendly name for the AWS account.
 access_key
 ~~~~~~~~~~~
 
-**Deprecated since version 4.4.0.**
+**Deprecated since version 4.4.0.** It still works in Wazuh 5.0, and the module logs a deprecation warning. Use another authentication method, such as ``aws_profile`` or ``iam_role_arn``.
 
 The access key ID for the IAM user with the permission to access the service.
 
@@ -536,7 +492,7 @@ A comma-separated list of log group names from where the logs should be extracte
 secret_key
 ~~~~~~~~~~~
 
-**Deprecated since version 4.4.0.**
+**Deprecated since version 4.4.0.** It still works in Wazuh 5.0, and the module logs a deprecation warning. Use another authentication method, such as ``aws_profile`` or ``iam_role_arn``.
 
 The secret key created for the IAM user with the permission to access the service.
 
@@ -767,53 +723,10 @@ A valid profile name from a Shared Credential File or AWS Config File with the p
 discard_regex
 ~~~~~~~~~~~~~~~
 
-A regular expression to determine if an event must be discarded. JSON and CSV logs require a mandatory field attribute. If the field is present in the event log, the regex is applied to it. The field path is case-sensitive. For example, ``userIdentity.principalId`` for the following AWS CloudTrail log example:
-
-.. code-block:: json
-
-   {
-     "eventVersion": "1.09",
-     "userIdentity": {
-       "type": "IAMUser",
-       "principalId": "EXAMPLE6E4XEGITWATV6R",
-       "arn": "arn:aws:iam::123456789012:user/Mary_Major",
-       "accountId": "123456789012",
-       "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
-       "userName": "Mary_Major",
-       "sessionContext": {
-         "attributes": {
-           "creationDate": "2023-07-19T21:11:57Z",
-           "mfaAuthenticated": "false"
-         }
-       }
-     },
-     "eventTime": "2023-07-19T21:33:41Z",
-     "eventSource": "cloudtrail.amazonaws.com",
-     "eventName": "StartLogging",
-     "awsRegion": "us-east-1",
-     "sourceIPAddress": "192.0.2.0",
-     "userAgent": "aws-cli/2.13.5 Python/3.11.4 Linux/4.14.255-314-253.539.amzn2.x86_64 exec-env/CloudShell exe/x86_64.amzn.2 prompt/off command/cloudtrail.start-logging",
-     "requestParameters": {
-       "name": "myTrail"
-     },
-     "responseElements": null,
-     "requestID": "9d478fc1-4f10-490f-a26b-EXAMPLE0e932",
-     "eventID": "eae87c48-d421-4626-94f5-EXAMPLEac994",
-     "readOnly": false,
-     "eventType": "AwsApiCall",
-     "managementEvent": true,
-     "recipientAccountId": "123456789012",
-     "eventCategory": "Management",
-     "tlsDetails": {
-       "tlsVersion": "TLSv1.2",
-       "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
-       "clientProvidedHostHeader": "cloudtrail.us-east-1.amazonaws.com"
-     },
-     "sessionCredentialFromConsole": "true"
-   }
+A regular expression to determine if an event must be discarded. JSON and CSV logs require the field attribute. The regex applies to that field when the event has it. The field path is case-sensitive and uses dots for nested keys, for example ``userIdentity.principalId`` in a CloudTrail record.
 
 .. note::
-   This log is the raw event log fetched from the AWS Bucket.
+   For the ``buckets`` type, the field path refers to each event the module extracts from the log file: for example a CloudTrail record, or the ``detail`` object of an event in a custom bucket. For the ``security_hub`` type, it refers to the event the module forwards, with keys such as ``source``, ``detail_type``, and ``finding``.
 
 +----------------------+----------------------------------+
 | **Default value**    | N/A                              |
@@ -839,11 +752,11 @@ Usage example for CloudTrail fetched events:
 
 The ``field`` attribute is mandatory in ``<bucket>``: a ``<discard_regex>`` without it makes ``wazuh-modulesd`` stop with ``Required attribute 'field' is missing in 'discard_regex'``. Only the CloudWatch Logs ``<service>`` accepts it without ``field``.
 
-Usage example for CloudWatch Logs:
+Usage example for Security Hub events:
 
 .. code-block:: xml
 
-   <discard_regex>.*Log:.*</discard_regex>
+   <discard_regex field="detail_type">Security Hub Findings - Imported</discard_regex>
 
 sts_endpoint
 ~~~~~~~~~~~~~
@@ -882,7 +795,7 @@ Sample configuration
        <aws_profile>default</aws_profile>
        <only_logs_after>2018-JUN-01</only_logs_after>
        <regions>us-east-1,us-west-1,eu-central-1</regions>
-       <path>/dev1/</path>
+       <path>dev1/</path>
        <aws_account_id>123456789012</aws_account_id>
        <aws_account_alias>dev1-account</aws_account_alias>
        <discard_regex field="userIdentity.userName">john.doe</discard_regex>
@@ -893,7 +806,7 @@ Sample configuration
        <aws_profile>default</aws_profile>
        <only_logs_after>2018-JUN-01</only_logs_after>
        <regions>us-east-1,us-west-1,eu-central-1</regions>
-       <path>/dev2/</path>
+       <path>dev2/</path>
        <aws_account_id>112233445566</aws_account_id>
        <aws_account_alias>dev2-account</aws_account_alias>
        <discard_regex field="userIdentity.userName">john.smith</discard_regex>
@@ -910,7 +823,7 @@ Sample configuration
        <name>s3-prod-bucket</name>
        <iam_role_arn>arn:aws:iam::010203040506:role/ROLE_SVC_Log-Parser</iam_role_arn>
        <iam_role_duration>1300</iam_role_duration>
-       <aws_account_id>11112222333</aws_account_id>
+       <aws_account_id>111122223333</aws_account_id>
        <aws_account_alias>prod-account</aws_account_alias>
        <discard_regex field="detail.status">OK</discard_regex>
        <remove_from_bucket>yes</remove_from_bucket>

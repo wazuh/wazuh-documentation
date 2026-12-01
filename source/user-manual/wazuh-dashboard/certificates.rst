@@ -6,125 +6,7 @@
 Certificates deployment
 =======================
 
-SSL certificates secure communication between Wazuh components and verify the identity of participating nodes. The Wazuh certificates tool generates the SSL/TLS certificates of a Wazuh deployment, including the root certificate authority (CA), node certificates, and administrative certificates. The :ref:`installation guide <installation_guide>` uses the Wazuh certificates tool to create certificates. You can also use any other certificate generation method, such as `OpenSSL <https://www.openssl.org/>`__. The Wazuh dashboard issues its own certificate at installation, so the dashboard node in ``config.yml`` is optional. See :ref:`dashboard_certificate`.
-
-Download the `Wazuh certificates tool <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__ and save it as ``wazuh-certs-tool.sh`` in a working directory.
-
-There are three kinds of certificates needed for the installation:
-
--  root-ca: This certificate is the one in charge of signing the rest of the certificates.
-
--  node: The node certificates are the ones needed for every Wazuh indexer node. They must include the node IP address.
-
--  admin: The admin certificate is a client certificate with special privileges needed for management and security-related tasks.
-
-The node and admin certificates are created with the following additional information. The root CA has only the L, O, and OU values:
-
--  C: US
-
--  L: California
-
--  O: Wazuh
-
--  OU: Wazuh
-
--  CN: Name of the node
-
-
-Save the ``config.yml`` template in the same directory as ``wazuh-certs-tool.sh``, because the tool reads config.yml from its own directory. Edit ``config.yml`` and replace the node names and IP values with the corresponding names and IP addresses to create the SSL certificates. The ``<indexer-node-ip>``, ``<wazuh-manager-ip>``, and ``<dashboard-node-ip>`` values can be either IP addresses or DNS names. The Wazuh ``config.yml`` template can be downloaded `here <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml>`__.
-
-.. code-block:: yaml
-   :emphasize-lines: 5,7,9,16,19,22,28
-
-   nodes:
-     # Wazuh indexer nodes
-     indexer:
-       - name: indexer
-         ip: "<indexer-node-ip>"
-       #- name: indexer-2
-       #  ip: "<indexer-node-ip>"
-       #- name: indexer-3
-       #  ip: "<indexer-node-ip>"
-
-     # Wazuh manager nodes
-     # If there is more than one Wazuh manager
-     # node, each one must have a node_type
-     manager:
-       - name: manager
-         ip: "<wazuh-manager-ip>"
-       #  node_type: master
-       #- name: manager-2
-       #  ip: "<wazuh-manager-ip>"
-       #  node_type: worker
-       #- name: manager-3
-       #  ip: "<wazuh-manager-ip>"
-       #  node_type: worker
-
-     # Wazuh dashboard nodes
-     dashboard:
-       - name: dashboard
-         ip: "<dashboard-node-ip>"
-
-     # ip and dns both accept a list, for a node reachable at more than one address.
-     # Every item reaches the certificate of the node; the first one is the address
-     # the components are configured with.
-     #- name: manager-2
-     #  ip:
-     #    - "<wazuh-manager-ip>"
-     #    - "<wazuh-manager-second-ip>"
-     #  dns:
-     #    - "<wazuh-manager-name>"
-
-     # Optional. Only for a proxy that TERMINATES the agents' TLS session: it issues the
-     # certificate that proxy serves, from the same root-ca the agents pin. A layer 4
-     # passthrough load balancer terminates nothing and needs --agent-san with its
-     # address instead, so that address reaches the listener certificate of every
-     # manager node.
-     #load_balancer:
-     #  - name: lb
-     #    dns:
-     #      - "<load-balancer-name>"
-     #    ip:
-     #      - "<load-balancer-ip>"
-
-
-Run the ``wazuh-certs-tool.sh`` script with the option ``-A`` to generate all the certificates after configuring the ``config.yml`` file.
-
-    .. code-block:: console
-
-        # bash wazuh-certs-tool.sh -A
-
-After you run the script, the ``wazuh-certificates`` directory holds the following files:
-
-.. code-block:: none
-
-   wazuh-certificates/
-   ├── admin-key.pem
-   ├── admin.pem
-   ├── dashboard-key.pem
-   ├── dashboard.pem
-   ├── indexer-key.pem
-   ├── indexer.pem
-   ├── manager-apid-key.pem
-   ├── manager-apid.pem
-   ├── manager-key.pem
-   ├── manager-remoted-key.pem
-   ├── manager-remoted.pem
-   ├── manager.pem
-   └── root-ca.pem
-
-The script also creates a ``wazuh-ca`` directory next to it, with the root CA certificate and its key. Back up this directory: you need it to add nodes or renew certificates.
-
-Additionally, this script allows the use of a pre-existing rootCA certificate. To use it, place ``root-ca.pem`` and ``root-ca.key`` in the ``wazuh-ca`` directory next to the script, then run the script with option ``-A``. The script reads the root CA from that directory, or from the directory set in ``WAZUH_CA_DIR``:
-
-    .. code-block:: console
-
-       # install -d -m 0700 -o root -g root wazuh-ca
-       # install -m 0644 -o root -g root /path/to/root-ca.pem wazuh-ca/root-ca.pem
-       # install -m 0400 -o root -g root /path/to/root-ca.key wazuh-ca/root-ca.key
-       # bash wazuh-certs-tool.sh -A
-
-The script creates the ``wazuh-certificates`` directory with the same files as in the previous example.
+SSL certificates secure communication between Wazuh components and verify the identity of participating nodes. The Wazuh certificates tool generates the SSL/TLS certificates of a Wazuh deployment, including the root certificate authority (CA), node certificates, and administrative certificates. The :ref:`installation guide <installation_guide>` uses the Wazuh certificates tool to create certificates. You can also use any other certificate generation method, such as `OpenSSL <https://www.openssl.org/>`__. The Wazuh dashboard issues its own certificate at installation, so the dashboard node in ``config.yml`` is optional. See :ref:`dashboard_certificate`. For the options of the tool, its ``config.yml`` file, and the root CA directory, see :doc:`Wazuh certs tool </user-manual/reference/installation-utilities/certs-tools>`.
 
 .. _dashboard_certificate:
 
@@ -177,6 +59,16 @@ The installation issues the Wazuh dashboard certificate from this CA and publish
 On an installed Wazuh dashboard, replace the two files in ``/etc/wazuh-dashboard/ca`` the same way and remove ``/etc/wazuh-dashboard/ca/.wazuh-dashboard-bootstrap-ca``. Then follow :ref:`dashboard_certificate_issue`.
 
 Removing the Wazuh dashboard RPM package deletes ``/etc/wazuh-dashboard/ca``, including the private key. Back up the directory first.
+
+To back up ``/etc/wazuh-dashboard``, which holds the Wazuh dashboard settings, keystore, and certificates, run the following commands:
+
+.. code-block:: console
+
+   # systemctl stop wazuh-dashboard
+   # tar -cpzf wazuh-dashboard-backup.tar.gz /etc/wazuh-dashboard
+   # systemctl start wazuh-dashboard
+
+The archive contains the CA private key, so store it where only root can read it.
 
 .. _dashboard_certificate_elsewhere:
 

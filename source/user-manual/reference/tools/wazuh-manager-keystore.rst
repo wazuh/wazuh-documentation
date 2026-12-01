@@ -48,13 +48,11 @@ If ``-f`` or ``-k`` is missing, the tool fails with an error such as ``Switch va
 Examples
 --------
 
-The help message of the tool (``-h``) includes the following examples:
+Set the Wazuh indexer username, set the password from a file, and read the stored username back:
 
-.. code-block:: bash
+.. code-block:: console
+   :emphasize-lines: 2
 
-   ./wazuh-manager-keystore -f indexer -k username -v wazuh-manager
-   ./wazuh-manager-keystore -f indexer -k password -vp /path/to/file.txt
-   ./wazuh-manager-keystore -f indexer -k password < /path/to/file.txt
-   echo 'pass' | ./wazuh-manager-keystore -f indexer -k password
-   cat /path/to/file.txt | ./wazuh-manager-keystore -f indexer -k password
-   ./wazuh-manager-keystore -f indexer -k password -g
+   # /var/wazuh-manager/bin/wazuh-manager-keystore -f indexer -k username -v wazuh-manager
+   # /var/wazuh-manager/bin/wazuh-manager-keystore -f indexer -k password -vp <PASSWORD_FILE>
+   # /var/wazuh-manager/bin/wazuh-manager-keystore -f indexer -k username -g

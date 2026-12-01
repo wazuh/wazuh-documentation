@@ -119,6 +119,36 @@ if ( $('.document').length > 0 ) {
     }
   });
 
+  /* Let keyboard users scroll the code blocks wider than the page ---------- */
+  const codeScrollObserver = new ResizeObserver(function(entries) {
+    entries.forEach(function({target}) {
+      markScrollableCode(target);
+    });
+  });
+  document.querySelectorAll('.highlight pre').forEach(function(pre) {
+    codeScrollObserver.observe(pre);
+  });
+
+  /**
+   * Makes a code block reachable with the Tab key while its code scrolls, and
+   * leaves it out of the tab order otherwise. Browsers that do not focus
+   * scrollable areas by themselves need this to let the arrow keys scroll it
+   * @param {Element} pre The pre element of the code block
+   */
+  function markScrollableCode(pre) {
+    const scrolls = ['auto', 'scroll'].includes(getComputedStyle(pre).overflowX) &&
+      pre.scrollWidth > pre.clientWidth;
+    if (scrolls) {
+      pre.setAttribute('tabindex', '0');
+      pre.setAttribute('role', 'group');
+      pre.setAttribute('aria-label', 'Code, scrollable');
+    } else {
+      pre.removeAttribute('tabindex');
+      pre.removeAttribute('role');
+      pre.removeAttribute('aria-label');
+    }
+  }
+
   /* Copy to clipboard functionality ---------------------------------------- */
   $('.copy-to-clipboard').click(function() {
     const copyButton = $(this);

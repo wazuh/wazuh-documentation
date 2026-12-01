@@ -96,22 +96,36 @@ Wazuh dashboard
 
    .. thumbnail:: /images/poc/docker-detector-start.png
       :title: Start the docker detector
-      :alt: Wazuh dashboard Ruleset management Detectors page of the docker detector with the Actions menu open
+      :alt: Wazuh dashboard Ruleset management Detectors page of the docker detector
       :align: center
       :width: 80%
 
-Wait a few minutes before you test the configuration. The Wazuh manager applies content changes at its next synchronization.
+Wait about 5 minutes before you test the configuration. The Wazuh manager applies content changes at its next synchronization.
 
 Verify data ingestion
 ---------------------
 
-Check that the Docker module started:
+#. Check that the Docker module started:
 
-.. code-block:: console
+   .. code-block:: console
 
-   $ sudo grep -i docker-listener /var/ossec/logs/ossec.log
+      $ sudo grep -i docker-listener /var/ossec/logs/ossec.log
 
-The output includes ``Module docker-listener started.`` and no ``ERROR`` line.
+   The output includes ``Module docker-listener started.`` and no ``ERROR`` line.
+
+#. Run the following command on the Ubuntu endpoint to test the integration:
+
+   .. code-block:: console
+
+      $ sudo docker pull hello-world
+
+#. In the Wazuh dashboard, go to **Explore** > **Discover** and search for ``wazuh.integration.name: docker`` in the last 15 minutes to check that the docker integration applied. You see an event with ``event.action`` ``container-image-pulled``. If you see none, wait a minute and search again.
+
+   .. thumbnail:: /images/poc/docker-discover-check.png
+      :title: Docker event in Discover
+      :alt: Wazuh dashboard Discover page showing a container-image-pulled event found with the wazuh.integration.name: docker search
+      :align: center
+      :width: 80%
 
 Test the configuration
 ----------------------
@@ -140,13 +154,19 @@ Run the following Docker commands on the Ubuntu endpoint to generate events.
 View the findings
 -----------------
 
-You see one finding for each container action, for example ``Command executed inside Docker container - nginx_container`` and ``Interactive shell session started inside Docker container - nginx_container``.
+You see findings for the commands you run in the container and for its pause, unpause, stop, and removal, for example ``Command executed inside Docker container - nginx_container`` and ``Interactive shell session started inside Docker container - nginx_container``. Pulling the image and creating or starting the container raise no finding.
 
-In the Wazuh dashboard, go to **Cloud security** > **Docker** and select **Findings**. You see findings for the image pull and the container activity.
+In the Wazuh dashboard, go to **Cloud security** > **Docker** and select **Findings**. You see findings for the container activity.
 
 .. thumbnail:: /images/poc/docker-findings.png
    :title: Visualize Docker findings
    :alt: Wazuh dashboard Docker Findings tab listing the findings for the container actions on the Ubuntu endpoint
+   :align: center
+   :width: 80%
+
+.. thumbnail:: /images/poc/docker-finding-details.png
+   :title: Docker finding details
+   :alt: Document details of a Docker finding with the container name and event code fields highlighted
    :align: center
    :width: 80%
 
@@ -158,7 +178,8 @@ Troubleshooting
 +=======================================+====================================================================================================================================================+
 | The Docker module runs                | ``sudo grep -i docker-listener /var/ossec/logs/ossec.log`` shows no ``ERROR`` line.                                                                |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The interactive shell opened          | ``docker exec -it`` needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``, which raises only the medium finding. |
+| The interactive shell opened          | ``docker exec -it`` needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``,                                       |
+|                                       | which raises only the ``Command executed inside Docker container - nginx_container`` finding.                                                      |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
 | Docker events reach Wazuh             | In **Explore** > **Discover**, search for ``wazuh.integration.name: docker``.                                                                      |
 +---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
