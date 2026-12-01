@@ -22,7 +22,7 @@ The stacks and the Wazuh agent container use the following official Wazuh Docker
 -  `wazuh-dashboard <https://hub.docker.com/r/wazuh/wazuh-dashboard>`__
 -  `wazuh-agent <https://hub.docker.com/r/wazuh/wazuh-agent>`__
 
-This guide uses the ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|`` tag of each image. The ``docker-compose.yml`` files of the Wazuh Docker repository release you clone already set this tag. `Docker Hub <https://hub.docker.com/u/wazuh>`__ lists every tag of each image.
+This guide uses the ``|WAZUH_CURRENT_DOCKER_TAG|`` tag of each image. The ``docker-compose.yml`` files of the Wazuh Docker repository release you clone already set this tag. `Docker Hub <https://hub.docker.com/u/wazuh>`__ lists every tag of each image.
 
 Content
 -------

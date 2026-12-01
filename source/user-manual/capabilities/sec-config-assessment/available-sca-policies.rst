@@ -162,4 +162,4 @@ The following table shows the SCA policies that Wazuh provides by default. The W
    | ``sca_distro_independent_linux`` | CIS Distribution Independent Linux Benchmark v2.0.0.         | Distribution Independent Linux   |
    +----------------------------------+--------------------------------------------------------------+----------------------------------+
 
-.. |ruleset-sca-link| replace:: `ruleset/sca <https://github.com/wazuh/wazuh/tree/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/ruleset/sca>`__
+.. |ruleset-sca-link| replace:: `ruleset/sca <https://github.com/wazuh/wazuh/tree/v|WAZUH_CURRENT_TAG|/ruleset/sca>`__

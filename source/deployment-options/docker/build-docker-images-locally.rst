@@ -34,7 +34,7 @@ Run the commands below as root, or as a user in the ``docker`` group.
 
    .. code-block:: console
 
-      # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+      # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER_TAG|
 
 #. Navigate to the ``wazuh-docker/build-docker-images`` directory:
 

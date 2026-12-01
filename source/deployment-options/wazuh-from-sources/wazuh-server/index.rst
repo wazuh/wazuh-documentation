@@ -58,8 +58,8 @@ Install the Wazuh indexer from packages first, with the installation assistant o
 
    .. code-block:: console
 
-      # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_MANAGER_CURRENT_REV|.tar.gz | tar zx
-      # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_MANAGER_CURRENT_REV|
+      # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES_TAG|.tar.gz | tar zx
+      # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|
 
 #. If you have previously compiled for another platform, clean the build using the Makefile in ``src/``:
 
@@ -88,7 +88,7 @@ Install the Wazuh indexer from packages first, with the installation assistant o
 
       # echo "WAZUH_INDEXER_MANAGER_PASSWORD=<WAZUH_INDEXER_MANAGER_PASSWORD>" >> /etc/wazuh-manager/local.env
 
-   Add the two Wazuh manager API passwords of the deployment so that the Wazuh dashboard can log in with the password it was given. They are in the ``credentials.env`` file that you created for the Wazuh indexer with the step-by-step method, or in ``wazuh-install-files/credentials.env`` with the installation assistant. The installation assistant creates ``wazuh-install-files.tar`` in the same directory as its script, on the host where you ran it. Copy the file to the current directory on this host, ``wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_MANAGER_CURRENT_REV|``, and extract it with ``tar -xf wazuh-install-files.tar``. Add the passwords before you run ``install.sh``, which sets the API passwords only once. Replace ``<CREDENTIALS_FILE>`` with the path of the file:
+   Add the two Wazuh manager API passwords of the deployment so that the Wazuh dashboard can log in with the password it was given. They are in the ``credentials.env`` file that you created for the Wazuh indexer with the step-by-step method, or in ``wazuh-install-files/credentials.env`` with the installation assistant. The installation assistant creates ``wazuh-install-files.tar`` in the same directory as its script, on the host where you ran it. Copy the file to the current directory on this host, ``wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|``, and extract it with ``tar -xf wazuh-install-files.tar``. Add the passwords before you run ``install.sh``, which sets the API passwords only once. Replace ``<CREDENTIALS_FILE>`` with the path of the file:
 
    .. code-block:: console
 
@@ -170,7 +170,7 @@ Install the Wazuh indexer from packages first, with the installation assistant o
 
    If the Wazuh manager doesn't start, run ``journalctl -u wazuh-manager``. The start-up check lists each missing or invalid password and certificate. To check the files without starting the Wazuh manager, run ``/var/wazuh-manager/bin/wazuh-manager-resolve-credentials --check``. It prints ``check: no problem found`` when there is none, but it doesn't check the indexer password.
 
-   You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_MANAGER_CURRENT_REV|`` source directory. The Wazuh manager doesn't need it after ``install.sh``.
+   You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|`` source directory. The Wazuh manager doesn't need it after ``install.sh``.
 
 Installing other Wazuh components
 ---------------------------------

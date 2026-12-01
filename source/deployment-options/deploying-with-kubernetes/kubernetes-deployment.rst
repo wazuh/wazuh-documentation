@@ -26,7 +26,7 @@ Clone the Wazuh Kubernetes repository for the necessary services and pods:
 
 .. code-block:: console
 
-   $ git clone https://github.com/wazuh/wazuh-kubernetes.git -b v|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV| --depth=1
+   $ git clone https://github.com/wazuh/wazuh-kubernetes.git -b v|WAZUH_CURRENT_KUBERNETES_TAG| --depth=1
    $ cd wazuh-kubernetes
 
 .. _kubernetes-apply-traefik:
@@ -273,7 +273,7 @@ Follow the steps below to deploy a Wazuh Kubernetes cluster on a local Kubernete
 
    .. code-block:: console
 
-      $ git clone https://github.com/wazuh/wazuh-kubernetes.git -b v|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV| --depth=1
+      $ git clone https://github.com/wazuh/wazuh-kubernetes.git -b v|WAZUH_CURRENT_KUBERNETES_TAG| --depth=1
       $ cd wazuh-kubernetes
 
 #. Edit the ``wazuh/base/ingressRoute-tcp-dashboard.yaml`` file and clear its contents for local deployments to prevent the EKS ingress configuration from being applied:
@@ -459,12 +459,12 @@ You can adjust cluster resources by editing patch files in ``envs/local-env/``. 
 
       .. code-block:: console
 
-         $ docker pull wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
-         $ docker pull wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
-         $ docker pull wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
-         $ minikube image load wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
-         $ minikube image load wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
-         $ minikube image load wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+         $ docker pull wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES_TAG|
+         $ docker pull wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES_TAG|
+         $ docker pull wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES_TAG|
+         $ minikube image load wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES_TAG|
+         $ minikube image load wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES_TAG|
+         $ minikube image load wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES_TAG|
 
 #. Deploy the Wazuh Kubernetes cluster using the ``kustomization`` file:
 
@@ -821,7 +821,7 @@ Use a DaemonSet to monitor every node of the cluster. Each node runs one Wazuh a
 
               # Seed /var/ossec into the persistent hostPath on first run only
               - name: prepare-ossec-tree
-                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES_TAG|
                 imagePullPolicy: IfNotPresent
                 command: ["/bin/sh", "-lc"]
                 args:
@@ -841,7 +841,7 @@ Use a DaemonSet to monitor every node of the cluster. Each node runs one Wazuh a
 
             containers:
               - name: wazuh-agent
-                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES_TAG|
                 imagePullPolicy: IfNotPresent
                 env:
                   - name: NODE_NAME
@@ -970,7 +970,7 @@ Use a sidecar to monitor one application. The Wazuh agent runs as a second conta
 
               # Seed /var/ossec into the PVC on first run only
               - name: prepare-ossec-tree
-                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES_TAG|
                 imagePullPolicy: IfNotPresent
                 command: ["/bin/sh", "-lc"]
                 args:
@@ -1007,7 +1007,7 @@ Use a sidecar to monitor one application. The Wazuh agent runs as a second conta
                     mountPath: /usr/local/tomcat/logs
 
               - name: wazuh-agent
-                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+                image: wazuh/wazuh-agent:|WAZUH_CURRENT_KUBERNETES_TAG|
                 imagePullPolicy: IfNotPresent
                 lifecycle:
                   preStop:

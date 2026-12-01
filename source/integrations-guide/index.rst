@@ -20,7 +20,7 @@ the repository at the tag that matches the version of your Wazuh indexer, for ex
 
 .. code-block:: bash
 
-   git clone --depth 1 --branch v|WAZUH_CURRENT|-|WAZUH_INDEXER_CURRENT_REV| https://github.com/wazuh/wazuh-indexer-plugins.git
+   git clone --depth 1 --branch v|WAZUH_CURRENT_TAG| https://github.com/wazuh/wazuh-indexer-plugins.git
    cd wazuh-indexer-plugins
 
 Run the commands in this guide from the ``wazuh-indexer-plugins`` folder.
