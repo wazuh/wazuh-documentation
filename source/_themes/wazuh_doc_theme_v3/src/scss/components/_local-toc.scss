@@ -80,6 +80,9 @@
 
 .light-theme {
   #local-toc {
+    .toc-title {
+      color: $light-color-subtle-text;
+    }
     .navbar-nav {
       background-color: $light-color-base-space;
       margin-bottom: 4px;
