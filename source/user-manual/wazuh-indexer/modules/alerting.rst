@@ -6,25 +6,7 @@
 Alerting module
 ===============
 
-The Wazuh indexer Alerting module monitors data stored in the Wazuh indexer, evaluates user-defined trigger conditions on a schedule, and executes actions when those conditions are met.
-
-Alerting enables you to detect events of interest, monitor operational and security conditions, and automate response workflows. Depending on the monitor type and trigger configuration, actions can generate notifications, create findings, or initiate Wazuh-specific workflows such as Active Response.
-
-Key capabilities
-----------------
-
-The Alerting module provides the following capabilities:
-
--  **Multiple monitor types:** Supports query-level, bucket-level, cluster metrics, document-level, and the Wazuh-specific Active Response monitors.
--  **Flexible triggers:** Define trigger conditions using OpenSearch Query DSL queries, aggregation results, or per-document matching with percolate queries.
--  **Notification actions:** Deliver alerts through notification channels configured in the Notifications module, including Slack, Microsoft Teams, email, webhooks, Amazon SNS, PagerDuty, and other supported destinations.
--  **Workflows:** Combine multiple monitors into composite workflows to support advanced detection and monitoring scenarios.
--  **Alert lifecycle management:** Track alerts through the Active, Acknowledged, Completed, and Error states.
--  **Comments and collaboration:** Add comments to alerts to support investigation and operational workflows. Comments are off by default. Turn them on with ``plugins.alerting.comments_enabled``.
--  **Role-based access control (RBAC):** Control access to monitors, alerts, workflows, and notification destinations.
--  **Cross-cluster monitoring:** Monitor indices stored on remote clusters connected through cross-cluster search.
--  **REST API support:** Manage monitors, workflows, alerts, findings, and comments programmatically. To check that monitors run on schedule on each node, use ``GET /_plugins/_alerting/stats``, or ``GET /_plugins/_alerting/stats/<METRIC>`` with ``jobs_info`` or ``job_scheduling_metrics``.
--  **Dashboard integration**: Create, manage, and monitor alerts from the Wazuh dashboard.
+Use the Alerting module to check your data on a schedule and act when a condition is met. A monitor runs a query, a trigger decides whether the result matters, and an action sends a notification or starts an Active Response. You create monitors in **Explore** > **Alerting** > **Monitors**. Alerting alerts are separate from Wazuh findings, as :ref:`alerting_findings_security_analytics` explains.
 
 Monitor types
 -------------
@@ -34,7 +16,7 @@ A monitor defines the data source, query, and schedule used to evaluate data and
 Query-level monitors
 ^^^^^^^^^^^^^^^^^^^^
 
-Query-level monitors execute a search query against one or more indices and evaluate the query results as a whole. They are best suited for detecting conditions based on aggregated search results, where a single alert represents the outcome of the entire query. These monitors use the ``QueryLevelTrigger`` trigger type with a ``SearchInput`` data source.
+Query-level monitors execute a search query against one or more indices and evaluate the query results as a whole. They are best suited for detecting conditions based on aggregated search results, where a single alert represents the outcome of the entire query.
 
 Common use cases include:
 
@@ -46,7 +28,7 @@ Common use cases include:
 Bucket-level monitors
 ^^^^^^^^^^^^^^^^^^^^^
 
-Bucket-level monitors evaluate aggregation buckets rather than individual search results. Each bucket can generate its own alert, making this monitor type suitable for monitoring individual hosts, users, services, applications, or other grouped entities. Bucket-level monitors use the ``BucketLevelTrigger`` trigger type with a ``SearchInput`` data source that includes aggregations.
+Bucket-level monitors evaluate aggregation buckets rather than individual search results. Each bucket can generate its own alert, making this monitor type suitable for monitoring individual hosts, users, services, applications, or other grouped entities.
 
 Common use cases include:
 
@@ -58,7 +40,7 @@ Common use cases include:
 Cluster metrics monitors
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Cluster metrics monitors evaluate the health and operational status of the Wazuh indexer cluster instead of indexed data. Rather than executing search queries, these monitors periodically call cluster APIs, such as cluster health and cluster statistics, and evaluate the responses against configured trigger conditions. Cluster metrics monitors use the ``QueryLevelTrigger`` trigger type with a ``ClusterMetricsInput`` data source.
+Cluster metrics monitors evaluate the health and operational status of the Wazuh indexer cluster instead of indexed data. Rather than executing search queries, these monitors periodically call cluster APIs, such as cluster health and cluster statistics, and evaluate the responses against configured trigger conditions.
 
 Common use cases include:
 
@@ -70,21 +52,14 @@ Common use cases include:
 Document-level monitors
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-Document-level monitors evaluate individual documents as they are indexed. When a document matches the configured conditions, the monitor generates a finding that records the matching document, query, and timestamp. Findings provide traceability and support investigation workflows. Document-level monitors use the ``DocumentLevelTrigger`` trigger type with a ``DocLevelMonitorInput`` data source.
-
-These monitors are commonly used for:
-
--  Security detections.
--  Compliance monitoring.
--  Event correlation.
--  Threat detection workflows.
+Document-level monitors evaluate individual documents as they are indexed. When a document matches the configured conditions, the monitor generates a finding that records the matching document, query, and timestamp. Findings provide traceability and support investigation workflows.
 
 .. _alerting_active_response_monitors:
 
 Active Response monitors
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Active Response monitors extend document-level monitoring to support automated response workflows within Wazuh. When trigger conditions are met, the monitor generates execution requests that are written to the ``wazuh-active-responses`` data stream. The Wazuh manager retrieves these requests and distributes the corresponding Active Response actions to managed agents. Active Response monitors use the ``DocumentLevelTrigger`` trigger type with a ``DocLevelMonitorInput`` data source.
+Active Response monitors extend document-level monitoring to support automated response workflows within Wazuh. When trigger conditions are met, the monitor generates execution requests that are written to the ``wazuh-active-responses`` data stream. The Wazuh manager retrieves these requests and distributes the corresponding Active Response actions to managed agents. Refer to the :doc:`Active response </user-manual/capabilities/active-response/index>` documentation for details on how to create an active response monitor.
 
 Active Response monitors have the following requirements:
 
@@ -144,27 +119,6 @@ Chained alert triggers evaluate the alerts generated by monitors that participat
 
 Chained alert triggers are used internally by workflows and are not configured independently.
 
-How alerting works
-------------------
-
-The Alerting module evaluates data on a schedule to detect conditions that require attention. Each monitor runs independently according to its configured schedule and processes data through a series of stages before generating alerts or executing actions.
-
-An alerting workflow consists of five main components.
-
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Component | Description                                                                                                                                            |
-+===========+========================================================================================================================================================+
-| Monitor   | Defines the data source, query, and schedule used to evaluate data.                                                                                    |
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Trigger   | Evaluates the monitor results against one or more user-defined conditions.                                                                             |
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Action    | Executes when a trigger condition is met, such as sending a notification.                                                                              |
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Alert     | Records the triggered condition and tracks its lifecycle.                                                                                              |
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Finding   | Records individual documents that match document-level monitor conditions. Findings are generated only by document-level and Active Response monitors. |
-+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-
 Alert lifecycle
 ---------------
 
@@ -199,18 +153,9 @@ Findings are records created by document-level monitors when documents match the
 
 Unlike alerts, which represent the state of a monitored condition, findings record individual matching documents. A single alert can be associated with one or more findings, depending on the monitor configuration and the number of matching documents.
 
-Each finding includes information such as:
-
--  The identifiers of the matching documents.
--  The source index containing the matching documents.
--  The query or rule that matched the documents.
--  The timestamp indicating when the match was detected.
-
 When ``plugins.alerting.alert_finding_enabled`` is ``true`` (default ``false``), findings are stored in rolling history indices and retained according to the configured finding history settings.
 
-.. note::
-
-   Findings are generated only by document-level monitors and Active Response monitors. Query-level, bucket-level, and cluster metrics monitors do not create findings.
+.. _alerting_findings_security_analytics:
 
 Findings and Security Analytics
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -240,11 +185,7 @@ The following table summarizes the differences between the two finding types.
 Workflows
 ---------
 
-Workflows enable you to combine multiple monitors into a single monitoring pipeline for multi-stage detection and operational scenarios.
-
-Each workflow coordinates the execution of multiple monitors and evaluates their combined results. This approach enables more sophisticated detection logic, where alerts are generated only after multiple monitoring conditions have been satisfied.
-
-Workflows are particularly useful when a single event is insufficient to indicate suspicious activity, but multiple related events together represent a meaningful condition.
+A workflow chains several monitors and raises an alert only when their combined results meet a condition. Use one when a single event says little on its own, such as failed logins followed by a privilege escalation on the same host.
 
 Examples include:
 
@@ -267,29 +208,12 @@ Workflow management
 
 Workflows are managed independently of individual monitors and support the same lifecycle operations.
 
-You can use the Alerting API to:
-
--  Create workflows.
--  Retrieve workflow configurations.
--  Update existing workflows.
--  Delete workflows.
--  Execute workflows on demand.
-
 The Wazuh dashboard also provides an interface for creating, managing, and monitoring workflows.
 
 Wazuh integration points
 ------------------------
 
-The Alerting module integrates with several Wazuh components to provide detection, notification, and automated response capabilities. These integrations extend the module beyond alert generation, enabling security monitoring, event correlation, and response automation across the Wazuh platform.
-
-Security Analytics
-^^^^^^^^^^^^^^^^^^
-
-The Security Analytics module uses alerting monitors to evaluate incoming events against Sigma detection rules.
-
-When an event matches a detection rule, Security Analytics creates a finding and can generate an alert. Alerting monitors drive this process by periodically querying newly indexed events and evaluating them against configured detectors.
-
-This integration enables Security Analytics to leverage the Alerting framework for rule execution, alert generation, and lifecycle management while enriching findings with additional detection context.
+The Alerting module integrates with several Wazuh components to provide detection, notification, and automated response capabilities.
 
 Notifications
 ^^^^^^^^^^^^^
@@ -298,50 +222,7 @@ The Alerting module integrates with the Notifications module to deliver alert no
 
 When a trigger condition is met, the Alerting module executes one or more configured actions. Notification actions are forwarded to the Notifications module, which delivers messages using the configured notification channel.
 
-Supported notification destinations include:
-
--  Slack
--  Microsoft Teams
--  Amazon Chime
--  Email
--  Webhooks
--  Amazon SNS
--  PagerDuty
--  Jira
--  Shuffle
-
-This integration allows the Alerting module to focus on evaluating monitoring conditions while the Notifications module manages message formatting, delivery, and channel-specific communication.
-
-Active Response
-^^^^^^^^^^^^^^^
-
-The Alerting module includes a Wazuh-specific Active Response monitor type for automated response workflows.
-
-When an Active Response monitor is triggered, it writes execution requests to the ``wazuh-active-responses`` data stream. The Wazuh manager retrieves these requests and distributes the corresponding Active Response actions to agents. Each execution request contains a reference to the event that triggered the response.
-
-See :ref:`Active Response monitors <alerting_active_response_monitors>` for the Active Response monitor requirements.
-
-Default monitors
-----------------
-
 Wazuh does not create any default user-facing monitors. The health check verifies that the default notification channels (Slack Channel, Jira Channel, PagerDuty Channel, and Shuffle Channel) exist. You can create monitors under **Explore** > **Alerting** > **Monitors**. For more information about monitor configuration, see `OpenSearch Alerting Monitors Documentation <https://docs.opensearch.org/latest/observing-your-data/alerting/monitors/>`__.
-
-Dependencies
-------------
-
-The Alerting module relies on several Wazuh indexer components and plugins to schedule monitor execution, enforce access controls, deliver notifications, and provide shared functionality. These dependencies work together to support alert generation, workflow execution, and alert management.
-
-+----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-| Dependency                 | Purpose                                                                                                                                           |
-+============================+===================================================================================================================================================+
-| Notifications module       | Delivers alert notifications to configured channels, including Slack, Microsoft Teams, email, webhooks, Amazon SNS, PagerDuty, Jira, and Shuffle. |
-+----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-| Security module            | Enforces role-based access control and backend-role filtering for monitors, alerts, workflows, and notification destinations.                     |
-+----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-| Job Scheduler plugin       | Schedules and executes monitors and workflows according to their configured execution intervals.                                                  |
-+----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-| wazuh-indexer-common-utils | Provides shared utility functions used by Wazuh indexer modules.                                                                                  |
-+----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Configuration
 -------------
@@ -349,8 +230,6 @@ Configuration
 The Alerting module is configured through dynamic cluster settings under the ``plugins.alerting.*`` namespace. These settings control monitor execution, alert and finding retention, workflow behavior, timeout values, and general module operations.
 
 Most settings can be updated without restarting the Wazuh indexer by using the Cluster Settings API. Changes take effect as soon as they are applied.
-
-The following sections describe the available configuration settings.
 
 Monitor settings
 ^^^^^^^^^^^^^^^^
