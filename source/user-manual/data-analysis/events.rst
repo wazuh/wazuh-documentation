@@ -18,7 +18,7 @@ An event moves through three stages:
 
 #. Normalized event: The final schema-conformant JSON document produced by the Wazuh normalization engine after decoding, normalization, and enrichment.
 
-The following is a sample raw log:
+#. To see how Wazuh normalizes a log, go to **Ruleset management > Log test**, select Standard, paste the log in **Log event**, and click **Test**. Set **Trace level** to **All** to list every decoder tried. The samples below are an AWS Route 53 Resolver log, which the Standard space decodes once you enable the ``aws`` integration.
 
 .. code-block:: json
 
@@ -32,7 +32,7 @@ The following is a sample raw log:
      "wazuh": {
        "protocol": {
          "queue": 49,
-         "location": "/var/ossec/logs/active-responses.log"
+         "location": "Wazuh-AWS"
        },
        "agent": {
          "host": {
@@ -118,8 +118,8 @@ The following is a sample raw log:
          "category": "cloud-services"
        },
        "protocol": {
-         "location": "-",
-         "queue": 1
+         "location": "Wazuh-AWS",
+         "queue": 49
        }
      },
      "network": {

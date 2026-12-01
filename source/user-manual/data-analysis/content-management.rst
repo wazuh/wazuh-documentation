@@ -8,4 +8,4 @@
 Content management
 ==================
 
-The Content Manager, a Wazuh indexer plugin, stores your detection content and keeps the standard content up to date from Wazuh Cyber Threat Intelligence (CTI). You manage the content in Ruleset Management, and the Content Manager sends your changes to the Wazuh manager.
+The Content Manager, a Wazuh indexer plugin, stores your detection content and keeps the standard content up to date from Wazuh Cyber Threat Intelligence (CTI). You manage the content in Ruleset management, and the Content Manager sends your changes to the Wazuh manager.
