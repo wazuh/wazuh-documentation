@@ -60,7 +60,7 @@ Amazon EKS
 Local cluster
 ^^^^^^^^^^^^^
 
--  4 CPU units
+-  2 CPU units
 -  6 Gi of memory
 -  3 Gi of storage for volumes (12 GB of disk for the container images)
 
