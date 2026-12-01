@@ -143,13 +143,13 @@ After the installation, each component keeps the passwords it needs in its own k
 
    .. code-block:: console
 
-      # rm -rf ./wazuh-install-files.tar ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
+      # rm -rf ./wazuh-install-files.tar ./config.yml ./artifact_urls_|WAZUH_INSTALLER_VERSION|.yaml ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
    On the host where you ran ``--generate-config-files``, keep ``config.yml`` with the ``wazuh-ca`` directory. You need both to add nodes or issue certificates again. Run this command there instead:
 
    .. code-block:: console
 
-      # rm -f ./wazuh-install-files.tar ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml
+      # rm -f ./wazuh-install-files.tar ./artifact_urls_|WAZUH_INSTALLER_VERSION|.yaml
 
    The passwords of the Wazuh indexer and Wazuh manager stay in ``local.env`` and ``export/credentials.env`` in their configuration directories. Keep them readable by ``root`` only: the components check these files at every start and refuse to start if one has the wrong owner or permissions.
 

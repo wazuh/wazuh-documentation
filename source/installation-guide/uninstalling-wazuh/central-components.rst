@@ -74,7 +74,7 @@ The ``wazuh-install-files.tar`` holds the passwords and every node's private key
 
 .. code-block:: console
 
-   # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
+   # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh ./config.yml ./artifact_urls_|WAZUH_INSTALLER_VERSION|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
 
 If you installed the components step by step, also remove the Wazuh repository as described in :ref:`Removing the Wazuh repository <uninstall_wazuh_repository>`.
 
