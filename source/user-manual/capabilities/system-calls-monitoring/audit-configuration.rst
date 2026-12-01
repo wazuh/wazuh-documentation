@@ -41,7 +41,7 @@ Monitored endpoint
             # dnf install -y audit
 
    .. note::
-      If the audit package was already on the endpoint when you installed the Wazuh agent, the installation added the configuration in step 2. Skip steps 2 and 3.
+      The audit package enables and starts the audit daemon. If the package was already on the endpoint when you installed the Wazuh agent, the agent installation added the configuration in step 2. To check, run ``grep audit.log /var/ossec/etc/ossec.conf`` as root. If it prints the ``<location>`` line, skip steps 2 and 3.
 
 #. Add the configuration below inside the ``<ossec_config>`` block of the Wazuh agent configuration ``/var/ossec/etc/ossec.conf`` file. This configures Wazuh to read the audit log file to process events the Linux Audit system detects:
 

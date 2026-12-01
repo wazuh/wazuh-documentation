@@ -188,6 +188,7 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-when-the-audit-daemon-starts.html',
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-abnormal-process-termination.html',
   '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-a-network-interface-entering-promiscuous-mode.html',
+  '/user-manual/capabilities/system-calls-monitoring/use-cases/detect-shell-history-file-reads.html',
   '/user-manual/reference/wazuh-manager-conf/index.html',
   '/user-manual/reference/wazuh-manager-conf/global.html',
   '/user-manual/reference/wazuh-manager-conf/logging.html',
