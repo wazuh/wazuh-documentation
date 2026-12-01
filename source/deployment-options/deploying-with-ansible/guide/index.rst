@@ -14,7 +14,7 @@ Run the following commands on the Ansible control node:
 
    # mkdir -p /etc/ansible/roles
    # cd /etc/ansible/roles/
-   # git clone --branch v|WAZUH_CURRENT_ANSIBLE|-|WAZUH_CURRENT_ANSIBLE_REV| https://github.com/wazuh/wazuh-ansible.git
+   # git clone --branch v|WAZUH_CURRENT_ANSIBLE_TAG| https://github.com/wazuh/wazuh-ansible.git
    # cd wazuh-ansible
    # ansible-galaxy install -r requirements.yml
 

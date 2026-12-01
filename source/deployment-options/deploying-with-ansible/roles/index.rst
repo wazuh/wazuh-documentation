@@ -11,7 +11,7 @@ You can use the preconfigured roles to deploy the Wazuh central components and t
 .. code-block:: console
 
    # cd /etc/ansible/roles
-   # git clone --branch v|WAZUH_CURRENT_ANSIBLE|-|WAZUH_CURRENT_ANSIBLE_REV| https://github.com/wazuh/wazuh-ansible.git
+   # git clone --branch v|WAZUH_CURRENT_ANSIBLE_TAG| https://github.com/wazuh/wazuh-ansible.git
 
 The following sections describe what each role installs and configures. For more details about Ansible roles, see the `Ansible community documentation <https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_reuse_roles.html>`__.
 

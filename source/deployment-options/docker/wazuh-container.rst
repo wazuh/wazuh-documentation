@@ -197,7 +197,7 @@ Perform the following to clone the Wazuh Docker repository. If you already clone
 
    .. code-block:: console
 
-      # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+      # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER_TAG|
 
 #. Navigate to the directory of your stack to execute all the following commands.
 
@@ -447,7 +447,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
       .. code-block:: console
 
-         # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+         # git clone https://github.com/wazuh/wazuh-docker.git -b v|WAZUH_CURRENT_DOCKER_TAG|
          # cd wazuh-docker/wazuh-agent
 
 #. Edit the ``docker-compose.yml`` file. Replace ``<TOKEN MINTED BY THE MANAGER>`` with the enrollment token from step 1:
@@ -458,7 +458,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
       # Wazuh App Copyright (C) Wazuh Inc. (License GPLv2)
       services:
         wazuh.agent:
-          image: wazuh/wazuh-agent:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|
+          image: wazuh/wazuh-agent:|WAZUH_CURRENT_DOCKER_TAG|
           restart: always
           environment:
             - WAZUH_ENROLLMENT_TOKEN=<TOKEN MINTED BY THE MANAGER>
@@ -532,7 +532,7 @@ If ``docker compose up -d`` still stops with ``Are you trying to mount a directo
 
 .. code-block:: console
 
-   # docker run --rm -v <VOLUME>:/v --entrypoint rmdir wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| /v/certs/apid.pem /v/certs/apid-key.pem
+   # docker run --rm -v <VOLUME>:/v --entrypoint rmdir wazuh/wazuh-manager:|WAZUH_CURRENT_DOCKER_TAG| /v/certs/apid.pem /v/certs/apid-key.pem
    # docker compose up -d
 
 Creating an enrollment token returns address not in certificate SAN

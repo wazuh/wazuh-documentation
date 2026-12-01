@@ -148,4 +148,4 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
 
    .. code-block:: console
 
-      $ docker rmi wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV| wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV| wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES|-|WAZUH_CURRENT_KUBERNETES_REV|
+      $ docker rmi wazuh/wazuh-indexer:|WAZUH_CURRENT_KUBERNETES_TAG| wazuh/wazuh-manager:|WAZUH_CURRENT_KUBERNETES_TAG| wazuh/wazuh-dashboard:|WAZUH_CURRENT_KUBERNETES_TAG|

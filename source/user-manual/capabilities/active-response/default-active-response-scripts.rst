@@ -19,8 +19,8 @@ Linux and Unix-based endpoints
 
 The table below lists the out-of-the-box active response scripts for Linux/Unix endpoints, located in the Wazuh agent ``/var/ossec/active-response/bin`` directory.
 
-.. |block-ip| replace:: `block-ip <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/src/active-response/src/block-ip-unix.c>`__
-.. |disable-account| replace:: `disable-account <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/src/active-response/src/disable-account.c>`__
+.. |block-ip| replace:: `block-ip <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT_TAG|/src/active-response/src/block-ip-unix.c>`__
+.. |disable-account| replace:: `disable-account <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT_TAG|/src/active-response/src/disable-account.c>`__
 
 +----------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
 | Name of script       | Description                                                                                                                                     |
@@ -39,7 +39,7 @@ macOS endpoints
 
 The table below lists the out-of-the-box active response scripts for macOS endpoints, located in the Wazuh agent ``/Library/Ossec/active-response/bin`` directory.
 
-.. |block-ip-macos| replace:: `block-ip <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/src/active-response/src/block-ip-macos.c>`__
+.. |block-ip-macos| replace:: `block-ip <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT_TAG|/src/active-response/src/block-ip-macos.c>`__
 
 +----------------------+----------------------------------------------------------------------------------------------------+
 | Name of script       | Description                                                                                        |
@@ -59,7 +59,7 @@ Windows endpoints
 
 The table below lists out-of-the-box scripts for Windows endpoints, located in the Wazuh agent ``C:\Program Files (x86)\ossec-agent\active-response\bin`` directory.
 
-.. |block-ip-exe| replace:: `block-ip.exe <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|/src/active-response/src/block-ip-windows.c>`__
+.. |block-ip-exe| replace:: `block-ip.exe <https://github.com/wazuh/wazuh/blob/v|WAZUH_CURRENT_TAG|/src/active-response/src/block-ip-windows.c>`__
 
 +----------------------+----------------------------------------------------------------------------------------------------------------------------------+
 | Name of script       | Description                                                                                                                      |

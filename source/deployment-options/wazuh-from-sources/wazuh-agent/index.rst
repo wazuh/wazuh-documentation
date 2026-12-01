@@ -137,8 +137,8 @@ Installing the Wazuh agent
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_FROM_SOURCES_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|
 
       #. If you have previously compiled for another platform, you must clean the build using the Makefile in ``src/``:
 
@@ -202,7 +202,7 @@ Installing the Wazuh agent
 
             # grep ^status /var/ossec/var/run/wazuh-agentd.state
 
-         You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES|-|WAZUH_AGENT_CURRENT_REV|`` source directory. The Wazuh agent doesn't need it after ``install.sh``.
+         You can delete the ``wazuh-|WAZUH_CURRENT_FROM_SOURCES_TAG|`` source directory. The Wazuh agent doesn't need it after ``install.sh``.
 
    .. group-tab:: Windows
 
@@ -210,8 +210,8 @@ Installing the Wazuh agent
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|
 
       #. Compile the Wazuh agent by running the ``make`` command:
 
@@ -231,13 +231,13 @@ Installing the Wazuh agent
 
          .. code-block:: console
 
-            # cd .. && zip -r wazuh.zip wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|
+            # cd .. && zip -r wazuh.zip wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|
 
       #. Decompress the repository on the Windows machine. Then run the ``wazuh-installer-build-msi.bat`` script from the win32 folder:
 
          .. code-block:: doscon
 
-            > cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32
+            > cd wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32
             > .\wazuh-installer-build-msi.bat
 
          The script signs the installer with ``signtool`` after it generates the MSI file. Without a code-signing certificate, the signing step fails, but the MSI file is still generated.
@@ -246,15 +246,15 @@ Installing the Wazuh agent
 
          .. code-block:: doscon
 
-            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32>REM IF VERSION or REVISION are empty, ask for their value
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>REM IF VERSION or REVISION are empty, ask for their value
 
-            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32>IF [] == [] set /p VERSION=Enter the version of the Wazuh agent (x.y.z):
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>IF [] == [] set /p VERSION=Enter the version of the Wazuh agent (x.y.z):
             Enter the version of the Wazuh agent (x.y.z):|WAZUH_CURRENT_WIN_FROM_SOURCES|
 
-            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32>IF [] == [] set /p REVISION=Enter the revision of the Wazuh agent:
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>IF [] == [] set /p REVISION=Enter the revision of the Wazuh agent:
             Enter the revision of the Wazuh agent:|WAZUH_REVISION_WINDOWS|
 
-            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|\src\win32>SET MSI_NAME=wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>SET MSI_NAME=wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi
 
       #. Create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management > Enrollment tokens**.
 
@@ -279,8 +279,8 @@ Installing the Wazuh agent
 
          .. code-block:: console
 
-            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.tar.gz | tar zx
-            # cd wazuh-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|
+            # curl -Ls https://github.com/wazuh/wazuh/archive/v|WAZUH_CURRENT_OSX_TAG|.tar.gz | tar zx
+            # cd wazuh-|WAZUH_CURRENT_OSX_TAG|
 
          .. note::
 
