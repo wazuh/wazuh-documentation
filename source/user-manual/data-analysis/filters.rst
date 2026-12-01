@@ -1,14 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Filters are engine-level constructs that control how events are routed and processed within the Wazuh security analytics pipeline. Learn more in this section.
+   :description: A filter is an optional asset that checks conditions on an event and discards the events that don't pass. Learn how filters work and where to manage them in this section.
 
 .. _data_analysis_filters:
 
 Filters
 =======
 
-Filters are engine-level constructs that control how events are routed and processed within the security analytics pipeline. Like rules, decoders, integrations, and KVDBs, they are a core content type managed by the Wazuh normalization engine, though their use is optional. Defined in YAML, filters are stored in the ``wazuh-threatintel-filters`` index and passed directly to the Wazuh normalization engine, where they govern how events are routed or excluded before and after normalization.
+A filter is an optional asset that checks conditions on an event without changing it and discards the events that don't pass. It applies to the whole space, not to a single integration. To manage filters, go to **Ruleset Management** > **Overview** and click the **Filters** tab.
 
 There are two types of filters:
 

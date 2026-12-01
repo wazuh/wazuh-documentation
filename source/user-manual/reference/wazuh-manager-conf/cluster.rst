@@ -149,7 +149,7 @@ Address of the master node, set in a ``<node>`` element.
 | **Allowed values**   | Any valid address (IP or DNS) of a cluster node   |
 +----------------------+---------------------------------------------------+
 
-The current cluster only allows one master node. Therefore, this list must have only one element. If more elements are found, the first one will be used as master, and the rest will be ignored.
+Set one ``<node>`` element, the address of the master node. If you list more, the Wazuh manager uses the first one and ignores the rest.
 
 .. _reference_wazuh_manager_conf_cluster_hidden:
 
@@ -211,7 +211,7 @@ Replace ``<CLUSTER_KEY>`` with the key of the master node and ``<WAZUH_MASTER_AD
 Applying configuration changes
 --------------------------------
 
-After editing ``/etc/wazuh-manager/wazuh-manager.conf`` on each node, restart the manager service:
+After you edit ``/etc/wazuh-manager/wazuh-manager.conf`` on a node, validate it with ``/var/wazuh-manager/bin/wazuh-manager-conf validate``. A valid file prints ``/etc/wazuh-manager/wazuh-manager.conf: configuration is valid.`` Then restart the Wazuh manager:
 
 .. code-block:: console
 

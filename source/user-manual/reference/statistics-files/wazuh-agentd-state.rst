@@ -23,7 +23,7 @@ By default, this file is updated every 5 seconds. You can change this interval b
 
 The content differs slightly between agent versions.
 
-**Wazuh 5.0 agents**
+**Wazuh 5.x agents**
 
 .. code-block:: ini
 

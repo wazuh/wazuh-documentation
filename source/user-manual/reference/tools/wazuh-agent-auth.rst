@@ -10,7 +10,7 @@ wazuh-agent-auth
 
 The ``wazuh-agent-auth`` tool enrolls a Wazuh agent with the Wazuh manager using an enrollment token. You can also use it to enroll an agent again, to point an agent at a Wazuh manager that rotated its certificate authority (CA) or changed its address, and to decode a token.
 
-The tool is located at ``/var/ossec/bin/wazuh-agent-auth`` on Linux and macOS Wazuh agents.
+The tool is located at ``/var/ossec/bin/wazuh-agent-auth`` on Linux, ``/Library/Ossec/bin/wazuh-agent-auth`` on macOS, and ``C:\Program Files (x86)\ossec-agent\wazuh-agent-auth.exe`` on Windows.
 
 The tool reads the token from a file or from standard input, never from the command line, because a command line is visible to other processes and is saved in the shell history. The tool never modifies or deletes the token file.
 

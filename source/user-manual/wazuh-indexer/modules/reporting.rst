@@ -6,7 +6,7 @@
 Reporting module
 ================
 
-The Reporting module generates customizable reports from data stored in the Wazuh indexer. Most of these data originate from the Wazuh manager, which collects security events from enrolled agents and forwards the normalized results to the Wazuh indexer. The reporting module supports both scheduled and on-demand report generation, with delivery by email or on-demand download through the Wazuh dashboard. Users can create, read, update, and delete custom reports, with all actions governed by the Role-Based Access Control (RBAC) permissions of the Wazuh indexer.
+The Reporting module generates customizable reports from data stored in the Wazuh indexer. The reporting module supports both scheduled and on-demand report generation, with delivery by email or on-demand download through the Wazuh dashboard. Users can create, read, update, and delete custom reports, with all actions governed by the Role-Based Access Control (RBAC) permissions of the Wazuh indexer.
 
 Email notifications
 -------------------
@@ -22,12 +22,12 @@ The Reporting module supports email notifications for report delivery. To config
 #. Navigate to **Explore** > **Notifications** > **Channels** and click **Create channel**.
 #. Enter a name (for example, *Email notifications*).
 #. Select **Email** as the channel type.
-#. Check **SMTP sender** as the sender type.
+#. Select **SMTP sender** as the sender type.
 #. Click **Create SMTP sender**.
 #. Enter a name (for example, *wazuh*). The Wazuh indexer reads the credentials of this sender from the keystore keys ``opensearch.notifications.core.email.wazuh.username`` and ``opensearch.notifications.core.email.wazuh.password``. Add them as described in :ref:`SMTP account credentials <wazuh_indexer_notifications_smtp_credentials>` before you send a test message.
 #. Enter an email address.
 #. In **Host**, type your SMTP server domain name (for example, *smtp.gmail.com*).
-#. In Port, type ``465`` (adapt this to your SMTP server settings).
+#. In **Port**, type 465, or the port of your SMTP server.
 #. Select **SSL/TLS** as the encryption method. Port 465 uses SSL/TLS. If your SMTP server uses port 587, select **STARTTLS** instead.
 #. Click **Create**.
 #. Click **Create recipient group**.

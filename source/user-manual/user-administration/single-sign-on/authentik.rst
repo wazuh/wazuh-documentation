@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on authentik and map them 
 Set up authentik single sign-on with administrator role
 -------------------------------------------------------
 
-Follow these steps to integrate authentik IdP with Wazuh for single sign-on and grant administrator access to the authenticated authentik users:
+Follow these steps to give authentik users the administrator role in Wazuh:
 
 #. :ref:`configuration_authentik_admin`
 #. :ref:`indexer_configuration_authentik_admin`
@@ -38,6 +38,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/01-create-user-form.png
          :title: Create user
+         :alt: authentik Create New User dialog, Internal User Details step with the wazuh-admin username, display name, and email address.
          :align: center
          :width: 80%
 
@@ -45,6 +46,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/02-set-user-password.png
          :title: Set password
+         :alt: authentik user page for wazuh-admin with the Set password button under Recovery.
          :align: center
          :width: 80%
 
@@ -55,24 +57,28 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/03-create-group.png
          :title: Create Group
+         :alt: authentik New Group dialog with the wazuh-administrators group name and the Create Group button.
          :align: center
          :width: 80%
 
    #. Click the name of the newly created group and navigate to the **Users** tab.
-   #. Click **Add existing user**, select the previously created user, confirm the selection and click **Assign**.
+   #. Click **Add Existing User**, select the previously created user, confirm the selection, and click **Assign**.
 
       .. thumbnail:: /images/single-sign-on/authentik/04-add-existing-user.png
          :title: Assign user to group - Step 1
+         :alt: authentik wazuh-administrators group, Users tab with the Add Existing User button.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/05-select-existing-user.png
          :title: Assign user to group - Step 2
+         :alt: authentik Select users dialog with the wazuh-admin user selected and the Confirm button.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/06-assign-additional-user.png
          :title: Assign user to group - Step 3
+         :alt: authentik Assign Additional Users dialog with wazuh-admin added and the Assign button.
          :align: center
          :width: 80%
 
@@ -80,7 +86,7 @@ authentik configuration
 
    Navigate to **Customization** > **Property Mappings** and click **New Property Mapping**. Select **SAML Provider Property Mapping** and configure the following settings:
 
-   #. **Name**: Choose a descriptive name
+   #. **Mapping Name**: Choose a descriptive name
    #. **SAML Attribute Name**: Roles
    #. **Friendly Name**: Leave blank.
    #. **Expression**: Add the expression below, replace ``<ADMIN_GROUP_NAME>`` with the group name of the Administrator users, in our case, this is ``wazuh-administrators``. The yield value (``wazuh-admins``) will be used later as the backend role in the Wazuh indexer configuration.
@@ -94,6 +100,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/07-property-mapping-admin.png
          :title: Property Mapping Configuration
+         :alt: authentik SAML Provider Property Mapping form with the Roles attribute name and an expression that yields wazuh-admins for the wazuh-administrators group.
          :align: center
          :width: 80%
 
@@ -115,58 +122,68 @@ authentik configuration
 
          -  **Property Mappings**: add the Property Mapping you created in the previous section.
          -  **NameID Property Mapping**: select ``authentik default SAML Mapping: Username``. Wazuh uses this value as the username.
-         -  **EntityID/Issuer override**: ``wazuh-saml``. This value must match ``idp.entity_id`` in ``/etc/wazuh-indexer/opensearch-security/config.yml``. Leave other values as default and click **Next** to proceed to the next step.
+         -  **EntityID/Issuer override**: ``wazuh-saml``. This value must match ``idp.entity_id`` in ``/etc/wazuh-indexer/opensearch-security/config.yml``.
+         -  **Service Provider Binding**: **Post**. authentik then sends the SAML response to the Wazuh dashboard with HTTP POST. Leave other values as default and click **Next** to proceed to the next step.
 
    #. **Configure Bindings**: Leave as default and click **Next** to proceed to the next step.
    #. **Review and Submit Application**: Review the configuration and click **Create Application**, then click **Finish**.
 
       .. thumbnail:: /images/single-sign-on/authentik/08-application-setup-step-1.png
          :title: Application Setup - Step 1
+         :alt: authentik New application wizard, Application step with the Wazuh application name and the wazuh slug.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/09-application-setup-step-2.png
          :title: Application Setup - Step 2
+         :alt: authentik New application wizard, Application step with the ANY policy engine mode and the Launch URL under UI Settings.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/10-application-setup-step-3.png
          :title: Application Setup - Step 3
+         :alt: authentik New application wizard, Choose a Provider step with SAML Provider selected.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/11-application-setup-step-4.png
          :title: Application Setup - Step 4
+         :alt: authentik New application wizard, Configure Provider step with the authorization flow, the ACS URL, and the wazuh-saml audience.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/12-application-setup-step-5.png
          :title: Application Setup - Step 5
+         :alt: authentik New application wizard, Configure Provider step with Wazuh_Property_Map in the selected property mappings.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/13-application-setup-step-6.png
          :title: Application Setup - Step 6
+         :alt: authentik New application wizard, Configure Provider step with the Username mapping as the NameID property mapping.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/14-application-setup-step-7.png
          :title: Application Setup - Step 7
+         :alt: authentik New application wizard, Configure Provider step with wazuh-saml as the EntityID/Issuer override.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/15-application-setup-step-8.png
          :title: Application Setup - Step 8
+         :alt: authentik New application wizard, Review and Submit Application step with the Create Application button.
          :align: center
          :width: 80%
 
 #. Download metadata file
 
-   #. Navigate to **Applications** > **Providers** and click on the name of the provider that you created in the previous section (for example, ``Provider for Wazuh``).
-   #. Under **Related objects** > **Metadata**, click on **Download**. Save the file as ``wazuh_authentik_meta.xml``. This downloaded file is your SAML Metadata file and it will be required in the next section.
+   #. Navigate to **Applications** > **Providers** and click the name of the provider that you created in the previous section (for example, ``Provider for Wazuh``).
+   #. Under **Related objects** > **Metadata**, click **Download**. Save the file as ``wazuh_authentik_meta.xml``. This downloaded file is your SAML Metadata file and it will be required in the next section.
 
       .. thumbnail:: /images/single-sign-on/authentik/16-download-provider-metadata.png
          :title: Download Metadata
+         :alt: authentik Provider for Wazuh page with the metadata Download button under Related objects.
          :align: center
          :width: 80%
 
@@ -238,7 +255,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value
+   Change the following parameters to their corresponding value
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -278,7 +295,7 @@ Edit the Wazuh indexer security configuration files.
 
 #. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
 
-   Configure the ``roles_mapping.yml`` file to associate the property mapping in authentik to the appropriate Wazuh indexer role; in our case, we map this to the ``all_access`` role.
+   Configure the ``roles_mapping.yml`` file to map the authentik property mapping to a Wazuh indexer role. In this example, it maps to the ``all_access`` role.
 
    .. code-block:: yaml
       :emphasize-lines: 7
@@ -326,7 +343,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -339,10 +356,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**
 
       .. thumbnail:: /images/single-sign-on/authentik/17-wazuh-navigate-roles-mapping.png
          :title: Navigate to Server Management - Roles Mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -358,6 +376,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/18-wazuh-create-role-mapping-admin.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -377,12 +396,14 @@ Wazuh dashboard configuration
 
       # systemctl restart wazuh-dashboard
 
-#. To test the configuration, go to your Wazuh dashboard URL and log in with your authentik account.
+#. To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your authentik account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up authentik single sign-on with read-only role
 ---------------------------------------------------
 
-Follow these steps to integrate authentik IdP with Wazuh for single sign-on and grant read-only role to the authenticated authentik users on the Wazuh platform:
+Follow these steps to give authentik users the read-only role in Wazuh:
 
 #. :ref:`configuration_authentik_readonly`
 #. :ref:`indexer_configuration_authentik_readonly`
@@ -402,6 +423,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/19-create-user-form-readonly.png
          :title: Create user
+         :alt: authentik Create New User dialog, Internal User Details step with the wazuh-readonly username, display name, and email address.
          :align: center
          :width: 80%
 
@@ -409,6 +431,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/20-set-user-password-readonly.png
          :title: Set password
+         :alt: authentik user page for wazuh-readonly with the Set password button under Recovery.
          :align: center
          :width: 80%
 
@@ -419,24 +442,28 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/21-create-group-readonly.png
          :title: Create Group
+         :alt: authentik New Group dialog with the wazuh-ro-group group name and the Create Group button.
          :align: center
          :width: 80%
 
    #. Click the name of the newly created group and navigate to the **Users** tab.
-   #. Click **Add existing user**, select the previously created user, confirm the selection and click **Assign**.
+   #. Click **Add Existing User**, select the previously created user, confirm the selection, and click **Assign**.
 
       .. thumbnail:: /images/single-sign-on/authentik/22-add-existing-user-readonly.png
          :title: Assign user to group - Step 1
+         :alt: authentik wazuh-ro-group group, Users tab with the Add Existing User button.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/23-select-existing-user-readonly.png
          :title: Assign user to group - Step 2
+         :alt: authentik Select users dialog with the wazuh-readonly user selected and the Confirm button.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/24-assign-additional-user-readonly.png
          :title: Assign user to group - Step 3
+         :alt: authentik Assign Additional Users dialog with wazuh-readonly added and the Assign button.
          :align: center
          :width: 80%
 
@@ -444,7 +471,7 @@ authentik configuration
 
    Navigate to **Customization** > **Property Mappings** and click **New Property Mapping**. Select **SAML Provider Property Mapping** and configure the following settings. If you have previously configured authentik with Wazuh administrator role, edit the existing **SAML Provider Property Mapping** instead:
 
-   #. **Name**: Choose a descriptive name
+   #. **Mapping Name**: Choose a descriptive name
    #. **SAML Attribute Name**: Roles
    #. **Friendly Name**: Leave blank.
    #. **Expression**: If you have previously configured authentik with Wazuh administrator role, add the expression below and click **Save Changes**. The yield value (``wazuh-readonly``) will be used later as the backend role in the Wazuh indexer configuration.
@@ -470,6 +497,7 @@ authentik configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/25-property-mapping-readonly.png
          :title: Property Mapping Configuration
+         :alt: authentik Edit SAML Provider Property Mapping dialog with an expression that yields wazuh-admins for wazuh-administrators and wazuh-readonly for wazuh-ro-group.
          :align: center
          :width: 80%
 
@@ -491,58 +519,68 @@ authentik configuration
 
          -  **Property Mappings**: add the Property Mapping you created in the previous section.
          -  **NameID Property Mapping**: select ``authentik default SAML Mapping: Username``. Wazuh uses this value as the username.
-         -  **EntityID/Issuer override**: ``wazuh-saml``. This value must match ``idp.entity_id`` in ``/etc/wazuh-indexer/opensearch-security/config.yml``. Leave other values as default and click **Next** to proceed to the next step.
+         -  **EntityID/Issuer override**: ``wazuh-saml``. This value must match ``idp.entity_id`` in ``/etc/wazuh-indexer/opensearch-security/config.yml``.
+         -  **Service Provider Binding**: **Post**. authentik then sends the SAML response to the Wazuh dashboard with HTTP POST. Leave other values as default and click **Next** to proceed to the next step.
 
    #. **Configure Bindings**: Leave as default and click **Next** to proceed to the next step.
    #. **Review and Submit Application**: Review the configuration and click **Create Application**, then click **Finish**.
 
       .. thumbnail:: /images/single-sign-on/authentik/08-application-setup-step-1.png
          :title: Application Setup - Step 1
+         :alt: authentik New application wizard, Application step with the Wazuh application name and the wazuh slug.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/09-application-setup-step-2.png
          :title: Application Setup - Step 2
+         :alt: authentik New application wizard, Application step with the ANY policy engine mode and the Launch URL under UI Settings.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/10-application-setup-step-3.png
          :title: Application Setup - Step 3
+         :alt: authentik New application wizard, Choose a Provider step with SAML Provider selected.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/11-application-setup-step-4.png
          :title: Application Setup - Step 4
+         :alt: authentik New application wizard, Configure Provider step with the authorization flow, the ACS URL, and the wazuh-saml audience.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/12-application-setup-step-5.png
          :title: Application Setup - Step 5
+         :alt: authentik New application wizard, Configure Provider step with Wazuh_Property_Map in the selected property mappings.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/13-application-setup-step-6.png
          :title: Application Setup - Step 6
+         :alt: authentik New application wizard, Configure Provider step with the Username mapping as the NameID property mapping.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/14-application-setup-step-7.png
          :title: Application Setup - Step 7
+         :alt: authentik New application wizard, Configure Provider step with wazuh-saml as the EntityID/Issuer override.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/authentik/15-application-setup-step-8.png
          :title: Application Setup - Step 8
+         :alt: authentik New application wizard, Review and Submit Application step with the Create Application button.
          :align: center
          :width: 80%
 
 #. Download metadata file
 
-   #. Navigate to **Applications** > **Providers** and click on the name of the provider that you created in the previous section (for example, ``Provider for Wazuh``).
-   #. Under **Related objects** > **Metadata**, click on **Download**. Save the file as ``wazuh_authentik_meta.xml``. This downloaded file is your SAML Metadata file and it will be required in the next section.
+   #. Navigate to **Applications** > **Providers** and click the name of the provider that you created in the previous section (for example, ``Provider for Wazuh``).
+   #. Under **Related objects** > **Metadata**, click **Download**. Save the file as ``wazuh_authentik_meta.xml``. This downloaded file is your SAML Metadata file and it will be required in the next section.
 
       .. thumbnail:: /images/single-sign-on/authentik/16-download-provider-metadata.png
          :title: Download Metadata
+         :alt: authentik Provider for Wazuh page with the metadata Download button under Related objects.
          :align: center
          :width: 80%
 
@@ -614,7 +652,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value
+   Change the following parameters to their corresponding value
 
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
@@ -662,7 +700,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -674,7 +712,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the yield value in authentik configuration and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -687,10 +725,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
       .. thumbnail:: /images/single-sign-on/authentik/17-wazuh-navigate-roles-mapping.png
          :title: Navigate to Server Management - Roles Mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -706,6 +745,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/authentik/26-wazuh-create-role-mapping-readonly.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -725,4 +765,6 @@ Wazuh dashboard configuration
 
       systemctl restart wazuh-dashboard
 
-#. To test the configuration, go to your Wazuh dashboard URL and log in with your authentik account.
+#. To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your authentik account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

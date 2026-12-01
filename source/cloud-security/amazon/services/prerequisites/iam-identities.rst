@@ -6,9 +6,9 @@
 Configure AWS IAM identities
 ============================
 
-In AWS Identity and Access Management (IAM), an identity represents a human user or programmatic workload that AWS can authenticate and authorize to perform actions. The Wazuh module for AWS requires authentication and authorization through an IAM identity to integrate with :doc:`supported </cloud-security/amazon/services/supported-services/index>` AWS services.
+The Wazuh module for AWS requires authentication and authorization through an IAM identity to integrate with :doc:`supported </cloud-security/amazon/services/supported-services/index>` AWS services.
 
-The following sections describe how to create an IAM user group, create an IAM user with access credentials, and add the user to the group.
+The following sections describe how to create an IAM user group, create an IAM user with access credentials, add the user to the group, and create and attach an AWS policy.
 
 .. _iam_identities_create_iam_user_group:
 

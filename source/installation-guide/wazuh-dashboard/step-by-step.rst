@@ -6,8 +6,6 @@
 Installing the Wazuh dashboard step-by-step
 ===========================================
 
-Install and configure the Wazuh dashboard following step-by-step instructions. The Wazuh dashboard is a web interface for mining and visualizing security data.
-
 .. note::
 
    You need root user privileges to run all the commands described below.
@@ -83,7 +81,7 @@ Deploying certificates and passwords
 
 Do this **before installing the package**. The package then uses these passwords and CA certificates instead of generating its own, and issues this node's certificate.
 
-If the Wazuh indexer and Wazuh manager are already installed on this host, for example an all-in-one host, skip this section and go to :ref:`Installing the Wazuh dashboard <wazuh_dashboard_installing_package>`. Don't extract the archive or place any files manually. The Wazuh dashboard package retrieves the passwords and certificates from their export directories during installation and issues its own certificate.
+**If the Wazuh indexer and Wazuh manager are already installed on this host**, for example an all-in-one host, skip this section and go to :ref:`Installing the Wazuh dashboard <wazuh_dashboard_installing_package>`. Don't extract the archive or place any files manually.
 
 On any other host, follow the steps below.
 
@@ -91,7 +89,7 @@ On any other host, follow the steps below.
 
    Make sure that a copy of the ``wazuh-certificates.tar`` file, created in the Wazuh indexer :ref:`Certificate creation <certificates_creation>` stage, is placed in your working directory.
 
-#. Extract the archive, and place the passwords, the Wazuh indexer root CA, and the Wazuh manager CA. The archive's ``root-ca.pem`` is the Wazuh indexer root CA, the same certificate as ``/etc/wazuh-indexer/export/ca.pem`` on the first Wazuh indexer node:
+#. Extract the archive, and place the passwords and the Wazuh indexer root CA:
 
    .. code-block:: console
 
@@ -116,15 +114,24 @@ On any other host, follow the steps below.
 
       # install -m 0640 manager-ca.pem /etc/wazuh-dashboard/certs/manager-ca.pem
 
-   The ``wazuh-dashboard`` user does not exist yet. When the package is installed, it keeps these files and gives them their owner.
+#. Optional: set the addresses that browsers use to reach this node.
 
-#. Optional: set the addresses that browsers use to reach this node. Without this setting, the package puts the host name and the IP addresses of this host in the certificate. Your list replaces them. Separate the entries with commas, and write ``IP:`` before an address and ``DNS:`` before a name:
+   .. raw:: html
+
+      <details>
+      <summary><b>Setting the addresses</b></summary>
+
+   Without this setting, the package puts the host name and the IP addresses of this host in the certificate. Your list replaces them. Separate the entries with commas, and write ``IP:`` before an address and ``DNS:`` before a name:
 
    .. code-block:: console
 
       # echo 'WAZUH_DASHBOARD_CERT_SANS=IP:<WAZUH_DASHBOARD_ADDRESS>,DNS:<WAZUH_DASHBOARD_NAME>' >> /etc/wazuh-dashboard/local.env
 
-   The package always adds ``localhost``, ``127.0.0.1``, and ``::1``. It issues the certificate from a root CA that it creates in ``/etc/wazuh-dashboard/ca``, and publishes that CA as ``/etc/wazuh-dashboard/export/ca.pem`` for the browsers.
+   The package always adds ``localhost``, ``127.0.0.1``, and ``::1``.
+
+   .. raw:: html
+
+      </details>
 
 #. **Recommended action**: If no other Wazuh components will be installed on this node, remove the ``wazuh-certificates.tar`` file.
 
@@ -159,9 +166,16 @@ Installing the Wazuh dashboard
 
             # dnf -y install wazuh-dashboard|WAZUH_DASHBOARD_RPM_PKG_INSTALL|
 
-   Release candidate packages carry the version of the final release, ``|WAZUH_CURRENT|-|WAZUH_DASHBOARD_PKG_REV|``. ``|WAZUH_CURRENT|`` is the version and ``-|WAZUH_DASHBOARD_PKG_REV|`` is the package revision, not the release candidate number. Only their file names show the RC stage, for example ``wazuh-dashboard_|WAZUH_CURRENT|-|WAZUH_DASHBOARD_CURRENT_REV|_|WAZUH_DASHBOARD_x64_DEB|.deb``, so ``dpkg -l`` and ``rpm -q`` show ``|WAZUH_CURRENT|-|WAZUH_DASHBOARD_PKG_REV|``.
+   .. raw:: html
+
+      <details>
+      <summary><b>Checking which release candidate the repository holds</b></summary>
 
    To check which release candidate the repository holds before you install, read the file name with ``apt-cache show wazuh-dashboard | grep Filename`` on APT, ``repoquery --location wazuh-dashboard`` on Yum (from the ``yum-utils`` package), or ``dnf repoquery --location wazuh-dashboard`` on DNF.
+
+   .. raw:: html
+
+      </details>
 
 .. _wazuh_dashboard_configuring:
 
@@ -169,10 +183,6 @@ Configuring the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Edit the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` file. The package ships it pre-filled with single-host values, so change only ``opensearch.hosts`` and ``wazuh_core.hosts.default.url``, and leave the rest of the file as shipped:
-
-   .. note::
-
-      ``server.host``: The package sets ``0.0.0.0``, which accepts connections on every address of the host. You don't need to change it.
 
    #. ``opensearch.hosts``: The package sets ``https://localhost:9200``. Replace it with the URL of the Wazuh indexer node, using the address you set in ``network.host`` in :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`. If you set ``network.host`` to one IP address, the Wazuh indexer listens only on that address. Then ``localhost`` fails, even when the Wazuh indexer runs on this host. If you left the package default, ``https://localhost:9200`` works.
 
@@ -194,11 +204,7 @@ Configuring the Wazuh dashboard
 
    #. ``wazuh_core.hosts.default.url``: The Wazuh manager master node. Replace ``<WAZUH_MASTER_ADDRESS>`` with the IP address or DNS name of the master node. If the Wazuh manager master node is on this host, keep the shipped value, ``https://localhost``.
 
-      Edit the block that the package shipped, and don't add a second one or a password line. The host in ``url`` must be in the Wazuh manager API certificate. To list its addresses, run this command on the master node:
-
-      .. code-block:: console
-
-         # openssl x509 -in /etc/wazuh-manager/certs/apid.pem -noout -ext subjectAltName
+   #. Edit the block that the package shipped, and don't add a second one or a password line. The host in url must be in the Wazuh manager API certificate.
 
       .. code-block:: yaml
          :emphasize-lines: 3
@@ -211,16 +217,22 @@ Configuring the Wazuh dashboard
              run_as: true
              ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-#. On a host with firewalld, open port 443/TCP for the browsers:
+   To list its addresses, run this command on the master node:
 
    .. code-block:: console
 
-      # firewall-cmd --permanent --add-port=443/tcp
-      # firewall-cmd --reload
+      # openssl x509 -in /etc/wazuh-manager/certs/apid.pem -noout -ext subjectAltName
 
-   .. note::
+On a host with firewalld, open port 443/TCP for the browsers:
 
-      Firewalls can block communication between Wazuh components on different hosts. Refer to the :ref:`Required ports <default_ports>` section and make sure the necessary ports are open.
+.. code-block:: console
+
+   # firewall-cmd --permanent --add-port=443/tcp
+   # firewall-cmd --reload
+
+.. note::
+
+   Firewalls can block communication between Wazuh components on different hosts. Refer to the :ref:`Required ports <default_ports>` section and make sure the necessary ports are open.
 
 Starting the Wazuh dashboard service
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -247,7 +259,50 @@ Starting the Wazuh dashboard service
 
             # systemctl status wazuh-dashboard
 
-   If the service fails to start, see :ref:`Troubleshooting Wazuh dashboard installation and startup <wazuh_dashboard_troubleshooting_install>`.
+   .. _wazuh_dashboard_troubleshooting_install:
+
+   .. raw:: html
+
+      <details id="wazuh-dashboard-troubleshooting-install">
+      <summary><b id="troubleshooting-wazuh-dashboard-installation-and-startup">If the Wazuh dashboard doesn't start</b></summary>
+
+   If the Wazuh dashboard service fails to start, run the following command to see the cause:
+
+   .. code-block:: console
+
+      # journalctl -u wazuh-dashboard -n 50
+
+   -  A ``MISSING WAZUH_INDEXER_KIBANASERVER_PASSWORD`` or ``MISSING WAZUH_MANAGER_WUI_PASSWORD`` line means that the password isn't in ``/etc/wazuh-dashboard/local.env``. Repeat :ref:`Deploying certificates and passwords <wazuh_dashboard_deploying_certificates>` to place it.
+
+   -  A ``MISSING /etc/wazuh-dashboard/certs/indexer-ca.pem`` line means that the CA isn't there. Repeat :ref:`Deploying certificates and passwords <wazuh_dashboard_deploying_certificates>` to place it.
+
+   -  An ``UNSAFE`` line names a file or directory that the start check refuses, and the reason, for example ``UNSAFE /etc/wazuh-dashboard/certs: it is not owned by root``. Run the following commands to restore the owner and permissions of the certificates directory:
+
+      .. code-block:: console
+
+         # chown -R root:wazuh-dashboard /etc/wazuh-dashboard/certs
+         # chmod 0750 /etc/wazuh-dashboard/certs
+         # chmod 0640 /etc/wazuh-dashboard/certs/*.pem
+
+   -  If the line names the ``/etc/wazuh-dashboard/ca`` or ``/etc/wazuh-dashboard/export`` directory, run the following commands:
+
+      .. code-block:: console
+
+         # chown -R root:root /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
+         # chmod -R go-w /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
+         # chmod 0700 /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
+         # chmod 0400 /etc/wazuh-dashboard/ca/root-ca.key
+
+   For the other messages, see :ref:`Wazuh dashboard does not start <wazuh_dashboard_does_not_start>`. The service stops after three failed starts. After you fix the cause, run the following commands to reset the count and start the service again:
+
+   .. code-block:: console
+
+      # systemctl reset-failed wazuh-dashboard
+      # systemctl start wazuh-dashboard
+
+   .. raw:: html
+
+      </details>
 
 #. Get the ``admin`` password. On the Wazuh indexer node where you ran ``indexer-security-init.sh``, run the following command:
 
@@ -261,6 +316,11 @@ Starting the Wazuh dashboard service
    -  **Username:** ``admin``
    -  **Password:** the password from step 3
 
+   .. raw:: html
+
+      <details>
+      <summary><b>If the browser warns about the certificate</b></summary>
+
    The browser warns that the certificate wasn't issued by a trusted authority, because Wazuh creates its own certificate authority. Add an exception in the browser, or, for better security, import the CA that issued the certificate into the browser's certificate manager. The Wazuh dashboard package issued the certificate, and its CA is ``/etc/wazuh-dashboard/export/ca.pem``. Only ``root`` can read this file. To copy it, run the following command on this host:
 
    .. code-block:: console
@@ -269,7 +329,11 @@ Starting the Wazuh dashboard service
 
    Save the output as ``ca.pem`` on the computer that runs the browser. You can also :doc:`configure a certificate </user-manual/wazuh-dashboard/configuring-third-party-certs/index>` from a trusted authority.
 
-#. Remove the two passwords from ``/etc/wazuh-dashboard/local.env``. The package copied them into the Wazuh dashboard keystore when you installed it. Later starts read them only when the keystore is empty. Keep ``WAZUH_DASHBOARD_CERT_SANS`` if you set it. Skip this step on a host without that file, such as an all-in-one host:
+   .. raw:: html
+
+      </details>
+
+#. Remove the two passwords from ``/etc/wazuh-dashboard/local.env``. The package copied them into the Wazuh dashboard keystore when you installed it. Keep ``WAZUH_DASHBOARD_CERT_SANS`` if you set it. Skip this step on a host without that file, such as an all-in-one host:
 
    .. code-block:: console
 
@@ -277,53 +341,32 @@ Starting the Wazuh dashboard service
 
 #. Back up the ``/etc/wazuh-dashboard/ca`` directory securely. It holds the root CA private key of the Wazuh dashboard package. With this CA, a new certificate is trusted by the browsers that already imported ``export/ca.pem``. Removing the RPM package deletes it.
 
-.. _wazuh_dashboard_troubleshooting_install:
-
-Troubleshooting Wazuh dashboard installation and startup
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-If the Wazuh dashboard service fails to start, run the following command to see the cause:
-
-.. code-block:: console
-
-   # journalctl -u wazuh-dashboard -n 50
-
--  A ``MISSING WAZUH_INDEXER_KIBANASERVER_PASSWORD`` or ``MISSING WAZUH_MANAGER_WUI_PASSWORD`` line means that the password isn't in ``/etc/wazuh-dashboard/local.env``.
-
--  A ``MISSING /etc/wazuh-dashboard/certs/indexer-ca.pem`` line means that the CA isn't there. Repeat :ref:`Deploying certificates and passwords <wazuh_dashboard_deploying_certificates>` to place it.
-
--  An ``UNSAFE`` line names a file or directory that the start check refuses, and the reason, for example ``UNSAFE /etc/wazuh-dashboard/certs: it is not owned by root``. The check runs as root and accepts only files and directories that root owns and no other user can write. The Wazuh dashboard reads its certificates through the ``wazuh-dashboard`` group, so keep ``root`` as the owner even if the service can't read a file. Run the following commands to restore the owner and permissions of the certificates directory:
-
-   .. code-block:: console
-
-      # chown -R root:wazuh-dashboard /etc/wazuh-dashboard/certs
-      # chmod 0750 /etc/wazuh-dashboard/certs
-      # chmod 0640 /etc/wazuh-dashboard/certs/*.pem
-
--  If the line names the ``/etc/wazuh-dashboard/ca`` or ``/etc/wazuh-dashboard/export`` directory, run the following commands:
-
-   .. code-block:: console
-
-      # chown -R root:root /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
-      # chmod -R go-w /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
-      # chmod 0700 /etc/wazuh-dashboard/ca /etc/wazuh-dashboard/export
-      # chmod 0400 /etc/wazuh-dashboard/ca/root-ca.key
-
-For the other messages, see :ref:`Wazuh dashboard does not start <wazuh_dashboard_does_not_start>`. The service stops after three failed starts. After you fix the cause, run the following commands to reset the count and start the service again:
-
-.. code-block:: console
-
-   # systemctl reset-failed wazuh-dashboard
-   # systemctl start wazuh-dashboard
-
 .. _wazuh_dashboard_securing_installation:
 
 Securing your Wazuh installation
 --------------------------------
 
-Once every component is installed and running, each component stores the passwords it needs in its own keystore or database. The components don't need ``local.env`` or ``export/credentials.env`` after installation, and deleting them doesn't affect running or restarted components. If you keep them, keep them readable by root only. The components check them at every start and refuse to start if one has the wrong owner or permissions. Every node got its passwords from the ``credentials.env`` file you created in :ref:`Creating the passwords <wazuh_indexer_creating_passwords>`. The first Wazuh indexer node read it directly, and the other nodes got it through ``wazuh-certificates.tar``. Each node's own cleanup and backups are part of its installation. The steps below need every component installed.
+The steps below need every component installed.
 
-#. Log in to the Wazuh dashboard. A successful login shows that the Wazuh dashboard reaches the Wazuh indexer. Then open the menu and go to **Dashboard management** > **Server API**. In the **API connection** card, the **Host** is the address of the Wazuh manager master node, and the **Status** is **Online**. This shows that the Wazuh dashboard reaches the Wazuh manager. If the **Status** is **Offline**, check that the ``wazuh-manager`` service runs on the master node and that the Wazuh dashboard host reaches port ``55000/TCP``. Also check that the Wazuh manager API certificate lists the address in the **Host** field. To list the addresses in the certificate, run this command on the master node:
+.. raw:: html
+
+   <details>
+   <summary><b>Where the passwords are kept after installation</b></summary>
+
+Once every component is installed and running, each component stores the passwords it needs in its own keystore or database. The components don't need ``local.env`` or ``export/credentials.env`` after installation, and deleting them doesn't affect running or restarted components. If you keep them, keep them readable by root only. The components check them at every start and refuse to start if one has the wrong owner or permissions.
+
+.. raw:: html
+
+   </details>
+
+#. Log in to the Wazuh dashboard. A successful login shows that the Wazuh dashboard reaches the Wazuh indexer. Then open the menu and go to **Dashboard management** > **Server API**. In the **API connection** card, the **Host** is the URL you set in ``wazuh_core.hosts.default.url`` (``https://localhost`` when the Wazuh manager master node is on this host), and the **Status** is **Online**. This shows that the Wazuh dashboard reaches the Wazuh manager.
+
+   .. raw:: html
+
+      <details>
+      <summary><b>If the Status is Offline</b></summary>
+
+   Check that the ``wazuh-manager`` service runs on the master node and that the Wazuh dashboard host reaches port ``55000/TCP``. Also check that the Wazuh manager API certificate lists the address in the **Host** field. To list the addresses in the certificate, run this command on the master node:
 
    .. code-block:: console
 
@@ -344,7 +387,11 @@ Once every component is installed and running, each component stores the passwor
 
    The first output includes ``"state":"green"``. The second includes the name of the Wazuh manager cluster, for example ``"cluster":"wazuh"``.
 
-#. Securely store the five passwords. The ``credentials.env`` file in the working directory of the first Wazuh indexer node holds all five.
+   .. raw:: html
+
+      </details>
+
+#. Securely store the five passwords. The ``credentials.env`` file in the working directory of the first Wazuh indexer node holds all five. They are ``WAZUH_INDEXER_ADMIN_PASSWORD``, ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``, ``WAZUH_INDEXER_MANAGER_PASSWORD``, ``WAZUH_MANAGER_API_PASSWORD``, and ``WAZUH_MANAGER_WUI_PASSWORD``.
 
 #. On the first Wazuh indexer node, remove the ``credentials.env`` file you created. Each component keeps its passwords in its keystore or in its configuration directory, readable by ``root`` only:
 
@@ -437,6 +484,6 @@ All the Wazuh central components are successfully installed and secured.
   </div>
 
 
-The Wazuh environment is now ready, and you can proceed with installing the Wazuh agent on the endpoints to be monitored. To perform this action, see the :doc:`Wazuh agent </installation-guide/wazuh-agent/index>` section.
+Next, install the Wazuh agent on the endpoints you want to monitor, as described in :doc:`Wazuh agent </installation-guide/wazuh-agent/index>`.
 
-If you want to uninstall the Wazuh dashboard, see :ref:`Uninstall the Wazuh dashboard <uninstall_dashboard>`.
+If you want to uninstall the Wazuh dashboard, see :ref:`Uninstalling the Wazuh dashboard <uninstall_dashboard>`.

@@ -21,7 +21,7 @@ The use cases are grouped into four categories that include endpoint security, t
 +------------------------------------------------------------+----------------------------------------------------------+------------------------------------------------------+--------------------------------------------------------------+
 | :doc:`File integrity monitoring <file-integrity>`          | :doc:`Vulnerability detection <vulnerability-detection>` | :doc:`IT hygiene <it-hygiene>`                       | :doc:`Cloud workload protection <cloud-workload-protection>` |
 +------------------------------------------------------------+----------------------------------------------------------+------------------------------------------------------+--------------------------------------------------------------+
-|                                                            | :doc:`Case management <case-management>`                 |                                                      |                                                              |
+|                                                            |                                                          | :doc:`Case management <case-management>`             |                                                              |
 +------------------------------------------------------------+----------------------------------------------------------+------------------------------------------------------+--------------------------------------------------------------+
 
 Endpoint security
@@ -37,7 +37,7 @@ The Wazuh unified XDR (Extended Detection and Response) and SIEM (Security Infor
 Security operations
 -------------------
 
-The Wazuh unified XDR and SIEM platform strengthens security operations through automated response, compliance mapping, and continuous endpoint visibility.
+The Wazuh unified XDR and SIEM platform strengthens security operations through automated response, case tracking, compliance mapping, and continuous endpoint visibility.
 
 Cloud security
 --------------
@@ -53,8 +53,8 @@ The Wazuh unified XDR and SIEM platform helps organizations secure cloud environ
    threat-hunting
    log-analysis
    vulnerability-detection
-   case-management
    incident-response
+   case-management
    regulatory-compliance
    it-hygiene
    container-security

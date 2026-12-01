@@ -6,7 +6,7 @@
 Wazuh dashboard
 ===============
 
-The Wazuh dashboard is the web interface for viewing and managing Wazuh security data. It queries the Wazuh indexer to show events, findings, and security analytics, and it calls the Wazuh manager API to manage your deployment.
+The Wazuh dashboard is the web interface for viewing and managing Wazuh security data. It queries the :doc:`Wazuh indexer <wazuh-indexer>` to show events, findings, and security analytics, and it calls the :doc:`Wazuh manager API </user-manual/api/index>` to manage your deployment.
 
 You can use the Wazuh dashboard to perform the following tasks:
 
@@ -24,7 +24,7 @@ Data visualization and analysis
 
 The Wazuh dashboard organizes security data into pages that you open from the side navigation menu. Each page combines dashboards, event tables, and filters for one area of your environment.
 
-The **Home** > **Overview** page is the default landing page. It summarizes Wazuh agent status and findings, and provides links to other pages.
+The **Home** > **Overview** page is the default landing page. It summarizes :doc:`Wazuh agent <wazuh-agent>` status and findings, and provides links to other pages.
 
 .. thumbnail:: /images/getting-started/dashboard-home-overview.png
    :title: Home overview page
@@ -41,8 +41,8 @@ The **Home** > **Overview** page is the default landing page. It summarizes Wazu
 The Wazuh pages are grouped into these menus:
 
 -  **Endpoint security**: **Configuration Assessment**, **Malware Detection**, and **File Integrity Monitoring**
--  **Threat intelligence**: **Threat Hunting**, **MITRE ATT&CK**, **Vulnerability Detection**, **Case Management**, **CTI Explorer**, and **CTI Feed**
--  **Security operations**: **IT Hygiene**, **Regulatory Compliance**, and **Incident Response**
+-  **Threat intelligence**: **Threat Hunting**, **MITRE ATT&CK**, **Vulnerability Detection**, **CTI Explorer**, and **CTI Feed**
+-  **Security operations**: **IT Hygiene**, **Regulatory Compliance**, **Incident Response**, and **Case Management**
 -  **Cloud security**: **Docker**, **Amazon Web Services**, **Google Cloud**, **GitHub**, **Office 365**, and **Microsoft Graph API**
 
 .. thumbnail:: /images/getting-started/dashboard-menus-security-threat.png
@@ -57,7 +57,7 @@ The Wazuh pages are grouped into these menus:
    :align: center
    :width: 80%
 
-**CTI Explorer** lets you search the indicators of compromise (IoCs) and vulnerability records that the Wazuh Cyber Threat Intelligence (CTI) feed delivers, and check a domain, URL, IP address, file hash, or CVE ID against them. **CTI Feed** shows the Wazuh CTI subscription, whether each feed is up to date, and how much content each feed delivered, and lets you request a sync.
+**CTI Explorer** lets you search the indicators of compromise (IoCs) and vulnerability data that :doc:`Wazuh Cyber Threat Intelligence (CTI) </wazuh-cti/index>` delivers. **CTI Feed** shows whether this content is up to date and lets you request a sync.
 
 .. thumbnail:: /images/getting-started/dashboard-cti-explorer.png
    :title: CTI Explorer
@@ -76,16 +76,9 @@ The **Explore** menu includes **Discover**, **Dashboards**, and **Visualize**. Y
 Wazuh manager and Wazuh indexer management
 ------------------------------------------
 
-The Wazuh dashboard provides a user interface to manage a Wazuh deployment. You can monitor the status, logs, and statistics of the Wazuh manager, and configure the Wazuh manager and the Wazuh indexer.
+The Wazuh dashboard provides a user interface to manage a Wazuh deployment.
 
-The **Server management** menu contains pages for the Wazuh manager:
-
--  **Status**: The status of the Wazuh manager
--  **Statistics**: Statistics about the environment
--  **Logs**: The logs of the Wazuh manager cluster
--  **Settings**: The Wazuh manager cluster configuration
--  **Dev Tools**: A console to send requests to the Wazuh manager API
--  **API access control**: Wazuh manager API users, roles, and policies
+The **Server management** menu shows the status, statistics, and logs of the Wazuh manager. You can also edit its configuration, send requests to the Wazuh manager API, and manage API users and roles.
 
 .. thumbnail:: /images/getting-started/dashboard-server-management.png
    :title: Server management menu
@@ -93,7 +86,7 @@ The **Server management** menu contains pages for the Wazuh manager:
    :align: center
    :width: 80%
 
-The **Indexer management** menu contains **Dev Tools**, a console to send requests to the Wazuh indexer API. It also contains the index management pages and the Wazuh indexer **Settings** page.
+The **Indexer management** menu lets you send requests to the :doc:`Wazuh indexer API </user-manual/indexer-api/index>`, manage indices, and change Wazuh indexer settings.
 
 .. thumbnail:: /images/getting-started/dashboard-indexer-management.png
    :title: Indexer management menu
@@ -101,11 +94,11 @@ The **Indexer management** menu contains **Dev Tools**, a console to send reques
    :align: center
    :width: 80%
 
-The **Dashboard management** menu contains **Dashboards Management**, **Health Check**, **Server API**, and **About**. **Health Check** runs checks on the Wazuh dashboard setup, such as the Wazuh manager API connection, certificates, and index patterns. **Server API** shows and manages the connection to the Wazuh manager API.
+The **Dashboard management** menu lets you manage the Wazuh dashboard settings and its connection to the Wazuh manager API.
 
 .. thumbnail:: /images/getting-started/dashboard-health-check.png
-   :title: Health Check
-   :alt: Health Check
+   :title: Dashboard management menu and Health Check
+   :alt: Dashboard management menu and Health Check
    :align: center
    :width: 80%
 
@@ -114,14 +107,7 @@ Ruleset management
 
 The Wazuh dashboard provides a user interface for the ruleset content that normalizes events and detects threats. You create and edit decoders, rules, and KVDBs in the dashboard, and the Wazuh indexer stores them.
 
-The **Ruleset management** menu contains the following pages:
-
--  **Overview**: The integrations available in your deployment
--  **Decoders**: Decoders that normalize raw events
--  **KVDBs**: Key-value databases that the ruleset uses
--  **Detectors**: Detectors that run rules continuously on an index or alias
--  **Rules**: Detection rules that the detectors run
--  **Log test**: A tool that processes a sample log and shows the result
+The **Ruleset management** menu has pages for integrations, decoders, KVDBs, detection rules, and the detectors that run those rules.
 
 .. thumbnail:: /images/getting-started/dashboard-ruleset-management.png
    :title: Ruleset management menu
@@ -135,7 +121,7 @@ The **Ruleset management** menu contains the following pages:
    :align: center
    :width: 80%
 
-You can use **Log test** to check custom decoders and rules before you rely on them.
+The Log test page processes a sample log and shows the result, so you can check :ref:`custom decoders <data_analysis_custom_decoders>` and rules before you rely on them.
 
 .. thumbnail:: /images/getting-started/dashboard-log-test.png
    :title: Log test
@@ -148,11 +134,7 @@ Wazuh agents management
 
 The Wazuh dashboard gives you a central place to deploy, organize, and maintain Wazuh agents. You can manage Wazuh agents from enrollment to upgrade.
 
-The **Agents management** menu contains the following pages:
-
--  **Summary**: The list of Wazuh agents and their status
--  **Groups**: Agent groups and their shared configuration
--  **Enrollment tokens**: The tokens that Wazuh agents enroll with
+The Agents management menu lists your Wazuh agents and their status, and lets you manage agent groups and enrollment tokens.
 
 .. thumbnail:: /images/getting-started/dashboard-agents-management.png
    :title: Agents management menu
@@ -166,12 +148,14 @@ The **Agents management** menu contains the following pages:
    :align: center
    :width: 80%
 
-For each agent group, you can edit the shared configuration in the ``agent.conf`` file. The shared configuration defines which Wazuh agent modules are enabled and which log files they read. It also defines which files they monitor for integrity changes and which configuration checks they run.
+For each agent group, you can edit a shared configuration that sets which Wazuh agent modules run and what they monitor.
 
 Health checks, notifications, and alerting integrations
 -------------------------------------------------------
 
-You can monitor the status and statistics of the Wazuh manager cluster, and run health checks on the Wazuh dashboard setup.
+Health Check verifies the Wazuh dashboard setup, such as its connection to the Wazuh manager API.
+
+**Server management > Status** shows the state of the Wazuh manager daemons and the Wazuh manager node information.
 
 .. thumbnail:: /images/getting-started/dashboard-manager-status.png
    :title: Wazuh manager status
@@ -179,7 +163,7 @@ You can monitor the status and statistics of the Wazuh manager cluster, and run 
    :align: center
    :width: 80%
 
-You can also send notifications to external services, such as Slack, Jira, PagerDuty, and Shuffle. The Wazuh indexer creates a default notification channel for each of these services when it starts for the first time. The channels are muted by default and use placeholder values. Configure them and change their status from ``Muted`` under **Explore** > **Notifications** > **Channels**. **Health Check** verifies that the default channels exist.
+You can also send notifications to external services, such as Slack, Jira, PagerDuty, and Shuffle. You configure the notification channels under **Explore** > **Notifications** > **Channels**.
 
 .. thumbnail:: /images/getting-started/dashboard-notification-channels.png
    :title: Notification channels
@@ -197,8 +181,6 @@ The Wazuh dashboard includes an AI Assistant that you open from the **Home** men
    :alt: AI Assistant
    :align: center
    :width: 80%
-
-The Wazuh dashboard encrypts the AI provider API keys that the AI Assistant stores.
 
 Next steps
 ----------

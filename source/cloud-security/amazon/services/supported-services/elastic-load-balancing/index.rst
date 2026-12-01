@@ -6,7 +6,7 @@
 Elastic Load Balancers
 ======================
 
-Elastic Load Balancing automatically distributes incoming traffic across multiple targets, such as EC2 instances, containers, and IP addresses, in one or more Availability Zones. It monitors the health of its registered targets and routes traffic only to the healthy targets. The following sections explain the different types of load balancers available and how to configure and monitor them with Wazuh:
+Wazuh collects the access logs that Elastic Load Balancing stores in an Amazon S3 bucket. You can review denied requests and server errors from Application Load Balancers, backend errors from Classic Load Balancers, and TLS connections from Network Load Balancers. Configure each load balancer type as follows:
 
 .. toctree::
    :titlesonly:

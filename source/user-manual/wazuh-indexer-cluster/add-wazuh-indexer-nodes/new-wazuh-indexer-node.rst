@@ -11,7 +11,7 @@ Perform the steps in this section on the new Wazuh indexer node to join it to th
 Installing the Wazuh indexer
 ----------------------------
 
-Once the certificates have been created and copied to the new Wazuh indexer node, proceed with installing the Wazuh indexer on the new node. These steps apply to both scenarios.
+Once the certificates have been created and copied to the new Wazuh indexer node, proceed with installing the Wazuh indexer on the new node.
 
 #. Install the package dependencies:
 
@@ -116,7 +116,9 @@ Edit ``/etc/wazuh-indexer/opensearch.yml`` on the new node. Use the same ``clust
 Replace the following values:
 
 -  ``<NEW_WAZUH_INDEXER_NODE_NAME>`` and ``<NEW_WAZUH_INDEXER_IP>`` with the name and IP address of the new node, as defined in ``config.yml``.
+
 -  ``<EXISTING_WAZUH_INDEXER_NODE_NAME>`` and ``<EXISTING_WAZUH_INDEXER_IP>`` with the name and IP address of an existing node.
+
 -  ``<EXISTING_WAZUH_INDEXER_DN>`` with the distinguished name of the existing node, exactly as it appears in ``plugins.security.nodes_dn`` on that node.
 
 In a distributed deployment with several existing nodes, list every existing node under ``discovery.seed_hosts`` and ``plugins.security.nodes_dn``, exactly as they appear on the existing nodes.
@@ -128,7 +130,7 @@ In a distributed deployment with several existing nodes, list every existing nod
 Starting the service
 --------------------
 
-Apply the :ref:`Wazuh indexer cluster tuning <wazuh_indexer_cluster_tuning>` settings on the new node, then run the following commands to start the Wazuh indexer service. A node that joins the cluster with the default 1 GB heap can fail to recover shards and leave the cluster in a red state.
+Apply the :ref:`Wazuh indexer cluster tuning <wazuh_indexer_cluster_tuning>` settings on the new node, then run the following commands to start the Wazuh indexer service. A node that joins the cluster with the default 1 GB heap can fail to recover shards and leave the cluster in a red state. The new node joins the cluster through ``discovery.seed_hosts`` and ``plugins.security.nodes_dn`` alone, so you don't initialize the security configuration again.
 
 .. code-block:: console
 
@@ -136,59 +138,10 @@ Apply the :ref:`Wazuh indexer cluster tuning <wazuh_indexer_cluster_tuning>` set
    # systemctl enable wazuh-indexer
    # systemctl start wazuh-indexer
 
-Cluster initialization
-----------------------
+Checking the Wazuh manager connection
+-------------------------------------
 
-A new node joins the cluster through ``discovery.seed_hosts`` and ``plugins.security.nodes_dn`` alone. You do not need to initialize the security configuration again when a node is added. Run ``indexer-security-init.sh`` only when the security configuration was never initialized on this cluster, or when you changed the files in ``/etc/wazuh-indexer/opensearch-security/`` and want to load them.
-
-.. warning::
-
-   ``indexer-security-init.sh`` uploads every file in ``/etc/wazuh-indexer/opensearch-security/`` and replaces the security configuration stored in the cluster. Any user, role, or role mapping created from the Wazuh dashboard or the Wazuh indexer API since the last run is lost. Export those objects before running it again on a cluster that is in use.
-
-.. code-block:: console
-
-   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh
-
-.. note::
-
-   Run this command once, on one Wazuh indexer node only. It is not part of adding a node.
-
-The command output looks similar to this:
-
-.. code-block:: none
-   :class: output
-
-   Security Admin v7
-   Will connect to x.x.x.x:9200 ... done
-   Connected as "C=US,L=California,O=Wazuh,OU=Wazuh,CN=admin"
-   OpenSearch Version: 3.6.0
-   Contacting opensearch cluster 'opensearch' and wait for YELLOW clusterstate ...
-   Clustername: wazuh-cluster
-   Clusterstate: GREEN
-   Number of nodes: 2
-   Number of data nodes: 2
-   . . .
-   Done with success
-
-The output confirms the state of the cluster and the number of nodes it contains:
-
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Field                 | Example value                                   | Description                                                       |
-+=======================+=================================================+===================================================================+
-| Connected as          | ``C=US,L=California,O=Wazuh,OU=Wazuh,CN=admin`` | Identity of the admin certificate used to run the script.         |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Clustername           | ``wazuh-cluster``                               | Name of the Wazuh indexer cluster.                                |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Clusterstate          | ``GREEN``                                       | Health of the cluster at initialization time.                     |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Number of nodes       | ``2``                                           | Total number of nodes, including the new node.                    |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Number of data nodes  | ``2``                                           | Number of nodes that store data.                                  |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-| Configuration updates | ``SUCC``                                        | Confirms each security configuration file was created or updated. |
-+-----------------------+-------------------------------------------------+-------------------------------------------------------------------+
-
-Confirm that the Wazuh manager communicates with the new Wazuh indexer node by reviewing the indexer connector messages in the Wazuh manager log file. In Wazuh 5.0, this replaces the Filebeat output test used in Wazuh 4.x:
+Confirm that the Wazuh manager communicates with the new Wazuh indexer node by reviewing the indexer connector messages in the Wazuh manager log file:
 
 .. code-block:: console
 
@@ -204,154 +157,26 @@ The command output looks similar to this:
    2026/11/13 23:57:11 wazuh-manager-modulesd:content-updater(monitoring): INFO: Indexer node 'https://<NEW_WAZUH_INDEXER_IP>:9200' is available again.
    2026/11/13 23:57:11 wazuh-manager-modulesd:inventory-sync-server:indexer(monitoring): INFO: Indexer node 'https://<NEW_WAZUH_INDEXER_IP>:9200' is available again.
 
+If the command prints nothing, the Wazuh manager has reached the new node on every health check since it started. If the last line for the node reports ``is no longer available``, the text after ``Reason:`` gives the cause, for example ``Unauthorized - Check indexer credentials``.
+
 Testing the cluster
 -------------------
 
-After completing the steps above, test your cluster to ensure the indexer node was added successfully. There are two methods to test the cluster: using the validation script and using the Wazuh dashboard console or the Wazuh indexer API.
-
-Using the validation script
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-#. .. _wazuh_indexer_validate_cluster_script:
-
-   Create a ``validate-cluster.sh`` script with the following content to automate the checks. The script lists the cluster nodes, retrieves the cluster health, and confirms that the given node is a member of a healthy cluster. It distinguishes a node that is missing from the cluster from a node that cannot be reached or rejects the credentials, so a failed check always names its cause:
-
-   .. code-block:: bash
-
-      #!/bin/bash
-      # Wazuh indexer cluster validation script
-      # Usage: bash validate-cluster.sh <NODE_NAME> <INDEXER_IP_ADDRESS> <INDEXER_USERNAME> <INDEXER_PASSWORD>
-      #
-      # Lists the cluster nodes, retrieves the cluster health, and confirms that the
-      # given node is a member of the cluster. The credentials are handed to curl
-      # through its configuration input instead of its command line, so they do not
-      # appear in the process list while the requests run.
-      #
-      # Exit codes: 0 = validation passed (a yellow cluster is reported as a warning)
-      #             1 = validation failed, or the cluster could not be queried
-
-      NODE_NAME=$1
-      INDEXER_IP=$2
-      INDEXER_USER=$3
-      INDEXER_PASSWORD=$4
-
-      if [ -z "$NODE_NAME" ] || [ -z "$INDEXER_IP" ] || [ -z "$INDEXER_USER" ] || [ -z "$INDEXER_PASSWORD" ]; then
-        echo "Usage: bash validate-cluster.sh <NODE_NAME> <INDEXER_IP_ADDRESS> <INDEXER_USERNAME> <INDEXER_PASSWORD>"
-        exit 1
-      fi
-
-      if ! command -v curl > /dev/null 2>&1; then
-        echo "FAIL: curl is not installed on this host"
-        exit 1
-      fi
-
-      BASE="https://$INDEXER_IP:9200"
-
-      # Escape backslashes and double quotes so that any password is valid inside the
-      # quoted value of the curl configuration.
-      CURL_USER=$(printf '%s:%s' "$INDEXER_USER" "$INDEXER_PASSWORD" | sed 's/[\\"]/\\&/g')
-
-      # request <path>
-      # Prints the response body followed by the HTTP status code on the last line.
-      # 000 means that no connection could be established.
-      request() {
-        printf 'user = "%s"\n' "$CURL_USER" | curl -s -k -K - --connect-timeout 10 --max-time 30 -w '\n%{http_code}' "$BASE/$1"
-      }
-
-      RESPONSE=$(request "_cat/nodes?v")
-      STATUS=${RESPONSE##*$'\n'}
-      NODES=${RESPONSE%$'\n'*}
-      NODES=${NODES%$'\n'}
-
-      case "$STATUS" in
-        200)
-          ;;
-        000)
-          echo "FAIL: cannot connect to $BASE. Confirm that the Wazuh indexer service is running on $INDEXER_IP and that port 9200 is reachable from this host."
-          exit 1
-          ;;
-        401|403)
-          echo "FAIL: the Wazuh indexer rejected the credentials for user $INDEXER_USER (HTTP $STATUS). Check the username and password."
-          exit 1
-          ;;
-        *)
-          echo "FAIL: unexpected response from $BASE (HTTP $STATUS):"
-          echo "$NODES"
-          exit 1
-          ;;
-      esac
-
-      RESPONSE=$(request "_cat/nodes?h=name")
-      NODE_NAMES=${RESPONSE%$'\n'*}
-
-      RESPONSE=$(request "_cluster/health?pretty")
-      HEALTH=${RESPONSE%$'\n'*}
-      HEALTH=${HEALTH%$'\n'}
-
-      echo "$NODES"
-      echo "$HEALTH"
-
-      # Match the node name exactly, so that indexer-1 does not match indexer-10.
-      if printf '%s\n' "$NODE_NAMES" | tr -d '[:blank:]' | grep -qx -- "$NODE_NAME"; then
-        echo "PASS: node $NODE_NAME is listed in the cluster"
-      else
-        echo "FAIL: node $NODE_NAME is not listed in the cluster"
-        exit 1
-      fi
-
-      CLUSTER_STATUS=$(printf '%s\n' "$HEALTH" | sed -n 's/.*"status" *: *"\([a-z]*\)".*/\1/p' | head -n 1)
-
-      case "$CLUSTER_STATUS" in
-        green)
-          echo "PASS: the cluster status is green"
-          ;;
-        yellow)
-          echo "WARNING: the cluster status is yellow. One or more replica shards are unassigned. Review GET _cat/shards?v before continuing."
-          ;;
-        red)
-          echo "FAIL: the cluster status is red. One or more primary shards are unassigned. Review GET _cat/shards?v and GET _cluster/allocation/explain?pretty."
-          exit 1
-          ;;
-        *)
-          echo "WARNING: could not determine the cluster status from the response above."
-          ;;
-      esac
-
-#. Run the script against any Wazuh indexer node, passing the name of the new node:
-
-   .. code-block:: console
-
-      # bash ./validate-cluster.sh <NEW_WAZUH_INDEXER_NODE_NAME> <NEW_WAZUH_INDEXER_IP> <INDEXER_USERNAME> <INDEXER_PASSWORD>
-
-   A successful validation ends with the following results:
-
-   +-----------------+--------------------------------------------------------------------------------------------------------------------------------+
-   | Check           | Result                                                                                                                         |
-   +=================+================================================================================================================================+
-   | Node membership | PASS: node indexer-2 is listed in the cluster                                                                                  |
-   +-----------------+--------------------------------------------------------------------------------------------------------------------------------+
-   | Cluster health  | PASS: the cluster status is green                                                                                              |
-   +-----------------+--------------------------------------------------------------------------------------------------------------------------------+
-   | Cluster health  | WARNING: the cluster status is yellow. One or more replica shards are unassigned. Review GET _cat/shards?v before continuing.  |
-   +-----------------+--------------------------------------------------------------------------------------------------------------------------------+
-
-   .. note::
-
-      A yellow result exits with code ``0`` because replicas can still be allocating on a cluster that was just changed. A red result, an unreachable node, rejected credentials, or a node that is not listed all exit with code ``1``.
+After completing the steps above, test your cluster to ensure the indexer node was added successfully.
 
 Using the Wazuh dashboard console and the Wazuh indexer API
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can run the same checks manually from the Wazuh dashboard console, at **Indexer management** > **Dev Tools**, or with the Wazuh indexer API.
+Run the following checks from the Wazuh dashboard console, at **Indexer management** > **Dev Tools**, or with the Wazuh indexer API. If the node joined, it appears in the node list and the cluster status is green. Yellow means replica shards are still allocating, so check again after a few minutes.
 
-Replace ``<INDEXER_USERNAME>``, ``<INDEXER_PASSWORD>``, and ``<INDEXER_IP_ADDRESS>`` with the Wazuh indexer username, password, and IP address values:
+Replace ``<INDEXER_USERNAME>``, ``<INDEXER_PASSWORD>``, and ``<WAZUH_INDEXER_IP>`` with the Wazuh indexer username, password, and IP address values:
 
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
 | Action                                             | Wazuh dashboard console        | Wazuh indexer API                                                                                             |
 +====================================================+================================+===============================================================================================================+
-| Confirm the new node joined the cluster            | ``GET _cat/nodes?v``           | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cat/nodes?v``           |
+| Confirm the new node joined the cluster            | ``GET _cat/nodes?v``           | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cat/nodes?v``             |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
-| Check the cluster health                           | ``GET _cluster/health?pretty`` | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cluster/health?pretty`` |
+| Check the cluster health                           | ``GET _cluster/health?pretty`` | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cluster/health?pretty``   |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+
-| Confirm shards are being allocated to the new node | ``GET _cat/shards/wazuh-*?v``  | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<INDEXER_IP_ADDRESS>:9200/_cat/shards/wazuh-*?v``  |
+| Confirm shards are being allocated to the new node | ``GET _cat/shards/wazuh-*?v``  | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> https://<WAZUH_INDEXER_IP>:9200/_cat/shards/wazuh-*?v``    |
 +----------------------------------------------------+--------------------------------+---------------------------------------------------------------------------------------------------------------+

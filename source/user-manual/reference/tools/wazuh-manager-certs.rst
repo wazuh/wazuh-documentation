@@ -8,7 +8,7 @@
 wazuh-manager-certs
 ===================
 
-The ``wazuh-manager-certs`` tool inspects, validates, and publishes the certificate authority (CA) bundle that the Wazuh manager serves to Wazuh agents. By default, the bundle is ``/etc/wazuh-manager/certs/root-ca.pem``, the file that ``remote.https.ca_certificate`` points to. Wazuh agents download it from ``GET /cacerts`` on the Wazuh manager HTTPS listener, port ``1517`` by default.
+The ``wazuh-manager-certs`` tool inspects, validates, and publishes the certificate authority (CA) bundle that the Wazuh manager serves to Wazuh agents. By default, the bundle is ``/etc/wazuh-manager/certs/root-ca.pem``, the file that :ref:`remote.https.ca_certificate <remote_ca_certificate>` points to. Wazuh agents download it from ``GET /cacerts`` on the :ref:`Wazuh manager HTTPS listener <agent_connection_service>`, port ``1517`` by default.
 
 The tool is the only runtime writer of this bundle. At installation, the :doc:`credential resolver </user-manual/manager/credentials>` creates the bundle as a copy of the manager CA, ``/etc/wazuh-manager/ca/root-ca.pem``, only when it doesn't exist yet. That first copy is unpublished until you run ``stamp`` or ``add`` on the master node.
 
@@ -19,7 +19,6 @@ Keep the following in mind:
 -  It isn't a daemon, and it doesn't need the Wazuh manager to be running.
 -  It validates the bundle against the listener certificate on disk, ``remote.https.certificate``. This certificate is the one the Wazuh manager loads at its next start, not necessarily the one the running listener presents.
 -  The Wazuh manager reloads the bundle on every read. Changes made with the tool take effect without a restart.
--  Output is human-readable text only. There is no JSON output option.
 
 Synopsis
 --------
@@ -40,36 +39,39 @@ The tool runs one command over the local bundle, pulls the bundle from the maste
 
 Where:
 
--  ``<COMMAND>`` is one of the commands in the Commands table.
+-  ``<COMMAND>`` is one of the commands in the :ref:`Commands table <manager_certs_commands>`.
 -  ``<ARGUMENT>`` is the file for ``add`` or the identity for ``remove``.
+
+.. _manager_certs_commands:
 
 Commands
 --------
 
-The read-only commands, ``inspect`` and ``check``, run on any node. The writing commands, ``add``, ``remove``, ``prune-expired``, and ``stamp``, run only on the master node. The ``--from-master`` option writes the bundle only on a worker node.
+The read-only commands, ``inspect`` and ``check``, run on any node. The writing commands, ``add``, ``remove``, ``prune-expired``, and ``stamp``, run only on the master node. The :ref:`--from-master <manager_certs_download_the_bundle_from_the_master_node>` option writes the bundle only on a worker node.
 
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| Command               | Description                                                            | Writes | Runs on     |
-+=======================+========================================================================+========+=============+
-| ``inspect``           | Describes every certificate in the bundle, plus its publication and    | No     | Any node    |
-|                       | whether it is vouched for.                                             |        |             |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``check``             | Validates the bundle without writing anything.                         | No     | Any node    |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``add <FILE>``        | Adds the certificates in ``<FILE>`` to the bundle and publishes a new  | Yes    | Master node |
-|                       | generation.                                                            |        |             |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``remove <IDENTITY>`` | Removes every certificate with ``<IDENTITY>`` and publishes a new      | Yes    | Master node |
-|                       | generation.                                                            |        |             |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``prune-expired``     | Removes every expired certificate and publishes a new generation. With | Yes    | Master node |
-|                       | nothing expired, it writes nothing.                                    |        |             |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``stamp``             | Publishes the current certificates unchanged, under a new generation.  | Yes    | Master node |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
-| ``--from-master``     | Downloads the bundle the master node publishes and installs it under   | Yes    | Worker node |
-|                       | the master node generation.                                            |        |             |
-+-----------------------+------------------------------------------------------------------------+--------+-------------+
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| **Command**           | **Description**                                             | **Writes** | **Runs on** |
++=======================+=============================================================+============+=============+
+| ``inspect``           | Describes every certificate in the bundle, plus its         | No         | Any node    |
+|                       | publication and whether it is vouched for.                  |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``check``             | Validates the bundle without writing anything.              | No         | Any node    |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``add <FILE>``        | Adds the certificates in ``<FILE>`` to the bundle and       | Yes        | Master node |
+|                       | publishes a new generation.                                 |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``remove <IDENTITY>`` | Removes every certificate with ``<IDENTITY>`` and publishes | Yes        | Master node |
+|                       | a new generation.                                           |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``prune-expired``     | Removes every expired certificate and publishes a new       | Yes        | Master node |
+|                       | generation. With nothing expired, it writes nothing.        |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``stamp``             | Publishes the current certificates unchanged, under a new   | Yes        | Master node |
+|                       | generation.                                                 |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
+| ``--from-master``     | Downloads the bundle the master node publishes and installs | Yes        | Worker node |
+|                       | it under the master node generation.                        |            |             |
++-----------------------+-------------------------------------------------------------+------------+-------------+
 
 inspect
 ^^^^^^^
@@ -88,7 +90,7 @@ It then prints two fields for the bundle:
 -  ``publication``: the generation the bundle carries. An unpublished bundle shows ``0 (unpublished)``.
 -  ``vouched``: ``yes`` when the Wazuh manager vouches for the bundle at that publication, ``no`` otherwise.
 
-Use the identity that ``inspect`` prints as the argument of ``remove``.
+Use the identity that ``inspect`` prints as the argument of :ref:`remove <manager_certs_remove>`.
 
 check
 ^^^^^
@@ -105,11 +107,11 @@ It checks the following, in this order, and stops at the first failure:
 
 #. A certificate in the bundle signs the listener certificate on disk.
 
-#. The bundle is within the certificate count and byte size limits.
+#. The bundle is within the :ref:`certificate count and byte size limits <manager_certs_limits>`.
 
 When the bundle is valid, ``check`` prints nothing and exits ``0``. When it rejects the bundle, it prints one line on stderr naming the problem and exits ``1``. It exits ``2`` when it can't read the configuration, the bundle, or the listener certificate.
 
-The ``check`` command also refuses a bundle with no publication block, including the bundle a fresh installation leaves before the first ``stamp`` or ``add``. The Wazuh manager serves that bundle, but announces generation ``0`` to agents, so no agent adopts it. Run ``stamp`` on the master node, or ``--from-master`` on a worker node, to publish it.
+The ``check`` command also refuses a bundle with no publication block, including the bundle a fresh installation leaves before the first ``stamp`` or ``add``. The Wazuh manager serves that bundle and announces generation 0. Wazuh agents that enroll with a token still trust the CA, but worker nodes can't download the bundle with ``--from-master`` until you publish it. Run :ref:`stamp <manager_certs_stamp>` on the master node, or ``--from-master`` on a worker node, to publish it. A first ``add`` on the master node also publishes it.
 
 add
 ^^^
@@ -127,6 +129,8 @@ It refuses the following and writes nothing:
 
 On success, ``add`` prints the number of certificates added and the new generation on stdout.
 
+.. _manager_certs_remove:
+
 remove
 ^^^^^^
 
@@ -140,6 +144,8 @@ prune-expired
 The ``prune-expired`` command removes every expired certificate and publishes a new generation. It applies the same count, byte size, and signing guards as the other writing commands. As a result, it can't leave the listener certificate without a CA that signs it.
 
 When nothing has expired, ``prune-expired`` writes nothing, publishes nothing, prints ``nothing to prune``, and exits ``0``. This behavior makes it safe to run from a scheduled job, because it doesn't send every agent back to ``GET /cacerts`` for an unchanged bundle. On that same path, it warns when the bundle isn't vouched for and tells you to run ``stamp``.
+
+.. _manager_certs_stamp:
 
 stamp
 ^^^^^
@@ -157,12 +163,10 @@ The ``stamp`` command rebuilds the publication block from the certificates actua
 How the writing commands publish
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The four writing commands publish the bundle the same way, so a concurrent or refused write never leaves a partial bundle.
+The writing commands replace the bundle in one step, so a concurrent, refused, or interrupted write never leaves a partial bundle. They don't create a missing bundle: provision it, then run ``stamp``.
 
 They share the following behavior:
 
--  They take an exclusive lock on ``<BUNDLE>.lock``, a permanent empty file beside the bundle, while they read, validate, and replace the bundle. ``inspect`` and ``check`` don't take the lock.
--  They write the new bundle to a temporary file and rename it over the bundle, keeping its owner and mode. A refused write leaves the bundle exactly as it was.
 -  They refuse a bundle that is a symbolic link.
 -  None of them creates the bundle. If the bundle doesn't exist, they exit ``2`` with ``bundle not found at <PATH>; provision it and run 'wazuh-manager-certs stamp'``.
 -  The new generation is the current time in whole seconds, and it must be greater than the current generation. When the current generation equals the current second, or no publication block exists, the tool waits up to 3 seconds for the next second. If the system clock is behind the current generation, the write is refused with ``clock is behind the current publication <N>``.
@@ -172,34 +176,42 @@ Options
 
 The options select the configuration file and the Wazuh manager home, set the master node address for ``--from-master``, and print help or version information.
 
-+-----------------------+------------------------------------------------------------------------+
-| Option                | Description                                                            |
-+=======================+========================================================================+
-| ``-f <FILE>``         | Configuration file to read. The default is                             |
-|                       | ``/etc/wazuh-manager/wazuh-manager.conf``, whatever the home.          |
-+-----------------------+------------------------------------------------------------------------+
-| ``-H <HOME>``         | Wazuh manager home used to resolve relative ``ca_certificate`` and     |
-|                       | ``certificate`` paths. The default is ``$WAZUH_MANAGER_HOME``, or else |
-|                       | the parent of the ``bin/`` directory holding the binary.               |
-+-----------------------+------------------------------------------------------------------------+
-| ``--from-master``     | Worker nodes only. Downloads the master node bundle and installs it on |
-|                       | this node. It is an option, not a command, and takes no argument.      |
-|                       | Combined with a command, it is a usage error.                          |
-+-----------------------+------------------------------------------------------------------------+
-| ``--master <HOST>``   | Master node address to download from. The default is the first entry   |
-|                       | of ``cluster.nodes``. Valid only with ``--from-master``.               |
-+-----------------------+------------------------------------------------------------------------+
-| ``--port <PORT>``     | Master node HTTPS listener port. The default is ``remote.https.port``. |
-|                       | Valid only with ``--from-master``.                                     |
-+-----------------------+------------------------------------------------------------------------+
-| ``-h``, ``--help``    | Prints the usage text and exits ``0``.                                 |
-+-----------------------+------------------------------------------------------------------------+
-| ``-V``, ``--version`` | Prints the version and exits ``0``.                                    |
-+-----------------------+------------------------------------------------------------------------+
++-----------------------+----------------------------------------------------------------------------+
+| **Option**            | **Description**                                                            |
++=======================+============================================================================+
+| ``-f <FILE>``         | Configuration file to read. The default is                                 |
+|                       | ``/etc/wazuh-manager/wazuh-manager.conf``, whatever the                    |
+|                       | home.                                                                      |
++-----------------------+----------------------------------------------------------------------------+
+| ``-H <HOME>``         | Wazuh manager home used to resolve relative                                |
+|                       | ``ca_certificate`` and ``certificate`` paths. The default is               |
+|                       | ``$WAZUH_MANAGER_HOME``, or else the parent of the ``bin/``                |
+|                       | directory holding the binary.                                              |
++-----------------------+----------------------------------------------------------------------------+
+| ``--from-master``     | Worker nodes only. Downloads the master node bundle and                    |
+|                       | installs it on this node. It is an option, not a command,                  |
+|                       | and takes no argument. Combined with a command, it is a                    |
+|                       | usage error.                                                               |
++-----------------------+----------------------------------------------------------------------------+
+| ``--master <HOST>``   | Master node address to download from. The default is the                   |
+|                       | first entry of                                                             |
+|                       | :ref:`cluster.nodes <reference_wazuh_manager_conf_cluster_nodes>`.         |
+|                       | Valid only with ``--from-master``.                                         |
++-----------------------+----------------------------------------------------------------------------+
+| ``--port <PORT>``     | Master node HTTPS listener port. The default is                            |
+|                       | :ref:`remote.https.port <reference_wazuh_manager_conf_remote_https_port>`. |
+|                       | Valid only with ``--from-master``.                                         |
++-----------------------+----------------------------------------------------------------------------+
+| ``-h``, ``--help``    | Prints the usage text and exits ``0``.                                     |
++-----------------------+----------------------------------------------------------------------------+
+| ``-V``, ``--version`` | Prints the version and exits ``0``.                                        |
++-----------------------+----------------------------------------------------------------------------+
 
 The ``-h`` and ``-V`` options never read the configuration, so they work without a Wazuh manager home set.
 
 The tool exits ``1`` with a usage error when you pass ``--master`` or ``--port`` without ``--from-master`` or without a value.
+
+.. _manager_certs_limits:
 
 Limits
 ------
@@ -212,6 +224,8 @@ Worker nodes
 ------------
 
 On a worker node, the writing commands refuse to run. They exit ``2`` with ``this node is a cluster worker; run 'wazuh-manager-certs --from-master' instead``. Use ``--from-master`` to install the bundle the master node publishes.
+
+.. _manager_certs_download_the_bundle_from_the_master_node:
 
 Download the bundle from the master node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -226,7 +240,7 @@ By default, the URL parts come from this node's configuration:
 
 A bare IPv6 address, such as ``--master ::1``, is bracketed for you.
 
-The tool verifies the master node certificate against this node's own bundle, including its name, and nothing else. The host you use must be a subject alternative name of the master node listener certificate. No option relaxes this verification.
+The tool verifies the master node certificate against this node's own bundle, including its name, and nothing else. The host you use must be a :ref:`subject alternative name <manager_credentials_sans>` of the master node listener certificate. No option relaxes this verification.
 
 The result depends on the generation the master node announces:
 
@@ -254,7 +268,6 @@ Follow these steps on the worker node to install the bundle without the network.
 #. Copy the master node bundle to this node, then use ``cp`` to copy it over this node's bundle, which keeps the bundle owner and mode.
 
    .. code-block:: console
-      :emphasize-lines: 1
 
       # scp root@<MASTER_NODE_ADDRESS>:/etc/wazuh-manager/certs/root-ca.pem /tmp/root-ca-master.pem
       # cp /tmp/root-ca-master.pem /etc/wazuh-manager/certs/root-ca.pem
@@ -277,42 +290,56 @@ CA rotation
 
 A CA rotation uses the commands in a fixed order, so Wazuh agents trust the new CA before the listener certificate changes.
 
-The commands fit together as follows:
+Follow these steps in order:
 
--  ``add`` on the master node adds the new CA, so the bundle carries both the old and new CAs.
--  ``--from-master`` on each worker node installs the same bundle and generation.
--  An overlap window follows, so every Wazuh agent can download the new bundle before any listener certificate changes. It lasts longer than the longest disconnection your Wazuh agents tolerate.
--  After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node.
--  ``prune-expired`` removes expired CAs at any time.
+#. On the master node, add the new CA with ``wazuh-manager-certs add <NEW_CA_FILE>``. The bundle now carries both CAs.
+
+#. On each worker node, run ``wazuh-manager-certs --from-master``.
+
+#. An overlap window follows, so every Wazuh agent can download the new bundle before any listener certificate changes. It lasts longer than the longest disconnection your Wazuh agents tolerate.
+
+#. On each node, install the new CA certificate as ``/etc/wazuh-manager/ca/root-ca.pem``, owned by ``root:root`` with mode ``0644``. On a node that issues its own pairs, also install the new CA private key as ``/etc/wazuh-manager/ca/root-ca.key`` with mode ``0400``. On other nodes, remove the old key. Then reissue both server pairs with the steps in :ref:`Reissue a server certificate pair <manager_credentials_reissue_pair>`. The new CA then signs the agent listener pair and the Wazuh manager API pair. If ``ca/`` holds only the CA certificate, stage pairs signed by the new CA instead. The start refuses a Wazuh manager API pair that the CA in ``ca/`` didn't issue.
+
+#. After every node restarts with a listener certificate signed by the new CA, ``remove`` on the master node drops the old CA. ``--from-master`` then runs again on each worker node.
+
+#. ``prune-expired`` removes expired CAs at any time.
+
+.. warning::
+
+   In step 5, don't remove the old CA from a node whose ``/etc/wazuh-manager/ca/root-ca.pem`` is still the old CA. The start check then reports ``INVALID /etc/wazuh-manager/certs/root-ca.pem: does not contain /etc/wazuh-manager/ca/root-ca.pem``, and the Wazuh manager refuses every start, restart, and reload.
 
 Wazuh agents learn about each new generation from the ``ca_generation`` field of the Wazuh manager keepalive response. An agent that sees a generation higher than the one it holds downloads the bundle from ``GET /cacerts``. Agents only adopt a strictly greater generation.
 
-The order of these steps matters. See CA rotation in the Wazuh manager cluster documentation for the full procedure.
+Keep this order. A Wazuh agent rejects a listener certificate signed by a CA that isn't in its bundle yet.
+
+A new CA usually has a new key, so pinned enrollment tokens minted before step 4 stop working once the listener certificates change. Tokens minted with ``--embed-ca`` stop working only if you minted them before step 1. After step 4, create new tokens for the Wazuh agents that still need to enroll, then revoke the old ones with ``--revoke-enrollment-token``.
 
 Exit status
 -----------
 
 The exit status tells a script whether a command succeeded, rejected the bundle, or failed to run in its environment.
 
-+-------+------------------------------------------------------------------------+
-| Code  | Meaning                                                                |
-+=======+========================================================================+
-| ``0`` | Success. This includes ``check`` on a valid bundle, ``prune-expired``  |
-|       | with nothing to prune, ``--from-master`` already at the master node    |
-|       | generation, and ``-h`` or ``-V``.                                      |
-+-------+------------------------------------------------------------------------+
-| ``1`` | The bundle or a certificate was rejected, with the cause on stderr.    |
-|       | Also an identity that ``remove`` can't find, or a usage error such as  |
-|       | an unknown option, an unknown command, or a missing argument.          |
-+-------+------------------------------------------------------------------------+
-| ``2`` | Environment error: the configuration, bundle, listener certificate, or |
-|       | input file can't be read or parsed. Also not running as root, a        |
-|       | writing command on a worker node, ``--from-master`` on a node that     |
-|       | isn't a worker, or a failed write. For ``--from-master``, also an      |
-|       | empty local bundle, an unusable master node address or port, an        |
-|       | unreachable master node, a failed certificate verification, or an      |
-|       | invalid response.                                                      |
-+-------+------------------------------------------------------------------------+
++----------+--------------------------------------------------------------+
+| **Code** | **Meaning**                                                  |
++==========+==============================================================+
+| ``0``    | Success. This includes ``check`` on a valid bundle,          |
+|          | ``prune-expired`` with nothing to prune, ``--from-master``   |
+|          | already at the master node generation, and ``-h`` or ``-V``. |
++----------+--------------------------------------------------------------+
+| ``1``    | The bundle or a certificate was rejected, with the cause on  |
+|          | stderr. Also an identity that ``remove`` can't find, or a    |
+|          | usage error such as an unknown option, an unknown command,   |
+|          | or a missing argument.                                       |
++----------+--------------------------------------------------------------+
+| ``2``    | Environment error: the configuration, bundle, listener       |
+|          | certificate, or input file can't be read or parsed. Also not |
+|          | running as root, a writing command on a worker node,         |
+|          | ``--from-master`` on a node that isn't a worker, or a failed |
+|          | write. For ``--from-master``, also an empty local bundle, an |
+|          | unusable master node address or port, an unreachable master  |
+|          | node, a failed certificate verification, or an invalid       |
+|          | response.                                                    |
++----------+--------------------------------------------------------------+
 
 As a rule, what the tool can't read or parse is exit ``2``. What it reads fine but doesn't accept is exit ``1``.
 
@@ -353,7 +380,7 @@ The command output looks similar to this:
 Publish the bundle after a fresh installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A fresh installation leaves an unpublished bundle, so Wazuh agents don't adopt it until you publish it on the master node.
+A fresh installation leaves the bundle unpublished. Agents that enroll with a token still trust the CA. Until you publish the bundle on the master node, ``check`` reports it and worker nodes can't download it with ``--from-master``.
 
 On a fresh installation, ``check`` reports the bundle as unpublished:
 
@@ -454,4 +481,3 @@ Where:
 
 -  ``<MASTER_NODE_ADDRESS>`` is an address of the master node HTTPS listener. It must be a subject alternative name of the master node listener certificate.
 -  ``<PORT>`` is the master node HTTPS listener port, ``1517`` by default.
-

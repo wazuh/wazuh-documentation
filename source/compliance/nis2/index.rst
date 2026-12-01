@@ -68,8 +68,6 @@ To view the NIS2 data on the Wazuh dashboard:
       :align: center
       :width: 80%
 
-The **Others** entry groups the findings mapped to the sections of Implementing Regulation (EU) 2024/2690, such as ``IR-3.2``.
-
 The dashboard also supports Article 21(2), point (f). It shows which measures generate findings and how their number changes over time.
 
 Wazuh rules and Security Configuration Assessment (SCA) policies map findings to NIS2 requirements. Identifiers such as ``21.2.b`` refer to Article 21(2), point (b). The identifier ``23`` refers to Article 23. Identifiers that start with ``IR-``, such as ``IR-3.2``, refer to the sections of the annex to Implementing Regulation (EU) 2024/2690. You can also map custom rules to NIS2 requirements. In Wazuh 5.0, rules use the Sigma format. To map a custom rule, add the identifiers to the ``nis2`` list under the ``compliance`` field of the rule. For example:
@@ -613,7 +611,7 @@ Ubuntu endpoint
    .. code-block:: console
 
       $ sudo touch /etc/cron.allow
-      $ sudo chown root:root /etc/cron.allow
+      $ sudo chown root:crontab /etc/cron.allow
       $ sudo chmod 640 /etc/cron.allow
 
    With an empty ``/etc/cron.allow`` file, only the root user can use ``crontab``. Add one user name per line to allow other users.

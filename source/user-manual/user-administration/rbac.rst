@@ -6,9 +6,14 @@
 Wazuh RBAC - How to create and map internal users
 =================================================
 
-Wazuh Role-Based Access Control (RBAC) allows access to Wazuh resources based on the roles and policies assigned to the users.
+Use role-based access control (RBAC) to decide what each Wazuh dashboard user can see and do. Each procedure on this page gives the user two mappings:
 
-The Wazuh platform includes an internal user database for authentication. You can also use it alongside an external authentication system, such as SAML, LDAP, or Active Directory. Learn how to create and map Wazuh users in these sections.
+-  A Wazuh indexer role, set in **Indexer management** > **Users and data access**, decides the data the user can read.
+-  A Wazuh manager API role, set in **Server management** > **API access control**, decides what the user can do with agents and the Wazuh manager. Internal users live in the Wazuh indexer.
+
+You can use them alone or alongside single sign-on and Active Directory or LDAP.
+
+This page covers the following procedures:
 
 - `Creating and setting a Wazuh admin user`_
 - `Creating and setting a Wazuh read-only user`_
@@ -19,15 +24,15 @@ The Wazuh platform includes an internal user database for authentication. You ca
 Creating and setting a Wazuh admin user
 ---------------------------------------
 
-Follow these steps to create an internal user, create a new role mapping, and give administrator permissions to the user.
+Follow these steps to create an internal user with full access to the Wazuh dashboard and the Wazuh manager API.
 
 #. Log in to the Wazuh dashboard as an administrator.
 
-#. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** → **Users and data access**, and then **Internal users** to open the internal users page.
+#. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Internal users**.
 
-   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.jpg
+   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -35,11 +40,11 @@ Follow these steps to create an internal user, create a new role mapping, and gi
 
 #. To map the user with Wazuh, follow these steps:
 
-   #. Click the upper-left menu icon **☰** to open the menu on the Wazuh dashboard, go to **Server management** → **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.jpg
+      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -51,24 +56,26 @@ Follow these steps to create an internal user, create a new role mapping, and gi
 
    #. Click **Save role mapping** to save and map the user with Wazuh as *administrator*.
 
-   #. With ``run_as`` set to true, the Wazuh dashboard calls the Wazuh manager API on behalf of the logged-in user, so the Wazuh manager API applies the role mapping of that user. It is true by default. Check that ``wazuh_core.hosts.default.run_as`` is true in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``.
+   #. Check that ``wazuh_core.hosts.default.run_as`` is ``true`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``. It is ``true`` by default. Without it, the Wazuh manager API ignores the role mapping.
 
    #. If you changed ``run_as`` in the previous step, restart the Wazuh dashboard. A role mapping applies at once, without a restart:
 
       .. include:: /_templates/common/restart_dashboard.rst
 
+   To check the result, log in to the Wazuh dashboard as the new user. **Indexer management** > **Users and data access** > **Internal users** lists the users. **Server management** > **API access control** > **Roles mapping** shows **Create Role mapping**.
+
 Creating and setting a Wazuh read-only user
 -------------------------------------------
 
-Follow these steps to create an internal user, create a new role mapping, and give read-only permissions to the user.
+Follow these steps to create an internal user with read access to agents, findings, and events.
 
 #. Log in to the Wazuh dashboard as an administrator.
 
-#. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** → **Users and data access**, and then **Internal users** to open the internal users page.
+#. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Internal users**.
 
-   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.jpg
+   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -76,7 +83,7 @@ Follow these steps to create an internal user, create a new role mapping, and gi
 
 #. To map the user to the appropriate role, follow these steps:
 
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** → **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
 
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
@@ -91,11 +98,11 @@ Follow these steps to create an internal user, create a new role mapping, and gi
 
 #. To map the user with Wazuh, follow these steps:
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** → **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.jpg
+      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -107,28 +114,30 @@ Follow these steps to create an internal user, create a new role mapping, and gi
 
    #. Click **Save role mapping** to save and map the user with Wazuh as *read-only*.
 
-   #. With ``run_as`` set to true, the Wazuh dashboard calls the Wazuh manager API on behalf of the logged-in user, so the Wazuh manager API applies the role mapping of that user. It is true by default. Check that ``wazuh_core.hosts.default.run_as`` is true in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``.
+   #. Check that ``wazuh_core.hosts.default.run_as`` is ``true`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``. It is ``true`` by default. Without it, the Wazuh manager API ignores the role mapping.
 
    #. If you changed ``run_as`` in the previous step, restart the Wazuh dashboard. A role mapping applies at once, without a restart:
 
       .. include:: /_templates/common/restart_dashboard.rst
 
+   To check the result, log in to the Wazuh dashboard as the new user. **Agents management** > **Summary** lists the agents, and **Deploy new agent** is unavailable. Pointing to it shows "Require the permission: ``agent:create (*:*:*)``".
+
    .. note::
 
-      The read-only user can't change anything, and some pages show a permission error or an empty list: **Index Management**, **Snapshot Management**, **Notifications**, **Reporting**, **API access control**, **Ruleset management** → **Detectors**, and **Log test**. To give the user read access to Reporting, Notifications, and Snapshot Management, also map the user to the ``reports_read_access``, ``notifications_read_access``, and ``snapshot_management_read_access`` roles in **Indexer management** → **Users and data access** → **Roles**. To give the user read access to **Ruleset management** → **Detectors**, also map the user to the ``security_analytics_read_access`` role. Index Management has no read-only role. Log test needs the ``cluster:monitor/content_manager/logtest`` permission, which no built-in role includes. Don't map the user to the ``kibana_user`` role, because it gives write access to the Wazuh dashboard configuration.
+      The read-only user gets errors or empty lists on **Index Management**, **Snapshot Management**, **Notifications**, **Reporting**, **API access control**, **Detectors**, and **Log test**. To add read access, map the user to more roles in **Indexer management** > **Users and data access** > **Roles**. Use ``reports_read_access``, ``notifications_read_access``, and ``snapshot_management_read_access`` for **Reporting**, **Notifications**, and **Snapshot Management**. Use ``security_analytics_read_access`` for **Ruleset management** > **Detectors**. For **Log test**, create a role with the ``cluster:monitor/content_manager/logtest`` permission. Don't map the user to ``kibana_user``, which gives write access to the Wazuh dashboard configuration. Ruleset management permissions apply per action and cover every resource of that type. For example, ``plugin:content_manager/rule/update`` lets a user update any custom rule. To build a role that edits rules, see the `Wazuh indexer permissions list <https://wazuh.github.io/wazuh-indexer-plugins/ref/security/permissions.html>`__.
 
 Creating an internal user and mapping it to Wazuh
 -------------------------------------------------
 
-Follow these steps to create an internal user and map it to a role of your choice.
+Follow these steps to create an internal user and map it to the Wazuh indexer and Wazuh manager API roles you choose.
 
 #. Log in to the Wazuh dashboard as an administrator.
 
-#. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** → **Users and data access**, and then **Internal users** to open the internal users page.
+#. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Internal users**.
 
-   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.jpg
+   .. thumbnail:: /images/manual/user-administration/rbac/internal-user.png
       :title: Internal users page
-      :alt: Internal users page
+      :alt: Indexer management Internal users page listing the wazuh-manager, admin, and kibanaserver users, with the Create internal user button.
       :align: center
       :width: 80%
 
@@ -136,7 +145,7 @@ Follow these steps to create an internal user and map it to a role of your choic
 
 #. To map the user to a given role, follow these steps:
 
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** → **Users and data access**, and then **Roles** to open the roles page. Then select the role you want to map the user to.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**. Then select the role you want to map the user to.
 
    #. Select the **Mapped users** tab and click **Manage mapping**.
 
@@ -144,11 +153,11 @@ Follow these steps to create an internal user and map it to a role of your choic
 
 #. To map the user with Wazuh, follow these steps:
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** → **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.jpg
+      .. thumbnail:: /images/manual/user-administration/rbac/role-mapping.png
          :title: Wazuh role mapping
-         :alt: Wazuh role mapping
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -158,11 +167,11 @@ Follow these steps to create an internal user and map it to a role of your choic
       - **Roles**: Select the Wazuh roles that you want to map the user to.
       - **Internal users**: Select the internal user created previously.
 
-      Wazuh includes default roles, such as ``administrator``, ``readonly``, ``agents_admin``, and ``cluster_readonly``. You can also create custom policies and roles to suit your needs.
+      The Wazuh manager API includes default roles, such as ``administrator``, ``readonly``, ``agents_admin``, and ``cluster_readonly``. You can also create your own policies and roles in **Server management** > **API access control**.
 
    #. Click **Save role mapping** to save and map the user with Wazuh.
 
-   #. With ``run_as`` set to true, the Wazuh dashboard calls the Wazuh manager API on behalf of the logged-in user, so the Wazuh manager API applies the role mapping of that user. It is true by default. Check that ``wazuh_core.hosts.default.run_as`` is true in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``.
+   #. Check that ``wazuh_core.hosts.default.run_as`` is ``true`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``. It is ``true`` by default. Without it, the Wazuh manager API ignores the role mapping.
 
    #. If you changed ``run_as`` in the previous step, restart the Wazuh dashboard. A role mapping applies at once, without a restart:
 
@@ -173,7 +182,7 @@ Limiting a user to one agent group
 
 Follow these steps to let an internal user see only the Wazuh agents of one group, and their findings and events. Replace ``<GROUP>`` with the group name.
 
-#. Click **☰** to open the menu, go to **Server management** → **API access control**, and then **Policies**. Click **Create policy** and set these parameters in **New policy**:
+#. Click **☰** to open the menu, go to **Server management** > **API access control**, and then **Policies**. Click **Create policy** and set these parameters in **New policy**:
 
    -  **Policy name**: a name for the policy.
    -  **Action**: select ``agent:read`` and click **Add**.
@@ -184,7 +193,7 @@ Follow these steps to let an internal user see only the Wazuh agents of one grou
 
    .. thumbnail:: /images/manual/user-administration/rbac/new-policy-agent-group.png
       :title: New policy form
-      :alt: New policy form with empty Policy name, Action, Resource, Resource identifier and Select an effect fields
+      :alt: API access control Policies tab with the New policy panel open, showing the Policy name, Action, Resource, Resource identifier, and effect fields.
       :align: center
       :width: 80%
 
@@ -192,18 +201,18 @@ Follow these steps to let an internal user see only the Wazuh agents of one grou
 
 #. Go to **Roles mapping** and click **Create Role mapping**. Enter a **Role mapping name**, select the role from step 2 in **Roles**, select the user in **Internal users**, and click **Save role mapping**.
 
-#. Go to **Indexer management** → **Users and data access** → **Roles** and click **Create role**. Enter a **Name** and add ``cluster_composite_ops_ro`` in **Cluster permissions**. Add two index permissions:
+#. Go to **Indexer management** > **Users and data access** > **Roles** and click **Create role**. Enter a **Name** and add ``cluster_composite_ops_ro`` in **Cluster permissions**. Add two index permissions:
 
    -  **Index** ``*wazuh-findings-v5*`` and ``*wazuh-events-v5*``, **Index permissions** ``read``, and the document-level security query ``{"term": {"wazuh.agent.groups": "<GROUP>"}}``.
    -  **Index** ``wazuh-states-*``, ``*wazuh-metrics-*``, ``*wazuh-active-responses*``, and ``.kibana*``, **Index permissions** ``read``.
 
    Click **Create**. On the **Mapped users** tab, click **Manage mapping**, add the user, and click **Map**.
 
-   **Agents management** → **Summary** then lists only the agents of ``<GROUP>``. **Threat Hunting** and the other modules then show only their findings and events.
+   To check the result, log in as the user. **Agents management** > **Summary** lists only the agents of ``<GROUP>``. **Threat Hunting** and the other modules show only the findings and events of those agents.
 
    .. thumbnail:: /images/manual/user-administration/rbac/agents-management-summary-restricted.png
       :title: Agents management summary restricted to one agent group
-      :alt: Agents management summary listing a single agent, Ubuntu24
+      :alt: Agents management Summary page for the limited user, listing one agent, Ubuntu24, in the default and grp1 groups.
       :align: center
       :width: 80%
 

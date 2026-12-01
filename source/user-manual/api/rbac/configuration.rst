@@ -3,37 +3,12 @@
 .. meta::
    :description: Learn how to configure RBAC policies, roles, rules, and users in the Wazuh manager API.
 
-Configuration
-=============
+Wazuh RBAC configuration
+========================
 
 .. note::
 
    You must authenticate to the Wazuh manager API before attempting to add or modify any RBAC configuration, such as policies, roles, users, or security rules. See the :ref:`authentication <api_getting_started_authentication>` section for authentication instructions.
-
-Set RBAC mode
--------------
-
-As explained in the :doc:`how it works </user-manual/api/rbac/how-it-works>` section, you can modify the RBAC mode and change it to ``white`` or ``black`` using the :api-ref:`PUT /security/config <operation/api.controllers.security_controller.put_security_config>` endpoint. You can also restore it to default with the :api-ref:`DELETE /security/config <operation/api.controllers.security_controller.delete_security_config>` endpoint.
-
-Below is an example of how to change RBAC mode using a cURL command. Replace ``<DESIRED_RBAC_MODE>`` with the mode to enable (``white`` or ``black``):
-
-.. code-block:: console
-
-   # curl -k -X PUT "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/config?pretty=true" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"rbac_mode\":\"<DESIRED_RBAC_MODE>\"}"
-
-The command output looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-      "message": "Configuration was successfully updated",
-      "error": 0
-   }
-
-.. note::
-
-   For security reasons, changing or restoring the security configuration, including the RBAC mode, revokes all tokens. You must log in again to obtain a new token after the change.
 
 .. _api_rbac_configuration_create_a_new_policy:
 
@@ -68,9 +43,7 @@ To create this policy, use the following Wazuh manager API request:
 
    # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/policies?pretty=true" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"name\":\"customer_x_agents\",\"policy\":{\"actions\":[\"agent:read\"],\"resources\":[\"agent:id:001\",\"agent:id:002\",\"agent:id:003\",\"agent:id:004\"],\"effect\":\"allow\"}}"
 
-Note the highlighted policy ID in the response, which you use later to assign the policy to the role.
-
-The command output looks similar to this:
+The Wazuh manager API response is similar to the following. Note the highlighted policy ID, which you use later to assign the policy to the role:
 
 .. code-block:: json
    :class: output
@@ -128,9 +101,7 @@ To create this role, use the following Wazuh manager API request:
 
    # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/roles?pretty=true" -H "accept: application/json" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"name\":\"team-alpha\"}"
 
-Note the highlighted role ID in the response, which you use later to link policies to this role.
-
-The command output looks similar to this:
+The Wazuh manager API response is similar to the following. Note the highlighted role ID, which you use later to link policies to this role:
 
 .. code-block:: json
    :class: output
@@ -160,7 +131,7 @@ The command output looks similar to this:
 Create a new user
 -----------------
 
-Create a new user by sending a request to the :api-ref:`POST /security/users <operation/api.controllers.security_controller.create_user>` endpoint. Specify the following information, using "alpha-member-1" as an example username:
+Create a new user by sending a request to the :api-ref:`POST /security/users <operation/api.controllers.security_controller.create_user>` endpoint. Specify the following information, using ``alpha-member-1`` as an example username:
 
 .. code-block:: json
 
@@ -175,7 +146,7 @@ To create this user, use the following Wazuh manager API request:
 
    # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users?pretty=true" -H "accept: application/json" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"username\":\"alpha-member-1\",\"password\":\"Alpha-Member-1\"}"
 
-The command output looks similar to this:
+The Wazuh manager API response is similar to the following:
 
 .. code-block:: json
    :class: output
@@ -202,42 +173,6 @@ The ``allow_run_as`` parameter on the highlighted line is set to ``false`` by de
 
 See the :doc:`authorization context </user-manual/api/rbac/auth-context>` section for more details.
 
-Edit allow_run_as
------------------
-
-**Optional:** Complete this step only if users log in with an authorization context to get roles from security rules. Otherwise, skip to :ref:`Assign policies to roles <api_rbac_configuration_assign_policies_to_roles>`.
-
-By default, newly created users have the ``allow_run_as`` parameter set to ``false``. As a result, they cannot authenticate using an authorization context, which is required for automatic role assignment based on rules.
-
-To enable authorization context login for a user, set ``allow_run_as`` to ``true`` using the :api-ref:`PUT /security/users/{user_id}/run_as <operation/api.controllers.security_controller.edit_run_as>` endpoint. Replace ``<USER_ID>`` with the actual ID of the user. To enable the parameter, you also need ``security:update`` on all roles (``role:id:*``), because a user with ``allow_run_as`` enabled can obtain any role that a rule maps. To disable it, you need only ``security:edit_run_as``. The change revokes the existing tokens of the user.
-
-.. code-block:: console
-
-   # curl -k -X PUT "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users/<USER_ID>/run_as?allow_run_as=true" -H "Authorization: Bearer $TOKEN"
-
-Expected successful response:
-
-The command output looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-     "data": {
-       "affected_items": [{
-         "id": 100,
-         "username": "alpha-member-1",
-         "allow_run_as": true,
-         "roles": []
-       }],
-       "total_affected_items": 1,
-       "total_failed_items": 0,
-       "failed_items": []
-     },
-     "message": "Parameter allow_run_as has been enabled for the user",
-     "error": 0
-   }
-
 .. _api_rbac_configuration_assign_policies_to_roles:
 
 Assign policies to roles
@@ -247,7 +182,7 @@ You assign one or more policies to a role using the :api-ref:`POST /security/rol
 
 The :api-ref:`POST /security/roles/{role_id}/policies <operation/api.controllers.security_controller.set_role_policy>` endpoint includes an optional ``position`` parameter that determines the order of policy application, because policies can conflict. For details on managing these conflicts, see the :ref:`priority of roles and policies <api_rbac_configuration_priority_of_roles_and_policies>` section.
 
-The following request assigns the "customer_x_agents" policy from the :ref:`create a new policy <api_rbac_configuration_create_a_new_policy>` section to the "team-alpha" role. Both ``role_id`` and ``policy_id`` are 100:
+The following request assigns the "``customer_x_agents``" policy from the :ref:`create a new policy <api_rbac_configuration_create_a_new_policy>` section to the "``team-alpha``" role. Both ``role_id`` and ``policy_id`` are 100:
 
 .. code-block:: console
 
@@ -279,116 +214,6 @@ The command output looks similar to this:
      "error": 0
    }
 
-This approach simplifies permission management for all members of "team-alpha". You add or modify policies for the group rather than assigning permissions to each team member individually.
-
-Create a new rule
------------------
-
-**Optional:** Complete this step and :ref:`Assign rules to roles <api_rbac_configuration_assign_rules_to_roles>` only if users log in with an authorization context. Otherwise, skip to :ref:`Assign roles to a user <api_rbac_configuration_assign_roles_to_a_user>`.
-
-You create security rules by sending a POST request to the :api-ref:`/security/rules <operation/api.controllers.security_controller.add_rule>` endpoint. Security rules check whether the ``auth_context`` provided during login matches specific conditions. If the authorization context matches a rule, the system automatically assigns the associated role(s) to the user for that login session only.
-
-Only users who have ``allow_run_as`` parameter set to ``true`` can use authorization context based login. See the :doc:`authorization context </user-manual/api/rbac/auth-context>` section for more details.
-
-For example, the following rule ``alpha_rule`` assigns a role to any user whose username matches alpha-member-1:
-
-.. code-block:: json
-
-   {
-     "name": "alpha_rule",
-     "rule": {
-       "FIND": {
-         "username": "alpha-member-1"
-       }
-     }
-   }
-
-**What this rule does**
-
--  A user logs in and provides an ``auth_context`` that includes the key "``username``" with the value "``alpha-member-1"``.
--  The rule matches (FIND searches up to eight levels deep in the authorization context).
--  The roles linked to this rule are automatically assigned to that user for the current session.
-
-Rules are especially useful for dynamic or temporary role assignment based on who is logging in, without needing to pre-assign roles manually.
-
-Run the following command to create the rule:
-
-.. code-block:: console
-
-   # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/rules?pretty=true" -H "accept: application/json" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"name\":\"alpha_rule\",\"rule\":{\"FIND\":{\"username\":\"alpha-member-1\"}}}"
-
-Expected successful response:
-
-The command output looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-      "data": {
-         "affected_items": [
-            {
-               "id": 100,
-               "name": "alpha_rule",
-               "rule": {
-                  "FIND": {
-                     "username": "alpha-member-1"
-                  }
-               },
-               "roles": []
-            }
-         ],
-         "total_affected_items": 1,
-         "total_failed_items": 0,
-         "failed_items": []
-      },
-      "message": "Security rule was successfully created",
-      "error": 0
-   }
-
-Refer to the :ref:`Wazuh manager API RBAC rules <api_rbac_auth_context_rules_and_roles>` section for more information about creating rules.
-
-.. _api_rbac_configuration_assign_rules_to_roles:
-
-Assign rules to roles
----------------------
-
-Use the :api-ref:`POST /security/roles/{role_id}/rules <operation/api.controllers.security_controller.set_role_rule>` endpoint to assign rules directly to a specific role by specifying the role ID and the IDs of the rules. A role can have multiple rules, and you can assign a single rule to multiple roles.
-
-To assign rules, you need to specify both the rule ID and the role ID. For example, to add ``alpha_rule`` with ID ``100`` to the ``team-alpha`` role with ``role_id`` ``100``, use this request:
-
-.. code-block:: console
-
-   # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/roles/100/rules?rule_ids=100&pretty=true" -H "accept: application/json" -H "Authorization: Bearer $TOKEN"
-
-The command output looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-      "data": {
-         "affected_items": [
-            {
-               "id": 100,
-               "name": "team-alpha",
-               "policies": [
-                  100
-               ],
-               "users": [],
-               "rules": [
-                  100
-               ]
-            }
-         ],
-         "total_affected_items": 1,
-         "total_failed_items": 0,
-         "failed_items": []
-      },
-      "message": "All security rules were linked to role 100",
-      "error": 0
-   }
-
 .. _api_rbac_configuration_assign_roles_to_a_user:
 
 Assign roles to a user
@@ -398,15 +223,13 @@ Use the :api-ref:`POST /security/users/{user_id}/roles <tag/Security/operation/a
 
 The :api-ref:`POST /security/users/{user_id}/roles <tag/Security/operation/api.controllers.security_controller.set_user_role>` endpoint features an optional ``position`` parameter to set the order of role application, which is crucial when roles contain conflicting policies. For more details, see :ref:`priority of roles and policies <api_rbac_configuration_priority_of_roles_and_policies>`.
 
-For example, the following request assigns the "team-alpha" role, with ``role_id`` 100, to the user "``alpha-member-1"``. Replace ``<USER_ID>`` with the ``id`` value returned when you created ``alpha-member-1``. The first user you create gets ID ``100``, and each later user gets the next ID. If you ran the ``POST`` example in :doc:`Practical examples </user-manual/api/api-examples>` first, the ID is ``101``:
+For example, the following request assigns the ``team-alpha`` role, with ``role_id`` 100, to the user ``alpha-member-1``. Replace ``<USER_ID>`` with the ``id`` value returned when you created ``alpha-member-1``. The first user you create gets ID 100, and each later user gets the next ID. If you ran the POST example in :doc:`Practical examples </user-manual/api/api-examples>` first, the ID is 101:
 
 .. code-block:: console
 
    # curl -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users/<USER_ID>/roles?role_ids=100&pretty=true" -H "Authorization: Bearer $TOKEN"
 
 Expected successful response:
-
-The command output looks similar to this:
 
 .. code-block:: json
    :class: output
@@ -417,7 +240,7 @@ The command output looks similar to this:
             {
                "id": 100,
                "username": "alpha-member-1",
-               "allow_run_as": true,
+               "allow_run_as": false,
                "roles": [
                   100
                ]
@@ -432,6 +255,120 @@ The command output looks similar to this:
    }
 
 The user can now execute actions defined in its policies by linking "``alpha-member-1``" to the "``team-alpha``" role.
+
+Check the policies of the current user
+--------------------------------------
+
+Log in as ``alpha-member-1`` to confirm that the ``team-alpha`` role grants read access only to Wazuh agents ``001`` to ``004``.
+
+#. Obtain a token as ``alpha-member-1`` and store it in the ``TOKEN_ALPHA`` variable:
+
+   .. code-block:: console
+
+      # TOKEN_ALPHA=$(curl -s -u alpha-member-1:Alpha-Member-1 -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/user/authenticate?raw=true")
+
+#. List the Wazuh agents with this token:
+
+   .. code-block:: console
+
+      # curl -k -s "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/agents?pretty=true&select=id,name,status" -H "Authorization: Bearer $TOKEN_ALPHA"
+
+   The command output looks similar to this:
+
+   .. code-block:: json
+      :class: output
+
+      {
+         "data": {
+            "affected_items": [
+               {
+                  "id": "001",
+                  "name": "Ubuntu-24.04",
+                  "status": "active"
+               },
+               {
+                  "id": "002",
+                  "name": "Windows-11",
+                  "status": "active"
+               },
+               {
+                  "id": "003",
+                  "name": "UBUNTU_AGENT_01",
+                  "status": "active"
+               }
+            ],
+            "total_affected_items": 3,
+            "total_failed_items": 0,
+            "failed_items": []
+         },
+         "message": "All selected agents information was returned",
+         "error": 0
+      }
+
+   The response lists only the Wazuh agents among ``001`` to ``004`` that exist, here ``001``, ``002``, and ``003``. An ID in the policy without a Wazuh agent, such as ``004`` here, causes no error. The response leaves out every other Wazuh agent.
+
+#. Get the information of the current user:
+
+   .. code-block:: console
+
+      # curl -k -s "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users/me?pretty=true" -H "Authorization: Bearer $TOKEN_ALPHA"
+
+   The command output looks similar to this:
+
+   .. code-block:: json
+      :class: output
+
+      {
+         "data": {
+            "affected_items": [
+               {
+                  "id": 100,
+                  "username": "alpha-member-1",
+                  "allow_run_as": false,
+                  "roles": [
+                     {
+                        "id": 100,
+                        "name": "team-alpha"
+                     }
+                  ]
+               }
+            ],
+            "total_affected_items": 1,
+            "total_failed_items": 0,
+            "failed_items": []
+         },
+         "message": "Current user information was returned",
+         "error": 0
+      }
+
+   The roles list shows the ``team-alpha`` role by ID and name.
+
+#. View the final policies applied to the current user:
+
+   .. code-block:: console
+
+      # curl -k -s "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users/me/policies?pretty=true" -H "Authorization: Bearer $TOKEN_ALPHA"
+
+   The command output looks similar to this:
+
+   .. code-block:: json
+      :class: output
+
+      {
+         "data": {
+            "agent:read": {
+               "agent:id:001": "allow",
+               "agent:id:002": "allow",
+               "agent:id:003": "allow",
+               "agent:id:004": "allow"
+            },
+            "rbac_mode": "white"
+         },
+         "message": "Current user processed policies information was returned",
+         "error": 0
+      }
+
+The response lists ``agent:read`` with the ``allow`` effect on ``agent:id:001`` to ``agent:id:004``, the resources of the ``customer_x_agents`` policy, followed by the RBAC mode.
 
 .. _api_rbac_configuration_priority_of_roles_and_policies:
 
@@ -459,12 +396,12 @@ Consider this example:
                agent:id:001
            effect: deny
 
-In this scenario, "example_role" links to both ``policy0``, allowing reading of agent ``001``, and ``policy1``, denying it. The system applies the most recently added policy to the role. Thus, the policy listed last when viewing the role's policies with the :api-ref:`GET /security/roles endpoint <operation/api.controllers.security_controller.get_roles>` takes precedence. Here, the user does not have permission to read agent ``001``.
+In this scenario, "``example_role``" links to both ``policy0``, allowing reading of agent ``001``, and ``policy1``, denying it. The system applies the most recently added policy to the role. Thus, the policy listed last when viewing the role's policies with the :api-ref:`GET /security/roles endpoint <operation/api.controllers.security_controller.get_roles>` takes precedence. Here, the user does not have permission to read agent ``001``.
 
 The same principle applies when a user has multiple roles; the last applied role dictates behavior in conflicts.
 
-**Controlling priority with the** ``position`` **parameter**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+How the position parameter sets priority
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 You can specify a policy's position in the list (starting at 0) using the ``position`` parameter when creating a new policy-role or role-user relationship. With it, you can place a new, conflicting policy in a different list position to override a subsequent policy.
 
@@ -487,33 +424,7 @@ For instance, if you link ``policy1`` to ``example_role`` with the ``position`` 
                agent:id:001
            effect: allow
 
-To get the information of the current user, use the :api-ref:`GET /security/users/me <operation/api.controllers.security_controller.get_user_me>` endpoint.
-
-To see the final policies applied to the current user, use the :api-ref:`GET /security/users/me/policies <operation/api.controllers.security_controller.get_user_me_policies>` endpoint:
-
-.. code-block:: console
-
-   # curl -k -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/users/me/policies?pretty=true" -H "Authorization: Bearer $TOKEN"
-
-The command output looks similar to this:
-
-.. code-block:: none
-   :class: output
-
-   {
-      "data": {
-         "agent:read": {
-            "agent:id:*": "allow",
-            "agent:group:*": "allow"
-         },
-         ...
-         "rbac_mode": "white"
-      },
-      "message": "Current user processed policies information was returned",
-      "error": 0
-   }
-
-**Use the position parameter to control policy priority**
+Example: Give an allow policy priority over a deny policy
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -  Role ``example_role`` (``ID: 101``)
@@ -598,6 +509,6 @@ This example assumes that the role and both policies already exist. Create ``exa
       # curl -k -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/roles?pretty=true&role_ids=101" \
            -H "Authorization: Bearer $TOKEN"
 
-.. note::
+   .. note::
 
-   The position parameter only applies when first assigning a policy to a role. It does not move a policy that is already linked. To reorder a policy, unlink it from the role and link it again at the new position.
+      The position parameter only applies when first assigning a policy to a role. It does not move a policy that is already linked. To reorder a policy, unlink it from the role and link it again at the new position.

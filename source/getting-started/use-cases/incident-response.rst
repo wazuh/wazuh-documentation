@@ -108,3 +108,9 @@ Automating incident response workflows
 Organizations can create :ref:`custom detection rules <data_analysis_create_custom_rule>` and associate them with active response actions to automate repetitive response tasks. This process allows security teams to define specific actions for known threats while retaining control over which detections trigger automated responses.
 
 Predefined automated tasks allow security teams to handle recurring response actions consistently and focus manual investigation on incidents that require further analysis.
+
+.. thumbnail:: /images/getting-started/use-cases/incident-response/create-active-response.png
+   :title: Create active response page of the Wazuh dashboard with the block-ip executable
+   :alt: Create active response page of the Wazuh dashboard with the block-ip executable
+   :align: center
+   :width: 80%

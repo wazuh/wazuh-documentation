@@ -8,7 +8,7 @@
 Rules
 =====
 
-Wazuh rules define the detection logic used to identify relevant security activity in normalized events. They describe what should be detected by specifying conditions on event fields. Rules are written in `Sigma <https://sigmahq.io/>`__ format with Wazuh-specific extensions for metadata, MITRE ATT&CK mapping, compliance mapping, and dynamic placeholders. To create a rule and test it, see :ref:`Create a custom rule <data_analysis_create_custom_rule>`. A rule produces findings only after a detector includes it, as described in :ref:`Create a detector <data_analysis_create_detector>`.
+Wazuh rules define the detection logic used to identify relevant security activity in normalized events. Rules are written in `Sigma <https://sigmahq.io/>`__ format with Wazuh-specific extensions for metadata, MITRE ATT&CK mapping, compliance mapping, and dynamic placeholders. To create a rule and test it, see :ref:`Create a custom rule <data_analysis_create_custom_rule>`. A rule produces findings only after a detector includes it, as described in :ref:`Create a detector <data_analysis_create_detector>`.
 
 To remove a rule that's already in the test or custom space, see :ref:`Removing promoted content <data_analysis_removing_promoted_content>`.
 
@@ -43,7 +43,7 @@ The following table lists all supported top-level fields in a Wazuh Sigma rule. 
 +--------------------+-----------+------------+--------------------------------------------------------+
 | ``enabled``        | Boolean   | No         | Whether the rule is active (default: ``true``)         |
 +--------------------+-----------+------------+--------------------------------------------------------+
-| ``tags``           | Array     | No         | Categorization tags (e.g., ``attack.initial-access``)  |
+| ``tags``           | Array     | No         | Categorization tags such as ``attack.initial-access``  |
 +--------------------+-----------+------------+--------------------------------------------------------+
 | ``falsepositives`` | Array     | No         | Known sources of false positives                       |
 +--------------------+-----------+------------+--------------------------------------------------------+
@@ -55,7 +55,7 @@ The following table lists all supported top-level fields in a Wazuh Sigma rule. 
 Wazuh rule sample
 -----------------
 
-The following example demonstrates a complete Wazuh detection rule using all supported blocks:
+The following example shows a complete Wazuh detection rule using all supported blocks:
 
 .. code-block:: yaml
 
@@ -166,7 +166,7 @@ There are two ways to write a selection, depending on whether you want any condi
 | **Field list (implicit OR)**        | When you assign a list of values to a single     | .. code-block:: yaml                   |
 |                                     | field, the selection matches if the field equals |                                        |
 |                                     | any value in the list. This is the "match one of |    detection:                          |
-|                                     | these" pattern. This rule matches when           |      selection:                        |
+|                                     | these" pattern. This sample rule matches when    |      selection:                        |
 |                                     | ``event.action`` is either "``login_failed``" or |        event.action:                   |
 |                                     | "``authentication_error``".                      |          - login_failed # or           |
 |                                     |                                                  |          - authentication_error        |
@@ -176,15 +176,14 @@ There are two ways to write a selection, depending on whether you want any condi
 |                                     | selection, the selection matches only when all   |                                        |
 |                                     | field conditions are satisfied simultaneously.   |    detection:                          |
 |                                     | This is the "match all of these together"        |      selection:                        |
-|                                     | pattern. This rule matches when ``log.level`` is |        log.level: ERROR # and          |
-|                                     | "``ERROR``" and ``event.kind`` is "``event``".   |        event.kind: event               |
-|                                     | Both conditions must hold simultaneously.        |      condition: selection              |
+|                                     | pattern. This sample rule matches when           |        log.level: ERROR # and          |
+|                                     | ``log.level`` is "``ERROR``" and ``event.kind``  |        event.kind: event               |
+|                                     | is "``event``". Both conditions must hold        |      condition: selection              |
+|                                     | simultaneously.                                  |                                        |
 +-------------------------------------+--------------------------------------------------+----------------------------------------+
 
 Keywords (implicit OR)
 ^^^^^^^^^^^^^^^^^^^^^^^
-
-Keyword detection performs value-only searches across all event fields without specifying a target field name.
 
 Use ``keywords`` to search for a value anywhere in an event, without targeting a specific field. The detection engine scans all fields and matches if any of them contain the specified string.
 
@@ -201,12 +200,12 @@ Example:
 
 Each item in the above list is effectively separated by a logical "OR" operator, meaning that the rule will match if any of the specified keywords are found in any field of the event.
 
-Use keywords for broad, field-agnostic detection (e.g., scanning log messages for error strings when the field name varies by integration). Use named selections when you know exactly which field to target; selections are more precise and less likely to produce false positives.
+Use keywords for broad, field-agnostic detection, such as scanning log messages for error strings when the field name varies by integration. Use named selections when you know exactly which field to target; selections are more precise and less likely to produce false positives.
 
 Conditions
 ^^^^^^^^^^
 
-The ``condition`` field is a string expression that combines named selections using boolean logic to define when the rule triggers. Each identifier in the condition must correspond to a named selection defined in the same ``detection`` object.
+The ``condition`` field is a string expression that combines named selections using Boolean logic to define when the rule triggers. Each identifier in the condition must correspond to a named selection defined in the same ``detection`` object.
 
 .. code-block:: yaml
 
@@ -317,14 +316,14 @@ Multiple modifiers can be chained: ``field|modifier1|modifier2: value``.
 |                  | falls within the specified CIDR subnet. IPv6 addresses   |                                                             |
 |                  | are supported in the following formats:                  |                                                             |
 |                  |                                                          |                                                             |
-|                  | - Standard: full 8-group notation with leading zeros,    |                                                             |
-|                  |   for example                                            |                                                             |
+|                  | - Standard: Full 8-group notation with leading zeros.    |                                                             |
+|                  |   For example,                                           |                                                             |
 |                  |   ``2001:0db8:85a3:0000:0000:8a2e:0370:7334``.           |                                                             |
-|                  | - Compressed: zero-compression using ``::`` to omit      |                                                             |
-|                  |   consecutive zero groups, for example                   |                                                             |
+|                  | - Compressed: Zero-compression using ``::`` to omit      |                                                             |
+|                  |   consecutive zero groups. For example,                  |                                                             |
 |                  |   ``2001:db8:85a3::8a2e:370:7334``.                      |                                                             |
-|                  | - CIDR: subnet notation with a prefix length, for        |                                                             |
-|                  |   example ``2001:db8::/32``.                             |                                                             |
+|                  | - CIDR: Subnet notation with a prefix length.            |                                                             |
+|                  |   For example, ``2001:db8::/32``.                        |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
 | ``exists``       | Checks whether the field is present in the event. The    | ``source.ip|exists: true``                                  |
 |                  | value must be ``true`` (field must exist) or ``false``   |                                                             |
@@ -368,16 +367,16 @@ The ``logsource`` block does not directly affect detection matching. The ``detec
      service: sshd
      definition: Ensure sshd authentication logs are collected via the Wazuh Linux integration.
 
-The ``logsource`` block has one required field and three optional fields. ``product`` is required; every rule must declare the platform or integration it targets. The ``category``, ``service``, and ``definition`` fields are optional and can be added to narrow scope, improve grouping, or document prerequisites, but the rule will validate without them.
+The ``logsource`` block has one required field and three optional fields. ``product`` is required; every rule must declare the platform or integration it targets. The ``category``, ``service``, and ``definition`` fields are optional and can be added to narrow scope, improve grouping, or document prerequisites, but the rule validates without them.
 
 +----------------+----------+----------------------------------------+-------------------------------------------------------+
 | Field          | Required | Description                            | Example                                               |
 +================+==========+========================================+=======================================================+
 | ``product``    | yes      | The product or platform generating the | .. code-block:: yaml                                  |
 |                |          | log (for example, ``linux``,           |                                                       |
-|                |          | ``windows``, ``python``). Must hold    |    logsource:                                         |
-|                |          | the same value as ``metadata.title``   |      product: linux                                   |
-|                |          | from the integration it belongs to.    |                                                       |
+|                |          | ``windows``, ``python``). Must match   |    logsource:                                         |
+|                |          | the value of ``metadata.title`` from   |      product: linux                                   |
+|                |          | the integration it belongs to.         |                                                       |
 +----------------+----------+----------------------------------------+-------------------------------------------------------+
 | ``category``   | no       | A broad classification of the log type | .. code-block:: yaml                                  |
 |                |          | within the product (for example,       |                                                       |
@@ -388,7 +387,7 @@ The ``logsource`` block has one required field and three optional fields. ``prod
 |                |          | products.                              |                                                       |
 +----------------+----------+----------------------------------------+-------------------------------------------------------+
 | ``service``    | no       | The specific service, daemon, or log   | .. code-block:: yaml                                  |
-|                |          | channel within the product (e.g.,      |                                                       |
+|                |          | channel within the product (such as    |                                                       |
 |                |          | ``sshd``, ``security``, ``syslog``,    |    logsource:                                         |
 |                |          | ``kerberos``). Use this when the log   |      service: sshd                                    |
 |                |          | can be attributed to a particular      |                                                       |
@@ -440,8 +439,8 @@ The ``metadata`` block captures authorship, lifecycle, and descriptive informati
 |                   |          | which it is useful.              |                                                                           |
 +-------------------+----------+----------------------------------+---------------------------------------------------------------------------+
 | ``references``    | No       | URLs or plain-text references    | ``references: - https://example.com/advisory/2026-001``                   |
-|                   |          | (e.g., advisories, CVE IDs, blog |                                                                           |
-|                   |          | posts) that explain the          |                                                                           |
+|                   |          | (such as advisories, CVE IDs,    |                                                                           |
+|                   |          | blog posts) that explain the     |                                                                           |
 |                   |          | motivation for the rule.         |                                                                           |
 +-------------------+----------+----------------------------------+---------------------------------------------------------------------------+
 | ``documentation`` | No       | Free-form text or a URL          | ``documentation: https://internal.wiki/wazuh/rules/ssh-ipv6``             |
@@ -488,6 +487,42 @@ The ``mitre`` block maps a rule to MITRE ATT&CK tactics, techniques, and subtech
 |                  |                                                        |      name:                                 |
 |                  |                                                        |        - PowerShell                        |
 +------------------+--------------------------------------------------------+--------------------------------------------+
+
+Findings include the MITRE ATT&CK tactics, techniques, and subtechniques of the rule that created them, in the ``wazuh.rule.mitre.tactic``, ``wazuh.rule.mitre.technique``, and ``wazuh.rule.mitre.subtechnique`` fields. Many standard rules include this mapping. To add it to a custom rule, add a ``mitre`` block as shown in the table above.
+
+Follow these steps to review findings by MITRE ATT&CK tactic and technique:
+
+#. Go to **Threat intelligence** > **MITRE ATT&CK**. The **Dashboard** tab shows the top tactics and techniques in your findings, and the agents they come from.
+
+   .. thumbnail:: /images/manual/data-analysis/mitre-attack-dashboard.png
+      :title: MITRE ATT&CK dashboard
+      :alt: MITRE ATT&CK dashboard
+      :align: center
+      :width: 80%
+
+#. Click **Framework** to see the tactics and techniques with the number of findings for each. Turn on **Hide techniques with no findings** to show only the techniques seen in your environment.
+
+   .. thumbnail:: /images/manual/data-analysis/mitre-attack-framework.png
+      :title: MITRE ATT&CK framework
+      :alt: MITRE ATT&CK framework
+      :align: center
+      :width: 80%
+
+#. Click **Findings** and search for a technique, for example ``wazuh.rule.mitre.technique.id: T1543``.
+
+   .. thumbnail:: /images/manual/data-analysis/mitre-attack-findings.png
+      :title: MITRE ATT&CK findings
+      :alt: MITRE ATT&CK findings
+      :align: center
+      :width: 80%
+
+#. Click the details icon of a finding. The ``wazuh.rule.mitre.*`` fields show the IDs and names of its tactics and techniques.
+
+   .. thumbnail:: /images/manual/data-analysis/mitre-attack-finding-details.png
+      :title: Finding details with MITRE ATT&CK fields
+      :alt: Finding details with MITRE ATT&CK fields
+      :align: center
+      :width: 80%
 
 .. _data_analysis_rules_compliance:
 
@@ -561,13 +596,13 @@ The ``compliance`` block maps a rule to one or more compliance frameworks. Each 
 Dynamic event field referencing
 --------------------------------
 
-A Sigma rule's metadata is normally static: the ``title``, ``tags``, ``mitre``, and ``compliance`` blocks describe the rule itself and are attached unchanged to every finding it generates. Wazuh extends Sigma with dynamic event field referencing, allowing those metadata fields to embed placeholders that resolve against the triggering event at enrichment time. This process is known as Interpolation. Interpolation means taking static text in your rule YAML and replacing placeholders with values from the current event at detection time, so the final string is dynamically built for each event.
+A Sigma rule's metadata is normally static: the ``title``, ``tags``, ``mitre``, and ``compliance`` blocks are copied unchanged to every finding the rule generates. Wazuh extends Sigma with dynamic event field referencing. These metadata fields can hold placeholders that Wazuh fills with values from the matching event when it writes the finding.
 
 Each finding is written to the ``wazuh-findings-v5-<category>`` data stream and reflects the specific context of the matched event. For example, the Wazuh agent ID, hostname, or any other field present in the normalized event. The ``<category>`` value is the integration category in the ``wazuh.integration.category`` field of the event.
 
 **Syntax**
 
-You can insert ``{{ field.path }}`` placeholders into certain rule metadata fields. When a rule script executes, Wazuh replaces those placeholders with the actual values from the triggering event before writing the finding to the index.
+You can insert ``{{ field.path }}`` placeholders into certain rule metadata fields. When a rule matches, Wazuh replaces those placeholders with the actual values from the triggering event before writing the finding to the index.
 
 .. code-block:: yaml
 
@@ -579,13 +614,11 @@ If the event has ``wazuh.agent.id`` = "``001``", the stored finding title become
 Supported fields
 ^^^^^^^^^^^^^^^^
 
-Interpolation is applied only to the following fields of the enriched finding's ``rule`` object:
+Wazuh applies interpolation only to the following fields of the enriched finding's ``rule`` object:
 
 -  ``title``
 
 -  ``tags``
-
--  ``mitre.tactic``, ``mitre.technique``, ``mitre.subtechnique``
 
 -  ``mitre.tactic.id``, ``mitre.tactic.name``, ``mitre.technique.id``, ``mitre.technique.name``, ``mitre.subtechnique.id``, ``mitre.subtechnique.name``
 

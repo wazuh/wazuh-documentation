@@ -28,7 +28,7 @@ Centralized configuration files are stored in the ``/etc/wazuh-manager/shared/``
 The Wazuh manager distributes the files in each group directory to the Wazuh agents in that group, with two exceptions:
 
 -  Files whose names start with a dot. The Wazuh manager skips them without logging anything.
--  Binary files. The Wazuh manager logs ``wazuh-remoted: ERROR: Invalid shared file '<path>'. Ignoring it.`` The ``GET /groups/{group_id}/files`` endpoint of the Wazuh manager API still lists these files.
+-  Binary files. The Wazuh manager logs ``Invalid shared file '<path>'. Ignoring it.`` The ``GET /groups/{group_id}/files`` endpoint of the Wazuh manager API still lists these files.
 
 You can also edit the ``agent.conf`` file of a group in the Wazuh dashboard: go to **Agents management > Groups**, click **Edit group configuration** for the group, change the file, and click **Save**.
 
@@ -137,7 +137,7 @@ profile
 
 Applies the configuration only to agents that belong to the specified configuration profile.
 
-Configuration profiles are defined locally on the agent using the ``<config-profile>`` setting - under ``<client>`` for Wazuh 4.x agents, or ``<agent>`` for Wazuh 5.0 agents, in the agent's ``/var/ossec/etc/ossec.conf`` file.
+Configuration profiles are set on each Wazuh agent with ``<config-profile>`` in ``/var/ossec/etc/ossec.conf``: in the ``<agent>`` section on Wazuh 5.x agents, or in the ``<client>`` section on Wazuh 4.x agents.
 
 **Allowed values**: A simple regular expression (sregex) that matches the agent profile.
 
@@ -184,7 +184,6 @@ If an agent belongs to multiple groups, the configurations from all groups are m
 Best practices
 ^^^^^^^^^^^^^^^
 
-- Edit a copy with a name that starts with a dot (for example, ``.agent.conf.tmp``). The Wazuh manager distributes every other text file in the group directory, ``agent.conf.tmp`` included.
 - Validate configuration files before making them active.
 - Use agent groups to organize shared configuration.
 - Use attributes (``name``, ``os``, ``profile``) to target only the intended agents.
@@ -197,7 +196,7 @@ Create the configuration
 
 1. Create or edit the configuration file in the group directory on the Wazuh manager.
 
-   Use a temporary filename that starts with a dot, such as ``.agent.conf.tmp``, during editing. The Wazuh manager doesn't distribute files whose names start with a dot, but it distributes any other text file in the group directory, including ``agent.conf.tmp``. For example, run these commands to create a configuration file for the ``default`` group.
+   Use a temporary file name that starts with a dot, such as ``.agent.conf.tmp``, while you edit. The Wazuh manager distributes every text file in the group directory except dot files. For example, create a file for the ``default`` group:
 
    .. code-block:: console
 
@@ -229,7 +228,7 @@ Create the configuration
       </agent_config>
 
    .. note::
-      The profile filter matches against the value defined in the ``<config-profile>`` setting - under ``<client>`` for 4.x agents, or ``<agent>`` for 5.0 agents.
+      The profile filter matches against the value defined in the ``<config-profile>`` setting - under ``<client>`` for 4.x agents, or ``<agent>`` for 5.x agents.
 
 Validate the configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

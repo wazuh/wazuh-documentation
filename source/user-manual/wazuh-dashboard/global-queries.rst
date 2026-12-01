@@ -6,56 +6,7 @@
 Querying security information on the Wazuh dashboard
 ====================================================
 
-The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities. Much of this information is stored as Wazuh global state data, which represents the current state of all monitored endpoints and provides a consolidated view of endpoint security and compliance information.
-
-Wazuh global state data
------------------------
-
-Wazuh global state data is stored in the ``wazuh-states-*`` indices of the Wazuh indexer. For details about these indices and the Wazuh capabilities that populate them, see :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>` in the Wazuh indexer user manual. The following sections show where to view each type of global state data on the Wazuh dashboard.
-
-System inventory (IT Hygiene)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Security operations** > **IT Hygiene** on the Wazuh dashboard to view system inventory information, including hardware, operating system, software, network, user, and service data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/system-inventory.png
-   :align: center
-   :width: 80%
-   :title: System inventory on the Wazuh dashboard
-   :alt: System inventory on the Wazuh dashboard
-
-Vulnerability detection
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Threat intelligence** > **Vulnerability Detection** on the Wazuh dashboard to view and query vulnerability information collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/vulnerability-detection.png
-   :align: center
-   :width: 80%
-   :title: Vulnerability detection on the Wazuh dashboard
-   :alt: Vulnerability detection on the Wazuh dashboard
-
-File integrity monitoring
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Endpoint security** > **File Integrity Monitoring** on the Wazuh dashboard to view and query file integrity monitoring data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/file-integrity-monitoring.png
-   :align: center
-   :width: 80%
-   :title: File integrity monitoring on the Wazuh dashboard
-   :alt: File integrity monitoring on the Wazuh dashboard
-
-Security configuration assessment (SCA)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Navigate to **Endpoint security** > **Configuration Assessment** on the Wazuh dashboard to view and query security configuration assessment (SCA) data collected from monitored endpoints.
-
-.. thumbnail:: /images/wazuh-dashboard/global-queries/security-configuration-assessment.png
-   :align: center
-   :width: 80%
-   :title: Security Configuration Assessment on the Wazuh dashboard
-   :alt: Security Configuration Assessment on the Wazuh dashboard
+The Wazuh dashboard lets you search, filter, analyze, and visualize security data collected from monitored endpoints. You can query system inventory, vulnerabilities, file integrity monitoring (FIM), security configuration assessment (SCA), and other security data from one interface. This information can be used to investigate security issues, assess compliance, monitor endpoint security posture, and support threat hunting activities. For how the Wazuh indexer stores this data, see :ref:`Stateful indices <wazuh_indexer_indices_stateful_indices>` in the Wazuh indexer user manual.
 
 .. _wazuh_dashboard_global_queries_searching_findings_and_events_with_dql:
 
@@ -89,7 +40,7 @@ For the full syntax, see `Dashboards Query Language <https://docs.opensearch.org
 Filtering data using Wazuh Query Language (WQL)
 -----------------------------------------------
 
-Wazuh Query Language (WQL) is a text-based language for advanced data filtering in the Wazuh dashboard. WQL stands out with its user-friendly syntax that leverages the Wazuh manager API to facilitate advanced data analysis to gain security insights.
+Wazuh Query Language (WQL) is a text-based language for advanced data filtering in the Wazuh dashboard. WQL stands out with its user-friendly syntax that leverages the Wazuh manager API to facilitate advanced data analysis to gain security insights. The ``q`` parameter of the Wazuh manager API uses a different syntax. To filter data through the Wazuh manager API, see :doc:`Filtering data using Wazuh Query Language (WQL) </user-manual/api/queries>` in the Wazuh manager API documentation.
 
 Beyond basic data retrieval, WQL extends the functionality of the Wazuh dashboard search bars, particularly within specialized tabs. This provides a seamless user experience, allowing for intuitive navigation and data manipulation on the Wazuh dashboard.
 
@@ -128,76 +79,33 @@ The Wazuh dashboard displays a validation error if you use an incorrect field na
 Operators
 ^^^^^^^^^
 
-In the Wazuh Query Language, operators enable precise data filtering and guide the flow of operations to generate desired outcomes. The key operators in WQL are:
+In the Wazuh Query Language, operators enable precise data filtering and guide the flow of operations to generate desired outcomes. The following table lists the WQL operators and separators, with an example of each:
 
--  ``=`` for equality
--  ``!=`` for inequality
--  ``>`` for greater than
--  ``<`` for less than
--  ``~`` for like as
-
-Equality (=)
-~~~~~~~~~~~~
-
-This filter operator is used to find exact matches within a dataset. It is also known as equals to and is denoted by the symbol ``=``. For example, the query ``name=Mimikatz`` returns only the Mimikatz entry in **MITRE ATT&CK** > **Intelligence** > **Software**.
-
-.. thumbnail:: /images/wazuh-dashboard/queries/os_name-ubuntu.png
-   :align: center
-   :width: 80%
-   :title: Query name=Mimikatz in MITRE ATT&CK Intelligence Software
-   :alt: Query name=Mimikatz in MITRE ATT&CK Intelligence Software
-
-Inequality (!=)
-~~~~~~~~~~~~~~~
-
-This filter operator finds all data that does not match the specified value within a dataset. It is also known as *not equal to* and denoted by the symbol ``!=``. For example, the query ``name!=Persistence`` returns every tactic except Persistence in **MITRE ATT&CK** > **Intelligence** > **Tactics**.
-
-.. thumbnail:: /images/wazuh-dashboard/queries/os_name-not-ubuntu.png
-   :align: center
-   :width: 80%
-   :title: Query name!=Persistence in MITRE ATT&CK Intelligence Tactics
-   :alt: Query name!=Persistence in MITRE ATT&CK Intelligence Tactics
-
-Greater than (>)
-~~~~~~~~~~~~~~~~
-
-This *greater than* (``>``) operator filters values exceeding a specified threshold in a dataset. For example, the query ``count>1`` returns the groups that contain more than one agent in **Agents management** > **Groups**.
-
-.. thumbnail:: /images/wazuh-dashboard/queries/port-greater-than-value.png
-   :align: center
-   :width: 80%
-   :title: Query count>1 in Agents management Groups
-   :alt: Query count>1 in Agents management Groups
-
-Less than (<)
-~~~~~~~~~~~~~
-
-This *less than* (``<``) operator filters values below a specified limit in a dataset. For example, the query ``count<2`` returns the groups that contain fewer than two agents in **Agents management** > **Groups**.
-
-.. thumbnail:: /images/wazuh-dashboard/queries/port-less-than-value.png
-   :align: center
-   :width: 80%
-   :title: Query count<2 in Agents management Groups
-   :alt: Query count<2 in Agents management Groups
-
-Like as (~)
-~~~~~~~~~~~
-
-The *like as* operator (``~``) enables pattern matching, allowing data retrieval when a specified field matches a given pattern. It offers flexibility by finding records with partial matches. For example, the image below shows how to filter threat groups with names similar to “APT1”:
-
-.. thumbnail:: /images/wazuh-dashboard/queries/filter-similar-name-groups.png
-   :align: center
-   :width: 80%
-   :title: Filter similar name groups
-   :alt: Filter similar name groups
-
-Consider a query aimed at finding descriptions that include the term "*threat group*" shown below:
-
-.. thumbnail:: /images/wazuh-dashboard/queries/filter-similar-description-groups.png
-   :align: center
-   :width: 80%
-   :title: Filter similar description groups
-   :alt: Filter similar description groups
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| Operator   | Description                                | Example                                                                  |
++============+============================================+==========================================================================+
+| ``=``      | Equal to                                   | ``name=Mimikatz`` returns only the Mimikatz entry in **MITRE ATT&CK** >  |
+|            |                                            | **Intelligence** > **Software**.                                         |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``!=``     | Not equal to                               | ``name!=Persistence`` returns every tactic except Persistence in **MITRE |
+|            |                                            | ATT&CK** > **Intelligence** > **Tactics**.                               |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``>``      | Greater than                               | ``count>1`` returns the groups that contain more than one agent in       |
+|            |                                            | **Agents management** > **Groups**.                                      |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``<``      | Less than                                  | ``count<2`` returns the groups that contain fewer than two agents in     |
+|            |                                            | **Agents management** > **Groups**.                                      |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``~``      | Like as: the value contains the phrase     | ``description~"threat group"`` returns the threat groups whose           |
+|            |                                            | description contains threat group.                                       |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``and``    | Separator: every condition must match      | ``status=active and os.name~Windows`` returns the active agents whose    |
+|            |                                            | operating system name contains Windows in **Agents management** >        |
+|            |                                            | **Groups** > default > **Agents**.                                       |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
+| ``or``     | Separator: at least one condition must     | ``name=APT1 or name=APT3`` returns the threat groups named APT1 or APT3. |
+|            | match                                      |                                                                          |
++------------+--------------------------------------------+--------------------------------------------------------------------------+
 
 The like as operator matches the whole value as one phrase, in the order written. For example, ``description~"threat group"`` returns the groups whose description contains threat group, and ``description~"group threat"`` returns none.
 
@@ -240,36 +148,6 @@ Separators
 .. note::
 
    Write separators in lowercase. The search bar rejects ``AND`` and ``OR``.
-
-or separator
-~~~~~~~~~~~~
-
-The *or* logical operator merges various conditions within a query, requiring at least one condition to be true for the query to succeed. For example, we show the query to filter threat groups named “APT1” or “APT3” below:
-
-.. code-block:: none
-
-   name=APT1 or name=APT3
-
-.. thumbnail:: /images/wazuh-dashboard/queries/or-filter-names.png
-   :align: center
-   :width: 80%
-   :title: OR filter names
-   :alt: OR filter names
-
-and separator
-~~~~~~~~~~~~~
-
-The *and* logical operator links several conditions in a query, requiring all conditions to be met for the overall query to succeed. For example, run the following query in **Agents management** > **Groups** > default > **Agents** to filter active agents whose operating system name contains Windows:
-
-.. code-block:: none
-
-   status=active and os.name~Windows
-
-.. thumbnail:: /images/wazuh-dashboard/queries/and-filter.png
-   :align: center
-   :width: 80%
-   :title: AND filter
-   :alt: AND filter
 
 Grouping operators
 ^^^^^^^^^^^^^^^^^^
@@ -330,84 +208,3 @@ WQL supports numeric inequalities using the ``>`` and ``<`` operators. For examp
    :width: 80%
    :title: Query id>000 and id<003 in Agents management Summary
    :alt: Query id>000 and id<003 in Agents management Summary
-
-Example: Sending WQL queries with cURL
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Generate a token to be used to interact with the API:
-
-.. code-block:: console
-
-   # TOKEN=$(curl -u <WAZUH_MANAGER_API_USER>:<WAZUH_MANAGER_API_PASSWORD> -k -X POST "https://<WAZUH_MANAGER_ADDRESS>:55000/security/user/authenticate?raw=true")
-
-Replace:
-
--  ``<WAZUH_MANAGER_API_USER>`` with your Wazuh manager API user. After installation, it is ``wazuh``.
--  ``<WAZUH_MANAGER_API_PASSWORD>`` with your Wazuh manager API password. The installation stores it as ``WAZUH_MANAGER_API_PASSWORD`` in ``/etc/wazuh-manager/export/credentials.env`` on the Wazuh manager.
--  ``<WAZUH_MANAGER_ADDRESS>`` with your Wazuh manager IP address. On an all-in-one deployment from the installation assistant, run the commands on the Wazuh manager host and use ``localhost``. The Wazuh manager API listens on ``127.0.0.1`` and ``::1`` only, as the host setting in ``/var/wazuh-manager/api/configuration/api.yaml`` shows.
-
-For example, the following query filters Ubuntu endpoints with a major version higher than 18. The ``q`` parameter of the Wazuh manager API uses a semicolon (``;``) for ``and``, and a comma (``,``) for ``or``.
-
-We encode the value of the parameter ``q`` with the ``--data-urlencode`` flag:
-
-.. code-block:: console
-
-   # curl -G --data-urlencode "q=os.name=ubuntu;os.major>18" -k -X GET "https://<WAZUH_MANAGER_ADDRESS>:55000/agents?limit=500&pretty=true&select=id,name,os.name,version,os.major" -H  "Authorization: Bearer $TOKEN"
-
-The command output looks similar to this:
-
-.. code-block:: none
-   :class: output
-
-   {
-      "data": {
-         "affected_items": [
-            {
-               "os": {
-                  "major": "24",
-                  "name": "Ubuntu"
-               },
-               "id": "001",
-               "name": "Ubuntu24",
-               "version": "v5.0.0"
-            }
-         ],
-         "total_affected_items": 1,
-         "total_failed_items": 0,
-         "failed_items": []
-      },
-      "message": "All selected agents information was returned",
-      "error": 0
-   }
-
-The following query uses the comma (``,``) separator for *or* and the like as (``~``) operator. It filters Wazuh agents whose operating system name contains ``windows`` or ``centos``.
-
-.. code-block:: console
-
-   # curl -G --data-urlencode "q=os.name~centos,os.name~windows" -k -X GET "https://<WAZUH_MANAGER_ADDRESS>:55000/agents?limit=500&pretty=true&select=id,name,os.name,os.version,os.major" -H  "Authorization: Bearer $TOKEN"
-
-The command output looks similar to this:
-
-.. code-block:: none
-   :class: output
-
-   {
-      "data": {
-         "affected_items": [
-            {
-               "os": {
-                  "major": "10",
-                  "name": "Microsoft Windows Server 2022 Datacenter",
-                  "version": "10.0.20348.5761"
-               },
-               "id": "003",
-               "name": "WindowsServer2022"
-            }
-         ],
-         "total_affected_items": 1,
-         "total_failed_items": 0,
-         "failed_items": []
-      },
-      "message": "All selected agents information was returned",
-      "error": 0
-   }

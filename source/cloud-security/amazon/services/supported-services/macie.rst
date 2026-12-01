@@ -6,7 +6,7 @@
 Amazon Macie
 ============
 
-`Amazon Macie <https://aws.amazon.com/macie/>`__ is a security service that uses machine learning to automatically discover, classify, and protect sensitive data in AWS. Macie recognizes sensitive data, such as personally identifiable information (PII) or intellectual property. It provides dashboards and alerts that show how this data is accessed or moved. The fully managed service continuously monitors data access activity for anomalies and generates detailed alerts when it detects potential unauthorized access or inadvertent data leaks.
+`Amazon Macie <https://aws.amazon.com/macie/>`__ finds sensitive data, such as personally identifiable information (PII), in your Amazon S3 buckets and reports it as findings. Wazuh collects the Macie findings and shows them on the Wazuh dashboard.
 
 AWS configuration
 -----------------
@@ -22,7 +22,7 @@ The following sections cover how to configure the services required to integrate
 Amazon Data Firehose configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Create an Amazon Data Firehose delivery stream to store the Amazon Macie events into the desired S3 bucket so Wazuh can process them.
+Create an Amazon Data Firehose stream that delivers the Amazon Macie events to your S3 bucket, where Wazuh reads them.
 
 #. :doc:`Create a new </cloud-security/amazon/services/prerequisites/S3-bucket>` S3 bucket, or skip this step to use an existing bucket.
 
@@ -42,7 +42,7 @@ Create an Amazon Data Firehose delivery stream to store the Amazon Macie events 
       :align: center
       :width: 80%
 
-#. Select **Direct PUT** and **Amazon S3** as the desired **Source** and **Destination**, respectively, and choose an appropriate **Firehose stream name**.
+#. Select **Direct PUT** and **Amazon S3** as the desired **Source** and **Destination**, respectively, and choose an appropriate **Firehose stream name.**
 
    .. thumbnail:: /images/cloud-security/aws/macie/03-select-direct-put.png
       :title: Select Direct PUT as source, Amazon S3 as destination, and a Firehose stream name
@@ -141,7 +141,7 @@ Configure an Amazon EventBridge rule to send Macie events to the Amazon Data Fir
       :align: center
       :width: 80%
 
-After you create the rule, EventBridge sends each Macie event to the specified S3 bucket. Make sure you enable the Macie service, as described in the next section; otherwise, you won't get any data.
+After you create the rule, EventBridge sends each Macie event to the specified S3 bucket. Then enable Macie as described in the next section.
 
 Amazon Macie configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -176,7 +176,7 @@ Amazon Macie configuration
 
 #. Choose **Select specific buckets**, select the bucket you want to monitor, and follow the wizard to create the job.
 
-#. In the navigation pane, under **Settings**, select **Automated sensitive data discovery**. It's enabled by default for new Macie accounts. If it's disabled, click **Enable**. Automated discovery samples objects across your buckets, so its first findings can take up to 48 hours.
+#. In the navigation pane, under **Settings**, select **Automated sensitive data discovery**. It's enabled by default for new Macie accounts. If it's disabled, click **Enable**. Automated discovery samples objects across your buckets. Its first findings can take up to 48 hours.
 
 Macie publishes new findings to Amazon EventBridge, and the EventBridge rule forwards them to the S3 bucket.
 
@@ -185,11 +185,60 @@ Macie publishes new findings to Amazon EventBridge, and the EventBridge rule for
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on using other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
@@ -229,10 +278,6 @@ Configure Wazuh to process Amazon Macie logs
 
 Macie use case
 --------------
-
-Amazon S3 (Simple Storage Service) provides secure and reliable storage capacity in the cloud. We recommend that you monitor this service to detect misconfigurations and sensitive data leakage.
-
-The following use case shows Wazuh findings for Amazon Macie.
 
 Sensitive data disclosure in S3 bucket
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

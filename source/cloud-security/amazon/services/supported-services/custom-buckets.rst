@@ -6,9 +6,9 @@
 Custom Logs Buckets
 ===================
 
-`Amazon Simple Queue Service (Amazon SQS) <https://aws.amazon.com/sqs/>`__ is a fully managed message queuing service. It offers secure, durable, and available hosted queues to decouple and scale software systems and components. It allows sending, storing, and receiving messages between software components at any volume, without losing messages or requiring other services to be available. These features make it an optimal component to associate with Amazon S3 buckets to consume any type of log.
+Use Custom Logs Buckets to collect logs from any S3 path through an `Amazon Simple Queue Service (Amazon SQS) <https://aws.amazon.com/sqs/>`__ queue. The bucket notifies the queue of each new object, and Wazuh reads the queue to download it.
 
-Combining Amazon SQS with Amazon S3 buckets allows Wazuh to collect JSON, CSV, and plain text logs from any custom path. These logs don't need to come from AWS. Wazuh indexes these logs as events of the ``aws`` integration, with each log unparsed in the ``event.original`` field. To parse your log format and raise findings, create decoders and rules as described in :doc:`Create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>`.
+Wazuh collects JSON, CSV, and plain text logs this way. These logs don't need to come from AWS. Wazuh indexes these logs as events of the ``aws`` integration, with each log unparsed in the ``event.original`` field. To parse your log format and raise findings, create decoders and rules as described in :doc:`Create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>`.
 
 .. note::
 
@@ -31,7 +31,7 @@ The following sections cover how to configure Custom Logs Buckets to integrate w
 Amazon Simple Queue Service
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Create a **Standard** type SQS queue in the Amazon SQS console with the default configurations. You can apply an access policy like the following example. Replace ``<REGION>``, ``<ACCOUNT_ID>``, ``<SQS_NAME>``, and ``<S3_BUCKET>`` with your region, account ID, SQS queue name, and the name you give the S3 bucket.
+Create a **Standard** type SQS queue in the Amazon SQS console with the default configurations. You can apply an access policy like the following example. Replace ``<REGION>``, ``<ACCOUNT_ID>``, ``<SQS_NAME>``, and ``<S3_BUCKET>`` with your Region, account ID, SQS queue name, and the name you give the S3 bucket.
 
 .. code-block:: json
    :emphasize-lines: 12,15,18
@@ -67,7 +67,7 @@ Amazon S3 and Event Notifications
 
 To configure an S3 bucket that reports creation events, do the following.
 
-#. Configure an S3 bucket as defined in the :doc:`configuring an S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>` section. Provide the name you decided in the previous section.
+#. Configure an S3 bucket as defined in the :doc:`Configure an S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>` section. Provide the name you decided in the previous section.
 #. After you create the bucket, go to **Event notifications** inside the **Properties** tab, then click **Create event notification**.
 #. In **Event Types**, select **All object create events**. The bucket then sends a notification for every event that creates an object in it.
 #. In the **Destination** section, select **SQS queue**, then select **Choose from your SQS queues**.
@@ -149,7 +149,7 @@ Configure Wazuh to process logs from Custom Logs Buckets
    Every message sent to the queue is read and deleted. Make sure you only use the queue for bucket notifications.
 
 #. Make sure that the AWS integrations are enabled on the Wazuh dashboard, as described in :doc:`Enable AWS integration on the Wazuh dashboard </cloud-security/amazon/services/prerequisites/enabling-integration>`.
-#. Add the following :doc:`Wazuh module for AWS </user-manual/reference/ossec-conf/wodle-s3>` configuration to the ``/var/ossec/etc/ossec.conf`` file on the Wazuh agent. Configure the ``<subscriber type="buckets">`` section with your SQS queue name and the required :ref:`configuration parameters <custom_logs_buckets_configuration_parameters>` for the buckets service. If the file already has a ``<wodle name="aws-s3">`` block, add only the ``<subscriber>`` section to it. For example:
+#. Add the following :doc:`Wazuh module for AWS </user-manual/reference/ossec-conf/wodle-s3>` configuration to the ``/var/ossec/etc/ossec.conf`` file on the Wazuh agent. Replace ``<SQS_NAME>`` with your queue name and ``default`` with your AWS profile. If the file already has a ``<wodle name="aws-s3">`` block, add only the ``<subscriber>`` section to it. For example:
 
    .. code-block:: xml
       :emphasize-lines: 6,7

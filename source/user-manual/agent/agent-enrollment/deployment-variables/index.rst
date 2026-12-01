@@ -6,7 +6,7 @@
 Deployment variables
 ====================
 
-Deployment variables configure the Wazuh agent while its package is installed. The enrollment token (``WAZUH_ENROLLMENT_TOKEN``) is the only variable that registers the Wazuh agent with the Wazuh manager. It carries the Wazuh manager address, the enrollment credential, and the pin of the certificate authority (CA) that the Wazuh agent trusts. The other variables set Wazuh agent options in the ``ossec.conf`` file.
+Deployment variables configure the Wazuh agent while its package is installed. The enrollment token (``WAZUH_ENROLLMENT_TOKEN``) is the only variable that registers the Wazuh agent with the Wazuh manager. The other variables set Wazuh agent options in the ``ossec.conf`` file.
 
 The Wazuh agent packages for Linux, macOS, and Windows read the same variables. They are applied only during installation. Select your operating system to see how to pass them:
 
@@ -22,10 +22,10 @@ The Wazuh agent packages for Linux, macOS, and Windows read the same variables. 
 | Variable                      | Description                                                                           | Default                              |
 +===============================+=======================================================================================+======================================+
 | ``WAZUH_ENROLLMENT_TOKEN``    | The enrollment token created on the Wazuh manager with ``wazuh-manager-authd          | None. Without a token, the Wazuh     |
-|                               | --create-enrollment-token`` or in the Wazuh dashboard. The installer sets the         | agent is installed but not enrolled. |
-|                               | Wazuh manager address from the token. On its first start, the Wazuh agent             |                                      |
-|                               | installs the CA as its trust anchor, enrolls, and deletes the token. See the          |                                      |
-|                               | :doc:`Wazuh manager identity verification                                             |                                      |
+|                               | --create-enrollment-token`` or in the :ref:`Wazuh dashboard                           | agent is installed but not enrolled. |
+|                               | <agent_enrollment_with_token>`. The installer sets the Wazuh manager address from the |                                      |
+|                               | token. On its first start, the Wazuh agent installs the CA as its trust anchor,       |                                      |
+|                               | enrolls, and deletes the token. See the :doc:`Wazuh manager identity verification     |                                      |
 |                               | </user-manual/agent/agent-enrollment/security-options/manager-identity-verification>` |                                      |
 |                               | section.                                                                              |                                      |
 +-------------------------------+---------------------------------------------------------------------------------------+--------------------------------------+
@@ -44,9 +44,7 @@ The Wazuh agent packages for Linux, macOS, and Windows read the same variables. 
 |                               | (``<notify_time>``).                                                                  |                                      |
 +-------------------------------+---------------------------------------------------------------------------------------+--------------------------------------+
 | ``ENROLLMENT_DELAY``          | Sets the time, in seconds, the Wazuh agent waits after enrolling before connecting    | ``20``                               |
-|                               | (``<delay_after_enrollment>``). The minimum value is ``1``. The installer accepts     |                                      |
-|                               | ``0``, but the Wazuh agent then can't enroll with ``wazuh-agent-auth`` or start       |                                      |
-|                               | (``Invalid value for element 'delay_after_enrollment': 0``).                          |                                      |
+|                               | (``<delay_after_enrollment>``). The minimum value is ``1``.                           |                                      |
 +-------------------------------+---------------------------------------------------------------------------------------+--------------------------------------+
 
 .. note::

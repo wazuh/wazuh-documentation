@@ -23,49 +23,49 @@ Edit ``config.yml`` and replace the node names and IP addresses with those of yo
 Options list
 --------------
 
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| Option                                                                              | Description                                                                                  |
-+=====================================================================================+==============================================================================================+
-| -a, --admin-certificates                                                            | Creates the admin certificates.                                                              |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -A, --all                                                                           | Creates certificates specified in config.yml and admin certificates. If there is no root CA  |
-|                                                                                     | in the CA directory, a new one is created there. Includes the load_balancer entries when the |
-|                                                                                     | section is present.                                                                          |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -as, --agent-san <ip|dns>                                                           | Adds an extra address to the subject alternative name of every agent listener certificate.   |
-|                                                                                     | Repeat it for more than one. Must be used along with -A or -wm.                              |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -ap, --api-san <ip|dns>                                                             | Adds an extra address to the subject alternative name of every Wazuh manager API             |
-|                                                                                     | certificate. Repeat it for more than one. Must be used along with -A or -wm.                 |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -ca, --root-ca-certificates                                                         | Creates the root CA in the CA directory, if it does not exist yet. An existing root CA is    |
-|                                                                                     | validated and reused, never replaced.                                                        |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -lb, --load-balancer-certificates                                                   | Creates the certificates of the load_balancer entries of config.yml. Only needed by a proxy  |
-|                                                                                     | that terminates TLS.                                                                         |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -v, --verbose                                                                       | Enables verbose mode.                                                                        |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wd, --wazuh-dashboard-certificates                                                 | Creates the Wazuh dashboard certificates for the dashboard nodes in ``config.yml``. It's     |
-|                                                                                     | optional: when no pair is in place, the Wazuh dashboard package issues its own certificate,  |
-|                                                                                     | and browsers trust ``/etc/wazuh-dashboard/export/ca.pem``. To use this pair instead, copy it |
-|                                                                                     | to ``/etc/wazuh-dashboard/certs/dashboard.pem`` and ``dashboard-key.pem`` (owner             |
-|                                                                                     | ``root:wazuh-dashboard``, mode ``0640``) before you install the Wazuh dashboard. Browsers    |
-|                                                                                     | then trust ``root-ca.pem``. This pair only secures browser connections. The Wazuh dashboard  |
-|                                                                                     | verifies the Wazuh indexer with ``certs/indexer-ca.pem`` and the Wazuh manager API with      |
-|                                                                                     | ``certs/manager-ca.pem``.                                                                    |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wi, --wazuh-indexer-certificates                                                   | Creates the Wazuh indexer certificates.                                                      |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -wm, --wazuh-manager-certificates                                                   | Creates the Wazuh manager certificates, signed by the root CA: the agent listener            |
-|                                                                                     | (<name>-remoted.pem) and Wazuh manager API (<name>-apid.pem) pairs. The listener and API     |
-|                                                                                     | pairs are optional. When none are in place at installation, the Wazuh manager issues its own |
-|                                                                                     | pairs with its own CA.                                                                       |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| -tmp, --cert_tmp_path </path/to/tmp_dir>                                            | Uses this directory to create the certificates, instead of a new one with a random name in   |
-|                                                                                     | /tmp. The directory must not exist, or must be an empty directory owned by root. Must be     |
-|                                                                                     | used along with one of these options: -a, -A, -ca, -wi, -wd, -wm, -lb                        |
-+-------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| Option                                                                              | Description                                                                                       |
++=====================================================================================+===================================================================================================+
+| ``-a``, ``--admin-certificates``                                                    | Creates the admin certificates.                                                                   |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-A``, ``--all``                                                                   | Creates certificates specified in config.yml and admin certificates. If there is no root CA       |
+|                                                                                     | in the CA directory, a new one is created there. Includes the load_balancer entries when the      |
+|                                                                                     | section is present.                                                                               |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-as``, ``--agent-san <ip|dns>``                                                   | Adds an extra address to the subject alternative name of every agent listener certificate.        |
+|                                                                                     | Repeat it for more than one. Must be used along with -A or -wm.                                   |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-ap``, ``--api-san <ip|dns>``                                                     | Adds an extra address to the subject alternative name of every Wazuh manager API                  |
+|                                                                                     | certificate. Repeat it for more than one. Must be used along with -A or -wm.                      |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-ca``, ``--root-ca-certificates``                                                 | Creates the root CA in the CA directory, if it does not exist yet. An existing root CA is         |
+|                                                                                     | validated and reused, never replaced.                                                             |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-lb``, ``--load-balancer-certificates``                                           | Creates the certificates of the load_balancer entries of config.yml. Only needed by a proxy       |
+|                                                                                     | that terminates TLS.                                                                              |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-v``, ``--verbose``                                                               | Enables verbose mode.                                                                             |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-wd``, ``--wazuh-dashboard-certificates``                                         | Creates the Wazuh dashboard certificates for the dashboard nodes in ``config.yml``. It's          |
+|                                                                                     | optional: when no pair is in place, the Wazuh dashboard package issues its own certificate,       |
+|                                                                                     | and browsers trust ``/etc/wazuh-dashboard/export/ca.pem``. To use this pair instead, copy it      |
+|                                                                                     | to ``/etc/wazuh-dashboard/certs/dashboard.pem`` and ``dashboard-key.pem`` (owner                  |
+|                                                                                     | ``root:wazuh-dashboard``, mode ``0640``) before you install the Wazuh dashboard. Browsers         |
+|                                                                                     | then trust ``root-ca.pem``. This pair only secures browser connections. The Wazuh dashboard       |
+|                                                                                     | verifies the Wazuh indexer with ``certs/indexer-ca.pem`` and the Wazuh manager API with           |
+|                                                                                     | ``certs/manager-ca.pem``.                                                                         |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-wi``, ``--wazuh-indexer-certificates``                                           | Creates the Wazuh indexer certificates.                                                           |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-wm``, ``--wazuh-manager-certificates``                                           | Creates the Wazuh manager certificates, signed by the root CA: the agent listener                 |
+|                                                                                     | (<name>-remoted.pem) and Wazuh manager API (<name>-apid.pem) pairs. The listener and API          |
+|                                                                                     | pairs are optional. When none are in place at installation, the Wazuh manager issues its own      |
+|                                                                                     | pairs with its own CA.                                                                            |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
+| ``-tmp``, ``--cert_tmp_path </path/to/tmp_dir>``                                    | Uses this directory to create the certificates, instead of a new one with a random name in        |
+|                                                                                     | ``/tmp``. The directory must not exist, or must be an empty directory owned by root. Must be      |
+|                                                                                     | used along with one of these options: ``-a``, ``-A``, ``-ca``, ``-wi``, ``-wd``, ``-wm``, ``-lb`` |
++-------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 
 Root CA
 ---------

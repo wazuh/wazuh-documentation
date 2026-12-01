@@ -18,7 +18,7 @@ Learn how to create administrator and read-only roles on PingOne and map them wi
 Set up PingOne single sign-on with administrator role
 -----------------------------------------------------
 
-Follow these steps to integrate PingOne IdP with Wazuh for single sign-on and grant administrator role to the authenticated PingOne users on the Wazuh platform:
+Follow these steps to give PingOne users the administrator role in Wazuh:
 
 #. :ref:`configuration_pingone_admin`
 #. :ref:`indexer_configuration_pingone_admin`
@@ -39,6 +39,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/01-proceed-choose-application-type-section.png
          :title: Proceed to the Choose Application Type section
+         :alt: Proceed to the Choose Application Type section | PingOne Add Application pane with the SAML Application type selected and the Configure button
          :align: center
          :width: 80%
 
@@ -49,17 +50,18 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/02-select-manually-enter-provide-app-metadata.png
          :title: Select Manually Enter on the Provide App Metadata
+         :alt: Select Manually Enter on the Provide App Metadata | PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
          :align: center
          :width: 80%
 
-   #. On the **Configuration** tab, click on the edit icon and add the following information:
+   #. On the **Configuration** tab, click the edit icon and add the following information:
 
       -  SLO ENDPOINT: ``https://<WAZUH_DASHBOARD_URL>/``
       -  SLO BINDING: ``HTTP Redirect``
       -  ASSERTION VALIDITY DURATION: ``3600`` (for 1 hour token validity)
       -  VERIFICATION CERTIFICATE: Upload a certificate containing a public key that is associated with a private key to be used for signing. If you do not have a certificate signed by a trusted Certificate Authority, you may use a self-signed certificate.
 
-      Run the command below on the Wazuh indexer instance to generate a new unencrypted 2048‑bit RSA private key and a self‑signed certificate valid for 365 days.
+      Run the command below on the Wazuh indexer node. It generates an unencrypted 2048‑bit RSA private key and a self‑signed certificate valid for 365 days.
 
       .. code-block:: console
 
@@ -69,40 +71,45 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
+         :alt: PingOne wazuh-sso Edit Configuration panel with the SLO endpoint, the HTTP Redirect binding, an assertion validity of 3600 seconds, and the Wazuh verification certificate.
          :align: center
          :width: 80%
 
-   #. Click on the **Attribute Mappings** tab, select the edit icon, click on **Add** and insert the following configuration:
+   #. Click the **Attribute Mappings** tab, select the edit icon, click **Add** and insert the following configuration:
 
       ``Roles`` = ``Group Names``
 
       .. thumbnail:: /images/single-sign-on/pingone/04-click-attribute-mappings-tab.png
          :title: Click on the Attribute Mappings tab
+         :alt: Click on the Attribute Mappings tab | PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
          :align: center
          :width: 80%
 
       The ``Roles`` attribute will be used later as the ``roles_key`` in the Wazuh indexer configuration file.
 
-   #. Click on **Required** checkbox, and click on **Save**.
+   #. Click **Required** checkbox, and click **Save**.
 
 #. Create a group and assign users.
 
-   #. Navigate to **Directory** > **Groups**, and click on the **+** sign. Select the name of the **Group**, in this case, ``wazuh-admins``.
+   #. Navigate to **Directory** > **Groups**, and click the **+** sign. Select the name of the **Group**, in this case, ``wazuh-admins``.
 
       .. thumbnail:: /images/single-sign-on/pingone/05-navigate-identities-groups.png
          :title: Navigate to Identities > Groups
+         :alt: Navigate to Identities > Groups | PingOne Directory > Groups page, Add Group pane with the wazuh-admins group name
          :align: center
          :width: 80%
 
-   #. To assign users, open the created **Group**, go to the **Users** tab and select **Add Individually**. Add all the members that must log in to the Wazuh dashboard, and click on **Save** when done.
+   #. To assign users, open the created **Group**, go to the **Users** tab and select **Add Individually**. Add all the members that must log in to the Wazuh dashboard, and click **Save** when done.
 
       .. thumbnail:: /images/single-sign-on/pingone/06-assign-users-group-page.png
          :title: Assign users
+         :alt: Assign users | PingOne group page, Users tab with the Add Individually button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/pingone/07-assign-users-edit-users.png
          :title: Assign users
+         :alt: Assign users | PingOne Edit Users pane with users selected for the wazuh-admins group and the Save button
          :align: center
          :width: 80%
 
@@ -112,6 +119,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/08-navigate-to-connections.png
          :title: Navigate to Connections
+         :alt: Navigate to Connections | PingOne Applications page with the wazuh-sso application and its enable toggle
          :align: center
          :width: 80%
 
@@ -122,6 +130,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/09-take-note-of-parameters.png
          :title: Take note of parameters from the configuration page
+         :alt: PingOne wazuh-sso Overview with the Issuer ID and the IDP Metadata URL highlighted under Connection Details.
          :align: center
          :width: 80%
 
@@ -130,7 +139,7 @@ PingOne configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -195,7 +204,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -284,7 +293,7 @@ Edit the Wazuh indexer security configuration files.
 Wazuh dashboard configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -297,10 +306,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-#. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+#. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-   .. thumbnail:: /images/single-sign-on/pingone/10-wazuh-role-mapping.gif
+   .. thumbnail:: /images/single-sign-on/pingone/10-wazuh-role-mapping.png
       :title: Wazuh role mapping
+      :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
       :align: center
       :width: 80%
 
@@ -316,6 +326,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/11-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -337,12 +348,14 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your PingOne account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your PingOne account.
+
+   To confirm the administrator role, go to **Server management** > **API access control** > **Roles mapping**. The page shows **Create Role mapping**.
 
 Set up PingOne single sign-on with read-only role
 -------------------------------------------------
 
-Follow these steps to integrate PingOne IdP with Wazuh for single sign-on and grant read-only role to the authenticated PingOne users on the Wazuh platform:
+Follow these steps to give PingOne users the read-only role in Wazuh:
 
 #. :ref:`configuration_pingone_ro`
 #. :ref:`indexer_configuration_pingone_ro`
@@ -363,6 +376,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/01-proceed-choose-application-type-section.png
          :title: Proceed to the Choose Application Type section
+         :alt: Proceed to the Choose Application Type section | PingOne Add Application pane with the SAML Application type selected and the Configure button
          :align: center
          :width: 80%
 
@@ -373,17 +387,18 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/02-select-manually-enter-provide-app-metadata.png
          :title: Select Manually Enter on the Provide App Metadata
+         :alt: Select Manually Enter on the Provide App Metadata | PingOne Add Application wizard, Provide App Metadata with the Manually Enter option
          :align: center
          :width: 80%
 
-   #. On the **Configuration** tab, click on the edit icon and add the following information:
+   #. On the **Configuration** tab, click the edit icon and add the following information:
 
       -  SLO ENDPOINT: ``https://<WAZUH_DASHBOARD_URL>/``
       -  SLO BINDING: ``HTTP Redirect``
       -  ASSERTION VALIDITY DURATION: ``3600`` (for 1 hour token validity)
       -  VERIFICATION CERTIFICATE: Upload a certificate containing a public key that is associated with a private key to be used for signing. If you do not have a certificate signed by a trusted Certificate Authority, you may use a self-signed certificate.
 
-      Run the command below on the Wazuh indexer instance to generate a new unencrypted 2048‑bit RSA private key and a self‑signed certificate valid for 365 days.
+      Run the command below on the Wazuh indexer node. It generates an unencrypted 2048‑bit RSA private key and a self‑signed certificate valid for 365 days.
 
       .. code-block:: console
 
@@ -393,40 +408,45 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
+         :alt: PingOne wazuh-sso Edit Configuration panel with the SLO endpoint, the HTTP Redirect binding, an assertion validity of 3600 seconds, and the Wazuh verification certificate.
          :align: center
          :width: 80%
 
-   #. Click on the **Attribute Mappings** tab, select the edit icon, click on **Add** and insert the following configuration:
+   #. Click the **Attribute Mappings** tab, select the edit icon, click **Add** and insert the following configuration:
 
       ``Roles`` = ``Group Names``
 
       .. thumbnail:: /images/single-sign-on/pingone/04-click-attribute-mappings-tab.png
          :title: Click on the Attribute Mappings tab
+         :alt: Click on the Attribute Mappings tab | PingOne Edit Attribute Mappings pane with the Roles attribute mapped to Group Names
          :align: center
          :width: 80%
 
       The ``Roles`` attribute will be used later as the ``roles_key`` in the Wazuh indexer configuration file.
 
-   #. Click on **Required** checkbox, and click on **Save**.
+   #. Click **Required** checkbox, and click **Save**.
 
 #. Create a group and assign users.
 
-   #. Navigate to **Directory** > **Groups**, and click on the **+** sign. Select the name of the **Group**, in this case, ``wazuh-readonly``.
+   #. Navigate to **Directory** > **Groups**, and click the **+** sign. Select the name of the **Group**, in this case, ``wazuh-readonly``.
 
       .. thumbnail:: /images/single-sign-on/pingone/12-navigate-identities-groups.png
          :title: Navigate to Identities > Groups
+         :alt: Navigate to Identities > Groups | PingOne Directory > Groups page, Add Group pane with the wazuh-readonly group name
          :align: center
          :width: 80%
 
-   #. To assign users, open the created **Group**, go to the **Users** tab and select **Add Individually**. Add all the members that must log in to the Wazuh dashboard, and click on **Save** when done.
+   #. To assign users, open the created **Group**, go to the **Users** tab and select **Add Individually**. Add all the members that must log in to the Wazuh dashboard, and click **Save** when done.
 
       .. thumbnail:: /images/single-sign-on/pingone/06-assign-users-group-page.png
          :title: Assign users
+         :alt: Assign users | PingOne group page, Users tab with the Add Individually button
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/pingone/13-assign-users-edit-users.png
          :title: Assign users
+         :alt: Assign users | PingOne Edit Users pane with users selected for the wazuh-readonly group and the Save button
          :align: center
          :width: 80%
 
@@ -436,6 +456,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/08-navigate-to-connections.png
          :title: Navigate to Connections
+         :alt: Navigate to Connections | PingOne Applications page with the wazuh-sso application and its enable toggle
          :align: center
          :width: 80%
 
@@ -446,6 +467,7 @@ PingOne configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/09-take-note-of-parameters.png
          :title: Take note of parameters from the configuration page
+         :alt: PingOne wazuh-sso Overview with the Issuer ID and the IDP Metadata URL highlighted under Connection Details.
          :align: center
          :width: 80%
 
@@ -454,7 +476,7 @@ PingOne configuration
 Wazuh indexer configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Edit the Wazuh indexer security configuration files.
+Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads the changes on every node.
 
 #. Back up the Wazuh indexer security configuration files, then export the configuration that the Wazuh indexer is using. The export overwrites these files with the active configuration, including changes made in the Wazuh dashboard:
 
@@ -519,7 +541,7 @@ Edit the Wazuh indexer security configuration files.
               authentication_backend:
                 type: noop
 
-   Ensure to change the following parameters to their corresponding value:
+   Change the following parameters to their corresponding value:
 
    -  ``idp.metadata_url``
    -  ``idp.entity_id``
@@ -568,7 +590,7 @@ Wazuh dashboard configuration
    Follow these steps to create a new role mapping, and grant read-only permissions to the backend role.
 
    #. Log into the Wazuh dashboard as administrator.
-   #. Click the upper-left menu icon **☰** to open the options, go to **Indexer management** > **Users and data access**, and then **Roles** to open the roles page.
+   #. Click **☰** to open the menu, and go to **Indexer management** > **Users and data access** > **Roles**.
    #. Click **Create role**, complete the empty fields with the following parameters, and then click **Create** to complete the task.
 
       -  **Name**: Assign a name to the role.
@@ -580,7 +602,7 @@ Wazuh dashboard configuration
    #. Select the **Mapped users** tab and click **Manage mapping**.
    #. Under **Backend roles**, add the name of the group you created in PingOne and click **Map** to confirm the action. In our case, the backend role is ``wazuh-readonly``.
 
-#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. This is required to create a role mapping in the Wazuh dashboard, ensuring the backend role provided by the IdP is correctly mapped to the corresponding Wazuh role.
+#. The ``run_as`` value is enabled by default, but verify that ``wazuh_core.hosts.default.run_as`` is set to ``true`` in the ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` configuration file. Without it, the Wazuh manager API ignores the role mapping that you create next.
 
    .. code-block:: yaml
       :emphasize-lines: 6
@@ -593,10 +615,11 @@ Wazuh dashboard configuration
           run_as: true
           ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
-   #. Click **☰** to open the menu on the Wazuh dashboard, go to **Server management** > **API access control**, and then **Roles mapping** to open the page.
+   #. Click **☰** to open the menu, and go to **Server management** > **API access control** > **Roles mapping**.
 
-      .. thumbnail:: /images/single-sign-on/pingone/10-wazuh-role-mapping.gif
+      .. thumbnail:: /images/single-sign-on/pingone/10-wazuh-role-mapping.png
          :title: Wazuh role mapping
+         :alt: Wazuh dashboard API access control, Roles mapping tab with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -612,6 +635,7 @@ Wazuh dashboard configuration
 
       .. thumbnail:: /images/single-sign-on/pingone/14-create-wazuh-role-mapping.png
          :title: Create Wazuh role mapping
+         :alt: Wazuh dashboard Create new role mapping panel with the SSO-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -633,4 +657,6 @@ Wazuh dashboard configuration
 
 #. Test the configuration.
 
-   To test the configuration, go to your Wazuh dashboard URL and log in with your PingOne account.
+   To test the configuration, go to your Wazuh dashboard URL, click **Log in with single sign-on**, and log in with your PingOne account.
+
+   To confirm the read-only role, go to **Agents management** > **Summary**. The page lists the agents, and **Deploy new agent** is unavailable.

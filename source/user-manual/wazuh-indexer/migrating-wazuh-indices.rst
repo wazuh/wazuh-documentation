@@ -53,9 +53,9 @@ To store snapshots in another directory, for example ``/mnt/snapshots``, perform
 
       # chown wazuh-indexer:wazuh-indexer /mnt/snapshots
 
-#. Add the configuration: ``path.repo: /mnt/snapshots`` to the ``/etc/wazuh-indexer/opensearch.yml`` file to specify the repository path. The Wazuh indexer already sets ``path.repo`` to ``/var/lib/wazuh-indexer/backup``. Add ``/mnt/snapshots`` to that line instead of adding a second ``path.repo`` line, because a second line stops the Wazuh indexer from starting with a ``Duplicate field 'path.repo'`` error:
+#. In ``/etc/wazuh-indexer/opensearch.yml``, the Wazuh indexer already sets ``path.repo`` to ``/var/lib/wazuh-indexer/backup``. Add ``/mnt/snapshots`` to that line instead of adding a second ``path.repo`` line, because a second line stops the Wazuh indexer from starting with a ``Duplicate field 'path.repo'`` error:
 
-   **Example:**
+   **Example**
 
    .. code-block:: yaml
 
@@ -78,7 +78,7 @@ Set up snapshot repository
 
 Perform the following steps on the source and destination Wazuh dashboards to register the snapshot repository directory as the snapshot storage location:
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Repositories**, and select **+ Create repository** to create a new snapshot repository.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Repositories**, and select **+ Create repository** to create a new snapshot repository.
 #. Enter a repository name, select the repository type **Shared file system**, enter the repository location ``/var/lib/wazuh-indexer/backup``, or the directory you added to ``path.repo``, and select **Add** to register the new repository.
 
    .. thumbnail:: /images/manual/wazuh-indexer/local-create-snapshot-repository.png
@@ -92,7 +92,7 @@ Take snapshot
 
 Perform the following steps on the source Wazuh dashboard to take a snapshot:
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Snapshots**.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Snapshots**.
 #. Select **+ Take snapshot**, and enter a Snapshot name.
 #. Click **Select or input source indexes or index patterns**, and type ``wazuh-findings``. Wait for the list to load, then click the ``wazuh-findings*`` entry in the list. If no index or pattern is selected when you select **Add**, the snapshot includes every index in the cluster. After the snapshot completes, open it on the Snapshots page and check that it lists only the .ds-wazuh-findings-v5-\* indices.
 #. Select the earlier created repository to store the snapshots.
@@ -159,7 +159,7 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
    Perform the steps in the :ref:`Set up snapshot repository <migrating_wazuh_indices_setup_snapshot_repository>` section on the destination Wazuh cluster before you restore the snapshot.
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Snapshots**, and select **Refresh** to reload the Snapshots page. The snapshot in the repository location ``/var/lib/wazuh-indexer/backup`` will show on the destination Wazuh dashboard.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Snapshots**, and select **Refresh** to reload the Snapshots page. The snapshot in the repository location ``/var/lib/wazuh-indexer/backup`` will show on the destination Wazuh dashboard.
 #. Select the snapshot and click **Restore**.
 
    .. thumbnail:: /images/manual/wazuh-indexer/local-select-snapshot-restore.png
@@ -180,7 +180,7 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
 .. note::
 
-   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select **Do not rename**. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
+   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
 
    .. code-block:: none
 
@@ -295,15 +295,21 @@ Perform the following steps on the source and destination Wazuh indexer nodes to
 
       # mount -t nfs <NFS_SERVER_IP>:/mnt/snapshots /mnt/snapshots
 
+#. Add the following line to the ``/etc/fstab`` file on each Wazuh indexer node, so the shared directory is mounted again after a reboot:
+
+   .. code-block:: none
+
+      <NFS_SERVER_IP>:/mnt/snapshots /mnt/snapshots nfs defaults,_netdev 0 0
+
 #. Grant the ``wazuh-indexer`` user ownership of the ``/mnt/snapshots`` directory:
 
    .. code-block:: console
 
       # chown wazuh-indexer:wazuh-indexer /mnt/snapshots
 
-#. Add the configuration: ``path.repo: /mnt/snapshots`` to the ``/etc/wazuh-indexer/opensearch.yml`` file to specify the repository path. The Wazuh indexer already sets ``path.repo`` to ``/var/lib/wazuh-indexer/backup``. Add ``/mnt/snapshots`` to that line instead of adding a second ``path.repo`` line, because a second line stops the Wazuh indexer from starting with a ``Duplicate field 'path.repo'`` error. Edit only that line, as in the following example. Don't replace the rest of the file, because it contains this node's name, certificate DNs, and audit settings:
+#. In ``/etc/wazuh-indexer/opensearch.yml``, the Wazuh indexer already sets ``path.repo`` to ``/var/lib/wazuh-indexer/backup``. Add ``/mnt/snapshots`` to that line instead of adding a second ``path.repo`` line, because a second line stops the Wazuh indexer from starting with a ``Duplicate field 'path.repo'`` error. Edit only that line, as in the following example. Don't replace the rest of the file, because it contains this node's name, certificate DNs, and audit settings:
 
-   **Example:**
+   **Example**
 
    .. code-block:: yaml
 
@@ -326,7 +332,7 @@ Set up snapshot repository
 
 Perform the following steps on the source and destination Wazuh dashboards to configure the ``/mnt/snapshots`` directory as the snapshot storage location:
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Repositories**, and select **+ Create repository** to create a new snapshot repository.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Repositories**, and select **+ Create repository** to create a new snapshot repository.
 #. Enter a repository name, select the repository type **Shared file system**, enter the repository location ``/mnt/snapshots``, and select **Add** to register the new repository.
 
    .. thumbnail:: /images/manual/wazuh-indexer/create-snapshot-repository.png
@@ -340,7 +346,7 @@ Take snapshot
 
 Perform the following steps on the source Wazuh dashboard to take a snapshot:
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Snapshots**.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Snapshots**.
 #. Select **+ Take snapshot**, and enter a Snapshot name.
 #. Click **Select or input source indexes or index patterns**, and type ``wazuh-findings``. Wait for the list to load, then click the ``wazuh-findings*`` entry in the list. If no index or pattern is selected when you select Add, the snapshot includes every index in the cluster. After the snapshot completes, open it on the **Snapshots** page and check that it lists only the ``.ds-wazuh-findings-v5-*`` indices.
 #. Select the earlier created repository to store the snapshots.
@@ -365,7 +371,7 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
    Perform the steps in the :ref:`Set up snapshot repository <migrating_wazuh_indices_setup_snapshot_repository_nfs>` section on the destination Wazuh cluster before you restore the snapshot.
 
-#. Click the **upper left menu ☰** > **Indexer management** > **Snapshot Management** > **Snapshots**, and select **Refresh** to reload the Snapshots page. The snapshot in the repository location ``/mnt/snapshots`` will show on the destination Wazuh dashboard.
+#. Open the menu and go to **Indexer management** > **Snapshot Management** > **Snapshots**, and select **Refresh** to reload the Snapshots page. The snapshot in the repository location ``/mnt/snapshots`` will show on the destination Wazuh dashboard.
 #. Select the snapshot and click **Restore**.
 
    .. thumbnail:: /images/manual/wazuh-indexer/select-snapshot-restore.png
@@ -386,13 +392,13 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
 .. note::
 
-   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select **Do not rename**. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
+   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
 
    .. code-block:: none
 
       DELETE _data_stream/wazuh-findings-v5-*
 
-   Run the second request to restore the findings. The request names the backing indices as well as the data streams. With the data stream pattern alone, the restore fails with ``403 Forbidden`` (``no permissions for []``).
+   Run the second request to restore the findings. The request names the backing indices as well as the data streams. With the data stream pattern alone, the restore fails with 403 Forbidden (no permissions for []).
 
    .. code-block:: none
       :emphasize-lines: 1

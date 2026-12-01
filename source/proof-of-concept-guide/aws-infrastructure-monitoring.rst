@@ -65,7 +65,11 @@ Ubuntu endpoint
       $ sudo apt install -y python3-pip
       $ sudo pip3 install --break-system-packages boto3==1.34.135 pyarrow==14.0.1 numpy==1.26.0
 
-#. Append the following configuration to ``/var/ossec/etc/ossec.conf``. Replace ``<AWS_BUCKET_NAME>`` with the name of your S3 bucket and ``<AWS_PROFILE_NAME>`` with your AWS profile. See :doc:`Configuring AWS credentials </cloud-security/amazon/services/prerequisites/credentials>`:
+#. Create an IAM user for Wazuh with the ``s3:GetObject`` and ``s3:ListBucket`` permissions on the bucket, plus ``kms:Decrypt`` if the trail encrypts its logs with AWS KMS.
+
+#. Create an access key for the user and save it as root in ``/root/.aws/credentials`` under a profile name, for example ``wazuh-poc``.
+
+#. Append the following configuration to ``/var/ossec/etc/ossec.conf``. Replace ``<AWS_BUCKET_NAME>`` with the name of your S3 bucket and ``<AWS_PROFILE_NAME>`` with that profile name. See :doc:`Configuring AWS credentials </cloud-security/amazon/services/prerequisites/credentials>`:
 
    .. code-block:: xml
 
@@ -108,7 +112,7 @@ Generate a CloudTrail event, for example by `creating a new IAM user <https://do
 View the findings
 -----------------
 
-You see findings such as ``New user account <TEST_USER> created``, where ``<TEST_USER>`` is the IAM user you created. CloudTrail delivers events to the bucket a few minutes after the API call.
+You see findings such as ``New user account created`` for the IAM user you created. CloudTrail delivers events to the bucket a few minutes after the API call.
 
 In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and select **Findings**.
 
@@ -117,6 +121,8 @@ In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and s
    :alt: Wazuh dashboard Amazon Web Services Findings tab listing the findings generated from the CloudTrail logs
    :align: center
    :width: 80%
+
+The same findings also appear in **Threat intelligence** > **Threat Hunting** with the query ``wazuh.integration.name: aws``.
 
 .. thumbnail:: /images/poc/aws-findings-details.png
    :title: Amazon Web Services finding details

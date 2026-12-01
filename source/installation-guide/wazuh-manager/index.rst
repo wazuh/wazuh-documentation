@@ -1,20 +1,20 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Install the Wazuh manager, which analyzes event data from Wazuh agents, forwards it to the Wazuh indexer, and remotely manages agent configurations.
+   :description: Install the Wazuh manager, which analyzes event data from Wazuh agents and forwards it to the Wazuh indexer.
 
 Wazuh manager
 =============
 
-The Wazuh manager analyzes event data received from Wazuh agents and forwards the processed events to the Wazuh indexer. It is also used to remotely manage the configurations of Wazuh agents and monitor their status. If you want to learn more about the Wazuh components, check the :doc:`Getting started </getting-started/index>` section. The Wazuh manager doesn't monitor its own host. To monitor it, install a Wazuh agent on the same host and enroll it with a token for the host's own address.
+The Wazuh manager analyzes event data received from Wazuh agents and forwards the processed events to the Wazuh indexer. If you want to learn more about the Wazuh components, check the :doc:`Getting started </getting-started/index>` section. To monitor the Wazuh manager host, install a Wazuh agent on the same host and enroll it with a token for the host's own address.
 
 You can install the Wazuh manager on a single host or distribute it across multiple nodes in a cluster configuration. Multi-node configurations provide high availability and improved performance when Wazuh agents connect through a network load balancer. Each Wazuh agent connects to one address only, as :ref:`Agent connection address <wazuh_manager_agent_connection_address>` describes.
 
 Check the requirements below and choose an installation method to start installing the Wazuh manager.
 
--  :doc:`Assisted installation <installation-assistant>`: Install this component by running an assistant that automates the installation and configuration process.
+-  :doc:`Assisted installation <installation-assistant>`: The Wazuh installation assistant installs and configures this component for you. It uses the certificates and passwords you create for every node at the start. Use it unless you need to place every file and setting yourself.
 
--  :doc:`Step-by-step installation <step-by-step>`: Install this component following detailed step-by-step instructions.
+-  :doc:`Step-by-step installation <step-by-step>`: You add the Wazuh repository, install the package, and configure each setting yourself.
 
 .. raw:: html
 
@@ -72,7 +72,7 @@ Requirements
 
 Check the recommended operating systems and hardware requirements for the Wazuh manager installation. Make sure that your system environment meets all requirements and that you have root user privileges.
 
-The Wazuh manager package doesn't install on a host that has a Wazuh manager 4.x, even a fresh one: :doc:`migrate </transitioning/index>` instead. The Wazuh manager doesn't start until it has the Wazuh indexer password and certificates.
+The Wazuh manager package doesn't install on a host that has a Wazuh manager 4.x, even a fresh one. The Wazuh manager doesn't start until it has the Wazuh indexer password and certificates.
 
 .. _supported_operating_systems:
 
@@ -98,11 +98,9 @@ You can install the Wazuh manager as a single-node or multi-node cluster.
    | Wazuh manager           |     8    |     4        |     16       |       8        |
    +-------------------------+----------+--------------+--------------+----------------+
 
-   An all-in-one host runs the Wazuh indexer, Wazuh manager, and Wazuh dashboard together. For up to 25 agents, it needs 4 CPU cores and 8 GB of RAM, as in the :doc:`Quickstart </quickstart>`. Two or more Wazuh central components on one host need at least 8 GB of RAM and 4 CPU cores.
-
 -  Disk space requirements
 
-   The Wazuh manager doesn't store the events or findings of monitored endpoints, which the Wazuh indexer stores. Instead, it stores the content and databases required by its server-side modules. The Vulnerability Scanner feed needs at least 15 GB of storage, so give a Wazuh manager at least 20 GB of disk space.
+   The Wazuh indexer stores the events and findings of monitored endpoints. The Vulnerability Scanner feed needs at least 15 GB of storage, so give a Wazuh manager at least 20 GB of disk space.
 
 .. _wazuh_manager_required_ports:
 
@@ -129,7 +127,7 @@ The Wazuh manager uses the following ports.
 
 If no Wazuh 4.x agents connect to this Wazuh manager, you can keep 1514 and 1515 closed. You can also disable them in ``/etc/wazuh-manager/wazuh-manager.conf`` with ``<remote><legacy><enabled>`` and ``<auth><disabled>``.
 
-The Wazuh manager API listens on 55000/TCP of the master node. After the Quickstart, and after an offline all-in-one installation with the installation assistant, it listens only on ``127.0.0.1`` and ``::1``. After the assisted and step-by-step installations of this guide, it listens on all network interfaces. To restrict it, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` and restart the Wazuh manager.
+The Wazuh manager API listens on 55000/TCP of the master node. After the assisted and step-by-step installations of this guide, it listens on all network interfaces. To restrict it, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` and restart the Wazuh manager.
 
 .. _wazuh_manager_agent_connection_address:
 
@@ -142,9 +140,9 @@ Wazuh agents connect to a Wazuh manager node only through an address in its agen
 
 -  **Step-by-step installation:** The Wazuh manager package issues the certificate with the node's host name and addresses. To use other addresses, set ``WAZUH_MANAGER_REMOTED_CERT_SANS`` in ``/etc/wazuh-manager/local.env`` before you install the package, as :ref:`Deploying certificates and passwords <wazuh_manager_deploying_certificates>` describes. The list replaces the addresses that the package finds, so include this node's own address.
 
-With ``-as``, pass every address in the same run, because the certificate holds only the ``-as`` values of that run. With ``WAZUH_MANAGER_REMOTED_CERT_SANS``, list every address too. For a cluster behind a load balancer, use a TCP passthrough load balancer on 1517/TCP. Add its address to the certificate of every Wazuh manager node. Create enrollment tokens on the master node. A worker node refuses the command, and the master node accepts only addresses in its own certificate. Agents therefore enroll through the load balancer or the master node's address. To create a token for a worker node's address, add that address to the master node's certificate too.
+For a cluster behind a load balancer, use a TCP passthrough load balancer on 1517/TCP. Add its address to the certificate of every Wazuh manager node. Create enrollment tokens on the master node. A worker node refuses the command, and the master node accepts only addresses in its own certificate. Agents therefore enroll through the load balancer or the master node's address. To create a token for a worker node's address, add that address to the master node's certificate too.
 
-A Wazuh agent connects to one address only: the address of its enrollment token, saved as ``<agent><manager><endpoint>`` in ``ossec.conf``. It doesn't switch to another node if that node stops. In a Wazuh manager cluster, an agent enrolled with a token for the master node's address sends all its data to the master node. To spread agents across the nodes and keep them connected when a node stops, use a load balancer as described above. Without a load balancer, add the address of each worker node to the master node's certificate, and create tokens for the worker addresses on the master node. To see which node processes an agent's data, check the ``wazuh.cluster.node`` field of its events.
+A Wazuh agent connects to one address only: the address of its enrollment token, saved as ``<agent><manager><endpoint>`` in ``ossec.conf``. In a Wazuh manager cluster, an agent enrolled with a token for the master node's address sends all its data to the master node. To spread agents across the nodes and keep them connected when a node stops, use a load balancer as described above. Without a load balancer, add the address of each worker node to the master node's certificate, and create tokens for the worker addresses on the master node.
 
 .. toctree::
    :hidden:
@@ -158,7 +156,7 @@ A Wazuh agent connects to one address only: the address of its enrollment token,
 Adding the address after the installation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-These steps are for an all-in-one server installed with the :doc:`Quickstart </quickstart>`, and for the master node of a step-by-step installation, for example to add the addresses of the worker nodes. The Wazuh manager reissues the certificates from its own certificate authority, so agents enrolled before the change keep trusting it. Run the following steps on that node:
+These steps are for an all-in-one host installed with the :doc:`Quickstart </quickstart>`, and for the master node of a step-by-step installation, for example to add the addresses of the worker nodes. The Wazuh manager reissues the certificates from its own certificate authority, so agents enrolled before the change keep trusting it. Run the following steps on that node:
 
 #. Stop the Wazuh manager and check that none of its processes are still running:
 
@@ -175,11 +173,11 @@ These steps are for an all-in-one server installed with the :doc:`Quickstart </q
 
       $ sudo openssl x509 -in /etc/wazuh-manager/certs/remoted.pem -noout -ext subjectAltName
 
-#. Create ``/etc/wazuh-manager/local.env`` with the following line, or change the line if the file already has it. Replace ``<HOSTNAME>`` and ``<SERVER_IP_ADDRESS>`` with the addresses from the previous step, and ``<NEW_ADDRESS>`` with the new address:
+#. Create ``/etc/wazuh-manager/local.env`` with the following line, or change the line if the file already has it. Replace ``<HOSTNAME>`` and ``<HOST_IP_ADDRESS>`` with the addresses from the previous step, and ``<NEW_ADDRESS>`` with the new address:
 
    .. code-block:: ini
 
-      WAZUH_MANAGER_REMOTED_CERT_SANS=DNS:<HOSTNAME>,IP:<SERVER_IP_ADDRESS>,IP:<NEW_ADDRESS>
+      WAZUH_MANAGER_REMOTED_CERT_SANS=DNS:<HOSTNAME>,IP:<HOST_IP_ADDRESS>,IP:<NEW_ADDRESS>
 
    List every address from the previous step except ``localhost``, ``127.0.0.1``, and ``::1``, which are always added. The list replaces the addresses the Wazuh manager finds on its own. Write ``IP Address:`` entries as ``IP:``, use ``DNS:`` for a name, and separate the entries with commas. For a Wazuh manager API address, set ``WAZUH_MANAGER_APID_CERT_SANS`` the same way. Then restrict the file to root:
 

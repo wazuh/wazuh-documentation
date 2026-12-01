@@ -6,9 +6,7 @@
 Monitoring AWS instances
 ========================
 
-By installing the Wazuh agent on your AWS EC2 instances, you gain insights and monitor activities within these instances.
-
-The Wazuh agent runs as a service on an EC2 instance. It collects system, security, and application data and forwards it to the Wazuh manager through an encrypted and authenticated channel.
+Install the Wazuh agent on your EC2 instances to monitor them as you monitor any other endpoint. The agent collects system, security, and application data and sends it to the Wazuh manager.
 
 To install the Wazuh agent on an EC2 instance, follow the instructions available in the :doc:`agent installation guide </installation-guide/wazuh-agent/index>`. The Wazuh agent provides several capabilities for monitoring your EC2 instance, including:
 

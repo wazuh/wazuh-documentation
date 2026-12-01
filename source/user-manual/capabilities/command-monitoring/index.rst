@@ -8,9 +8,9 @@
 Command monitoring
 ==================
 
-The Wazuh command monitoring capability runs commands or binaries on monitored endpoints at specified intervals and forwards their output to Wazuh for analysis.
+Command monitoring runs the commands you configure on monitored endpoints, at the interval you specify, and sends their output to Wazuh. Wazuh stores each command output as an event. To generate findings from the output, you create a detection rule. You can view the resulting findings in the Wazuh dashboard under **Threat intelligence** > **Threat Hunting** > **Findings**.
 
-Based on your needs, you can use the Wazuh Command module to run desired or custom commands that perform the following:
+Use command monitoring to run commands or scripts that do the following:
 
 -  Checks that a critical service or process is running
 -  Monitors disk space, memory, or CPU usage thresholds
@@ -19,7 +19,7 @@ Based on your needs, you can use the Wazuh Command module to run desired or cust
 -  Integrates third-party scripts or health-check tools in Wazuh
 -  Periodically checks network connectivity or port-reachability
 
-The Security Configuration Assessment (:doc:`SCA </user-manual/capabilities/sec-config-assessment/index>`) and :doc:`Syscollector </user-manual/capabilities/system-inventory/configuration>` modules also cover part of these checks. The Command module runs checks at a finer interval, and detection rules turn its output into findings.
+:doc:`Security Configuration Assessment </user-manual/capabilities/sec-config-assessment/index>` and :doc:`System inventory </user-manual/capabilities/system-inventory/configuration>` also cover some of these checks. Use command monitoring when you need a shorter interval or a check of your own.
 
 .. topic:: Contents
 

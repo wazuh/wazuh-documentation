@@ -12,7 +12,7 @@ The ``wazuh-manager-authd`` executable runs the Wazuh manager agent enrollment s
 
 The agent enrollment service registers Wazuh agents with the Wazuh manager and generates unique client keys for encrypted, authenticated communication between agents and the Wazuh manager.
 
-By default, the service listens for agent enrollment requests on TCP port 1515. It supports additional security measures, including password authentication, Wazuh manager identity verification, and Wazuh agent identity verification.
+By default, the service listens on TCP port 1515. Wazuh 5.x agents enroll through the HTTPS listener on port 1517, which forwards the requests to this service. It supports password authentication, Wazuh manager identity verification, and Wazuh agent identity verification.
 
 For more information about agent enrollment and the available authentication methods, see the :doc:`Agent enrollment service </user-manual/manager/wazuh-manager-services>` section of the User Manual.
 
@@ -61,52 +61,4 @@ For more information about agent enrollment and the available authentication met
 Enrollment token commands
 -------------------------
 
-The ``wazuh-manager-authd`` executable also manages enrollment tokens. Except for ``--show-token``, which decodes a token locally, these commands connect to the running daemon, so the agent enrollment service must be running. Create and revoke tokens only on the master node. Each invocation accepts only one of ``--create-enrollment-token``, ``--list-enrollment-tokens``, ``--revoke-enrollment-token``, ``--purge-enrollment-tokens``, or ``--show-token``. For the options, output, limits, errors and the Wazuh manager API equivalents of these commands, see :doc:`Enrollment token command-line options and API equivalents </user-manual/reference/tools/enrollment-tokens>`.
-
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| Option                         | Description                                                                                  |
-+================================+==============================================================================================+
-| --create-enrollment-token      | Creates an enrollment token for the host set in ``--address`` and prints the token on        |
-|                                | standard output.                                                                             |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --address <host>               | Used with ``--create-enrollment-token``, where it is required. Specifies the name or IP      |
-|                                | address the Wazuh agents connect to. The value must be in the Subject Alternative Name (SAN) |
-|                                | of the listener certificate.                                                                 |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --port <N>                     | Used with ``--create-enrollment-token``. Specifies the listener port to write into the token |
-|                                | when it differs from the configured one.                                                     |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --prefix <P>                   | Used with ``--create-enrollment-token``. Specifies the URL prefix to write into the token    |
-|                                | when it differs from the configured one.                                                     |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --ttl <duration>               | Used with ``--create-enrollment-token``. Specifies the token lifetime as a positive duration |
-|                                | such as 30d, 12h, 45m, or 90s. The default is 30 days.                                       |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --max-uses <N>                 | Used with ``--create-enrollment-token``. Specifies the number of enrollments the token       |
-|                                | allows. The default is unlimited.                                                            |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --description <text>           | Used with ``--create-enrollment-token``. Specifies free text shown by                        |
-|                                | ``--list-enrollment-tokens``.                                                                |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --embed-ca                     | Used with ``--create-enrollment-token``. Includes the CA certificate in the token instead of |
-|                                | its pin, so the Wazuh agent does not fetch ``/cacerts``.                                     |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --no-credential                | Used with ``--create-enrollment-token``. Creates a public token without a credential. The    |
-|                                | token carries only the address and the pin.                                                  |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --list-enrollment-tokens       | Lists the enrollment tokens. The output never includes their credentials.                    |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --revoke-enrollment-token <id> | Revokes the enrollment token with the given ID.                                              |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --purge-enrollment-tokens      | Removes the tokens that can no longer authorize an enrollment because they are revoked,      |
-|                                | expired, or out of uses.                                                                     |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --all                          | Used with ``--purge-enrollment-tokens``. Removes every token instead, including the ones     |
-|                                | still in use.                                                                                |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --force                        | Used with ``--purge-enrollment-tokens``. Skips the confirmation prompt. This option is       |
-|                                | required for ``--all`` when no terminal is available.                                        |
-+--------------------------------+----------------------------------------------------------------------------------------------+
-| --show-token[=<token>]         | Decodes a token and prints its content without its credential. The token is read from the    |
-|                                | argument, from the file set in ``--token-file <path>``, or from standard input.              |
-+--------------------------------+----------------------------------------------------------------------------------------------+
+``wazuh-manager-authd`` also creates, lists, revokes, purges, and decodes enrollment tokens. See :doc:`Enrollment token command-line options and API equivalents </user-manual/reference/tools/enrollment-tokens>` in :ref:`Tools <tools>`.
