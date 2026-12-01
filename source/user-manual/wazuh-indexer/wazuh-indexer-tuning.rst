@@ -13,10 +13,6 @@ Memory locking
 
 When the system is swapping memory, the Wazuh indexer may not work as expected. Therefore, it is important for the health of the Wazuh indexer node that none of the Java Virtual Machine (JVM) is ever swapped out to disk. To prevent any Wazuh indexer memory from being swapped out, configure the Wazuh indexer to lock the process address space into RAM as follows.
 
-.. note::
-
-   You require root user privileges to run the commands described below.
-
 #. Make sure the following line is present in the ``/etc/wazuh-indexer/opensearch.yml`` configuration file to enable memory locking. It is set by default. Add it if it was removed or if you are using a custom configuration file:
 
    .. code-block:: yaml
@@ -57,7 +53,7 @@ When the system is swapping memory, the Wazuh indexer may not work as expected. 
 
             MAX_LOCKED_MEMORY=unlimited
 
-#. Edit the ``/etc/wazuh-indexer/jvm.options`` file and change the JVM flags. Set a Wazuh indexer heap size value to limit memory usage. JVM heap limits prevent the ``OutOfMemory`` exception if the Wazuh indexer tries to allocate more memory than is available because of the memory locking configured in the previous steps. Set the heap to no more than half of the system RAM, or a quarter of it when the Wazuh manager or the Wazuh dashboard runs on the same host. Don't set it above about 32 GB, above that size, the JVM can't use compressed object pointers, which wastes memory. For example, set the size as follows for a system with 8 GB of RAM. The Wazuh installation assistant already sets both values to half of the system RAM, or to a quarter of it on an all-in-one deployment. A step-by-step installation keeps the package default of ``1g``.
+#. Edit the ``/etc/wazuh-indexer/jvm.options`` file and change the JVM flags. Set a Wazuh indexer heap size value to limit memory usage. JVM heap limits prevent the ``OutOfMemory`` exception if the Wazuh indexer tries to allocate more memory than is available because of the memory locking configured in the previous steps. Set the heap to no more than half of the system RAM, or a quarter of it when the Wazuh manager or the Wazuh dashboard runs on the same host. Don't set it above about 32 GB. Above that size, the JVM can't use compressed object pointers, which wastes memory. For example, set the size as follows for a system with 8 GB of RAM. The Wazuh installation assistant already sets both values to half of the system RAM, or to a quarter of it on an all-in-one deployment. A step-by-step installation keeps the package default of ``1g``.
 
    .. code-block:: none
 
@@ -120,6 +116,8 @@ When the system is swapping memory, the Wazuh indexer may not work as expected. 
 
       memory locking requested for opensearch process but memory is not locked
 
+   If the output is ``false``, check that ``bootstrap.memory_lock: true`` is in ``/etc/wazuh-indexer/opensearch.yml`` and that ``systemctl show wazuh-indexer -p LimitMEMLOCK`` returns ``LimitMEMLOCK=infinity``, as described in the first two steps, then restart the Wazuh indexer. If both are correct, check that the node has enough free memory for the configured heap.
+
 Virtual memory
 --------------
 
@@ -130,10 +128,3 @@ The Wazuh indexer uses memory-mapped files to store its indices and needs ``vm.m
    # sysctl vm.max_map_count
 
 When the Wazuh indexer runs in a container, set the value on the host.
-
-Shards and replicas
--------------------
-
-Every Wazuh index template sets one primary shard (``number_of_shards: 1``), ``number_of_replicas: 0``, and ``auto_expand_replicas: 0-1``. Each index and data stream backing index therefore has one primary shard, and it gets one replica when the cluster has two or more Wazuh indexer nodes. The Wazuh data streams roll over when the primary shard reaches 20 GB or the backing index holds 200 million documents, as described in :ref:`Data stream lifecycle <wazuh_indexer_indices_data_stream_lifecycle>`.
-
-The Setup module writes the Wazuh index templates and the default ISM policies again each time a node becomes the cluster manager. Changes made directly to them are lost after a restart or an upgrade.
