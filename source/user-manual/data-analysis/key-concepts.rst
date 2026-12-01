@@ -14,7 +14,7 @@ The following terms are used across the Wazuh 5.0 data analysis documentation:
 
 -  **Space**: A storage location for detection content: draft, test, custom, or standard. You create and edit content only in the draft space. See :ref:`Space <data_analysis_space>`.
 
--  **Promotion**: Copying the content of a space to the next space in the chain draft → test → custom. Content runs on live events only after you promote it to the custom space. See :ref:`Promotion workflow <data_analysis_promotion_workflow>`.
+-  **Promotion**: Copying the content of a space to the next space in the chain draft > test > custom. Content runs on live events only after you promote it to the custom space. See :ref:`Promotion workflow <data_analysis_promotion_workflow>`.
 
 -  **Integration**: The container for the content of one log source: its decoders, KVDBs, and rules. Its category sets the ``wazuh-events-v5-<category>`` data stream where its events are indexed. See :ref:`Integration <data_analysis_integration>`.
 

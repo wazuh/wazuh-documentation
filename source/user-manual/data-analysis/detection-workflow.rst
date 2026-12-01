@@ -8,7 +8,7 @@
 Create a security analytics detection workflow
 ==============================================
 
-Use this procedure to detect events from a log source with your own content. You create an integration, decoders, and a rule, test them with Log test, and promote them to the custom space. Then you create a detector, send a test event, and view the finding on the Wazuh dashboard.
+Use this procedure to detect events from a log source with your own content. You create an integration, decoders, and a rule, test them with Log test, and promote them to the custom space. Then you create a detector, send a test event, and view the finding on the Wazuh dashboard. For the terms these steps use, see :doc:`Key concepts </user-manual/data-analysis/key-concepts>`.
 
 The example used throughout is based on Apache HTTP Server error logs. A few concepts make the rest of this guide easier to follow.
 
@@ -18,7 +18,7 @@ The example used throughout is based on Apache HTTP Server error logs. A few con
 
 -  **Integration.** A logical grouping of decoders, rules, and optional key-value databases (KVDBs) that belong to the same log source or product. Every decoder must belong to exactly one integration.
 
--  **Decoder.** Parses raw, unstructured log lines into a structured format that follows the Wazuh Common Schema, so the analysis engine can work with consistent fields.
+-  **Decoder.** Parses raw, unstructured log lines into a structured format that follows the Wazuh Common Schema, so the Wazuh normalization engine can work with consistent fields.
 
 -  **Rule.** Defines detection logic that inspects the structured fields produced by decoders and generates a finding when a condition is met.
 
@@ -28,7 +28,7 @@ The example used throughout is based on Apache HTTP Server error logs. A few con
 
 .. note::
 
-   Security analytics organizes content into three spaces: draft, test, and custom. Content is created in Draft, validated in Test, and promoted to Custom for production use. Each space serves as a controlled step in the promotion flow, ensuring changes are validated before affecting live data. Use the space selector in the top-right corner to confirm you are working in the correct space.
+   **Ruleset management** organizes content into three spaces: draft, test, and custom. Content is created in Draft, validated in Test, and promoted to Custom for production use. Each space serves as a controlled step in the promotion flow, ensuring changes are validated before affecting live data. Use the space selector in the top-right corner to confirm you are working in the correct space.
 
 You will complete the following steps in order:
 
@@ -61,7 +61,7 @@ An integration holds your custom decoders, KVDBs, and rules.
 
 Make sure the space selector reads **Draft** and follow these steps to create a custom integration.
 
-#. Go to **Ruleset Management** > **Overview** > **Integrations** > **Actions** > **Create**.
+#. Go to **Ruleset management > Overview > Integrations > Actions > Create**.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-create-custom-integration.png
       :title: Create a custom integration
@@ -87,6 +87,8 @@ Make sure the space selector reads **Draft** and follow these steps to create a 
 
 #. After creating the integration, it will appear in the integrations list.
 
+#. Create a second integration the same way, with **Title** ``custom-core`` and **Category** **Unclassified**. It holds the root decoder, so the events that no child decoder parses stay unclassified, and the custom space doesn't index them.
+
    .. thumbnail:: /images/manual/data-analysis/security-analytics-custom-integration-list.png
       :title: Custom integration list
       :alt: Custom integration list
@@ -100,11 +102,11 @@ Create custom decoders
 
 Configure two decoders: a root decoder that processes all incoming events before any source-specific analysis, and a child decoder that receives matching events from the root decoder to perform detailed parsing of Apache error logs.
 
-Make sure the space selector reads **Draft** and follow the steps below to create custom decoders using the **Ruleset Management** dashboard.
+Make sure the space selector reads **Draft** and follow the steps below to create custom decoders using the **Ruleset management** dashboard.
 
-#. Go to **Ruleset Management** > **Normalization** > **Decoders** > **Actions** > **Create**.
+#. Go to **Ruleset management > Normalization > Decoders > Actions > Create**.
 
-#. Select **YAML Editor**, select the integration you created (``custom-integration``), paste the root decoder below, and click **Create decoder**. Repeat for the child decoder. Use the YAML Editor: the parse patterns below are YAML strings folded with ``\``, and the Visual Editor rejects them.
+#. Select **YAML Editor**, select ``custom-core``, paste the root decoder below, and click **Create decoder**. Repeat for the child decoder with ``custom-integration`` selected. Use the YAML Editor: the parse patterns below are YAML strings folded with ``\``, and the Visual Editor rejects them.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-create-decoder-yaml-editor.png
       :title: Create a decoder in the YAML Editor
@@ -134,6 +136,8 @@ Make sure the space selector reads **Draft** and follow the steps below to creat
       enabled: true
 
    The ``decoder/core-wazuh-message/0`` is a root decoder that parses the raw event as JSON and stores the result in a temporary field for child decoders to use. Other decoders inherit from it to handle specific log sources. The Apache error log isn't JSON, so ``parse_json`` doesn't produce a value for these events. A failed ``map`` operation doesn't make the decoder reject the event, so the event still reaches the child decoder. This decoder belongs to your custom content and is separate from the decoder with the same name in the standard space.
+
+   Create the root decoder once per space. If the draft space already has ``decoder/core-wazuh-message/0`` from another integration, create only the child decoder. A second decoder with the same name makes the promotion fail.
 
    **Child decoder**
 
@@ -188,6 +192,8 @@ Make sure the space selector reads **Draft** and follow the steps below to creat
 
    The ``decoder/apache-error/0`` decoder inherits from the base decoder and processes Apache HTTP Server error logs. It parses the raw log to extract fields like timestamp, log level, and client address, then classifies the event as an error or informational based on the log level. In the ``check`` conditions, ``\\)`` escapes the closing parenthesis of the regular expression: YAML turns ``\\`` into ``\``, and the helper parser needs ``\)`` so that it doesn't read the parenthesis as the end of the helper call.
 
+   This decoder splits IPv4 client addresses into ``source.ip`` and ``source.port``. For an IPv6 client, such as ``::1``, it stores the address and port together in ``source.address`` and ``source.domain``.
+
 #. Once both decoders are saved, they appear together in the decoders list.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-decoders-list.png
@@ -196,6 +202,8 @@ Make sure the space selector reads **Draft** and follow the steps below to creat
       :align: center
       :width: 80%
 
+.. _data_analysis_set_root_decoder:
+
 Set the root decoder of the space
 ---------------------------------
 
@@ -203,7 +211,7 @@ Each space has one root decoder, the entry point for parsing every event in that
 
 Make sure the space selector reads **Draft** and follow these steps to set the root decoder of the space.
 
-#. Go to **Ruleset Management** > **Overview** > **Space actions** > **Edit**.
+#. Go to **Ruleset management > Overview > Space actions > Edit**.
 
 #. In **Edit Draft**, confirm the status is **Enabled**, select ``decoder/core-wazuh-message/0`` under **Root decoder**, and click **Save**.
 
@@ -220,7 +228,7 @@ Create a custom rule
 
 Make sure the space selector reads **Draft** and follow these steps to create a rule that flags Apache error events classified as failures.
 
-#. Go to **Ruleset Management** > **Detection** > **Rules** > **Actions** > **Create**.
+#. Go to **Ruleset management > Detection > Rules > Actions > Create**.
 
 #. Select **YAML Editor**, choose the ``custom-integration`` integration and paste the rule:
 
@@ -301,7 +309,7 @@ In the draft space, you create and refine your integrations, decoders, and rules
 
 Make sure the space selector reads **Draft**, and follow these steps to promote the content from draft to test.
 
-#. Go to **Ruleset Management** > **Overview**, and click **Space actions** > **Promote**.
+#. Go to **Ruleset management > Overview**, and click **Space actions > Promote**.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-promotion.png
       :title: Promote the content
@@ -340,7 +348,7 @@ After promoting the integration to the test space, use **Log test** to validate 
 
 Follow these steps to validate with **Log test**.
 
-#. Go to **Ruleset Management** > **Log test**, and select **Test** in the space selector. Log test opens on the **Standard** space.
+#. Go to **Ruleset management > Log test**, and select **Test** in the space selector. Log test opens on the **Standard** space.
 
 #. Under **Detection**, select ``custom-integration`` in **Integration**. Without it, Log test skips detection.
 
@@ -436,9 +444,9 @@ After validating your integrations, decoders, and rules in the test space using 
 
 Make sure the space selector reads **Test**, then follow these steps to promote the content.
 
-#. Go to **Ruleset Management** > **Overview**.
+#. Go to **Ruleset management > Overview**.
 
-#. Click **Space actions** > **Promote**, type ``promote`` to confirm, and click **Promote**.
+#. Click **Space actions > Promote**, type ``promote`` to confirm, and click **Promote**.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-apache-promotion.png
       :title: Promote the Apache integration
@@ -467,7 +475,7 @@ A detector runs your rule on a schedule. It scans the indexed events, applies th
 
 Follow these steps to create a detector.
 
-#. Go to **Ruleset Management** > **Detection** > **Detectors** > **Create detector**.
+#. Go to **Ruleset management > Detection > Detectors > Create detector**.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-detectors-list.png
       :title: Detectors list
@@ -479,7 +487,7 @@ Follow these steps to create a detector.
 
    -  **Name**: wazuh-apache-detector
 
-   -  **Data source** > **Select indexes/aliases**: ``wazuh-events-v5-system-activity``. Wazuh indexes events in ``wazuh-events-v5-<category>``, using the category of the integration that decoded them.
+   -  **Data source > Select indexes/aliases**: ``wazuh-events-v5-system-activity``. Wazuh indexes events in ``wazuh-events-v5-<category>``, using the category of the integration that decoded them.
 
    -  **Space**: Custom
 
@@ -545,7 +553,7 @@ View findings on the Wazuh dashboard
 
 Follow these steps to view findings on the Wazuh dashboard.
 
-#. Go to **Threat intelligence** > **Threat Hunting** > **Findings**.
+#. Go to **Threat intelligence > Threat Hunting > Findings**.
 
 #. In the image below, you see the findings generated from the events.
 
@@ -720,7 +728,7 @@ The following example generates an alert when an IP address has at least five fa
 Create the monitor
 ^^^^^^^^^^^^^^^^^^
 
-#. Navigate to **Explore** > **Alerting**, select the **Monitors** tab, and click **Create monitor**.
+#. Navigate to **Explore > Alerting**, select the **Monitors** tab, and click **Create monitor**.
 
 #. Enter a name in **Monitor name**, for example ``Successful login after multiple failed logins``. Select **Per bucket monitor** and **Extraction query editor**.
 
@@ -862,7 +870,7 @@ Test the monitor
       :align: center
       :width: 80%
 
-#. Navigate to **Explore** > **Alerting** > **Alerts** to view the alerts of all monitors. Click the alert count to see the trigger details.
+#. Navigate to **Explore > Alerting > Alerts** to view the alerts of all monitors. Click the alert count to see the trigger details.
 
    .. thumbnail:: /images/manual/data-analysis/alerting-alerts-by-triggers.png
       :title: Alerts by triggers
