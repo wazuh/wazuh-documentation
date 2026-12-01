@@ -84,9 +84,20 @@
 
 .no-latest-docs {
   &.document {
+    // Where the notice sits once the page is scrolled and the notice is fixed
+    --no-latest-notice-top: calc(#{$header-height-xl} + #{$breadcrumbs-height-xl});
+    @include media-max(sm){
+      --no-latest-notice-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar});
+    }
+    @include media-only(sm, xl){
+      --no-latest-notice-top: calc(#{$header-height-xs} + #{$secondary-mobile-bar} + #{$breadcrumbs-height-xl});
+    }
+
+    // A heading reached from a link stops below the notice. The notice height
+    // comes from utils.js, as it grows when its text wraps.
     #central-column {
       * {
-        scroll-margin-top: calc(#{$header-height-xl} + #{$breadcrumbs-height-xl} + #{$no-latest-notice-height-xl} + 20px);
+        scroll-margin-top: calc(var(--no-latest-notice-top) + var(--no-latest-notice-height, #{$no-latest-notice-height-xl}) + 20px);
       }
     }
 
@@ -99,19 +110,15 @@
       }
     }
     .no-latest-notice-wrapper {
-      top: calc(#{$header-height-xl} + #{$breadcrumbs-height-xl});
-      @include media-max(sm){
-        top: calc(#{$header-height-xs} + #{$secondary-mobile-bar});
-      }
-      @include media-only(sm, xl){
-        top: calc(#{$header-height-xs} + #{$secondary-mobile-bar} + #{$breadcrumbs-height-xl});
-      }
+      top: var(--no-latest-notice-top);
     }
     .not-top {
       [role="main"] {
       }
+      // Room for the notice, which leaves the page flow when it is fixed, so
+      // the content does not jump when the page starts to scroll.
       #central-column {
-        padding-top: calc(#{$breadcrumbs-height-xl} + #{$no-latest-notice-height-xl} + 20px);
+        padding-top: calc(#{$breadcrumbs-height-xl} + var(--no-latest-notice-height, #{$no-latest-notice-height-xl}));
       }
     }
   }
