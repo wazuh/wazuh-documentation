@@ -12,6 +12,36 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+// Skip link: out of sight until it takes keyboard focus, as the first stop
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 10px 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background-color: $light-color-primary;
+  border-radius: $rounded-corners;
+  transform: translateY(-200%);
+
+  &:focus {
+    text-decoration: underline;
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+    transform: none;
+  }
+}
+
+// Wins over the theme link colors, so the text stays white on the blue
+:is(.light-theme, .dark-theme) body .skip-link {
+  &,
+  &:hover,
+  &:focus {
+    color: #fff;
+  }
+}
+
 .icon-assets {
   position: relative;
   svg {
