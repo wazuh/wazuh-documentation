@@ -110,19 +110,19 @@ Decoders parse incoming logs and extract meaningful fields from different data f
 
 Wazuh detection rules are :doc:`Sigma-based </user-manual/wazuh-indexer/wazuh-sigma-rules>`, providing a standardized way to define detection logic for log events. Threat hunters can use Sigma-based rules to investigate specific attack techniques without creating detection logic from scratch. Effective rules can then become part of the organization's ongoing detection coverage for continuous monitoring.
 
-The **Rules** and **Decoders** subsections of the :ref:`Ruleset Management <wazuh_dashboard_navigating_the_wazuh_dashboard_ruleset_management>` section in the Wazuh dashboard show the detection content in your environment. The **Rules** subsection displays predefined detection rules used to identify suspicious activity.
+The **Rules** and **Decoders** subsections of the :ref:`Ruleset management <wazuh_dashboard_navigating_the_wazuh_dashboard_ruleset_management>` section in the Wazuh dashboard show the detection content in your environment. The **Rules** subsection displays predefined detection rules used to identify suspicious activity.
 
 .. thumbnail:: /images/getting-started/use-cases/threat-hunting/ruleset-management-rules.png
-   :title: Rules sub-section of Ruleset Management listing the detection rules available in the environment
-   :alt: Rules sub-section of Ruleset Management listing the detection rules available in the environment
+   :title: Rules sub-section of Ruleset management listing the detection rules available in the environment
+   :alt: Rules sub-section of Ruleset management listing the detection rules available in the environment
    :align: center
    :width: 80%
 
 The **Decoders** subsection displays the decoders used to parse and extract fields from different log sources.
 
 .. thumbnail:: /images/getting-started/use-cases/threat-hunting/security-analytics-decoders.png
-   :title: Decoders sub-section of Ruleset Management listing the decoders used to parse log sources
-   :alt: Decoders sub-section of Ruleset Management listing the decoders used to parse log sources
+   :title: Decoders sub-section of Ruleset management listing the decoders used to parse log sources
+   :alt: Decoders sub-section of Ruleset management listing the decoders used to parse log sources
    :align: center
    :width: 80%
 

@@ -120,7 +120,7 @@ header {
     border-radius: 26px;
     padding-top: 50px;
     padding-bottom: 60px;
-    background-color: $light-color-primary-lighter;
+    background-color: $light-color-primary;
     background-image: url("#{$img-path}waves-full.png");
     background-size: cover;
     background-repeat: no-repeat;
@@ -156,9 +156,12 @@ header {
     }
   }
   .title {
-    font-weight: 400;
-    text-align: center;
+    margin-top: 0;
     margin-bottom: 1.5rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.2;
+    text-align: center;
     @include media-max(sm){
       font-size: 1.5rem;
     }
@@ -228,11 +231,9 @@ main {
     padding-right: 0;
   }
 
+  // The visible title above the search box is the page heading.
   h1 {
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    margin: 3px 0;
+    display: none;
   }
 
   .toctree-wrapper {
@@ -496,8 +497,8 @@ main {
       left: 0;
       right: 0;
       display: flex;
-      background-color: $light-color-primary-lighter;
-      border-color: $light-color-primary-lighter;
+      background-color: $light-color-primary;
+      border-color: $light-color-primary;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -545,8 +546,8 @@ main {
     }
   }
   #get-wazuh-card {
-    background-color: $light-color-primary-lighter;
-    border-color: $light-color-primary-lighter;
+    background-color: $light-color-primary;
+    border-color: $light-color-primary;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -613,8 +614,8 @@ main {
         border-color: $light-color-border-details;
         &:hover {
           @include media-min(xxl) {
-            background-color: $light-color-primary-lighter;
-            border-color: $light-color-primary-lighter;
+            background-color: $light-color-primary;
+            border-color: $light-color-primary;
             a {
               color: $light-color-base-space;
               &:hover {
@@ -683,7 +684,7 @@ main {
         }
       }
       #quickstart {
-        border-color: $light-color-primary-lighter;
+        border-color: $light-color-primary;
       }
     }
   }
@@ -758,8 +759,8 @@ main {
         border-color: $dark-color-primary-lighter;
         &:hover {
           @include media-min(xxl) {
-            background-color: $light-color-primary-lighter;
-            border-color: $light-color-primary-lighter;
+            background-color: $light-color-primary;
+            border-color: $light-color-primary;
             a {
               color: $dark-color-main-text;
               &:hover {

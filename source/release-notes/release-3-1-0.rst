@@ -81,14 +81,14 @@ With the CIS-CAT wodle assessments can be scheduled to run periodically, sending
 
 Currently, this module is focused only on Linux systems, however, this will also be available for Windows systems in future versions.
 
-You will find further information about this new module in the `CIS-CAT integration <https://documentation.wazuh.com/3.1/getting-started/index.html>`__ section.
+You will find further information about this new module in the `CIS-CAT integration <https://documentation.wazuh.com/3.1/user-manual/capabilities/policy-monitoring/ciscat/ciscat.html>`__ section.
 
 New "Command" Wazuh module
 --------------------------
 
 The new `Command wodle` has been included in this version to allow commands to be run asynchronously. This module allows commands to be run at specified intervals and includes an option to ignore the output.
 
-The complete configuration guide for this command can be found at :doc:`Command wodle configuration <../user-manual/reference/ossec-conf/wodle-command>`.
+The complete configuration guide for this command can be found at `Command wodle configuration <https://documentation.wazuh.com/3.1/user-manual/reference/ossec-conf/wodle-command.html>`__.
 
 New rotation capabilities for alerts
 ------------------------------------
@@ -101,7 +101,7 @@ In large environments, the alerts file may take up a large amount of disk space.
 
 Until this release, alert files were rotated once a day. With this release, you now have the ability to set a more frequent rotation interval (maximum one day) and specify a maximum file size that will trigger the rotation procedure. Rotated files are compresses and signed and stored in the same way they were previously.
 
-In the ``<global>`` section of the :doc:`Local configuration <../user-manual/reference/ossec-conf/global>` you will find information on how to configure this feature.
+In the ``<global>`` section of the `Local configuration <https://documentation.wazuh.com/3.1/user-manual/reference/ossec-conf/global.html>`__ you will find information on how to configure this feature.
 
 Wazuh API
 ---------
@@ -128,7 +128,7 @@ More relevant features
 Additional features have been added to Wazuh 3.1.0 in order to improve its performance, including, but not limited to:
 
 - a new field in JSON alerts including timestamp from predecoded logs,
-- the ability to refuse shared configuration in agents locally using the ``agent.remote_conf`` option as explained in the :doc:`Internal configuration<../user-manual/reference/internal-options>` section,
+- the ability to refuse shared configuration in agents locally using the ``agent.remote_conf`` option as explained in the `Internal configuration <https://documentation.wazuh.com/3.1/user-manual/reference/internal-options.html>`__ section,
 - When ossec is used to disable a component, the relevant daemon is now immediately stopped,
 - The Syscheck reporting_changes feature formerly suppressed inclusion of file change details in alerts if the changes were detected during the first Syscheck scan after an agent restarted.  Now, file changes will be included every time textual file change data is available, and
 - fixes to reported bugs.

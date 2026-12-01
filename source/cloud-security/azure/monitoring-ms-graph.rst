@@ -1,14 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to monitor your organization's Microsoft Graph API resources and relationships using the Wazuh module.
+   :description: Use the Wazuh module for Microsoft Graph to collect security alerts, incidents, device data, and other Microsoft Graph resources, and view the findings on the Wazuh dashboard.
 
-Monitoring Microsoft Graph services with Wazuh
-==============================================
+Monitoring Microsoft Graph services
+===================================
 
-The Microsoft Graph API is a comprehensive system that provides access to data across the full suite of Microsoft cloud services, including Microsoft 365, Azure, Dynamics 365, and other Microsoft cloud services. It is an endpoint for accessing structured data, insights, and rich relationships from the Microsoft Cloud ecosystem. Wazuh enables log collection from the Microsoft Graph API using the Wazuh module for Microsoft Graph.
+The Wazuh module for Microsoft Graph reads data from Microsoft 365 and Azure services through the Microsoft Graph API, and Wazuh generates findings from it.
 
-The Wazuh module for Microsoft Graph is a standalone Wazuh module independent of the Wazuh module for Azure and its ``<graph>`` block. It is configured using the ``<ms-graph>`` block, runs on its own ``<interval>``, and supports a much broader set of resources, including:
+Use this module for security alerts, incidents, device data, and the other Microsoft Graph resources below. For Microsoft Entra ID audit and sign-in logs, use the ``<graph>`` block of the Wazuh module for Azure instead. You configure this module in the ``<ms-graph>`` block. It collects resources such as:
 
 -  Microsoft Entra ID Protection
 -  Microsoft 365 Defender
@@ -20,11 +20,9 @@ The Wazuh module for Microsoft Graph is a standalone Wazuh module independent of
 -  Microsoft Purview Data Loss Prevention (DLP)
 -  Microsoft Intune
 
-While the above are fundamental security resources, you can monitor additional resources using the Microsoft Graph API. See the `Overview of Microsoft Graph <https://learn.microsoft.com/en-us/graph/overview?view=graph-rest-1.0>`__ documentation to learn more.
+You can also monitor other Microsoft Graph resources. See the `Overview of Microsoft Graph <https://learn.microsoft.com/en-us/graph/overview?view=graph-rest-1.0>`__ documentation to learn more.
 
-The Wazuh Microsoft Graph API dashboard visualizes data from these services.
-
-This section provides instructions for monitoring your organization's Microsoft Graph API resources and relationships using the Wazuh module for Microsoft Graph.
+The **Cloud security > Microsoft Graph API** dashboard shows the data from these services.
 
 .. thumbnail:: /images/cloud-security/ms-graph/ms-graph-dashboard.png
    :alt: Microsoft Graph API dashboard in the Wazuh dashboard, with event charts by category, operation, and source IP
@@ -37,21 +35,22 @@ Configuration
 Perform the following steps to integrate your Microsoft Graph API with your Wazuh deployment:
 
 -  Configure the Microsoft Graph API permissions
+-  Enable the Azure integration
 -  Configure the Wazuh agent
 
 .. _configure_ms_graph_api_permissions:
 
 Configure the Microsoft Graph API permissions
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh must be authorized before it can pull logs and other content from the Microsoft Graph API. This authentication process uses the ``tenant_id``, ``client_id``, and ``secret_value`` of an authorized application.
+The Wazuh module for Microsoft Graph authenticates with the ``tenant_id``, ``client_id``, and ``secret_value`` of an application registered in Microsoft Entra ID.
 
 If you don't have an application, follow the steps below; otherwise, skip to `Certificates & secrets`_.
 
 Register your app
-~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
 
-#. Register an application to authenticate with the Microsoft identity platform endpoint.
+#. In the Azure portal, go to **Microsoft Entra ID > App registrations** and click **New registration.**
 
    .. thumbnail:: /images/cloud-security/ms-graph/new-app-registration.png
       :alt: New registration option on the Microsoft Entra ID App registrations page in the Azure portal
@@ -65,12 +64,12 @@ Register your app
       :align: center
       :width: 80%
 
-   The app is now registered; you can view its information in the **Overview** section. Make sure to note down the ``client_id`` and ``tenant_id`` information:
+The app is now registered; you can view its information in the **Overview** section. Make sure to note down the ``client_id`` and ``tenant_id`` information:
 
-   .. thumbnail:: /images/cloud-security/ms-graph/note-down-information.png
-      :alt: App Overview page in the Azure portal, with the Application (client) ID and Directory (tenant) ID highlighted
-      :align: center
-      :width: 80%
+.. thumbnail:: /images/cloud-security/ms-graph/note-down-information.png
+   :alt: App Overview page in the Azure portal, with the Application (client) ID and Directory (tenant) ID highlighted
+   :align: center
+   :width: 80%
 
 Certificates & secrets
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -80,10 +79,10 @@ Certificates & secrets
    -  Go to **Certificates & secrets** and click on **New client secret**.
    -  Add a client secret to generate the secret value and secret ID.
 
-      .. thumbnail:: /images/cloud-security/ms-graph/add-new-client-secret.png
-         :alt: Add a client secret panel on the app Certificates & secrets page in the Azure portal
-         :align: center
-         :width: 80%
+   .. thumbnail:: /images/cloud-security/ms-graph/add-new-client-secret.png
+      :alt: Add a client secret panel on the app Certificates & secrets page in the Azure portal
+      :align: center
+      :width: 80%
 
 #. Copy and save the ``secret_value`` information:
 
@@ -94,7 +93,7 @@ Certificates & secrets
 
    .. note::
 
-      Write down the secret value, as the UI won't let you copy it later.
+      Write down the secret value, because the portal shows it only once.
 
 API permissions
 ~~~~~~~~~~~~~~~
@@ -132,7 +131,7 @@ To configure the application permissions, go to the **API permissions** page and
       An Admin account is required to **Grant admin consent for Default Directory**.
 
 Test to retrieve content
-"""""""""""""""""""""""""
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 To retrieve a set of logs from Microsoft Graph, make a ``GET`` request using the URL below:
 
@@ -144,61 +143,64 @@ A description of the current production version of the Microsoft Graph API is in
 
 Alternatively, you can test the API directly in `Microsoft Graph Explorer <https://developer.microsoft.com/graph/graph-explorer>`__.
 
+
 .. _ms_graph_enable_azure_integration:
 
 Enable the Azure integration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Microsoft Graph decoders belong to the azure integration, which also processes the events of the Wazuh module for Azure. This integration is disabled by default. Enable it before you configure the Wazuh module for Microsoft Graph. While the integration is disabled, the Wazuh manager receives the Microsoft Graph events but discards them without generating findings, and enabling the integration later doesn't recover them.
+The Microsoft Graph decoders belong to the azure integration, which also processes the events of the Wazuh module for Azure. This integration is disabled by default. Enable it before you configure the Wazuh module for Microsoft Graph. While the integration is disabled, the Wazuh manager receives the Microsoft Graph events but discards them without generating findings. Events discarded before you enable it are lost.
 
-#. On the Wazuh dashboard, navigate to **Ruleset Management** \> **Overview** and make sure you are in the **Standard** space.
+#. On the Wazuh dashboard, navigate to **Ruleset management** > **Overview** and make sure you are in the **Standard** space.
+
 #. Search for ``azure`` and click **azure** to open the integration.
-#. On the integration page, click **Actions** \> **Enable**.
+
+#. On the integration page, click **Actions** > **Enable**. The change can take a few minutes to apply.
 
 If you already enabled the azure integration for the Wazuh module for Azure, skip this step.
 
 .. _ms_graph_wazuh_agent:
 
-Wazuh agent
-^^^^^^^^^^^
+Configure the Wazuh agent
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Next, set the necessary configurations to allow the Wazuh module for Microsoft Graph to pull logs from the Microsoft Graph API successfully.
 
 #. Apply the following configuration to the local configuration file ``/var/ossec/etc/ossec.conf``:
 
    .. code-block:: xml
-      :emphasize-lines: 10-12
+      :emphasize-lines: 10, 11, 12
 
       <ossec_config>
-         <ms-graph>
-            <enabled>yes</enabled>
-            <only_future_events>yes</only_future_events>
-            <curl_max_size>10M</curl_max_size>
-            <run_on_start>yes</run_on_start>
-            <interval>20m</interval>
-            <version>v1.0</version>
-            <api_auth>
-               <client_id><YOUR_CLIENT_ID></client_id>
-               <tenant_id><YOUR_TENANT_ID></tenant_id>
-               <secret_value><YOUR_SECRET_VALUE></secret_value>
-               <api_type>global</api_type>
-            </api_auth>
-            <resource>
-               <name>security</name>
-               <relationship>alerts_v2</relationship>
-               <relationship>incidents</relationship>
-            </resource>
-         </ms-graph>
+        <ms-graph>
+          <enabled>yes</enabled>
+          <only_future_events>yes</only_future_events>
+          <curl_max_size>10M</curl_max_size>
+          <run_on_start>yes</run_on_start>
+          <interval>20m</interval>
+          <version>v1.0</version>
+          <api_auth>
+            <client_id><YOUR_CLIENT_ID></client_id>
+            <tenant_id><YOUR_TENANT_ID></tenant_id>
+            <secret_value><YOUR_SECRET_VALUE></secret_value>
+            <api_type>global</api_type>
+          </api_auth>
+          <resource>
+            <name>security</name>
+            <relationship>alerts_v2</relationship>
+            <relationship>incidents</relationship>
+          </resource>
+        </ms-graph>
       </ossec_config>
 
-   In this case, we search for ``alerts_v2`` and ``incidents`` within the ``security`` resource at an interval of ``20m``. The logs are created after the Wazuh module for Microsoft Graph starts.
+   In this case, we search for ``alerts_v2`` and ``incidents`` within the ``security`` resource at an interval of ``20m``. With ``<only_future_events>`` set to ``yes``, the module collects only records created after it starts.
 
    Where:
 
    -  ``<client_id>`` (also known as an Application ID) is the unique identifier of your registered application. Replace the value ``<YOUR_CLIENT_ID>`` with your client ID.
    -  ``<tenant_id>`` (also known as Directory ID) is the unique identifier for your Azure tenant. Replace the value ``<YOUR_TENANT_ID>`` with your tenant ID.
    -  ``<secret_value>`` is the client secret value. It authenticates the registered app in the Azure tenant. Replace the value ``<YOUR_SECRET_VALUE>`` with your secret key.
-   -  ``<api_type>`` specifies the type of Microsoft 365 subscription plan the tenant uses. ``global`` refers to either a commercial or GCC tenant.
+   -  ``<api_type>`` specifies the type of Microsoft 365 subscription plan the tenant uses. The allowed values are ``global`` (a commercial or GCC tenant), ``gcc-high``, and ``dod``. The option is required.
    -  ``<name>`` specifies the resource's name (that is, specific API endpoint) to query for logs.
    -  ``<relationship>`` specifies the types of content (relationships) to obtain logs for.
 
@@ -208,86 +210,37 @@ Next, set the necessary configurations to allow the Wazuh module for Microsoft G
 
       # systemctl restart wazuh-agent
 
-   .. note::
+To confirm the module runs, search ``/var/ossec/logs/ossec.log`` for ``ms-graph``. Each run logs ``Scanning tenant '<YOUR_TENANT_ID>'``.
 
-      To collect from several tenants, add one ``api_auth`` block per tenant inside the same ``<ms-graph>`` block. The ``<resource>`` blocks apply to every tenant. To learn more about the Wazuh module for Microsoft Graph options, including <page_size> and <time_delay>, see the :doc:`ms-graph </user-manual/reference/ossec-conf/ms-graph-module>` reference.
+.. note::
+
+   To collect from several tenants, add one ``api_auth`` block per tenant inside the same ``<ms-graph>`` block. The ``<resource>`` blocks apply to every tenant. To learn more about the Wazuh module for Microsoft Graph options, including <page_size> and <time_delay>, see the :doc:`ms-graph reference </user-manual/reference/ossec-conf/ms-graph-module>`.
 
 Use case
 --------
 
-Using the configuration mentioned above, we examine the following use case
-
 Monitor security resources
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-One ubiquitous alert an organization of any size receives is spam email. In this case, we can examine a spam email containing malicious content and see how Microsoft Graph and Wazuh report it.
+This use case shows how Wazuh reports a malicious email that Microsoft Defender for Office 365 detects.
 
-We set up the Wazuh module for Microsoft Graph to monitor the security resource and the ``alerts_v2`` relationship within our Microsoft 365 tenant. We also enable **Microsoft Defender for Office 365** within the Microsoft 365 tenant. Microsoft Defender for Office 365 monitors email messages for threats such as spam and malicious attachments.
-
-**Detect a malicious email**
+Detect a malicious email
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 Enable Microsoft Defender for Office 365, then send a malicious email to an address in the monitored domain. A malicious email detection activity produces a log you can access using the ``alerts_v2`` relationship within the Microsoft 365 tenant.
 
 #. Log in to the `Microsoft 365 Defender portal <https://security.microsoft.com/>`__ using an admin account.
-#. Navigate to **Email & collaboration** \> **Policies & rules** \> **Threat policies** \> **Preset Security Policies**.
+
+#. Navigate to **Email & collaboration >** **Policies & rules** > **Threat policies** > **Preset Security Policies.**
+
 #. Toggle the **Standard protection is off** button under **Standard protection** from **off** to **on**.
+
 #. Click on **Manage protection settings** and follow the prompt to set up the policies.
 
-When Microsoft Defender for Office 365 detects a malicious email event, it generates a log similar to the following. You can view this event using the **Alerts** tab of the Microsoft Defender portal.
-
-Sample alert:
-
-.. code-block:: json
-   :class: output
-
-   {
-      "id": "xxxx-xxxx-xxxx-xxxx-xxxx",
-      "providerAlertId": "xxxx-xxxx-xxxx-xxxx-xxxx",
-      "incidentId": "xx",
-      "status": "new",
-      "severity": "high",
-      "classification": null,
-      "determination": null,
-      "serviceSource": "microsoftDefenderForOffice365",
-      "detectionSource": "microsoftDefenderForOffice365",
-      "productName": "Microsoft Defender for Office 365",
-      "detectorId": "xxxx-xxxx-xxxx-xxxx-xxxx",
-      "tenantId": "xxxx-xxxx-xxxx-xxxx-xxxx",
-      "title": "Email messages containing malicious file removed",
-      "description": "Emails with malicious file to be sent out and later removed -V1.0.0.3",
-      "recommendedActions": "",
-      "category": "InitialAccess",
-      "categories": [
-         "PreAttack",
-         "Probing"
-      ],
-      "alertWebUrl": "https://security.microsoft.com/alerts/xxxx-xxxx-xxxx-xxxx-xxxx ",
-      "incidentWebUrl": "https://security.microsoft.com/incident2/xx/overview",
-      "createdDateTime": "2026-08-01T03:49:45.64Z",
-      "lastUpdateDateTime": "2026-08-01T03:49:55.5233333Z",
-      "firstActivityDateTime": "2026-08-01T03:47:16Z",
-      "lastActivityDateTime": "2026-08-01T03:49:16Z",
-      "investigationState": "queued",
-      "evidence": [
-         {
-            "@odata.type": "#microsoft.graph.security.mailboxEvidence",
-            "verdict": "suspicious",
-            "primaryAddress": "xxxxxxxxxx@outlook.com"
-         },
-         {
-            "@odata.type": "#microsoft.graph.security.analyzedMessageEvidence",
-            "verdict": "suspicious",
-            "subject": "Test",
-            "senderIp": "93.159.28.68",
-            "recipientEmailAddress": "xxxxxxxxxxx@outlook.com"
-         }
-      ]
-   }
-
-The Wazuh Microsoft Graph integration retrieves this alert via the ``security/alerts_v2`` relationship. Wazuh decodes the event and evaluates it against the built-in Microsoft Graph detection rules. When a match is found, Wazuh generates a finding similar to the following:
+The Wazuh module for Microsoft Graph collects the alert through the ``alerts_v2`` relationship, and Wazuh generates a finding. To see it, go to **Cloud security > Microsoft Graph API** and click the **Findings** tab:
 
 .. thumbnail:: /images/cloud-security/ms-graph/ms-graph-finding-malicious-email.png
-   :alt: Microsoft Graph API Findings tab in the Wazuh dashboard, showing the malicious email detection finding
+   :alt: Threat Hunting Findings tab in the Wazuh dashboard, showing the Microsoft Graph malicious email detection findings
    :align: center
    :width: 80%
 

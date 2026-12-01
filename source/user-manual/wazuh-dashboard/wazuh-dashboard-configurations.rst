@@ -8,14 +8,14 @@ Wazuh dashboard configurations
 
 The Wazuh dashboard provides a centralized interface for configuring and managing Wazuh platform components and capabilities. It covers managing log normalization and event-based detection, configuring automated response actions, and integrating Wazuh with third-party notification and orchestration platforms. It also describes multi-tenancy configuration, dashboard customization, data visualization, and the creation of custom dashboards to support security monitoring and analysis.
 
-The following configuration and management capabilities are covered in this section:
+The following sections cover these configuration and management capabilities:
 
--  :ref:`Ruleset management <dashboard_configurations_ruleset_management>`
--  :ref:`Active response <dashboard_configurations_active_response>`
--  :ref:`Notifications and alerts <dashboard_configurations_notifications>`
--  :ref:`Multi-tenancy <dashboard_configurations_multitenancy>`
--  :ref:`Installing OpenSearch Dashboards plugins <dashboard_configurations_plugins>`
--  :ref:`Creating a custom dashboard <creating_custom_dashboards>`
+-  :ref:`Ruleset management <dashboard_configurations_ruleset_management>`: Manage the integrations, decoders, KVDBs, rules, and detectors that normalize logs and detect events.
+-  :ref:`Active response <dashboard_configurations_active_response>`: Configure automated response actions that run when security events match a monitor.
+-  :ref:`Notifications and alerts <dashboard_configurations_notifications>`: Send alerts to Slack, PagerDuty, Jira, Shuffle, and email through notification channels and alerting monitors.
+-  :ref:`AI Assistant <dashboard_configurations_ai_assistant>`: Explore security data with natural language questions in a conversational interface.
+-  :ref:`Multi-tenancy <dashboard_configurations_multitenancy>`: Create tenants to save and share index patterns, visualizations, and dashboards with other users.
+-  :ref:`Creating custom dashboards <creating_custom_dashboards>`: Build visualizations from Wazuh indices and combine them into custom dashboards.
 
 .. _dashboard_configurations_ruleset_management:
 
@@ -45,7 +45,7 @@ To view the **Ruleset management** dashboard, click **☰** to open the menu and
 Space
 ^^^^^
 
-Ruleset management organizes content across four spaces. These spaces are based on the Wazuh indexer structure and are synchronized to the Wazuh Engine through the :ref:`CMSync module <content_management>`. The Wazuh CMSync module periodically pulls content from the Wazuh indexer and applies any detected changes to the Wazuh engine. This synchronization keeps the Wazuh manager using the latest integrations, decoders, and KVDBs stored in the Wazuh indexer. Rules and detectors run on the Wazuh indexer.
+Ruleset management organizes content across four :doc:`spaces </user-manual/data-analysis/space>`. Rules and detectors run on the Wazuh indexer.
 
 Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle. The Standard space contains default integrations, decoders, and rules maintained by the Wazuh CTI.
 
@@ -54,15 +54,16 @@ Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The D
 +=============+===========+===================================================================+
 | Draft       | User      | An environment where integrations, decoders, rules, and KVDBs are |
 |             |           | created and modified. Content in this space is not active in the  |
-|             |           | Wazuh Engine.                                                     |
+|             |           | Wazuh normalization engine.                                       |
 +-------------+-----------+-------------------------------------------------------------------+
 | Test        | User      | Validation environment used to test integrations, decoders, rules,|
 |             |           | and KVDBs with sample or live events before deployment. Content   |
-|             |           | in this space is loaded into the Wazuh Engine for testing.        |
+|             |           | in this space is loaded into the Wazuh normalization engine for   |
+|             |           | testing.                                                          |
 +-------------+-----------+-------------------------------------------------------------------+
 | Custom      | User      | Production environment containing user-defined content that is    |
 |             |           | active and applied to incoming events processed by the Wazuh      |
-|             |           | Engine.                                                           |
+|             |           | normalization engine.                                             |
 +-------------+-----------+-------------------------------------------------------------------+
 | Standard    | Wazuh     | Read-only space containing the default integrations, decoders, and|
 |             |           | rules maintained by the Wazuh CTI and distributed through the     |
@@ -90,7 +91,7 @@ The Normalization section manages the following components:
 Integration
 ~~~~~~~~~~~
 
-An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a space policy, the settings that apply to all the content of that space. The space policy sets the root decoder, the first decoder that the Wazuh engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
+An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a space policy, the settings that apply to all the content of that space. The space policy sets the root decoder, the first decoder that the Wazuh normalization engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
 
 In the **Ruleset management** section of the Wazuh dashboard, click **Overview** to display the integrations in the space you select in **Space** (Draft, Test, Custom, or Standard), along with their status and associated metadata.
 
@@ -100,35 +101,44 @@ In the **Ruleset management** section of the Wazuh dashboard, click **Overview**
    :title: Integrations overview
    :alt: Integrations overview
 
-In the **Ruleset management** section of the Wazuh dashboard, click **Overview** and select **Draft** in **Space**. Click **Actions** above the integrations table and select **Create**. Enter a **Title**, select a **Category**, enter an **Author**, and click **Create integration**. The Title accepts 2 to 50 lowercase letters, digits, hyphens, and underscores.
+Perform the following steps to create an integration and make it active:
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/create-integration1.png
-   :align: center
-   :width: 80%
-   :title: Create integration
-   :alt: Create integration
+#. In the **Ruleset management** section of the Wazuh dashboard, click **Overview** and select **Draft** in **Space**. Click **Actions** above the integrations table and select **Create**. Enter a **Title**, select a **Category**, enter an **Author**, and click **Create integration**. The Title accepts 2 to 50 lowercase letters, digits, hyphens, and underscores.
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/create-integration.png
-   :align: center
-   :width: 80%
-   :title: Create integration
-   :alt: Create integration
+   .. thumbnail:: /images/wazuh-dashboard/configurations/create-integration1.png
+      :align: center
+      :width: 80%
+      :title: Create integration
+      :alt: Create integration
 
-User-managed content is promoted sequentially from Draft to Test and from Test to Custom after validation. A promotion requires a root decoder in the space, so create the integration's decoders first, as described in :ref:`Decoder <dashboard_configurations_decoder>`. Then edit the space policy. On the **Overview** page, select **Draft** in **Space**, click **Space actions** at the top-right corner, and select **Edit**. In the **Edit Draft** flyout, under **Settings**, select the decoder in **Root decoder**, keep **Status** on, and click **Save**. To promote the space, click **Space actions** > **Promote**, review the changes on the **Promote** page, and click **Promote**. Type ``promote`` to confirm, then click **Promote**.
+   .. thumbnail:: /images/wazuh-dashboard/configurations/create-integration.png
+      :align: center
+      :width: 80%
+      :title: Create integration
+      :alt: Create integration
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/edit-draft-root-decoder.png
-   :align: center
-   :width: 80%
-   :title: Edit Draft flyout with a root decoder selected
-   :alt: Ruleset management > Overview, Edit Draft flyout for the Draft space with a root decoder selected in Root decoder and Status on
+#. Create the decoders of the integration. In the **Ruleset management** section of the Wazuh dashboard, navigate to **Decoders** > **Draft** > **Actions** > **Create**. Select the **Integration**, then define the decoder in the **Visual Editor** or the **YAML Editor**. Enter a **Name** in the pattern ``decoder/<NAME>/<VERSION>``, and a **Title**, **Author**, and **Description**. Leave **Parents** empty for the root decoder, and click **Create decoder**.
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/create-integration-actions.png
-   :align: center
-   :width: 80%
-   :title: Create integration
-   :alt: Create integration
+#. A promotion requires a root decoder in the space. Set it in the space policy. On the **Overview** page, select **Draft** in **Space**, click **Space actions** at the top-right corner, and select **Edit**. In the **Edit Draft** flyout, under **Settings**, select the decoder in **Root decoder**, keep **Status** on, and click **Save**.
+
+#. To promote the space, click **Space actions** > **Promote**, review the changes on the **Promote** page, and click **Promote**. Type ``promote`` to confirm, then click **Promote**. User-managed content is promoted sequentially from Draft to Test and from Test to Custom after validation.
+
+   .. thumbnail:: /images/wazuh-dashboard/configurations/edit-draft-root-decoder.png
+      :align: center
+      :width: 80%
+      :title: Edit Draft flyout with a root decoder selected
+      :alt: Ruleset management > Overview, Edit Draft flyout for the Draft space with a root decoder selected in Root decoder and Status on
+
+   .. thumbnail:: /images/wazuh-dashboard/configurations/create-integration-actions.png
+      :align: center
+      :width: 80%
+      :title: Create integration
+      :alt: Create integration
+
+#. In the **Ruleset management** section of the Wazuh dashboard, click **Log test**. Select **Test** in **Space**, select your integration under **Integration**, paste a sample event in **Log event**, and click **Test**. Content promoted to the Test space can take a few minutes to apply.
 
 .. note::
+
    A promotion from Draft to Test, or from Test to Custom, includes every pending change in the space: integrations, decoders, KVDBs, rules, and space settings.
 
 .. _dashboard_configurations_decoder:
@@ -136,7 +146,7 @@ User-managed content is promoted sequentially from Draft to Test and from Test t
 Decoder
 ~~~~~~~
 
-A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh Engine schema. Each decoder belongs to an integration.
+A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh normalization engine schema. Each decoder belongs to an integration.
 
 In the **Ruleset management** section of the Wazuh dashboard, navigate to **Normalization > Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
@@ -278,9 +288,7 @@ In the **Ruleset management** section of the Wazuh dashboard, click **Log test**
 Active Response
 ---------------
 
-The **Active Response** section on the Wazuh dashboard allows users to configure automated incident response actions triggered by security events detected by the Wazuh detection engine. When an Active Response monitor matches a finding, the Wazuh manager runs a script on the monitored endpoint through the Wazuh agent. The script can block an IP address, disable an account, or take another response action.
-
-Active response is implemented through the ``wazuh-execd`` daemon, which receives commands from the Wazuh manager and executes response scripts on the Wazuh agent. It also manages the response lifecycle, including timeouts for stateful responses.
+The **Active Response** section on the Wazuh dashboard allows users to configure automated incident response actions triggered by security events that Wazuh indexer detectors match. When an Active Response monitor matches a finding, the Wazuh manager runs a script on the monitored endpoint through the Wazuh agent. The script can block an IP address, disable an account, or take another response action.
 
 Perform the following actions to create an active response.
 
@@ -357,7 +365,7 @@ The Wazuh indexer creates the following four channels when it starts, if they do
 | Shuffle   | Triggers Shuffle workflows via |shuffle_channel|.                           |
 +-----------+-----------------------------------------------------------------------------+
 
-The channels are named **Slack Channel**, **PagerDuty Channel**, **Jira Channel**, and **Shuffle Channel**. They are notification configs in the Wazuh indexer, with the IDs ``default_slack_channel``, ``default_pagerduty_channel``, ``default_jira_channel``, and ``default_shuffle_channel``.
+The channels are named **Slack Channel**, **PagerDuty Channel**, **Jira Channel**, and **Shuffle Channel**.
 
 .. note::
 
@@ -368,7 +376,7 @@ The channels are named **Slack Channel**, **PagerDuty Channel**, **Jira Channel*
 Default monitors
 ^^^^^^^^^^^^^^^^
 
-The Monitors list is empty after installation. You create the monitors that send findings to your channels. The health check covers the default notification channels.
+The Monitors list is empty after installation. You create the monitors that send findings to your channels.
 
 You can create monitors under **Explore** > **Alerting** > **Monitors**. For more information about monitor configuration, see `OpenSearch Alerting Monitors Documentation <https://docs.opensearch.org/latest/observing-your-data/alerting/monitors/>`__.
 
@@ -825,7 +833,7 @@ The **Perform action** field controls how often Wazuh sends the notification:
 
    The **Monitor defining method** offers two options. The **Visual editor** lets you build the query with fields and values. The **Extraction query editor** lets you write the query in raw query syntax. Use the extraction query editor for conditions that the visual editor cannot express.
 
-.. thumbnail:: /images/wazuh-dashboard/configurations/email-sample-alert.jpg
+.. thumbnail:: /images/wazuh-dashboard/configurations/email-sample-alert.png
    :align: center
    :width: 80%
    :title: Sample email alert notification
@@ -853,6 +861,8 @@ A per query monitor counts the findings that match a filter in a time window, an
 #. Click **Add trigger**. Type a name in **Trigger name**. In **Trigger condition**, select **IS ABOVE** and type ``5``.
 #. Click **Add notification**. Type a name in **Action name** and select your channel in **Channel**. Under **Throttling**, select **Enable action throttling** and set **Throttle actions to only trigger every** to ``10`` minutes. Click **Create**.
 
+.. _dashboard_configurations_ai_assistant:
+
 AI Assistant
 ------------
 
@@ -862,7 +872,7 @@ The AI Assistant supports multiple model providers. You can configure an OpenAI-
 
 Perform the following actions to configure the AI Assistant.
 
-#. Click **☰** to open the menu and navigate to **Home** > **AI Assistant**. Under the **Settings** tab, click on **Add a provider** to set up an AI Assistant provider.
+#. Click **☰** to open the menu and navigate to **Home** > **AI Assistant**. Under the **Settings** tab, click **Add provider** to set up an AI Assistant provider.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-add-provider.png
       :align: center
@@ -1027,105 +1037,6 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :width: 80%
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
-
-.. _dashboard_configurations_plugins:
-
-Installing OpenSearch Dashboards plugins
-----------------------------------------
-
-The Wazuh dashboard is based on OpenSearch Dashboards, and the Wazuh indexer is based on OpenSearch. You can add OpenSearch Dashboards plugins, such as Anomaly Detection, to the Wazuh dashboard.
-
-A plugin must be built for the exact OpenSearch Dashboards version of the Wazuh dashboard. Many plugins also need a matching OpenSearch plugin on every Wazuh indexer node. For example, Anomaly Detection needs the ``opensearch-anomaly-detection`` plugin.
-
-Run the following command on the Wazuh dashboard host to check the OpenSearch Dashboards version. The version follows the ``@`` sign, for example ``alertingDashboards@3.6.0.0`` for OpenSearch Dashboards 3.6.0:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin list --allow-root
-
-Run the following command to check the OpenSearch version of the Wazuh indexer. The ``number`` field of the output holds the version:
-
-.. code-block:: console
-
-   # curl -k -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> https://<WAZUH_INDEXER_IP_ADDRESS>:9200
-
-Replace ``<WAZUH_INDEXER_ADMIN_PASSWORD>`` with the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env`` on a Wazuh indexer node. Replace ``<WAZUH_INDEXER_IP_ADDRESS>`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
-
-The following steps install Anomaly Detection on Wazuh 5.0.0, which uses OpenSearch Dashboards 3.6.0 and OpenSearch 3.6.0. For another version, replace 3.6.0 in the commands.
-
-Installing the plugin on the Wazuh indexer
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Run the following commands on each Wazuh indexer node, one node at a time. Before you continue with the next node, wait until the cluster health is green.
-
-.. code-block:: console
-
-   # /usr/share/wazuh-indexer/bin/opensearch-plugin install --batch org.opensearch.plugin:opensearch-anomaly-detection:3.6.0.0
-   # systemctl restart wazuh-indexer
-
-The ``--batch`` option accepts the permissions that the plugin requests. Remove the option to review the permissions before you accept them.
-
-Installing the plugin on the Wazuh dashboard
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-OpenSearch publishes OpenSearch Dashboards plugins inside the OpenSearch Dashboards bundle, not as separate files. Run the following commands on the Wazuh dashboard host.
-
-#. Download the OpenSearch Dashboards bundle of the same version and extract the plugin from it:
-
-   .. code-block:: console
-
-      # curl -fsSo opensearch-dashboards-3.6.0-linux-x64.tar.gz https://artifacts.opensearch.org/releases/bundle/opensearch-dashboards/3.6.0/opensearch-dashboards-3.6.0-linux-x64.tar.gz
-      # tar -xzf opensearch-dashboards-3.6.0-linux-x64.tar.gz opensearch-dashboards-3.6.0/plugins/anomalyDetectionDashboards
-
-#. Package the plugin in the layout that the plugin tool expects. The ``zip`` command is in the ``zip`` package of your distribution.
-
-   .. code-block:: console
-
-      # mkdir -p plugin/opensearch-dashboards
-      # mv opensearch-dashboards-3.6.0/plugins/anomalyDetectionDashboards plugin/opensearch-dashboards/
-      # cd plugin && zip -qr ../anomalyDetectionDashboards-3.6.0.zip opensearch-dashboards && cd ..
-
-#. Install the plugin and restart the Wazuh dashboard. The ``/usr/share/wazuh-dashboard`` directory belongs to root, so the command needs the ``--allow-root`` option.
-
-   .. code-block:: console
-
-      # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin install file://$PWD/anomalyDetectionDashboards-3.6.0.zip --allow-root
-      # systemctl restart wazuh-dashboard
-
-#. On the Wazuh dashboard, open the menu and select **OpenSearch Plugins** > **Anomaly Detection**.
-
-   .. thumbnail:: /images/wazuh-dashboard/configurations/plugins-anomaly-detection.png
-      :align: center
-      :width: 80%
-      :title: Anomaly Detection
-      :alt: Anomaly Detection page on the Wazuh dashboard, showing the Detectors section
-
-.. note::
-
-   A plugin built for another OpenSearch Dashboards version stops the Wazuh dashboard from starting. The journal then shows ``Plugin "<PLUGIN_ID>" is version "<VERSION>", but used OpenSearch Dashboards version is "3.6.0"``. After an upgrade that changes the OpenSearch Dashboards version, install the matching version of each plugin.
-
-Removing a plugin
-^^^^^^^^^^^^^^^^^
-
-Delete the objects that the plugin created, such as Anomaly Detection detectors, before you remove it. Then remove the plugin from the Wazuh dashboard:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-dashboard/bin/opensearch-dashboards-plugin remove anomalyDetectionDashboards --allow-root
-   # systemctl restart wazuh-dashboard
-
-Remove the plugin from each Wazuh indexer node, one node at a time:
-
-.. code-block:: console
-
-   # /usr/share/wazuh-indexer/bin/opensearch-plugin remove opensearch-anomaly-detection
-   # systemctl restart wazuh-indexer
-
-The ``.opendistro-anomaly-detectors`` index stays after you remove Anomaly Detection. Delete it if you don't need it:
-
-.. code-block:: console
-
-   # curl -k -u admin:<WAZUH_INDEXER_ADMIN_PASSWORD> -X DELETE https://<WAZUH_INDEXER_IP_ADDRESS>:9200/.opendistro-anomaly-detectors
 
 .. _creating_custom_dashboards:
 

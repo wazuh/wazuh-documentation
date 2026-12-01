@@ -221,3 +221,24 @@ else:
     custom_replacements["|WAZUH_AGENT_RPM_PKG_INSTALL|"] = '-' + custom_replacements["|WAZUH_CURRENT|"] + '-' + custom_replacements["|WAZUH_AGENT_PKG_REV|"]
     custom_replacements["|WAZUH_AGENT_DEB_PKG_INSTALL|"] = '=' + custom_replacements["|WAZUH_CURRENT|"] + '-' + custom_replacements["|WAZUH_AGENT_PKG_REV|"]
     custom_replacements["|WAZUH_AGENT_ZYPP_PKG_INSTALL|"] = '-' + custom_replacements["|WAZUH_CURRENT|"] + '-' + '1'
+
+# === Git and container image tags
+# While this version is a prerelease, a tag is the version plus its stage, such as
+# v5.0.0-rc3. Once it's released and settings.py sets is_prerelease to False,
+# every tag drops the stage, such as v5.0.0, with no page changes. If a release's
+# tags ever carry a suffix, such as v5.0.0-1, set it here once.
+# Package file names keep using the revision variables above.
+GA_TAG_SUFFIX = ''
+
+def tag_name(version_key, revision_key):
+    if is_prerelease:
+        return custom_replacements[version_key] + '-' + custom_replacements[revision_key]
+    return custom_replacements[version_key] + GA_TAG_SUFFIX
+
+custom_replacements["|WAZUH_CURRENT_TAG|"] = tag_name("|WAZUH_CURRENT|", "|WAZUH_MANAGER_CURRENT_REV|")
+custom_replacements["|WAZUH_CURRENT_DOCKER_TAG|"] = tag_name("|WAZUH_CURRENT_DOCKER|", "|WAZUH_CURRENT_DOCKER_REV|")
+custom_replacements["|WAZUH_CURRENT_KUBERNETES_TAG|"] = tag_name("|WAZUH_CURRENT_KUBERNETES|", "|WAZUH_CURRENT_KUBERNETES_REV|")
+custom_replacements["|WAZUH_CURRENT_ANSIBLE_TAG|"] = tag_name("|WAZUH_CURRENT_ANSIBLE|", "|WAZUH_CURRENT_ANSIBLE_REV|")
+custom_replacements["|WAZUH_CURRENT_FROM_SOURCES_TAG|"] = tag_name("|WAZUH_CURRENT_FROM_SOURCES|", "|WAZUH_MANAGER_CURRENT_REV|")
+custom_replacements["|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|"] = tag_name("|WAZUH_CURRENT_WIN_FROM_SOURCES|", "|WAZUH_REVISION_WINDOWS|")
+custom_replacements["|WAZUH_CURRENT_OSX_TAG|"] = tag_name("|WAZUH_CURRENT_OSX|", "|WAZUH_REVISION_OSX|")

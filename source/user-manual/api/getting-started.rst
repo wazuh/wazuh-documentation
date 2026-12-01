@@ -3,15 +3,15 @@
 .. meta::
    :description: Learn how to start and stop the Wazuh manager API, use the API console in the Wazuh dashboard, and authenticate with a JSON Web Token.
 
-Getting started
-===============
+Getting started with the Wazuh manager API
+==========================================
 
 The Wazuh manager API runs inside the Wazuh manager service and listens on port 55000. In a cluster, it runs only on the master node. Every request except the two login requests must carry a JSON Web Token (JWT).
 
 Prerequisites
 -------------
 
-The steps in this guide target Wazuh |WAZUH_CURRENT|, in an all-in-one or a distributed deployment. The credential and configuration steps need root access on the Wazuh manager. The command-line examples use cURL, and the Wazuh agent examples need at least one enrolled Wazuh agent. You can run the cURL commands and scripts on the Wazuh manager or on any endpoint that reaches it on port 55000. The installation generates the password of the ``wazuh`` user and stores it in ``/etc/wazuh-manager/export/credentials.env`` on the Wazuh manager, as ``WAZUH_MANAGER_API_PASSWORD``.
+The steps in this guide target Wazuh |WAZUH_CURRENT|, in an all-in-one or a distributed deployment. The credential and configuration steps need root access on the Wazuh manager. The command-line examples use cURL, and the Wazuh agent examples need at least one enrolled Wazuh agent. You can run the cURL commands and scripts on the Wazuh manager or on any endpoint that reaches it on port 55000. To get the password of the ``wazuh`` user, see :ref:`Authenticate the Wazuh manager API from the command line <api_getting_started_authenticate_the_wazuh_manager_api_from_the_command_line>`.
 
 After an all-in-one installation with the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`, such as the :doc:`Quickstart </quickstart>`, the Wazuh manager API accepts connections only from the Wazuh manager itself. To send requests from another endpoint, change ``host`` as described in :ref:`Change the default host and port <api_securing_api_change_the_default_host_and_port>`.
 
@@ -79,16 +79,26 @@ All requests are automatically authenticated using your current dashboard sessio
 Authentication
 --------------
 
-All endpoints except :api-ref:`POST /security/user/authenticate <operation/api.controllers.security_controller.login_user>` and :api-ref:`POST /security/user/authenticate/run_as <operation/api.controllers.security_controller.run_as_login>` require authentication using a JSON Web Token (JWT). These two endpoints use HTTP basic authentication. JWT is an open standard (RFC 7519) that defines a compact and self-contained method for securely transmitting information between parties as a JSON object.
+All endpoints except :api-ref:`POST /security/user/authenticate <operation/api.controllers.security_controller.login_user>` and :api-ref:`POST /security/user/authenticate/run_as <operation/api.controllers.security_controller.run_as_login>` require authentication using a JSON Web Token (JWT). These two endpoints use HTTP basic authentication.
 
 .. _api_getting_started_authenticate_the_wazuh_manager_api_from_the_command_line:
 
 Authenticate the Wazuh manager API from the command line
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Every Wazuh manager API endpoint except the two login endpoints requires a JWT. Obtain a token from :api-ref:`POST /security/user/authenticate <operation/api.controllers.security_controller.login_user>` and send it with each request.
+Obtain a token from :api-ref:`POST /security/user/authenticate <operation/api.controllers.security_controller.login_user>` and send it with each request.
 
-#. Run the following command to authenticate with the Wazuh manager API and store the returned JWT in the ``TOKEN`` variable, replacing ``<WAZUH_API_USER>`` and ``<WAZUH_API_PASSWORD>`` with your credentials.
+-  Print the password of the ``wazuh`` user. Run the following command as root on the Wazuh manager:
+
+   .. code-block:: console
+
+      # sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /etc/wazuh-manager/export/credentials.env
+
+The installation generates a password for each of the ``wazuh`` and ``wazuh-internal-client`` Wazuh manager API users. It stores them in ``/etc/wazuh-manager/export/credentials.env`` as ``WAZUH_MANAGER_API_PASSWORD`` and ``WAZUH_MANAGER_WUI_PASSWORD``. Only root can read this file. In a distributed deployment, the same values are in ``wazuh-install-files/credentials.env`` inside the ``wazuh-install-files.tar`` file. The Wazuh dashboard uses ``wazuh-internal-client``, so use ``wazuh`` for your own requests.
+
+The file holds the passwords set at installation. If you changed the ``wazuh`` password later or can't retrieve it, see :ref:`Change the password for a Wazuh manager API user <change_password_api_user>`.
+
+#. Run the following command to authenticate with the Wazuh manager API and store the returned JWT in the ``TOKEN`` variable, replacing ``<WAZUH_API_USER>`` with ``wazuh`` and ``<WAZUH_API_PASSWORD>`` with the password from the previous step.
 
    .. code-block:: console
 
@@ -97,8 +107,6 @@ Every Wazuh manager API endpoint except the two login endpoints requires a JWT. 
    .. note::
 
       -  The Wazuh manager certificate authority (CA) issues the Wazuh manager API certificate. Add ``-k`` to skip certificate verification, or use ``--cacert`` with a copy of ``/etc/wazuh-manager/export/ca.pem`` to verify the certificate. We recommend the ``raw=true`` query parameter when you authenticate with cURL. It returns the token in plain text, which simplifies handling long JWTs.
-      -  The ``wazuh`` and ``wazuh-internal-client`` Wazuh manager API users have no default password. The installation generates a password for each user and stores it in ``/etc/wazuh-manager/export/credentials.env`` on the Wazuh manager, readable only by root. In a distributed deployment, the passwords are also in ``wazuh-install-files/credentials.env`` inside the ``wazuh-install-files.tar`` file. Both ``credentials.env`` files hold the ``wazuh`` password as ``WAZUH_MANAGER_API_PASSWORD`` and the ``wazuh-internal-client`` password as ``WAZUH_MANAGER_WUI_PASSWORD``. The Wazuh dashboard uses ``wazuh-internal-client``, so use ``wazuh`` for your own requests. To print the ``wazuh`` password, run ``sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /etc/wazuh-manager/export/credentials.env`` as root on the Wazuh manager.
-      -  You can reset the password for the ``wazuh`` user if you can't retrieve it. The ``/etc/wazuh-manager/export/credentials.env`` file holds the password set at installation. If you change the ``wazuh`` password later, the file no longer holds the current password.
 
 #. Verify that the token has been generated:
 
@@ -147,232 +155,11 @@ Every Wazuh manager API endpoint except the two login endpoints requires a JWT. 
          "error": 0
       }
 
-It sends an authenticated GET request to the root endpoint of the Wazuh manager API. The API returns basic API info (title, version, revision, hostname, timestamp) in a human-readable (pretty-printed) format.
-
 To end a session, send :api-ref:`DELETE /security/user/authenticate <operation/api.controllers.security_controller.logout_user>` with the token. The request invalidates every token of the current user. For a token from :api-ref:`POST /security/user/authenticate/run_as <operation/api.controllers.security_controller.run_as_login>`, the request invalidates only the tokens granted for the same authorization context.
 
-A token expires after 900 seconds by default. Request a new token when it expires. To change the lifetime, use :api-ref:`PUT /security/config <operation/api.controllers.security_controller.put_security_config>`. This change revokes all existing tokens. After 50 failed login attempts for one user from one IP address, the Wazuh manager API blocks that user from that address. It answers with HTTP ``403`` and error ``6000``. The block lasts until 300 seconds have passed since the first failed attempt. After 500 failed attempts across all users, the address is blocked for every user.
+A token expires after 900 seconds by default. Request a new token when it expires. To change the lifetime, use :api-ref:`PUT /security/config <operation/api.controllers.security_controller.put_security_config>`. This change revokes all existing tokens. To learn how the Wazuh manager API blocks repeated failed logins, see :ref:`Limit login attempts <api_securing_api_limit_login_attempts>`.
 
 Authenticate the Wazuh manager API with scripts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A script that interacts with the Wazuh manager API must obtain a JWT programmatically. The examples below show how to authenticate and make authenticated requests using popular scripting languages like Python and Bash.
-
-When you call the authentication endpoint ``/security/user/authenticate``, you can choose how the API returns the token:
-
--  By default (without any special parameter), the response is a structured JSON object containing the token inside a data field. This format is convenient when your script can easily parse JSON.
--  With the ``raw=true`` query parameter, the Wazuh manager API returns only the plain text token (no JSON wrapper). A plain token suits ``cURL`` in shell scripts, because you can capture the token directly into a variable without extra parsing steps.
-
-Use these scripts to automate tasks, or to learn how to access the Wazuh manager API programmatically for custom integrations.
-
-Authenticate with a Python script
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-You can authenticate to the Wazuh manager API and obtain a JWT using a Python script. The following script ``wazuh_api_authenticator.py``, gets the token and uses it to retrieve basic Wazuh manager API information and Wazuh agent status summary.
-
-#. Copy the following script into a file named ``wazuh_api_authenticator.py``.
-
-   .. code-block:: python3
-      :emphasize-lines: 13,15,16
-
-      #!/usr/bin/env python3
-
-      import json
-      import requests
-      import urllib3
-      from base64 import b64encode
-
-      # Disable insecure HTTPS warnings (when the client does not trust the Wazuh manager CA)
-      urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-      # Configuration
-      protocol = 'https'
-      host = '<WAZUH_MANAGER_IP_ADDRESS>'
-      port = 55000
-      user = '<WAZUH_API_USER>'
-      password = '<WAZUH_API_PASSWORD>'
-      login_endpoint = 'security/user/authenticate'
-
-      login_url = f"{protocol}://{host}:{port}/{login_endpoint}"
-      basic_auth = f"{user}:{password}".encode()
-      login_headers = {'Content-Type': 'application/json',
-                       'Authorization': f'Basic {b64encode(basic_auth).decode()}'}
-
-      print("\nLogin request ...\n")
-      response = requests.post(login_url, headers=login_headers, verify=False)
-      token = json.loads(response.content.decode())['data']['token']
-      print(token)
-
-      # New authorization header with the JWT we got
-      requests_headers = {'Content-Type': 'application/json',
-                          'Authorization': f'Bearer {token}'}
-
-      print("\n- API calls with the token ...\n")
-
-      print("Getting API information:")
-
-      response = requests.get(f"{protocol}://{host}:{port}/?pretty=true", headers=requests_headers, verify=False)
-      print(response.text)
-
-      print("\nGetting agents status summary:")
-
-      response = requests.get(f"{protocol}://{host}:{port}/agents/summary/status?pretty=true", headers=requests_headers, verify=False)
-      print(response.text)
-
-      print("\nEnd of the script.\n")
-
-   Replace:
-
-   -  ``<WAZUH_API_USER>`` with your Wazuh manager API username.
-   -  ``<WAZUH_API_PASSWORD>`` with your Wazuh manager API password.
-   -  ``<WAZUH_MANAGER_IP_ADDRESS>`` with your Wazuh manager IP address.
-
-#. Install the Python ``requests`` module if it doesn't exist. On Debian and Ubuntu, run:
-
-   .. code-block:: console
-
-      # apt update && apt install python3-requests -y
-
-   .. note::
-
-      ``urllib3`` 2.0 and later requires OpenSSL 1.1.1 or later. If your system has an older version of OpenSSL, you must either:
-
-      -  Upgrade OpenSSL to version 1.1.1 or higher.
-      -  Downgrade ``urllib3`` to a version compatible with your current OpenSSL version.
-
-      Make sure your software dependencies are properly aligned to avoid compatibility issues.
-
-#. Run the Python script ``wazuh_api_authenticator.py``:
-
-   .. code-block:: console
-
-      # python3 wazuh_api_authenticator.py
-
-   The command output looks similar to this:
-
-   .. code-block:: none
-      :class: output
-
-      Login request ...
-
-      eyJhbGciOiJFUzUxMiIsInR5cCI6IkpXVCJ9.eyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgrCR9QsBCvUTAdAfHemlEDBU4tpZbnRv7Gamn4CN-Z4qEr8lPriROzYe4S4Z-jkYO37Hj_4NirGQPeenL23IbWnzzgYJ8wc8kdki1H
-
-      - API calls with the token ...
-
-      Getting API information:
-      {
-         "data": {
-            "title": "Wazuh API REST",
-            "api_version": "5.0.0",
-            "revision": "rc3",
-            "license_name": "GPL 2.0",
-            "license_url": "https://github.com/wazuh/wazuh/blob/v5.0.0-rc3/LICENSE",
-            "hostname": "ip-10-42-1-79",
-            "timestamp": "2026-09-23T13:13:30Z"
-         },
-         "error": 0
-      }
-
-      Getting agents status summary:
-      {
-         "data": {
-            "connection": {
-               "active": 2,
-               "disconnected": 0,
-               "never_connected": 0,
-               "pending": 0,
-               "total": 2
-            }
-         },
-         "error": 0
-      }
-
-      End of the script.
-
-Authenticate with a Bash script
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-You can also authenticate to the Wazuh manager API using a Bash script. The following script ``wazuh_api_authenticator.sh`` authenticates with the Wazuh manager API to obtain a JWT. It then uses the token within the request header to retrieve a summary of operating systems used by Wazuh agents.
-
-#. Copy the following script into a file named ``wazuh_api_authenticator.sh``:
-
-   .. code-block:: bash
-      :emphasize-lines: 5,11,15
-
-      #!/bin/bash
-
-      echo -e "\n- Getting token...\n"
-
-      TOKEN=$(curl -s -u <WAZUH_API_USER>:<WAZUH_API_PASSWORD> -k -X POST "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/security/user/authenticate?raw=true")
-
-      echo -e "\n- API calls with TOKEN environment variable ...\n"
-
-      echo -e "Getting default information:\n"
-
-      curl -k -s -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/?pretty=true" -H "Authorization: Bearer $TOKEN"
-
-      echo -e "\n\nGetting /agents/summary/os:\n"
-
-      curl -k -s -X GET "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/agents/summary/os?pretty=true" -H "Authorization: Bearer $TOKEN"
-
-      echo -e "\n\nEnd of the script.\n"
-
-   Replace:
-
-   -  ``<WAZUH_API_USER>`` with your Wazuh manager API username.
-   -  ``<WAZUH_API_PASSWORD>`` with your Wazuh manager API password.
-   -  ``<WAZUH_MANAGER_IP_ADDRESS>`` with your Wazuh manager IP address.
-
-#. Make the script executable:
-
-   .. code-block:: console
-
-      # chmod +x wazuh_api_authenticator.sh
-
-#. Run the Bash script ``wazuh_api_authenticator.sh``:
-
-   .. code-block:: console
-
-      # bash wazuh_api_authenticator.sh
-
-   The command output looks similar to this:
-
-   .. code-block:: none
-      :class: output
-
-      - Getting token...
-
-      - API calls with TOKEN environment variable ...
-
-      Getting default information:
-
-      {
-         "data": {
-            "title": "Wazuh API REST",
-            "api_version": "5.0.0",
-            "revision": "rc3",
-            "license_name": "GPL 2.0",
-            "license_url": "https://github.com/wazuh/wazuh/blob/v5.0.0-rc3/LICENSE",
-            "hostname": "ip-10-42-1-79",
-            "timestamp": "2026-09-23T13:36:02Z"
-         },
-         "error": 0
-      }
-
-      Getting /agents/summary/os:
-
-      {
-         "data": {
-            "affected_items": [
-               "ubuntu",
-               "windows"
-            ],
-            "total_affected_items": 2,
-            "total_failed_items": 0,
-            "failed_items": []
-         },
-         "message": "Showing the operative system of all specified agents",
-         "error": 0
-      }
-
-      End of the script.
+To authenticate from a script, see the Python and PowerShell examples in :doc:`Practical examples of Wazuh manager API usage </user-manual/api/api-examples>`. Each script obtains a JWT and uses it to send a request.

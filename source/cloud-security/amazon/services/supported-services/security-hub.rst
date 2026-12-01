@@ -6,23 +6,19 @@
 AWS Security Hub CSPM
 =====================
 
-`AWS Security Hub CSPM <https://aws.amazon.com/security-hub/>`__ automates security best practice checks and aggregates insights to help users understand their overall security posture across multiple AWS accounts. Security Hub CSPM helps users assess their compliance against security best practices. It achieves this by:
-
--  Running checks against security controls.
--  Generating control `findings <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html>`__.
--  Grouping related findings into collections called `insights <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-insights.html>`__.
+`AWS Security Hub CSPM <https://aws.amazon.com/security-hub/>`__ runs security best practice checks across your AWS accounts and generates findings. Wazuh collects these findings, and you review them in **Amazon Web Services** > **Findings** on the Wazuh dashboard.
 
 AWS renamed AWS Security Hub to AWS Security Hub CSPM. This section uses AWS Security Hub CSPM, which sends findings in the AWS Security Finding Format (ASFF).
 
-You need to perform the following to set up the configuration that allows you to receive Security Hub CSPM events on your Wazuh environment:
+To receive Security Hub CSPM findings in Wazuh, do the following:
 
 #. Configure your AWS environment. This involves:
 
-   -  :ref:`Enabling Security Hub CSPM <enabling_security_hub>`. There are two methods to enable AWS Security Hub CSPM in your environment. See the :ref:`Enabling Security Hub CSPM <enabling_security_hub>` section.
-   -  :ref:`Creating a Firehose stream <creating_firehose_stream>`: Amazon Data Firehose delivers streaming data to destinations such as an S3 bucket. The EventBridge rule uses the Firehose stream as its target and sends it each event that matches the rule's event pattern.
-   -  :ref:`Integrating Security Hub CSPM with EventBridge <integrating_security_hub_with_eventbridge>`: EventBridge allows storing Security Hub CSPM findings and insights in S3 buckets.
-   -  :ref:`Amazon S3 bucket with event notifications <s3_with_event_notifications>`: The bucket sends notifications to an Amazon Simple Queue Service (SQS) queue for every Security Hub CSPM object creation event.
-   -  :ref:`Amazon Simple Queue Service <simple_queue_service>`: Amazon SQS is a message queuing service that enables decoupled communication between AWS components. The Wazuh module for AWS queries the SQS queue for notifications of new logs in S3 and processes those Security Hub CSPM logs.
+   -  :ref:`Enabling Security Hub CSPM <enabling_security_hub>`.
+   -  :ref:`Creating a Firehose stream <creating_firehose_stream>`: the stream writes the Security Hub CSPM events to an S3 bucket.
+   -  :ref:`Integrating Security Hub CSPM with EventBridge <integrating_security_hub_with_eventbridge>`: an EventBridge rule sends the findings to the Firehose stream.
+   -  :ref:`Amazon S3 bucket with event notifications <s3_with_event_notifications>`: the bucket notifies an SQS queue of each new object.
+   -  :ref:`Amazon Simple Queue Service <simple_queue_service>`: the Wazuh module for AWS reads the queue to find and download the new objects.
 
 #. Configure the Wazuh module for AWS to receive AWS Security Hub CSPM events.
 
@@ -34,11 +30,11 @@ AWS configuration
 Enabling Security Hub CSPM
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Security Hub CSPM uses AWS Config to run the checks of its security standards. Enable AWS Config resource recording in every account and region where you enable Security Hub CSPM before you enable it. For more information, see `Enabling and configuring AWS Config for Security Hub CSPM <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html>`__.
+Security Hub CSPM uses AWS Config to run the checks of its security standards. Enable AWS Config resource recording in every account and Region where you enable Security Hub CSPM before you enable it. For more information, see `Enabling and configuring AWS Config for Security Hub CSPM <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html>`__.
 
 On your AWS console, search for ``security hub`` in the search bar to determine the best method for your environment. There are two ways to enable AWS Security Hub CSPM:
 
--  **Manual integration:** We recommend this method for standalone accounts that aren't part of AWS Organizations. The screenshot below shows how to enable AWS Security Hub CSPM using the AWS Security Hub CSPM console. Follow the `enabling Security Hub CSPM manually <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-settingup.html#securityhub-manual-setup-overview>`__ guideline to find other methods to enable the AWS Security Hub CSPM.
+-  **Manual integration:** Use this method for standalone accounts that aren't part of AWS Organizations. The screenshot below shows how to enable AWS Security Hub CSPM using the AWS Security Hub CSPM console. Follow the `enabling Security Hub CSPM manually <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-settingup.html#securityhub-manual-setup-overview>`__ guideline to find other methods to enable the AWS Security Hub CSPM.
 
    .. thumbnail:: /images/cloud-security/aws/security-hub/security-hub-set-up.png
       :title: Enable AWS Security Hub CSPM
@@ -46,16 +42,16 @@ On your AWS console, search for ``security hub`` in the search bar to determine 
       :align: center
       :width: 80%
 
--  **Organizations integration**: We recommend this method for multi-account and multi-region environments. Your organization must have a delegated administrator account. Follow the `enabling Security Hub CSPM with organizations integration <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-settingup.html#securityhub-orgs-setup-overview>`__ guidelines to set your AWS Security Hub CSPM using this method.
+-  **Organizations integration**: Use this method for multi-account and multi-Region environments. Your organization must have a delegated administrator account. Follow the `enabling Security Hub CSPM with organizations integration <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-settingup.html#securityhub-orgs-setup-overview>`__ guidelines to set your AWS Security Hub CSPM using this method.
 
 .. _creating_firehose_stream:
 
 Creating a Firehose stream
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Amazon Data Firehose stream serves as the channel for sending the AWS Security Hub CSPM logs to the S3 bucket. Follow the steps below to create an Amazon Data Firehose stream for your AWS Security Hub CSPM logs.
+The Amazon Data Firehose stream delivers the AWS Security Hub CSPM events to the S3 bucket. Follow the steps below to create an Amazon Data Firehose stream for your AWS Security Hub CSPM logs.
 
-#. :doc:`Create a new </cloud-security/amazon/services/prerequisites/S3-bucket>` **S3** bucket, or skip this step to use an existing bucket.
+#. :doc:`Create a new S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>`, or skip this step to use an existing bucket.
 #. On your AWS console, search for ``amazon data firehose`` in the search bar or go to **Services** > **Analytics** > **Amazon Data Firehose**.
 
    .. thumbnail:: /images/cloud-security/aws/security-hub/01-data-firehose.png
@@ -80,7 +76,7 @@ The Amazon Data Firehose stream serves as the channel for sending the AWS Securi
       :align: center
       :width: 80%
 
-#. Select the desired S3 bucket as the destination. It is possible to specify a custom prefix to alter the path where AWS stores the logs. Amazon Data Firehose creates a file structure ``YYYY/MM/DD/HH``. If you use a prefix, the file structure is ``prefix-name/YYYY/MM/DD/HH``. You don't need to set the prefix in Wazuh, because the Wazuh module for AWS gets the object keys from the SQS notifications. Select GZIP or ZIP compression to match the formats that the Wazuh module for AWS supports.
+#. Select the desired S3 bucket as the destination. You can set a custom prefix for the path where AWS stores the logs. You don't need to set the prefix in Wazuh, because the Wazuh module for AWS gets the object keys from the SQS notifications. If you compress the files, select GZIP or ZIP, the formats that the Wazuh module for AWS reads.
 
    .. thumbnail:: /images/cloud-security/aws/security-hub/create-firehose-stream3.png
       :title: Firehose stream destination settings
@@ -109,15 +105,15 @@ The Amazon Data Firehose stream serves as the channel for sending the AWS Securi
 Integrating Security Hub CSPM with EventBridge
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Integrating Security Hub CSPM with EventBridge enables the storage of Security Hub CSPM events in S3 buckets.
+An EventBridge rule sends the Security Hub CSPM events to the Firehose stream, which stores them in the S3 bucket.
 
-There are three types of events available, each using a specific `EventBridge event format <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-event-formats.html>`__. The Wazuh module for AWS takes every relevant ``detail`` and ``detail-type`` value from them.
+There are three types of events available, each using a specific `EventBridge event format <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-event-formats.html>`__.
 
 -  Security Hub Findings - Imported: Security Hub CSPM automatically sends events of this type to EventBridge. They include new findings and updates to existing findings, each containing a single finding.
 -  Security Hub Findings - Custom Action: When you trigger custom actions, Security Hub CSPM sends these events to EventBridge. The custom actions associate the events with their findings.
 -  Security Hub Insight Results: This event processes the Security Hub CSPM Insights. You can use custom actions to send sets of insight results to EventBridge. Insight results are the resources that match an insight.
 
-To send the last two types of events to EventBridge, you need to create a `custom action in Security Hub CSPM <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-custom-actions.html>`__. Refer to the AWS Security Hub CSPM documentation to achieve this. Find more information about the `types of Security Hub CSPM integration with EventBridge <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html>`__.
+To send the last two types of events to EventBridge, you need to create a `custom action in Security Hub CSPM <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-custom-actions.html>`__. Find more information about the `types of Security Hub CSPM integration with EventBridge <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html>`__.
 
 To integrate Security Hub CSPM with EventBridge, you must create an event rule in EventBridge.
 
@@ -129,7 +125,7 @@ To integrate Security Hub CSPM with EventBridge, you must create an event rule i
       :align: center
       :width: 80%
 
-#. Select **Event buses**, under **Default event bus**, click **default**, then click **Create rule**.
+#. Select **Event buses**, under **Default event bus**, click **default**.
 
    .. thumbnail:: /images/cloud-security/aws/security-hub/02-create-rule.png
       :title: Select the default event bus
@@ -185,11 +181,6 @@ To integrate Security Hub CSPM with EventBridge, you must create an event rule i
       :align: center
       :width: 80%
 
-The AWS documentation provides steps to configure an EventBridge rule for AWS Security Hub CSPM.
-
--  `Creating an event rule for automatically sent findings <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-all-findings.html#securityhub-cwe-all-findings-predefined-pattern>`__
--  `Defining a rule for using custom actions to send findings and insight results <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-custom-actions.html#securityhub-cwe-define-rule>`__
-
 .. _s3_with_event_notifications:
 
 Amazon S3 bucket with event notifications
@@ -197,7 +188,7 @@ Amazon S3 bucket with event notifications
 
 Create the SQS queue first, as described in the :ref:`Amazon Simple Queue Service <simple_queue_service>` section, because the last step below selects it. Follow the steps below to configure an S3 bucket that reports the creation of events.
 
-#. Configure an S3 bucket as defined in the :doc:`configure an AWS S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>` section. Use the bucket that you selected as the destination of the Firehose stream.
+#. Configure an S3 bucket as defined in the :doc:`Configure an S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>` section. Use the bucket that you selected as the destination of the Firehose stream.
 #. Go to **Event notifications** inside the **Properties** tab, then click **Create event notification**.
 #. Select **All object create events** in **Event Types**. The bucket then sends a notification for every event that creates an object in it.
 #. Select **SQS queue** in the **Destination** section.
@@ -208,11 +199,9 @@ Create the SQS queue first, as described in the :ref:`Amazon Simple Queue Servic
 Amazon Simple Queue Service
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Amazon Simple Queue Service is a fully managed message queuing service that makes it easy to decouple and scale microservices, distributed systems, and serverless applications.
+The queue receives the S3 notifications for new objects. The Wazuh module for AWS polls the queue to find the objects to pull from the S3 bucket.
 
-In this case, the queue receives the S3 notifications for new objects. The Wazuh module for AWS polls the queue to find the objects to pull from the S3 bucket.
-
-#. Set up a **Standard** type SQS queue in the Amazon SQS console with the default configurations. You can apply an access policy similar to the following example. Replace ``<REGION>``, ``<ACCOUNT_ID>``, ``<S3_BUCKET>``, ``<SQS_NAME>`` with your region, account ID, S3 bucket name, and SQS queue name.
+#. Set up a **Standard** type SQS queue in the Amazon SQS console with the default configurations. You can apply an access policy similar to the following example. Replace ``<REGION>``, ``<ACCOUNT_ID>``, ``<S3_BUCKET>``, and ``<SQS_NAME>`` with your Region, account ID, S3 bucket name, and SQS queue name.
 
    .. code-block:: json
       :emphasize-lines: 12,13,14,15,18
@@ -240,20 +229,6 @@ In this case, the queue receives the S3 notifications for new objects. The Wazuh
         }
       ]
       }
-
-   The other settings related to this configuration are:
-
-   -  ``"Version"`` specifies the version of the policy language being used, in this case, the version from 2012-10-17.
-   -  ``"Id"`` is a unique identifier for this policy.
-   -  ``"Statement"`` is an array that contains the individual permission statements for this policy.
-   -  ``"Sid"`` is an optional identifier that provides a way to give the statement a unique name.
-   -  ``"Effect"`` defines whether the statement results in an "Allow" or "Deny" for the specified actions.
-   -  ``"Principal"`` specifies the AWS service or account allowed to access the resource, in this case, the "s3.amazonaws.com" service.
-   -  ``"Action"`` specifies the action that is allowed or denied, in this case, "SQS:SendMessage", which allows sending messages to an SQS queue.
-   -  ``"Condition"`` specifies conditional elements that must be met for the policy to take effect.
-   -  ``"Resource"`` is the ARN of your SQS queue.
-   -  ``"aws:SourceAccount"`` is your AWS account ID.
-   -  ``"aws:SourceArn"`` is the ARN of the Amazon S3 bucket created for your AWS Security Hub CSPM logs.
 
 You can also set your access policy to accept S3 notifications from different account IDs and apply different conditions. For more information, see `managing access in Amazon SQS <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-overview-of-managing-access.html>`__.
 
@@ -331,12 +306,9 @@ Configuration
 
    -  ``<interval>`` is the time taken between each log pull.
    -  ``<run_on_start>`` pulls AWS Security Hub CSPM logs each time the Wazuh agent starts.
-   -  ``<subscriber type="security_hub">`` are the added tags to obtain AWS Security Hub CSPM logs.
-   -  ``<sqs_name>`` is the name of the Amazon SQS queue created in the previous section.
-
-   Optional
-
-   -  ``<service_endpoint>`` – The AWS S3 endpoint URL for data downloading from the bucket. Check :ref:`Using VPC and FIPS endpoints <using_non-default_aws_endpoints>` for more information about VPC and FIPS endpoints.
+   -  ``<PROFILE>`` is the profile in ``/root/.aws/credentials`` whose keys have the policy above.
+   -  ``<sqs_name>`` is the name of the Amazon SQS queue that you created.
+   -  ``<service_endpoint>`` (optional) is the AWS S3 endpoint URL for downloading data from the bucket. Check :ref:`Using VPC and FIPS endpoints <using_non-default_aws_endpoints>` for more information about VPC and FIPS endpoints.
 
 #. Restart the Wazuh agent to apply the changes.
 
@@ -375,7 +347,7 @@ Expand a finding to see its details:
 -  Finding description (``vulnerability.description``)
 -  Workflow status (``event.reason``)
 -  Product that reported it (``observer.product``)
--  AWS account and region (``cloud.account.id`` and ``cloud.region``)
+-  AWS account and Region (``cloud.account.id`` and ``cloud.region``)
 
 .. thumbnail:: /images/cloud-security/aws/security-hub/high-severity-security-hub-alert.png
    :title: AWS Security Hub CSPM finding details

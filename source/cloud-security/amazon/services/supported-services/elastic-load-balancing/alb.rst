@@ -6,7 +6,7 @@
 Amazon ALB
 ==========
 
-`Application Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html>`__ (Amazon ALB) are one of the load balancer types that Elastic Load Balancing offers. An Application Load Balancer functions at the application layer, the seventh layer of the Open Systems Interconnection (OSI) model. After the load balancer receives a request, it evaluates the listener rules in priority order to determine which rule to apply. It then selects a target from the target group for the rule action.
+`Application Load Balancers <https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html>`__ (Amazon ALB) route HTTP and HTTPS requests to targets. Their access logs record each request, its status code, and the client that sent it.
 
 AWS configuration
 -----------------
@@ -51,11 +51,60 @@ Amazon ALB configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 .. include:: /_templates/cloud/amazon/attach_policy.rst
 
@@ -96,7 +145,7 @@ ALB use case
 Monitoring denied and failed requests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Application Load Balancer can return HTTP ``403`` for a request, for example, when a listener rule or AWS WAF denies it. The Wazuh dashboard then shows the AWS load balancer request denied finding. When it returns a server error, such as ``503`` when no healthy target is available, the AWS Application Load Balancer server error finding is shown. To see these findings, go to **Amazon Web Services** > **Findings**.
+Wazuh raises the AWS load balancer request denied finding when the Application Load Balancer returns HTTP ``403``. For example, a listener rule or AWS WAF returns ``403`` when it denies a request. A server error, such as ``503`` when no healthy target is available, raises the AWS Application Load Balancer server error finding. To see these findings, go to **Amazon Web Services** > **Findings**.
 
 .. thumbnail:: /images/cloud-security/aws/elastic-load-balancers/alb/1-monitoring-denied-and-failed-requests.png
    :title: ALB denied and failed request findings

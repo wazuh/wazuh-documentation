@@ -6,34 +6,27 @@
 Monitoring Google Cloud Pub/Sub
 ===============================
 
-Wazuh integrates with the Google Cloud Pub/Sub messaging and ingestion service using the Wazuh Google Cloud Pub/Sub module. Google Cloud Pub/Sub is widely used for event-driven systems and streaming analytics. It lets applications send and receive messages. The Wazuh module for Google Cloud Pub/Sub can fetch the following events from your Google Cloud environment:
+Use the Wazuh module for Google Cloud Pub/Sub to collect the logs that a Log Router sink publishes to a Pub/Sub topic. It collects the following logs:
 
--  Audited resources
--  DNS queries
+-  Cloud Audit Logs
+-  DNS query logs
 -  VPC Flow Logs
--  VPC firewall Rules Logging
+-  VPC firewall rule logs
 
-The Wazuh manager decodes these events and stores them in the Wazuh indexer. The Wazuh indexer then evaluates them against its :doc:`detection rules </user-manual/data-analysis/index>` and generates findings, which you can view on the Wazuh dashboard.
+The Wazuh manager decodes these events and stores them in the Wazuh indexer. The Wazuh indexer then evaluates them against its :doc:`detection rules </user-manual/data-analysis/index>` and generates findings, which you view in **Cloud security** > **Google Cloud** on the Wazuh dashboard.
 
-The data flow between Google Cloud Pub/Sub and Wazuh is shown below. Visit this `Google Cloud documentation <https://cloud.google.com/pubsub/docs/pubsub-basics>`__ to learn more about the Pub/Sub service.
+The following diagram shows how Wazuh pulls log messages from a Pub/Sub subscription. Visit this `Google Cloud documentation <https://cloud.google.com/pubsub/docs/pubsub-basics>`__ to learn more about the Pub/Sub service.
 
-#. A publisher service or application sends messages to a Google Cloud Pub/Sub topic.
-#. Each published message remains stored until the Wazuh module for Google Cloud Pub/Sub reads and processes it.
-#. Wazuh pulls the messages using its subscription to the Google Cloud Pub/Sub service.
-#. Wazuh receives all messages from its subscription and acknowledges each one to the Google Cloud Pub/Sub service.
-#. Google Cloud Pub/Sub then removes messages from the subscription queue.
-
-   .. thumbnail:: /images/cloud-security/gcp/gcp-wazuh-dataflow.png
-      :title: Data flow between Google Cloud Pub/Sub and Wazuh
-      :alt: Data flow between Google Cloud Pub/Sub and Wazuh
-      :align: center
-      :width: 80%
+.. thumbnail:: /images/cloud-security/gcp/gcp-wazuh-dataflow.png
+   :title: Data flow between Google Cloud Pub/Sub and Wazuh
+   :alt: Data flow between Google Cloud Pub/Sub and Wazuh
+   :align: center
+   :width: 80%
 
 Configuring Google Cloud Pub/Sub
 --------------------------------
 
 To integrate Wazuh with Google Cloud Pub/Sub, first create a topic and a subscription, then configure the Wazuh agent with the subscription details and credentials.
-This section describes how to perform each step.
 
 Creating a topic
 ^^^^^^^^^^^^^^^^
@@ -50,7 +43,7 @@ Creating a topic
 
 .. note::
 
-   Creating a topic will automatically create a new subscription. If Google Cloud does not create a subscription automatically, or you need additional subscriptions, follow the steps below. Otherwise, skip this section.
+   Keep **Add a default subscription** selected, and note the subscription ID for the Wazuh configuration. If Google Cloud does not create a subscription automatically, follow the steps below. Otherwise, skip this section.
 
 Adding a subscription
 ^^^^^^^^^^^^^^^^^^^^^
@@ -65,20 +58,16 @@ Adding a subscription
    -  Select the duration of the Message retention duration
    -  Select the duration in days of the Expiration period
 
-Create additional subscriptions as required.
-
 .. thumbnail:: /images/cloud-security/gcp/gcp-create-subscription.png
    :title: Create subscription
    :alt: Create subscription
    :align: center
    :width: 80%
 
-At this point, the Pub/Sub environment is ready to manage the message flow between the publishing services and the Wazuh module for Google Cloud Pub/Sub.
-
-Exporting Google Cloud logs through a Sink
+Exporting Google Cloud logs through a sink
 -------------------------------------------
 
-Google Cloud log activities appear under the Log Router section. Configure a sink to publish Cloud audit logs to a Cloud Pub/Sub topic. Create a logging sink and select the Pub/Sub topic as its destination. Follow these steps to export Google Cloud logs.
+Create a Log Router sink that sends the logs you want to your Pub/Sub topic. First enable logging for each service, then create the sink.
 
 -  :ref:`Enable logging for the supported services <gcp_enable_logging_supported_services>`
 -  :ref:`Create a log Sink <gcp_creating_log_sink>`
@@ -120,7 +109,7 @@ Cloud DNS query logging records queries Cloud DNS resolves for the VPC networks 
 Enabling Cloud Audit Logs (Data Access)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Google Cloud Audit Logs provide Data Access activity for supported Google Cloud services. This offers an alternative to legacy Cloud Storage usage and storage logs and can be configured directly from the Google Cloud console.
+Data Access audit logs record reads and writes of data in supported Google Cloud services. For Cloud Storage, they replace the legacy usage and storage logs, and you enable them in the Google Cloud console.
 
 Follow the steps below to enable Data Access audit logs for Google Cloud Storage.
 
@@ -132,7 +121,7 @@ Follow the steps below to enable Data Access audit logs for Google Cloud Storage
       :align: center
       :width: 80%
 
-#. Click **Google Cloud Storage** to expand it, check the Data Read and Data Write boxes, then click **Save**.
+#. Click **Google Cloud Storage** to expand it, select **Data Read** and **Data Write**, then click **Save**.
 
    .. thumbnail:: /images/cloud-security/gcp/gcp-audit-logs-enable-data-access.png
       :title: Enable Data Access audit logs for Google Cloud Storage
@@ -145,7 +134,7 @@ Follow the steps below to enable Data Access audit logs for Google Cloud Storage
 Creating a log sink on Google Cloud
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Follow the steps below to create a Sink in the Google Cloud console
+Follow these steps to create the sink in the Google Cloud console.
 
 #. In the Google Cloud console, click **Logging** or search for ``Log Router`` in the search bar, then select it.
 #. Select **Log Router**, then click **Create Sink**.
@@ -229,9 +218,10 @@ Configuring the Wazuh module for Google Cloud Pub/Sub
 
 Follow the next steps to configure the Wazuh module for Google Cloud Pub/Sub on your Wazuh agent to access the Pub/Sub services.
 
-#. Append the following configuration to the ``/var/ossec/etc/ossec.conf`` configuration file of your preferred endpoint:
+#. Append the following configuration to the ``/var/ossec/etc/ossec.conf`` configuration file of the Wazuh agent where you installed the dependencies:
 
    .. code-block:: xml
+      :emphasize-lines: 5,6,7
 
       <ossec_config>
         <gcp-pubsub>
@@ -246,14 +236,14 @@ Follow the next steps to configure the Wazuh module for Google Cloud Pub/Sub on 
    Where:
 
    -  ``<pull_on_start>``: pulls logs when the Wazuh agent service starts or restarts. It is set to ``yes`` by default.
-   -  ``<interval>``: sets a time interval between module executions.
-   -  ``<project_id>``: represents your Google Cloud project ID and ``<YOUR_PROJECT_ID>`` represents your project ID.
-   -  ``<subscription_name>``: is the subscription name created for this topic, and ``<YOUR_SUBSCRIPTION_ID>`` is your subscription ID.
-   -  ``<credentials_file>``: is the path to the Google Cloud credentials file. ``<AUTHENTICATION_FILE_NAME>`` is the name of the Google Cloud credentials file. Ensure the JSON extension is present after the file. If you do not have credentials, follow the steps in the :ref:`configuring Google Cloud credentials <gcp_creating_credentials_file>` section.
+   -  ``<interval>``: sets the time between pulls. The default is ``1h``.
+   -  ``<project_id>``: your Google Cloud project ID. Replace ``<YOUR_PROJECT_ID>`` with it.
+   -  ``<subscription_name>``: the subscription you noted when you created the topic. Replace ``<YOUR_SUBSCRIPTION_ID>`` with its ID.
+   -  ``<credentials_file>``: the absolute path to the credentials file. Replace ``<AUTHENTICATION_FILE_NAME>`` with its name. The file must exist when the Wazuh agent starts, or the configuration fails to load.
 
    .. note::
 
-      The Wazuh module for Google Cloud Pub/Sub supports only one ``gcp-pubsub`` block per configuration file. To read more than one subscription, configure each one on a different Wazuh agent.
+      The Wazuh module for Google Cloud Pub/Sub supports only one ``gcp-pubsub`` block per configuration file. By default, each run of the Wazuh module for Google Cloud Pub/Sub pulls at most 100 messages with one thread. For a busy subscription, add the ``<max_messages>`` option to the ``gcp-pubsub`` block to pull more messages, and the ``<num_threads>`` option to pull them in parallel. To read more than one subscription, configure each one on a different Wazuh agent.
 
 #. Restart the Wazuh agent service to apply the changes:
 
@@ -261,12 +251,12 @@ Follow the next steps to configure the Wazuh module for Google Cloud Pub/Sub on 
 
       # systemctl restart wazuh-agent
 
-If a pull fails with an aborted, internal, unavailable, or unknown error, the Pub/Sub client library retries it with backoff for up to 60 seconds. If the pull exceeds a Pub/Sub quota, such as the pull subscriber throughput per region, the run stops and the Wazuh agent logs an error. The module acknowledges messages only after it sends them, so messages that it didn't collect stay in the subscription and are pulled in the next run.
+If a pull fails or exceeds a Pub/Sub quota, the Wazuh agent logs an error. Messages that the module didn't collect stay in the subscription, and the next run pulls them.
 
 Visualizing Google Cloud events on the Wazuh dashboard
 ---------------------------------------------------------
 
-Navigate to **Cloud security** > **Google Cloud** to view Google Cloud events and analytics on the Wazuh dashboard.
+Navigate to **Cloud security** > **Google Cloud** to view the findings from Google Cloud events. New findings appear after the next pull, which runs once per ``<interval>``.
 
 .. thumbnail:: /images/cloud-security/gcp/gcp-dashboard.png
    :title: Google Cloud events on the Wazuh dashboard

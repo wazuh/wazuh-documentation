@@ -47,9 +47,9 @@ Event data streams have short minimum ages for deletion because they primarily s
 +==================================+============================+
 | ``wazuh-events-raw-v5``          | 4 hours after the rollover |
 +----------------------------------+----------------------------+
-| ``wazuh-events-v5-*``            | 1 day after the rollover   |
+| ``wazuh-events-v5-*``            | 1 hour after the rollover  |
 +----------------------------------+----------------------------+
-| ``wazuh-events-v5-unclassified`` | 1 day after the rollover   |
+| ``wazuh-events-v5-unclassified`` | 1 hour after the rollover  |
 +----------------------------------+----------------------------+
 
 Specialized templates
@@ -162,62 +162,12 @@ All Wazuh default policies follow the same two-state lifecycle, ``hot`` then ``d
    :align: center
    :width: 80%
 
-The following example shows a simplified lifecycle policy:
-
-.. code-block:: json
-   :emphasize-lines: 11, 19
-
-   {
-     "policy": {
-       "default_state": "hot",
-       "states": [
-         {
-           "name": "hot",
-           "actions": [
-             {
-               "rollover": {
-                 "min_doc_count": 200000000,
-                 "min_primary_shard_size": "20gb"
-               }
-             }
-           ],
-           "transitions": [
-             {
-               "state_name": "delete",
-               "conditions": {
-                 "min_rollover_age": "90d"
-               }
-             }
-           ]
-         },
-         {
-           "name": "delete",
-           "actions": [
-             {
-               "delete": {}
-             }
-           ]
-         }
-       ]
-     }
-   }
-
 Rollover conditions
 ^^^^^^^^^^^^^^^^^^^
 
-A rollover creates a new backing index and redirects write operations to the new index. By default, Wazuh rolls over a data stream when either of the following limits is reached:
+A rollover creates a new backing index and redirects write operations to the new index. The rollover conditions of each default policy are listed in the :ref:`Data stream lifecycle <wazuh_indexer_indices_data_stream_lifecycle>` table.
 
-+--------------------+-----------------------+
-| Condition          | Value                 |
-+====================+=======================+
-| Primary shard size | 20 GB                 |
-+--------------------+-----------------------+
-| Document count     | 200 million documents |
-+--------------------+-----------------------+
-
-The first threshold reached triggers the rollover.
-
-Example rollover sequence:
+Example rollover sequence
 
 .. thumbnail:: /images/manual/wazuh-indexer/index-rollover-sequence.png
    :title: Example rollover sequence
@@ -228,46 +178,13 @@ Example rollover sequence:
 Template priorities
 -------------------
 
-Template priority determines which template is applied when multiple templates match the same index pattern. Every Wazuh-managed index template uses priority 1, and each one matches a single data stream or index. This includes the templates in the following table, where events and findings have one template per category, and the templates for the stateful indices (``wazuh-states-*``), the Content Manager content (``wazuh-threatintel-*``), and internal indices such as ``.wazuh-settings``. See :ref:`Verifying deployed templates <index_templates_reference_verifying_deployed_templates>` to list them.
-
-+------------------+----------+
-| Template         | Priority |
-+==================+==========+
-| Active responses | 1        |
-+------------------+----------+
-| Raw events       | 1        |
-+------------------+----------+
-| Event streams    | 1        |
-+------------------+----------+
-| Findings         | 1        |
-+------------------+----------+
-| Metrics          | 1        |
-+------------------+----------+
+Template priority determines which template is applied when multiple templates match the same index pattern. Every Wazuh-managed index template uses priority 1, and each one matches a single data stream or index. See :ref:`Verifying deployed templates <index_templates_reference_verifying_deployed_templates>` to list them.
 
 Templates with higher priorities override templates with lower priorities.
 
 .. note::
 
    This priority applies to index templates. ISM policies have a separate priority in their ``ism_template`` section: the Wazuh default policies use ``0``, and a custom policy with a higher value takes precedence for new indices. To change retention, create a custom ISM policy instead of a custom index template. See :ref:`Creating a custom retention policy <wazuh_indexer_indices_creating_custom_retention_policy>`.
-
-Template generation workflow
-----------------------------
-
-During startup, the Setup module automatically deploys the templates and policies required by the Wazuh indexer. The deployment process consists of the following steps:
-
-#. Create or update ISM policies. This step overwrites any change made to the default policies.
-#. Load packaged template definitions.
-#. Create or update index templates.
-#. Create required data streams.
-#. Apply mappings and lifecycle settings.
-
-The following workflow illustrates the process:
-
-.. thumbnail:: /images/manual/wazuh-indexer/template-generation-workflow.png
-   :title: Template generation workflow
-   :alt: Template generation workflow
-   :align: center
-   :width: 80%
 
 .. _index_templates_reference_verifying_deployed_templates:
 

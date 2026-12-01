@@ -8,16 +8,16 @@
 Security Configuration Assessment
 =================================
 
-Security Configuration Assessment (SCA) is the process of verifying that systems conform to a set of predefined rules regarding configuration settings and approved application usage. One of the most reliable ways to secure endpoints is by reducing their vulnerability surface, a process known as hardening. Configuration assessment identifies weaknesses in your endpoints so you can patch them and reduce your attack surface.
+Security Configuration Assessment (SCA) checks your monitored endpoints for misconfigurations, such as weak password settings, unneeded services, or a disabled firewall. Each check reports **Passed**, **Failed**, or **Not applicable**, and a failed check includes remediation guidance.
 
-The Wazuh SCA module scans monitored endpoints to detect misconfigurations and exposures and recommends remediation actions. These scans assess the endpoint configuration using policy files that contain rules to test against the endpoint's actual configuration. SCA policies can check the following:
+SCA runs by default on every Wazuh agent, with the policy for the endpoint's operating system. You can see the results under **Endpoint security** > **Configuration Assessment** on the Wazuh dashboard. SCA policies can check the following:
 
 - The existence of files, directories, registry keys, and registry values
 - Files inside directories, tested recursively
 - Running processes
 - The contents of files, command output, and registry value data
 
-For example, the SCA module can assess whether you need to change password-related configuration, remove unnecessary software, disable unnecessary services, or audit the TCP/IP stack configuration. SCA policies are written in YAML, a human-readable format. Wazuh ships with a set of out-of-the-box policies based mostly on the CIS benchmarks, a well-established standard for endpoint hardening. You can also write your own policies or extend existing ones to fit your needs.
+The built-in policies are based mostly on the CIS benchmarks. You can also write your own policies or extend the built-in ones.
 
 .. toctree::
    :maxdepth: 2

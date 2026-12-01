@@ -1,52 +1,22 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to configure the Linux Audit framework for Wazuh system call monitoring, including built-in KVDB event normalization and endpoint setup.
+   :description: Learn how to configure Wazuh to monitor Linux system calls with the Linux Audit framework, including the Wazuh manager integration and the monitored endpoint setup.
 
 .. _audit-configuration:
 
 Configuring Linux system call monitoring
 ========================================
 
-The Linux Audit framework generates events for file access, file attribute changes, command execution, and monitored system calls. Audit rules use the ``-k`` argument to assign a descriptive key to each rule. The Linux Audit framework includes this key in matching audit events, allowing Wazuh to identify the activity associated with the generated event.
-
 Wazuh manager
 -------------
 
-Wazuh normalizes Linux Audit events before evaluating them against the built-in Auditd detection rules. The Wazuh manager uses Key-Value Databases (KVDBs) to map Linux Audit record types and system call names to standardized Wazuh Common Schema (WCS) fields, such as ``event.category``, ``event.type``, and ``event.action``. This normalization provides consistent event classification and enables the built-in detection rules to evaluate audit events independently of the originating Linux Audit event.
+The Wazuh manager needs no configuration. The built-in Auditd integration decodes Linux Audit events and writes the audit key of each record to the ``rule.name`` field. To map custom record types or system call values, extend the integration with :doc:`Key-Value Databases </user-manual/data-analysis/key-value-databases>`.
 
-The Auditd integration includes built-in KVDBs that cover the most common Linux Audit record types and system calls. For example:
-
-+-------------------------+--------------------------------------------+
-| Linux Audit value       | Normalized event fields                    |
-+=========================+============================================+
-| ``execve``              | | ``event.category: process``              |
-|                         | | ``event.type: start``                    |
-|                         | | ``event.action: started``                |
-+-------------------------+--------------------------------------------+
-| ``chmod``               | | ``event.category: file``                 |
-|                         | | ``event.type: change``                   |
-|                         | | ``event.action: permission-changed``     |
-+-------------------------+--------------------------------------------+
-| ``ANOM_LOGIN_FAILURES`` | | ``event.category: authentication``       |
-|                         | | ``event.type: info``                     |
-|                         | | ``event.action: authentication-failure`` |
-+-------------------------+--------------------------------------------+
-
-The screenshot below shows the built-in Auditd KVDBs on the Wazuh dashboard.
-
-.. thumbnail:: /images/manual/system-calls-monitoring/auditd-kvdbs.png
-   :title: Built-in Auditd KVDBs
-   :alt: Built-in Auditd KVDBs
-   :align: center
-   :width: 80%
-
-After normalizing the event, the Wazuh indexer evaluates it against the built-in Auditd detection rules. These rules detect authentication anomalies, privilege escalation attempts, abnormal process behavior, user account changes, audit subsystem events, SELinux events, and other security-relevant activities. Many of the built-in rules include MITRE ATT&CK mappings, false-positive guidance, and compliance mappings that help analysts investigate findings and meet regulatory requirements.
-
-If your Linux Audit configuration uses custom audit keys, record types, or system call classifications that are not included in the built-in KVDBs, create or extend KVDB entries to normalize those events before evaluating them with custom detection rules. For more information, see the :doc:`Key-Value Databases </user-manual/data-analysis/key-value-databases>` documentation.
+.. _audit-configuration-monitored-endpoint:
 
 Monitored endpoint
--------------------
+------------------
 
 #. Install the Linux Audit package on the monitored endpoint if it is not already installed:
 
@@ -71,9 +41,9 @@ Monitored endpoint
             # dnf install -y audit
 
    .. note::
-      If the audit package was already on the endpoint when you installed the Wazuh agent, the installation added the configuration in step 2. Skip steps 2 and 3.
+      The audit package enables and starts the audit daemon. If the package was already on the endpoint when you installed the Wazuh agent, the agent installation added the configuration in step 2. To check, run ``grep audit.log /var/ossec/etc/ossec.conf`` as root. If it prints the ``<location>`` line, skip steps 2 and 3.
 
-#. Add the configuration below to the Wazuh agent configuration ``/var/ossec/etc/ossec.conf`` file. This configures Wazuh to read the audit log file to process events the Linux Audit system detects:
+#. Add the configuration below inside the ``<ossec_config>`` block of the Wazuh agent configuration ``/var/ossec/etc/ossec.conf`` file. This configures Wazuh to read the audit log file to process events the Linux Audit system detects:
 
    .. code-block:: xml
 
@@ -88,6 +58,6 @@ Monitored endpoint
 
       # systemctl restart wazuh-agent
 
-#. Optionally create audit rules for the files and system calls you want to monitor. Use the ``auditctl`` command for a test, or a ``.rules`` file in ``/etc/audit/rules.d/`` to keep the rules after a restart.
+#. Optionally create audit rules for the files and system calls you want to monitor. Use the ``auditctl`` command for a test, or a ``.rules`` file in ``/etc/audit/rules.d/`` to keep the rules after a restart. Events that match a rule carry its key in the ``rule.name`` field.
 
-The **Threat Hunting** module of the Wazuh dashboard displays Linux audit findings.
+The **Threat Hunting** module of the Wazuh dashboard displays Linux audit findings. To check collection, run ``sudo ls /root`` as a regular user. In **Threat intelligence** > **Threat Hunting** > **Findings**, search for ``wazuh.integration.name: auditd``. A Sudo command executed - ``<USER_NAME>`` finding appears.

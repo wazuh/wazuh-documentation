@@ -11,10 +11,10 @@ You can send requests to the Wazuh manager API with cURL, Python scripts, and Po
 cURL
 ----
 
-``cURL`` is a command-line tool for sending HTTP/HTTPS requests and commands. It comes pre-installed on macOS and most Linux endpoints, so you can interact with the Wazuh manager API directly from the command line. Note that you must obtain a JWT before executing any endpoints. To obtain a JWT, see the :ref:`authentication <api_getting_started_authentication>` section.
+Obtain a JWT before you send a request, as described in the :ref:`authentication <api_getting_started_authentication>` section.
 
 GET
-^^^^
+^^^
 
 The following GET request retrieves basic information about the Wazuh manager API, such as its title, version, revision, license, hostname, and the current timestamp:
 
@@ -47,7 +47,7 @@ The command output looks similar to this:
 POST
 ^^^^
 
-The following POST request creates a new Wazuh manager API user with the username and password in the request body.
+The following POST request creates a new Wazuh manager API user with the username and password in the request body. In the default white RBAC mode, the new user has no permissions until you assign it a role. See :ref:`Assign roles to a user <api_rbac_configuration_assign_roles_to_a_user>`.
 
 .. code-block:: console
 
@@ -88,7 +88,7 @@ The command output looks similar to this:
 DELETE
 ^^^^^^
 
-The following ``DELETE`` request removes several Wazuh agent groups in one call. Create two test groups first so that the example deletes no group in use.
+The following DELETE request removes several Wazuh agent groups in one call. Create two test groups first so that the example deletes no group in use.
 
 #. Create two disposable groups:
 
@@ -124,26 +124,26 @@ The following ``DELETE`` request removes several Wazuh agent groups in one call.
       # curl -k -X DELETE "https://<WAZUH_MANAGER_IP_ADDRESS>:55000/groups?pretty=true&groups_list=<WAZUH_GROUP_A>,<WAZUH_GROUP_B>" \
         -H "Authorization: Bearer $TOKEN"
 
-Replace:
+   Replace:
 
--  ``<WAZUH_MANAGER_IP_ADDRESS>`` with your Wazuh manager IP address.
--  ``<WAZUH_GROUP_A>`` and ``<WAZUH_GROUP_B>`` with your Wazuh agent group names.
+   -  ``<WAZUH_MANAGER_IP_ADDRESS>`` with your Wazuh manager IP address.
+   -  ``<WAZUH_GROUP_A>`` and ``<WAZUH_GROUP_B>`` with your Wazuh agent group names.
 
-The command output looks similar to this:
+   The command output looks similar to this:
 
-.. code-block:: json
-   :class: output
+   .. code-block:: json
+      :class: output
 
-   {
-      "data": {
-         "affected_items": ["doctest_group_a", "doctest_group_b"],
-         "total_affected_items": 2,
-         "total_failed_items": 0,
-         "failed_items": []
-      },
-      "message": "All selected groups were deleted",
-      "error": 0
-   }
+      {
+         "data": {
+            "affected_items": ["doctest_group_a", "doctest_group_b"],
+            "total_affected_items": 2,
+            "total_failed_items": 0,
+            "failed_items": []
+         },
+         "message": "All selected groups were deleted",
+         "error": 0
+      }
 
 Python
 ------
@@ -245,30 +245,11 @@ PowerShell
 
 You can also use a PowerShell script to fetch details on disconnected Wazuh agents, including their last keep-alive time and IDs. The script first authenticates with the Wazuh manager API using basic authentication to obtain a bearer token. It then makes a GET request to retrieve the required information.
 
-The script runs in Windows PowerShell 5.1, which the powershell command starts on Windows. To run it in PowerShell 7, add ``-SkipCertificateCheck`` to both ``Invoke-RestMethod`` calls. PowerShell 7 then prints errors from the Ignore-SelfSignedCerts function and still returns the agent data.
+The script runs in Windows PowerShell 5.1 and in PowerShell 7. In PowerShell 7, it skips certificate verification with the ``-SkipCertificateCheck`` parameter. Windows PowerShell 5.1 has no such parameter, so the script installs a certificate policy that accepts the certificate instead. To verify the certificate, import ``/etc/wazuh-manager/export/ca.pem`` into ``Cert:\LocalMachine\Root`` on the Windows endpoint and remove the ``if`` block from the script.
 
 #. Save the following PowerShell script as ``get_agent_keep_alive.ps1`` and replace these placeholders:
 
    .. code-block:: powershell
-      :emphasize-lines: 24,25,26,27
-
-      function Ignore-SelfSignedCerts {
-          add-type @"
-              using System.Net;
-              using System.Security.Cryptography.X509Certificates;
-
-              public class PolicyCert : ICertificatePolicy {
-                  public PolicyCert() {}
-                  public bool CheckValidationResult(
-                      ServicePoint sPoint, X509Certificate cert,
-                      WebRequest wRequest, int certProb) {
-                      return true;
-                  }
-              }
-      "@
-          [System.Net.ServicePointManager]::CertificatePolicy = new-object PolicyCert
-      }
-
 
       # Configuration
       $endpoint = "/agents?select=id,lastKeepAlive&status=disconnected"
@@ -278,7 +259,7 @@ The script runs in Windows PowerShell 5.1, which the powershell command starts o
       $host_name = "<WAZUH_MANAGER_IP_ADDRESS>"
       $port = "<WAZUH_MANAGER_API_PORT>"
       $username = "<WAZUH_API_USER>"
-      $password = "<WAZUH_API_PASSWORD>"
+      $password = '<WAZUH_API_PASSWORD>'
 
       # Variables
       $base_url = $protocol + "://" + $host_name + ":" + $port
@@ -289,13 +270,34 @@ The script runs in Windows PowerShell 5.1, which the powershell command starts o
       $headers.Add("Content-Type", 'application/json')
       $headers.Add("Authorization", "Basic " + $base64AuthInfo)
 
-      Ignore-SelfSignedCerts
-      $token_response = Invoke-RestMethod -Method Post -Uri $login_url -Headers $headers
+      # Accept the self-signed certificate of the Wazuh manager API
+      $tls = @{}
+      if ($PSVersionTable.PSVersion.Major -ge 6) {
+          # PowerShell 7
+          $tls["SkipCertificateCheck"] = $true
+      } else {
+          # Windows PowerShell 5.1
+          add-type @"
+              using System.Net;
+              using System.Security.Cryptography.X509Certificates;
+              public class PolicyCert : ICertificatePolicy {
+                  public PolicyCert() {}
+                  public bool CheckValidationResult(
+                      ServicePoint sPoint, X509Certificate cert,
+                      WebRequest wRequest, int certProb) {
+                      return true;
+                  }
+              }
+      "@
+          [System.Net.ServicePointManager]::CertificatePolicy = New-Object PolicyCert
+      }
+
+      $token_response = Invoke-RestMethod -Method Post -Uri $login_url -Headers $headers @tls
       $headers["Authorization"] = "Bearer " + $token_response.data.token
 
       # Request
       try{
-          $response = Invoke-RestMethod -Method $method -Uri $endpoint_url -Headers $headers
+          $response = Invoke-RestMethod -Method $method -Uri $endpoint_url -Headers $headers @tls
       }catch{
           $response = $_.Exception.Response
       }
@@ -309,7 +311,7 @@ The script runs in Windows PowerShell 5.1, which the powershell command starts o
    -  ``<WAZUH_MANAGER_API_PORT>`` with the Wazuh manager API port number (port 55000 by default).
    -  ``<WAZUH_API_USER>`` and ``<WAZUH_API_PASSWORD>`` with the correct credentials.
 
-#. Run the PowerShell script on a Windows endpoint to retrieve information about the disconnected Wazuh agents:
+#. Run the PowerShell script on a Windows endpoint to retrieve information about the disconnected Wazuh agents. In PowerShell 7, run ``pwsh .\get_agent_keep_alive.ps1`` instead:
 
    .. code-block:: powershell
 
@@ -324,4 +326,4 @@ The script runs in Windows PowerShell 5.1, which the powershell command starts o
       --------------                                   -------------------- ------------------ ------------
       {}                                0                  0 {}
 
-   The preceding response shows that no Wazuh agents are disconnected.
+The preceding response shows that no Wazuh agents are disconnected.

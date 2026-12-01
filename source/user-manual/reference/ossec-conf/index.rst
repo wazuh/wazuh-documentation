@@ -55,7 +55,7 @@ Sections written as ``<wodle name="...">`` configure wodles. A wodle (Wazuh modu
 | :doc:`anti_tampering <anti-tampering>`                  | Requires Wazuh manager validation before uninstalling the agent package on supported Linux   |
 |                                                         | systems.                                                                                     |
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| :doc:`client <client>`                                  | Wazuh 4.x section. A Wazuh 5.0 agent reads only the ``<server>`` address and                 |
+| :doc:`client <client>`                                  | Wazuh 4.x section. A Wazuh 5.x agent reads only the ``<server>`` address and                 |
 |                                                         | ``<enrollment>`` from it, as a fallback. Use agent instead.                                  |
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
 | :doc:`github <github-module>`                           | Collects GitHub organization audit events.                                                   |
@@ -69,7 +69,7 @@ Sections written as ``<wodle name="...">`` configure wodles. A wodle (Wazuh modu
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
 | :doc:`office365 <office365-module>`                     | Collects Microsoft 365 audit logs through the Office 365 Management Activity API.            |
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
-| :doc:`rootcheck <rootcheck>`                            | Configures rootkit, trojan, system anomaly, and policy checks.                               |
+| :doc:`rootcheck <rootcheck>`                            | Configures the anomaly detection checks of the Wazuh agent.                                  |
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
 | :doc:`sca <sca>`                                        | Configures Security Configuration Assessment scans and policies.                             |
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+

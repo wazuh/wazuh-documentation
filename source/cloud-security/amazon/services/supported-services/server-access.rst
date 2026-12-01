@@ -6,7 +6,7 @@
 Amazon S3 server access
 =======================
 
-`Amazon S3 server access logging <https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html>`__ provides detailed records of requests made to a bucket. Server access logs are useful for many applications. For example, access log information can be useful in security and access audits. It can also help you learn about your customer base and understand your Amazon S3 bill.
+`Amazon S3 server access logging <https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html>`__ provides detailed records of requests made to a bucket. Wazuh collects these logs and raises findings for deleted objects and failed requests.
 
 AWS configuration
 -----------------
@@ -16,7 +16,7 @@ The following sections cover how to configure the Amazon S3 server access loggin
 Amazon S3 server access configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. :doc:`Create a new </cloud-security/amazon/services/prerequisites/S3-bucket>` S3 bucket to store the access logs in it, or skip this step to use an existing bucket.
+#. :doc:`Create a new S3 bucket </cloud-security/amazon/services/prerequisites/S3-bucket>` to store the access logs in it, or skip this step to use an existing bucket.
 
 #. On your AWS console, search for ``s3`` in the search bar or go to **Services** > **Storage** > **S3**.
 
@@ -61,7 +61,7 @@ Amazon S3 server access configuration
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
 To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
@@ -114,7 +114,7 @@ To allow an AWS user to use the Wazuh module for AWS with read-only permissions,
 
    ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
 
 After creating a policy, you can attach it directly to a user or to a group the user belongs to. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on using other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
@@ -153,12 +153,10 @@ Configure Wazuh to process Amazon S3 server access logs
 S3 server access use case
 -------------------------
 
-Below is a use case for Wazuh findings built for Amazon S3 server access logs.
-
 Monitoring server access logs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-When a request deletes an object from the monitored bucket, for example ``aws s3 rm s3://<MONITORED_BUCKET>/<OBJECT_KEY>``, the Wazuh dashboard shows the AWS S3 object deleted finding. When a request to the bucket fails with an error, the dashboard shows the Cloud services API call failed finding. For example, ``aws s3api get-bucket-policy --bucket <MONITORED_BUCKET>`` fails on a bucket that has no bucket policy. Amazon S3 delivers server access logs on a best-effort basis, usually within a few hours. The findings appear after the logs reach the destination bucket and Wazuh collects them. To see these findings, go to **Amazon Web Services** > **Findings**.
+When a request deletes an object from the monitored bucket, for example ``aws s3 rm s3://<MONITORED_BUCKET>/<OBJECT_KEY>``, Wazuh raises the **AWS S3 object deleted** finding. When a request to the bucket fails with an error, Wazuh raises the **Cloud services API call failed** finding. For example, ``aws s3api get-bucket-policy --bucket <MONITORED_BUCKET>`` fails on a bucket that has no bucket policy. Amazon S3 delivers server access logs on a best-effort basis, usually within a few hours. The findings appear after the logs reach the destination bucket and Wazuh collects them. To see these findings, go to **Amazon Web Services** > **Findings**.
 
 .. thumbnail:: /images/cloud-security/aws/s3-server-access/1-monitoring-server-access-logs.png
    :title: Amazon S3 server access findings on the Wazuh dashboard

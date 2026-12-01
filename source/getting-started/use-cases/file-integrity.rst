@@ -75,7 +75,6 @@ The following combinations are available:
 
 -  **FIM and threat intelligence:** The Wazuh normalization engine :doc:`compares file hashes from FIM events </user-manual/capabilities/malware-detection/fim-threat-intelligence>` against indicators of compromise from Wazuh Cyber Threat Intelligence (CTI). Custom decoders can also check hashes against your own key-value databases (KVDBs). When a file hash matches an indicator, Wazuh adds the threat context to the event.
 -  **FIM and Active Response:** The :doc:`Alerting module </user-manual/wazuh-indexer/modules/alerting>` in the Wazuh indexer matches FIM findings and triggers an :doc:`Active Response </user-manual/capabilities/active-response/index>` channel. This notification channel defines the executable to run and the target Wazuh agents. The Wazuh manager sends the response to the Wazuh agent as a task, and the agent runs the channel executable. A custom executable can delete a malicious file, which contains the threat immediately and reduces the Mean Time to Respond (MTTR).
--  **FIM and YARA:** A custom Active Response executable can run a YARA scan when FIM detects that a file was created or modified.
 
 For example, the **File Integrity Monitoring** section of the Wazuh dashboard shows the :doc:`detection and removal of the EICAR file </user-manual/capabilities/active-response/ar-use-cases/removing-malicious-file>`. The file was in the ``C:\Users\<USER>\Downloads`` directory on a monitored Windows endpoint.
 

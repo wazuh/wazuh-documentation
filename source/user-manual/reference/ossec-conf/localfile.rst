@@ -174,8 +174,8 @@ The attributes below are optional.
 +-------------+----------------------------------------------------------------------------------------------+---------------+-----------------+
 | Attribute   | Description                                                                                  | Value range   | Default value   |
 +=============+==============================================================================================+===============+=================+
-| max-size    | Allows to skip reading old events from the last read if the length of them exceeds a certain | 0 to 2GB      | 10MB            |
-|             | value in bytes. Positive number followed by B, KB, MB and GB units are supported             |               |                 |
+| max-size    | Skips old events since the last read when their size exceeds this value, in bytes. Supports  | 0 to 2GB      | 10MB            |
+|             | B, KB, MB and GB suffixes.                                                                   |               |                 |
 +-------------+----------------------------------------------------------------------------------------------+---------------+-----------------+
 
 .. note::
@@ -183,6 +183,8 @@ The attributes below are optional.
 
 .. note::
    If the log rotates while ``wazuh-logcollector`` is stopped and ``only-future-events`` is set to no, it will start reading from the beginning of the log.
+
+.. _reference_ossec_localfile_query:
 
 query
 ^^^^^
@@ -237,7 +239,7 @@ label
 
 Used to add custom data in JSON events. Set `log_format`_ to json to use it.
 
-Labels can be nested in JSON alerts by separating the "key" terms by a period.
+To nest a label, separate the parts of its key with a period, as in ``agent.type``.
 
 Here is an example of how to identify the source of each log entry when monitoring several files simultaneously:
 
@@ -264,9 +266,8 @@ This is a sample JSON object from the log file:
      }
    }
 
-The additional fields configured above would appear in the resulting event as below. An event that no decoder matches is stored in the Wazuh indexer only when unclassified events storage is enabled. See :ref:`Wazuh indexer indices <wazuh_indexer_indices_enabling_unclassified_events_storage>`.
+The labels appear in the resulting event, as follows. An event that no decoder matches is stored in the Wazuh indexer only when unclassified events storage is enabled. See :ref:`Wazuh indexer indices <wazuh_indexer_indices_enabling_unclassified_events_storage>`.
 
-The command output looks similar to this:
 
 .. code-block:: json
    :class: output
@@ -376,22 +377,9 @@ Default value: n/a. Allowed values are listed below:
 +--------------------+----------------------------------------------------------------------------------------------+
 
 .. note::
-   Only one configuration block with ``log_format`` set as ``macos`` is allowed. If more blocks are added, the last one will be used. The ``eventchannel`` log format cannot be used on Windows agents prior to the Vista OS as they do not produce this type of log. When ``command`` or ``full_command`` log sources are distributed through centralized configuration in ``agent.conf``, agents ignore them unless ``logcollector.remote_commands=1`` is enabled in ``/var/ossec/etc/local_internal_options.conf``. This security control prevents the Wazuh manager from remotely causing agents to execute commands. It does not apply to ``command`` sources configured directly in the agent's local ``ossec.conf``. The same option controls sockets and socket targets received through ``agent.conf``. See :ref:`target <ossec_localfile_target>` and :doc:`socket <socket>`.
+   Only one configuration block with ``log_format`` set as ``macos`` is allowed. If more blocks are added, the last one will be used. When ``command`` or ``full_command`` log sources are distributed through centralized configuration in ``agent.conf``, agents ignore them unless ``logcollector.remote_commands=1`` is enabled in ``/var/ossec/etc/local_internal_options.conf``. This security control prevents the Wazuh manager from remotely causing agents to execute commands. It does not apply to ``command`` sources configured directly in the agent's local ``ossec.conf``. The same option controls sockets and socket targets received through ``agent.conf``. See :ref:`target <ossec_localfile_target>` and :doc:`socket <socket>`.
 
-Sample of multi-line log message in original log file:
-
-.. code-block:: none
-   :class: output
-
-   Aug 9 14:22:47 hostname log line one
-   Aug 9 14:22:47 hostname log line two
-   Aug 9 14:22:47 hostname log line four
-   Aug 9 14:22:47 hostname log line three
-   Aug 9 14:22:47 hostname log line five
-
-Sample log message as analyzed by ``wazuh-manager-analysisd``:
-
-The command output looks similar to this:
+For example, with ``<log_format>multi-line:5</log_format>``, Logcollector joins these five lines of the log file into one event:
 
 .. code-block:: none
    :class: output
@@ -401,6 +389,13 @@ The command output looks similar to this:
    Aug 9 14:22:47 hostname log line three
    Aug 9 14:22:47 hostname log line four
    Aug 9 14:22:47 hostname log line five
+
+The Wazuh manager receives them as one event:
+
+.. code-block:: none
+   :class: output
+
+   Aug 9 14:22:47 hostname log line one Aug 9 14:22:47 hostname log line two Aug 9 14:22:47 hostname log line three Aug 9 14:22:47 hostname log line four Aug 9 14:22:47 hostname log line five
 
 out_format
 ^^^^^^^^^^^
@@ -446,12 +441,10 @@ Attributes:
 ignore_binaries
 ^^^^^^^^^^^^^^^^
 
-This specifies to ignore binary files, testing if the file is UTF8 or ASCII.
-
-If this is set to yes and the file is, for example, a binary file, it will be discarded.
+Ignores binary files. With ``yes``, Logcollector checks whether each file is UTF-8 or ASCII text and skips the files that aren't.
 
 +----------------------+-------------+
-| **Default value**    | n/a         |
+| **Default value**    | no          |
 +----------------------+-------------+
 | **Allowed values**   | yes or no   |
 +----------------------+-------------+

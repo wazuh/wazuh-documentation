@@ -1,13 +1,15 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh agent uses the Syscollector module to gather relevant information from the monitored endpoint. Learn how Syscollector works in this section.
+   :description: The Syscollector module on the Wazuh agent collects the system inventory. Learn how Wazuh scans, stores, and shows it.
 
 How it works
 ============
 
-The Wazuh agent uses the Syscollector module to gather relevant information from the monitored endpoint. Once the Wazuh agent service starts on a monitored endpoint, the Syscollector module runs periodic scans and collects data on the system properties defined in your configuration. The data is first stored in a local database on the endpoint.
+The Syscollector module on the Wazuh agent collects the system inventory. By default, it scans the endpoint when the Wazuh agent starts and then every hour.
 
-The Wazuh agent then synchronizes the newly collected data from its local database to the Wazuh manager. The Wazuh manager processes this data, normalizes it using Wazuh Common Schema (WCS), and forwards it to the Wazuh indexer through the indexer connector, where it is stored as global state data.
+The Wazuh agent keeps the scan results in a local database and sends the changes to the Wazuh manager every 5 minutes.
 
-Wazuh global state data represents the current state of all monitored endpoints and provides a consolidated view of endpoint security and compliance information. You can query and visualize centralized system inventory data from all monitored endpoints in the IT Hygiene section on the Wazuh dashboard. The system inventory global state data is organized under dedicated indices for each data type. You can run targeted queries and generate visualizations directly from the Wazuh dashboard. For example, the packages inventory is indexed as ``wazuh-states-inventory-packages`` in the Wazuh indexer. You can also query the system inventory data using the Wazuh indexer API. The Wazuh Vulnerability Detection module then uses the :ref:`packages <syscollector_packages>` and :ref:`Windows updates <syscollector_hotfixes>` information collected by the Syscollector module to detect vulnerable and patched software on monitored endpoints.
+The Wazuh manager normalizes the data to the Wazuh Common Schema (WCS) and sends it to the Wazuh indexer. The Wazuh indexer keeps the current inventory of each endpoint, with one index per data type, such as ``wazuh-states-inventory-packages``.
+
+You can view the inventory in **Security operations** > **IT Hygiene** on the Wazuh dashboard, or query it through the Wazuh indexer API. Vulnerability detection uses the package and Windows update inventory to find vulnerable software on each endpoint.

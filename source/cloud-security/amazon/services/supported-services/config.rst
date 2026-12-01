@@ -6,7 +6,7 @@
 AWS Config
 ==========
 
-`AWS Config <https://aws.amazon.com/config/>`__ is a service that enables you to assess, audit, and evaluate the configurations of your AWS resources. AWS Config continuously monitors and records your AWS resource configurations and allows you to automate the evaluation of recorded configurations against desired configurations. With AWS Config, you can review changes in configurations and relationships between AWS resources and explore detailed resource configuration histories. You can also check compliance against the configurations your internal guidelines specify. These capabilities simplify compliance auditing, security analysis, change management, and operational troubleshooting.
+`AWS Config <https://aws.amazon.com/config/>`__ records the configurations of your AWS resources and the changes to them. Wazuh collects the configuration history files that AWS Config delivers to an S3 bucket and indexes each configuration change as an event.
 
 AWS configuration
 -----------------
@@ -63,20 +63,69 @@ AWS Config configuration
       :align: center
       :width: 80%
 
-AWS Config delivers configuration history files to ``<WAZUH_AWS_BUCKET>/<PREFIX>/AWSLogs/<ACCOUNT_ID>/Config/<REGION>/`` about every 6 hours, so the first events can take that long to appear.
+AWS Config delivers configuration history files to ``<WAZUH_AWS_BUCKET>/<PREFIX>/AWSLogs/<ACCOUNT_ID>/Config/<REGION>/`` about every 6 hours. The first events can take that long to appear.
 
 .. _config_policy_configuration:
 
 Policy configuration
 ^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /_templates/cloud/amazon/create_policy.rst
+Follow the :ref:`creating an AWS policy <creating_an_AWS_policy>` guide to create a policy using the Amazon Web Services console.
 
-.. include:: /_templates/cloud/amazon/bucket_policies.rst
+To allow an AWS user to use the Wazuh module for AWS with read-only permissions, the user must have a policy like the following attached:
 
-Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration, so you need the second policy only if you turn it on.
+.. code-block:: json
+   :emphasize-lines: 12,13
 
-.. include:: /_templates/cloud/amazon/attach_policy.rst
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+To delete the log files after Wazuh collects them, use the following policy instead:
+
+.. code-block:: json
+   :emphasize-lines: 13,14
+
+   {
+       "Version": "2012-10-17",
+       "Statement": [
+           {
+               "Sid": "VisualEditor0",
+               "Effect": "Allow",
+               "Action": [
+                   "s3:GetObject",
+                   "s3:ListBucket",
+                   "s3:DeleteObject"
+               ],
+               "Resource": [
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>/*",
+                   "arn:aws:s3:::<WAZUH_AWS_BUCKET>"
+               ]
+           }
+       ]
+   }
+
+.. note::
+
+   ``<WAZUH_AWS_BUCKET>`` is a placeholder. Replace it with the actual name of the bucket from which you want to retrieve logs.
+
+Wazuh deletes the log files from the bucket only if you set ``remove_from_bucket`` to ``yes`` in the bucket configuration. This option is off by default and isn't in the sample configuration. You need the second policy only if you turn it on.
+
+After creating a policy, you can attach it directly to a user or to a group to which the user belongs. In :ref:`attaching a policy to an IAM user group <attaching_policy_to_IAM_user_group>`, you see how to attach a policy to a group. More information on how to use other methods is available in the `AWS documentation <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_change-permissions.html#users_change_permissions-add-console>`__.
 
 Configure Wazuh to process AWS Config logs
 ------------------------------------------
@@ -132,7 +181,7 @@ Expand an event to see its details:
 -  Resource type and name (``event.reason``, for example ``AWS::Events::Rule`` ``wazuh-trust-rule``)
 -  Configuration item status (``event.code``, for example ``ResourceDiscovered``)
 -  Time AWS Config recorded the change (``event.start``)
--  AWS account and region (``cloud.account.id`` and ``cloud.region``)
+-  AWS account and Region (``cloud.account.id`` and ``cloud.region``)
 -  Full configuration item (``event.original``)
 
 .. thumbnail:: /images/cloud-security/aws/config/2-monitor-configuration-changes.png

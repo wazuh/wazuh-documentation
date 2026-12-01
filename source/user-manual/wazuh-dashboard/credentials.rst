@@ -35,6 +35,8 @@ You log in to the Wazuh dashboard as the ``admin`` user. Its password is ``WAZUH
 How the Wazuh dashboard finds each password
 -------------------------------------------
 
+To change either password, write the new value to the Wazuh dashboard keystore and restart the Wazuh dashboard. The keystore value takes precedence over every other source. For the commands, see :ref:`Unauthorized errors after a password change <dashboard_troubleshooting_password_change>`.
+
 For each of the two passwords, the Wazuh dashboard uses the first of these sources that has a value:
 
 #. Its keystore.
@@ -43,7 +45,7 @@ For each of the two passwords, the Wazuh dashboard uses the first of these sourc
 #. ``/etc/wazuh-dashboard/local.env``.
 #. The ``export/credentials.env`` file of the Wazuh indexer or the Wazuh manager on the same host.
 
-The Wazuh dashboard copies a value from sources 3 to 5 into its keystore. From then on, the keystore value wins. To change a password, see :ref:`dashboard_troubleshooting_password_change`.
+The Wazuh dashboard copies a value from sources 3 to 5 into its keystore. From then on, the keystore value wins.
 
 The local.env file
 ------------------

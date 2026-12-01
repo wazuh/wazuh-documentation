@@ -15,7 +15,7 @@ syscheck
       <syscheck>
       </syscheck>
 
-Configuration options for file integrity monitoring.
+Configures file integrity monitoring (FIM) on the Wazuh agent. Use it to choose the files, directories, and Windows registry entries to monitor, and when FIM scans them.
 
 Options
 -------
@@ -108,34 +108,36 @@ Specifies where the database is going to be stored.
 | **Allowed values**   | disk, memory   |
 +----------------------+----------------+
 
+.. _reference_ossec_syscheck_directories:
+
 directories
 ^^^^^^^^^^^^
 
-List of directories to be monitored. The directories can be comma-separated or multiple lines may be entered to include multiple directories.
+List of directories to monitor. Separate them with commas, or add a ``<directories>`` line for each one.
 
-All files and subdirectories within the noted directories will also be monitored.
+FIM also monitors every file and subdirectory in them, down to the ``recursion_level`` depth.
 
 Drive letters without directories are valid. It's possible to configure them by removing the last backslash, for example ``D:``.
 
-This is to be set on the system to be monitored (or in the ``agent.conf``, if appropriate).
+One line accepts up to 64 comma-separated directories. The Wazuh agent discards the rest and logs a warning.
 
-There is a limit of 64 directories, comma-separated, that can be written in one line.
-
-Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern. These wildcards will be reloaded every time a scheduled scan is run.
+Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern. ``?`` matches any single character and ``*`` matches any string, including an empty one. On Linux and macOS, you can also use bracket expressions such as ``[abc]`` or ``[0-9]`` to match one character from a set. Windows supports only ``?`` and ``*``. These wildcards will be reloaded every time a scheduled scan is run.
 
 Environment variables are expanded when the Wazuh agent loads its configuration. On Windows use the ``%VARIABLE%`` form, and on Linux and macOS the ``$VARIABLE`` form. The variable must be set in the Wazuh agent service environment.
 
 +----------------------+--------------------------------------------+
-| **Default value**    | /etc,/usr/bin,/usr/sbin,/bin,/sbin         |
+| **Default value**    | None. The ``ossec.conf`` file installed    |
+|                      | with the Wazuh agent sets the directories  |
+|                      | for each operating system.                 |
 +----------------------+--------------------------------------------+
 | **Allowed values**   | Any directory. Any environment variable.   |
 +----------------------+--------------------------------------------+
 
-On macOS agents, the default value is ``/private/etc,/usr/bin,/usr/sbin,/bin,/sbin``, because ``/etc`` is a symbolic link to ``/private/etc``.
+On macOS agents, the installed ``ossec.conf`` monitors ``/private/etc`` instead of ``/etc``, because ``/etc`` is a symbolic link to that directory.
 
 Attributes
 
-``realtime`` — This will enable real-time/continuous monitoring on Linux (using the inotify system calls), macOS and Windows systems. Real time only works with directories, not individual files.
+``realtime``: This will enable real-time/continuous monitoring on Linux (using the inotify system calls), macOS and Windows systems. Real time only works with directories, not individual files.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -143,7 +145,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``whodata`` — This will enable who-data monitoring on Linux and Windows systems. Who-data records who changed a monitored file: the user and the program or process responsible. See :ref:`who-data-monitoring`.
+``whodata``: This will enable who-data monitoring on Linux and Windows systems. Who-data records who changed a monitored file: the user and the program or process responsible. See :ref:`who-data-monitoring`.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -151,7 +153,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``report_changes`` — Report file changes. This is limited to text files at this time.
+``report_changes``: Report file changes. This is limited to text files at this time.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -159,7 +161,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``diff_size_limit`` — Limit the maximum size of the file which will report diff information with report_changes enabled, for this directory. Files bigger than this value will not report diff information. If not set, the ``<file_size><limit>`` value of the :ref:`diff <reference_ossec_syscheck_diff>` option applies. Both limits apply only while ``<file_size><enabled>`` is ``yes``.
+``diff_size_limit``: Limit the maximum size of the file which will report diff information with report_changes enabled, for this directory. Files bigger than this value will not report diff information. If not set, the ``<file_size><limit>`` value of the :ref:`diff <reference_ossec_syscheck_diff>` option applies. Both limits apply only while ``<file_size><enabled>`` is ``yes``.
 
 +------------------+----------------------------------------------+
 | Default value    | Value of ``<diff><file_size><limit>`` (50MB) |
@@ -167,7 +169,7 @@ Attributes
 | Allowed values   | Any positive number followed by KB/MB/GB     |
 +------------------+----------------------------------------------+
 
-``check_all`` — It modifies the value of all attributes with the prefix ``check_``.
+``check_all``: It modifies the value of all attributes with the prefix ``check_``.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -175,7 +177,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sum`` — Check the MD5, SHA-1 and SHA-256 hashes of the files. Same as using check_md5sum="yes", check_sha1sum="yes" and check_sha256sum="yes" at the same time.
+``check_sum``: Check the MD5, SHA-1 and SHA-256 hashes of the files. Same as using check_md5sum="yes", check_sha1sum="yes" and check_sha256sum="yes" at the same time.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -183,7 +185,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sha1sum`` — Check only the SHA-1 hash of the files.
+check_sha1sum: Check only the SHA-1 hash of the files.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -191,7 +193,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_md5sum`` — Check only the MD5 hash of the files.
+check_md5sum: Check only the MD5 hash of the files.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -199,7 +201,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sha256sum`` — Check only the SHA-256 hash of the files.
+check_sha256sum: Check only the SHA-256 hash of the files.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -207,7 +209,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_size`` — Check the size of the files.
+``check_size``: Check the size of the files.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -215,7 +217,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_owner`` — Check the owner of the files. On Windows, uid will always be 0.
+``check_owner``: Check the owner of the files. On Windows, uid will always be 0.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -223,7 +225,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_group`` — Check the group owner of the files/directories. Available for UNIX. On Windows, gid will always be 0 and the group name will be blank.
+``check_group``: Check the group owner of the files/directories. Available for UNIX. On Windows, gid will always be 0 and the group name will be blank.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -231,7 +233,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_perm`` — Check the permission of the files/directories. On Windows, a list of denied and allowed permissions will be given for each user or group. Only works on NTFS partitions on Windows systems.
+``check_perm``: Check the permission of the files/directories. On Windows, a list of denied and allowed permissions will be given for each user or group. Only works on NTFS partitions on Windows systems.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -239,7 +241,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_attrs`` — Check the attributes of the files. Available for Windows.
+``check_attrs``: Check the attributes of the files. Available for Windows.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -247,7 +249,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_mtime`` — Check the modification time of a file.
+``check_mtime``: Check the modification time of a file.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -255,7 +257,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_inode`` — Check the file inode. Available for UNIX. On Windows, inode will always be 0.
+``check_inode``: Check the file inode. Available for UNIX. On Windows, inode will always be 0.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -263,7 +265,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_device`` — Check the file device. Available for UNIX.
+``check_device``: Check the file device. Available for UNIX.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -271,7 +273,7 @@ Attributes
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``restrict`` — Limit checks to files containing the entered string in the file name. Any directory or file path is allowed.
+``restrict``: Limit checks to files containing the entered string in the file name. Any directory or file path is allowed.
 
 +-----------------+----------+
 | Default value   | N/A      |
@@ -281,7 +283,7 @@ Attributes
 
 An sregex is a simple pattern in the OS_Match syntax: plain text where ``^`` matches the start, ``$`` matches the end, ``|`` separates alternatives and ``!`` negates the expression.
 
-``tags`` — Add tags to alerts for monitored directories.
+``tags``: Add tags to alerts for monitored directories.
 
 +------------------+---------------------------------+
 | Default value    | N/A                             |
@@ -289,15 +291,16 @@ An sregex is a simple pattern in the OS_Match syntax: plain text where ``^`` mat
 | Allowed values   | Tags list separated by commas   |
 +------------------+---------------------------------+
 
-``recursion_level`` — Limits the maximum level of recursion allowed.
+``recursion_level``: Limits the maximum level of recursion allowed.
 
-+------------------+---------------------------------+
-| Default value    | 256                             |
-+------------------+---------------------------------+
-| Allowed values   | Any integer between 0 and 320   |
-+------------------+---------------------------------+
++------------------+--------------------------------------------------------------+
+| Default value    | 256                                                          |
++------------------+--------------------------------------------------------------+
+| Allowed values   | Any integer between 0 and 320. A higher value logs a         |
+|                  | warning, and the Wazuh agent uses the default, 256.          |
++------------------+--------------------------------------------------------------+
 
-``follow_symbolic_link`` — The setting is available for UNIX systems and only applies when a symbolic link is set in the configuration directly. When this flag is enabled, the link is followed and its content is monitored. Otherwise, the own link is monitored.
+``follow_symbolic_link``: The setting is available for UNIX systems and only applies when a symbolic link is set in the configuration directly. When this flag is enabled, the link is followed and its content is monitored. Otherwise, the own link is monitored.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -350,6 +353,8 @@ Example
 
    <disabled>no</disabled>
 
+.. _reference_ossec_syscheck_frequency:
+
 frequency
 ^^^^^^^^^
 
@@ -381,7 +386,8 @@ List of files or directories to be ignored. Introduced as one entry per line. Mu
 Attributes:
 
 +------------------+------------------------------------------------------------------------------------+
-| type             | This is a simple regex pattern to filter out files, so alerts are not generated.   |
+| type             | Treats the entry as an sregex pattern. Matching files and directories generate no  |
+|                  | events.                                                                            |
 +------------------+------------------------------------------------------------------------------------+
 | Allowed values   | sregex                                                                             |
 +------------------+------------------------------------------------------------------------------------+
@@ -396,7 +402,7 @@ Example
 max_eps
 ^^^^^^^
 
-Sets the maximum event reporting throughput. Events are messages that will produce an alert.
+Sets the maximum number of FIM events per second that the Wazuh agent sends.
 
 +----------------------+-----------------------------------------------------------+
 | **Default value**    | 50                                                        |
@@ -457,7 +463,7 @@ Example:
 notify_first_scan
 ^^^^^^^^^^^^^^^^^^
 
-Specifies whether the first scan reports stateless events.
+Specifies whether the first scan after the Wazuh agent starts generates an event for every monitored file. With the default value, that scan generates no events, even for files changed while the Wazuh agent was stopped. Their states still reach the Wazuh indexer through synchronization.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -471,6 +477,8 @@ Example:
 
    <notify_first_scan>no</notify_first_scan>
 
+.. _reference_ossec_syscheck_process_priority:
+
 process_priority
 ^^^^^^^^^^^^^^^^^^
 
@@ -482,7 +490,7 @@ Sets the nice value for Syscheck process.
 | **Allowed values**   | Integer number between -20 and 19.   |
 +----------------------+--------------------------------------+
 
-The "niceness" scale in Linux goes from -20 to 19, whereas -20 is the highest priority and 19 the lowest priority.
+On Linux, the nice value goes from -20, the highest priority, to 19, the lowest.
 
 For Windows, the scale is translated as described in the following table:
 
@@ -509,7 +517,7 @@ Example:
 registry_ignore
 ^^^^^^^^^^^^^^^^
 
-List of registry entries to be ignored. One entry per line. Multiple lines may be entered to include multiple registry entries.
+List of registry keys to ignore, one entry per line. To ignore single registry values instead, use ``<registry_ignore_value>``, which takes the same ``arch`` and ``type`` attributes.
 
 +----------------------+-------------------------------------------------------------------------+
 | **Default value**    | The default configuration may vary depending on the operating system.   |
@@ -539,6 +547,8 @@ Example:
 
    <registry_ignore>HKEY_LOCAL_MACHINE\Security\Policy\Secrets</registry_ignore>
    <registry_ignore type="sregex">\Enum$</registry_ignore>
+
+.. _reference_ossec_syscheck_scan_day:
 
 scan_day
 ^^^^^^^^
@@ -578,6 +588,8 @@ Example:
 
    <scan_on_start>yes</scan_on_start>
 
+.. _reference_ossec_syscheck_scan_time:
+
 scan_time
 ^^^^^^^^^
 
@@ -596,7 +608,7 @@ Example:
    <scan_time>8:30</scan_time>
 
 .. note::
-   This may delay the initialization of real-time scans.
+   Setting ``scan_time`` or ``scan_day`` replaces ``frequency`` with one week, ``604800`` seconds. FIM still runs the first scan when the Wazuh agent starts.
 
 skip_dev
 ^^^^^^^^
@@ -679,7 +691,7 @@ Specifies a limit on the number of files that FIM monitors. It ignores files add
      <entries>100000</entries>
    </file_limit>
 
-``enabled`` — Specifies if the number of monitored entries has a limit.
+``enabled``: Specifies if the number of monitored entries has a limit.
 
 +----------------------+----------+
 | **Default value**    | yes      |
@@ -687,12 +699,13 @@ Specifies a limit on the number of files that FIM monitors. It ignores files add
 | **Allowed values**   | yes, no  |
 +----------------------+----------+
 
-``entries`` — Specifies the maximum number of files to monitor.
+``entries``: Specifies the maximum number of files to monitor.
 
 +----------------------+--------------------------------------------+
 | **Default value**    | 100000                                     |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Integer number between 1 and 2147483647.   |
+| **Allowed values**   | Integer from 0 to 2147483647. A value of 0 |
+|                      | sets no limit.                             |
 +----------------------+--------------------------------------------+
 
 registry_limit
@@ -711,7 +724,7 @@ Specifies a limit on the number of registry entries that FIM monitors. It ignore
      <entries>100000</entries>
    </registry_limit>
 
-``enabled`` — Specifies if the number of monitored entries has a limit.
+``enabled``: Specifies if the number of monitored entries has a limit.
 
 +----------------------+----------+
 | **Default value**    | yes      |
@@ -719,12 +732,13 @@ Specifies a limit on the number of registry entries that FIM monitors. It ignore
 | **Allowed values**   | yes, no  |
 +----------------------+----------+
 
-``entries`` — Specifies the maximum number of registry entries to monitor.
+``entries``: Specifies the maximum number of registry entries to monitor.
 
 +----------------------+--------------------------------------------+
 | **Default value**    | 100000                                     |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Integer number between 1 and 2147483647.   |
+| **Allowed values**   | Integer from 0 to 2147483647. A value of 0 |
+|                      | sets no limit.                             |
 +----------------------+--------------------------------------------+
 
 synchronization
@@ -741,7 +755,7 @@ The database synchronization settings are configured inside this tag.
      <integrity_interval>24h</integrity_interval>
    </synchronization>
 
-``enabled`` — Specifies performing periodic inventory synchronizations.
+``enabled``: Specifies performing periodic inventory synchronizations.
 
 +--------------------+---------+
 | **Default value**  | yes     |
@@ -749,7 +763,7 @@ The database synchronization settings are configured inside this tag.
 | **Allowed values** | yes, no |
 +--------------------+---------+
 
-``interval`` — Specifies the initial time interval between every inventory synchronization.
+``interval``: Specifies the initial time interval between every inventory synchronization.
 
 +--------------------+--------------------------------------------------------------------------+
 | **Default value**  | 5m                                                                       |
@@ -757,7 +771,7 @@ The database synchronization settings are configured inside this tag.
 | **Allowed values** | Positive time value with optional suffix s, m, h or d. 0 is not allowed. |
 +--------------------+--------------------------------------------------------------------------+
 
-``integrity_interval`` — Defines how often the agent performs a periodic integrity validation for FIM databases. When the interval elapses, the agent calculates checksums and compares them with the manager. On mismatch, the agent triggers a recovery mechanism to resolve synchronization inconsistencies.
+``integrity_interval``: Defines how often the agent performs a periodic integrity validation for FIM databases. When the interval elapses, the agent calculates checksums and compares them with the manager. On mismatch, the agent triggers a recovery mechanism to resolve synchronization inconsistencies.
 
 +--------------------+--------------------------------------------------------------------------+
 | **Default value**  | 86400 (24 hours)                                                         |
@@ -793,9 +807,9 @@ The diff settings will be configured inside this tag.
 disk_quota
 ~~~~~~~~~~~
 
-This option can be used to limit the size of the ``queue/diff/file`` folder where Wazuh stores the compressed files used to perform the diff operation when ``report_changes`` is enabled. After reaching this size, alerts will not show the diff information until the size is smaller than the configured limit.
+Limits the total size of the compressed copies that the Wazuh agent keeps to compute diffs for ``report_changes``. They are stored in ``queue/diff/file`` and ``queue/diff/registry`` under the Wazuh agent installation directory, ``/var/ossec`` on Linux. When the limit is reached, FIM events carry no diff information until usage drops below it.
 
-``enabled`` — Set the disk quota limit option to enabled or disabled.
+``enabled``: Set the disk quota limit option to enabled or disabled.
 
 +----------------------+----------+
 | **Default value**    | yes      |
@@ -803,7 +817,7 @@ This option can be used to limit the size of the ``queue/diff/file`` folder wher
 | **Allowed values**   | yes, no  |
 +----------------------+----------+
 
-``limit`` — Specifies the limit for the size of the ``queue/diff/file`` folder.
+``limit``: Specifies the limit for the size of the ``queue/diff/file`` folder.
 
 +----------------------+--------------------------------------------+
 | **Default value**    | 1GB                                        |
@@ -816,9 +830,9 @@ If this limit is smaller than the ``file_size`` limit, the Wazuh agent uses the 
 file_size
 ~~~~~~~~~~
 
-This option can be used to limit the size of the file which will report diff information with ``report_changes`` enabled. Files bigger than this limit will not report diff information until the size is smaller than the configured limit again.
+Limits the size of a file that reports diff information with ``report_changes``. A larger file reports changes without diff information until its size drops below the limit.
 
-``enabled`` — Set the size limit of a file to enabled or disabled.
+``enabled``: Set the size limit of a file to enabled or disabled.
 
 +----------------------+----------+
 | **Default value**    | yes      |
@@ -826,7 +840,7 @@ This option can be used to limit the size of the file which will report diff inf
 | **Allowed values**   | yes, no  |
 +----------------------+----------+
 
-``limit`` — Specifies the limit for the size of files monitored with ``report_changes``.
+``limit``: Specifies the limit for the size of files monitored with ``report_changes``.
 
 +----------------------+--------------------------------------------+
 | **Default value**    | 50MB                                       |
@@ -834,10 +848,12 @@ This option can be used to limit the size of the file which will report diff inf
 | **Allowed values**   | Any positive number followed by KB/MB/GB   |
 +----------------------+--------------------------------------------+
 
+.. _reference_ossec_syscheck_nodiff:
+
 nodiff
 ~~~~~~~
 
-List of files to not compute the diff (one entry per line). It could be used for sensitive files like a private key, credentials stored in a file, or database configuration, avoiding data leaking by sending the file content changes through alerts.
+List of files for which FIM never computes or sends a diff, one entry per line. Use it for sensitive files, such as private keys, stored credentials, or database configuration, so their changed content never appears in an event.
 
 +----------------------+------------------------+
 | **Allowed values**   | Any file name.         |
@@ -895,7 +911,7 @@ The whodata options will be configured inside this tag.
 provider
 ~~~~~~~~~
 
-Specifies the who-data mode used by the FIM module. If the ``<provider>`` tag is not configured, the FIM module defaults to the audit mode. If the provider is set to ``ebpf`` but its health check fails, for example on a kernel without the BPF ring buffer or BTF, the FIM module falls back to the ``audit`` mode. The Wazuh agent logs ``(6048): Healthcheck for eBPF FIM whodata module success.`` when the health check succeeds, and ``(6959): The eBPF healthcheck has failed. Switching all whodata eBPF configuration to audit.`` when it falls back. This option is only available for Linux endpoints.
+Specifies the who-data mode of the FIM module on Linux endpoints. Without this option, FIM uses ``audit``. With ``ebpf``, FIM runs a health check first. If the check fails, for example on a kernel without the BPF ring buffer or BTF, FIM falls back to ``audit``. On success, the Wazuh agent logs ``(6048): Healthcheck for eBPF FIM whodata module success.`` On failure, it logs ``(6959): The eBPF healthcheck has failed. Switching all whodata eBPF configuration to audit.``
 
 +----------------------+---------------+
 | **Default value**    | audit         |
@@ -917,7 +933,7 @@ Allows the system to restart Auditd after installing the plugin. Note that by se
 audit_key
 ~~~~~~~~~~
 
-Sets up the FIM engine to collect the Audit events using keys with ``audit_key``. Wazuh will include in its FIM baseline those events being monitored by Audit using ``audit_key``. For those systems where Audit is already set to monitor folders for other purposes, Wazuh can collect events generated as a key from ``audit_key``. This option is only available for **Linux systems with Audit**.
+FIM also collects Audit events tagged with these keys. Use it when Audit already monitors folders for other purposes, so FIM reports those changes too. This option is only available for **Linux systems with Audit**.
 
 +----------------------+----------------------------------+
 | **Default value**    | Empty                            |
@@ -931,7 +947,7 @@ Sets up the FIM engine to collect the Audit events using keys with ``audit_key``
 startup_healthcheck
 ~~~~~~~~~~~~~~~~~~~~~
 
-Allows disabling the Audit health check during the Whodata engine starting. This option is only available for **Linux systems with Audit**.
+Enables the Audit health check when who-data monitoring starts. This option is only available for **Linux systems with Audit**.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -945,7 +961,7 @@ Allows disabling the Audit health check during the Whodata engine starting. This
 queue_size
 ~~~~~~~~~~~
 
-Sets the maximum capacity of the queue that stores the audit dispatcher events. This option applies to **Linux systems with Audit**.
+Sets the maximum number of who-data events the queue holds, for both the audit and the ``ebpf`` provider. This option applies to Linux systems.
 
 +----------------------+---------------------------------+
 | **Default value**    | 16384                           |
@@ -954,7 +970,9 @@ Sets the maximum capacity of the queue that stores the audit dispatcher events. 
 +----------------------+---------------------------------+
 
 .. warning::
-   If the queue fills up, some audit events may be lost. However, the next scheduled scan will generate the missing alerts without the audit information.
+   If the queue fills up, some who-data events are lost. The next scheduled scan reports the missing changes without the who-data information.
+
+.. _reference_ossec_syscheck_windows_audit_interval:
 
 windows_audit_interval
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -964,7 +982,8 @@ Sets the frequency in seconds with which the Windows agent checks that the Local
 +----------------------+-----------------------------+
 | **Default value**    | 300 seconds                 |
 +----------------------+-----------------------------+
-| **Allowed values**   | Any number from 1 to 9999   |
+| **Allowed values**   | Any positive integer, in    |
+|                      | seconds                     |
 +----------------------+-----------------------------+
 
 Example:
@@ -990,7 +1009,7 @@ To scan paths matching a pattern, you can use the wildcard characters ``?`` and 
 
 Attributes:
 
-``arch`` — Select the Registry view depending on the architecture.
+``arch``: Select the Registry view depending on the architecture.
 
 +------------------+----------------------+
 | Default value    | 32bit                |
@@ -998,13 +1017,13 @@ Attributes:
 | Allowed values   | 32bit, 64bit, both   |
 +------------------+----------------------+
 
-``tags`` — Add tags to alerts for monitored registry entries.
+``tags``: Add tags to alerts for monitored registry entries.
 
 +------------------+---------------------------------+
 | Allowed values   | Tags list separated by commas   |
 +------------------+---------------------------------+
 
-``report_changes`` — Report registry value changes. This is limited to REG_SZ, REG_MULTI_SZ, REG_DWORD, REG_DWORD_BIG_ENDIAN, REG_QWORD value.
+``report_changes``: Report registry value changes. This is limited to REG_SZ, ``REG_EXPAND_SZ``, REG_MULTI_SZ, REG_DWORD, REG_DWORD_BIG_ENDIAN, and REG_QWORD values.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -1012,7 +1031,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``diff_size_limit`` — Limit the maximum size of the value which will report diff information with report_changes enabled, for this registry entry. Values bigger than this size will not report diff information. If not set, the ``<file_size><limit>`` value of the :ref:`diff <reference_ossec_syscheck_diff>` option applies. Both limits apply only while ``<file_size><enabled>`` is ``yes``.
+``diff_size_limit``: Limit the maximum size of the value which will report diff information with report_changes enabled, for this registry entry. Values bigger than this size will not report diff information. If not set, the ``<file_size><limit>`` value of the :ref:`diff <reference_ossec_syscheck_diff>` option applies. Both limits apply only while ``<file_size><enabled>`` is ``yes``.
 
 +------------------+----------------------------------------------+
 | Default value    | Value of ``<diff><file_size><limit>`` (50MB) |
@@ -1020,7 +1039,7 @@ Attributes:
 | Allowed values   | Any positive number followed by KB/MB/GB     |
 +------------------+----------------------------------------------+
 
-``check_all`` — It modifies the value of all attributes with the prefix ``check_``.
+``check_all``: It modifies the value of all attributes with the prefix ``check_``.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1028,7 +1047,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sum`` — Check the MD5, SHA-1 and SHA-256 hashes of the registry. Same as using check_md5sum="yes", check_sha1sum="yes" and check_sha256sum="yes" at the same time.
+``check_sum``: Check the MD5, SHA-1 and SHA-256 hashes of the registry. Same as using check_md5sum="yes", check_sha1sum="yes" and check_sha256sum="yes" at the same time.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1036,7 +1055,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sha1sum`` — Check only the SHA-1 hash of the registries.
+check_sha1sum: Check only the SHA-1 hash of the registries.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1044,7 +1063,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_md5sum`` — Check only the MD5 hash of the registries.
+check_md5sum: Check only the MD5 hash of the registries.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1052,7 +1071,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_sha256sum`` — Check only the SHA-256 hash of the registries.
+check_sha256sum: Check only the SHA-256 hash of the registries.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1060,7 +1079,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_size`` — Check the size of the registries.
+``check_size``: Check the size of the registries.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1068,7 +1087,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_owner`` — Check the owner of the registries.
+``check_owner``: Check the owner of the registries.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1076,7 +1095,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_group`` — Check the group owner of the registries. Just gid will be checked, group name will be blank.
+``check_group``: Check the group owner of the registries. Just gid will be checked, group name will be blank.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1084,7 +1103,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_perm`` — Check the permission of the registries. A list of denied and allowed permissions will be given for each user or group.
+``check_perm``: Check the permission of the registries. A list of denied and allowed permissions will be given for each user or group.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1092,7 +1111,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_mtime`` — Check the modification time of a registry.
+``check_mtime``: Check the modification time of a registry.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1100,7 +1119,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_type`` — Check the type of a value. It is used to notify changes in the values of the monitored registry. This is limited to REG_NONE, REG_SZ, REG_EXPAND_SZ, REG_BINARY, REG_DWORD, REG_DWORD_BIG_ENDIAN, REG_LINK, REG_MULTI_SZ, REG_RESOURCE_LIST, REG_FULL_RESOURCE_DESCRIPTOR, REG_RESOURCE_REQUIREMENTS_LIST, REG_QWORD.
+``check_type``: Check the type of a value. It is used to notify changes in the values of the monitored registry. This is limited to REG_NONE, REG_SZ, REG_EXPAND_SZ, REG_BINARY, REG_DWORD, REG_DWORD_BIG_ENDIAN, REG_LINK, REG_MULTI_SZ, REG_RESOURCE_LIST, REG_FULL_RESOURCE_DESCRIPTOR, REG_RESOURCE_REQUIREMENTS_LIST, REG_QWORD.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -1108,7 +1127,7 @@ Attributes:
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``restrict_key`` — Limit checks to registries containing the entered sregex in the registry name. Any registry is allowed.
+``restrict_key``: Limit checks to registries containing the entered sregex in the registry name. Any registry is allowed.
 
 +-----------------+----------+
 | Default value   | N/A      |
@@ -1116,7 +1135,7 @@ Attributes:
 | Allowed value   | sregex   |
 +-----------------+----------+
 
-``restrict_value`` — Limit checks to registry values containing the entered sregex in the value name. Any registry value is allowed.
+``restrict_value``: Limit checks to registry values containing the entered sregex in the value name. Any registry value is allowed.
 
 +-----------------+----------+
 | Default value   | N/A      |
@@ -1124,7 +1143,7 @@ Attributes:
 | Allowed value   | sregex   |
 +-----------------+----------+
 
-``recursion_level`` — Limits the maximum level of recursion allowed.
+``recursion_level``: Limits the maximum level of recursion allowed.
 
 +------------------+---------------------------------+
 | Default value    | 512                             |
@@ -1150,6 +1169,8 @@ Configurations with specific registry keys take precedence over those that use w
    <windows_registry arch="both" check_sum="yes">HKEY_LOCAL_MACHINE\SOFTWARE\TEST_KEY</windows_registry>
 
 However, the second line does enable hash checking for TEST_KEY. This is a specific key and this setting takes precedence here.
+
+.. _default_syscheck_configuration:
 
 Default syscheck configuration
 ---------------------------------

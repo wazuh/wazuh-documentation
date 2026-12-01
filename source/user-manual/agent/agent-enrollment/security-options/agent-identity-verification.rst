@@ -6,7 +6,7 @@
 Wazuh agent identity verification
 =================================
 
-This method uses SSL certificates to verify that a Wazuh agent is authorized to enroll in the Wazuh manager. The Wazuh manager and Wazuh agent verification are independent of each other. However, it is possible to use a combination of both.
+Wazuh agent identity verification makes the Wazuh manager accept an enrollment only from a Wazuh agent that presents a certificate from your CA. You can combine it with :doc:`Wazuh manager identity verification <manager-identity-verification>`.
 
 Learn about Wazuh agent identity verification steps in the sections below.
 
@@ -37,18 +37,12 @@ The root certificate is created and saved as the ``rootCA.pem`` file. It is vali
 Wazuh agent verification options
 --------------------------------
 
-In the prerequisite section, we create a root certificate authority on the Wazuh manager, which generates ``rootCA.key`` and ``rootCA.pem``.
-
-Later, we generate a Certificate Signing Request (CSR) ``sslagent.csr`` and private key ``sslagent.key`` for the Wazuh agent.
-
-The CA files ``rootCA.pem`` and ``rootCA.key`` are then used to sign ``sslagent.csr``, producing the agent certificate ``sslagent.cert``, which is copied together with ``sslagent.key`` to the Wazuh agent endpoint for enrollment.
-
 The Wazuh manager verifies the certificate presented by the Wazuh agent during Wazuh agent enrollment, using the root certificate. Wazuh provides two Wazuh agent verification options:
 
 -  Wazuh agent verification without host validation: The certificates for the Wazuh agents are issued without specifying their hostname or IP address.
 -  Wazuh agent verification with host validation: The certificates for the Wazuh agents are issued with their IP address as a subject alternative name (SAN). The Wazuh manager accepts each certificate only from the address it names.
 
-The difference between these validation methods is that the certificate in the former method can be reused on multiple agents, while the certificate created in the latter can only be used on the Wazuh agent whose IP address was specified during certificate generation.
+A certificate without host validation works on many Wazuh agents. A certificate with host validation works only on the Wazuh agent whose IP address it names.
 
 Host validation is off by default. Turn it on in the Wazuh manager configuration, as step 5 shows: ``<verification_mode>full</verification_mode>``. Wazuh agents must have their IP address as an IP entry in the SAN, because the common name isn't checked.
 
@@ -63,7 +57,7 @@ Wazuh manager configuration
 
          # openssl req -new -nodes -newkey rsa:4096 -keyout sslagent.key -out sslagent.csr -batch
 
-   -  Wazuh agent verification with host validation: This is done by specifying the IP address or hostname of the Wazuh agent.
+   -  Wazuh agent verification with host validation: Use the command above. Step 2 adds the IP address of the Wazuh agent to the certificate as a subject alternative name (SAN). Wazuh 5.x agents don't need the common name, so the command below applies only to Wazuh 4.x agents.
 
       .. code-block:: console
 
@@ -88,8 +82,7 @@ Wazuh manager configuration
 
    Where:
 
-   -  ``sslagent.csr`` is the CSR to be submitted to the certificate authority.
-   -  ``sslagent.cert`` is the SSL certificate signed by the CSR.
+   -  ``sslagent.cert`` is the SSL certificate issued from the CSR and signed by the CA.
    -  ``rootCA.pem`` is the root certificate for the CA.
    -  ``rootCA.key`` is the root certificate private key for the CA.
 
@@ -116,13 +109,13 @@ Wazuh manager configuration
          </https>
       </remote>
 
-   These settings apply to all the traffic on port 1517, not only to enrollment. Every Wazuh agent then needs a certificate signed by this CA, or the Wazuh manager refuses its connection. ``certificate`` is also the mode the Wazuh manager uses when ``<ca>`` is set without a ``<verification_mode>``, and it logs a warning when it does. See :ref:`reference_wazuh_manager_conf_remote` for the allowed values.
+   These settings apply to all the traffic on port 1517, not only to enrollment. Every Wazuh agent then needs a certificate signed by this CA, or the Wazuh manager refuses its connection. ``certificate`` is also the mode the Wazuh manager uses when ``<ca>`` is set without a ``<verification_mode>``, and it logs a warning when it does.
 
    For Wazuh agent verification with host validation, set ``<verification_mode>full</verification_mode>`` in the ``<https>`` block. The Wazuh manager then refuses, with HTTP 403, a Wazuh agent whose certificate doesn't list the address it connects from. Behind a load balancer or proxy that terminates TLS, that address is the proxy's. The address must be an IP entry in the subject alternative name of the certificate of the Wazuh agent. The CN isn't checked.
 
    .. note::
 
-      With ``<verification_mode>`` set to ``certificate`` or ``full``, the Wazuh manager rejects remote upgrades to Wazuh 5.0.0 or later unless the upgrade request sets ``force_upgrade``. Upgrades with a custom WPK can't be forced. After you change ``<verification_mode>``, restart ``wazuh-manager-modulesd`` as well as ``wazuh-manager-remoted``, or upgrade requests keep using the previous value.
+      With ``<verification_mode>`` set to ``certificate`` or ``full``, the Wazuh manager rejects remote upgrades to Wazuh 5.0.0 or later unless the upgrade request sets ``force_upgrade``. Upgrades with a custom WPK can't be forced.
 
 #. Restart the Wazuh manager service to apply the changes:
 
@@ -141,8 +134,8 @@ Follow these steps to enroll a Linux/Unix endpoint by using certificates for age
 
    .. code-block:: console
 
-      # chown root:wazuh sslagent.key sslagent.cert
-      # chmod 640 sslagent.key sslagent.cert
+      # chown root:wazuh /var/ossec/etc/sslagent.key /var/ossec/etc/sslagent.cert
+      # chmod 640 /var/ossec/etc/sslagent.key /var/ossec/etc/sslagent.cert
 
 #. Modify the Wazuh agent configuration file located at ``/var/ossec/etc/ossec.conf``, and include the following:
 
@@ -167,7 +160,7 @@ Follow these steps to enroll a Linux/Unix endpoint by using certificates for age
 
       # systemctl restart wazuh-agent
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/linux-agent-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - Linux
@@ -180,10 +173,7 @@ Windows
 
 Follow these steps to enroll a Windows endpoint by using certificates for the Wazuh agent verification:
 
-The Wazuh agent is a 32-bit application. Its installation directory depends on the Windows operating system architecture:
-
--  On a 64-bit Windows operating system, Windows installs the Wazuh agent in ``C:\Program Files (x86)\ossec-agent``
--  On a 32-bit Windows operating system, Windows installs the Wazuh agent in ``C:\Program Files\ossec-agent``
+On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
 
 #. Ensure that the signed SSL certificate and key files (``sslagent.cert`` and ``sslagent.key``) have been copied to the endpoint.
 
@@ -198,8 +188,8 @@ The Wazuh agent is a 32-bit application. Its installation directory depends on t
             <endpoint><WAZUH_MANAGER_ADDRESS></endpoint>
           </manager>
           <ssl>
-            <certificate>/<PATH_TO>/sslagent.cert</certificate>
-            <key>/<PATH_TO>/sslagent.key</key>
+            <certificate>C:\<PATH_TO>\sslagent.cert</certificate>
+            <key>C:\<PATH_TO>\sslagent.key</key>
           </ssl>
         </agent>
       </ossec_config>
@@ -208,20 +198,20 @@ The Wazuh agent is a 32-bit application. Its installation directory depends on t
 
    .. tabs::
 
-      .. group-tab:: PowerShell (as an administrator)
+      .. group-tab:: PowerShell (as an administrator):
 
          .. code-block:: pwsh-session
 
             > Restart-Service -Name WazuhSvc
 
-      .. group-tab:: CMD (as an administrator)
+      .. group-tab:: CMD (as an administrator):
 
          .. code-block:: doscon
 
             > net stop WazuhSvc
             > net start WazuhSvc
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
    .. thumbnail:: /images/manual/agent/windows-agent-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - Windows
@@ -259,9 +249,9 @@ Follow these steps to enroll a macOS endpoint by using certificates for Wazuh ag
 
       # /Library/Ossec/bin/wazuh-control restart
 
-#. Click on the upper-left menu icon and navigate to **Agents management** > **Summary** on the Wazuh dashboard to check for the newly enrolled Wazuh agent and its connection status. If the enrollment was successful, the Wazuh dashboard displays an interface similar to the image below.
+#. In the Wazuh dashboard, click the upper-left menu icon and go to **Agents management** > **Summary**. The Wazuh agent shows the Active status.
 
-   .. thumbnail:: /images/manual/agent/macOS-check-newly-enrolled.png
+   .. thumbnail:: /images/manual/agent/macOS-agent-verification-check-newly-enrolled.png
       :title: Check newly enrolled Wazuh agent - macOS
       :alt: Check newly enrolled Wazuh agent - macOS
       :align: center

@@ -6,7 +6,7 @@
 Use cases
 =========
 
-These practical use cases show how the Wazuh command monitoring capability benefits your security operations.
+The use cases below generate a finding when a watched process runs and when disk usage crosses a threshold.
 
 -  :doc:`monitoring-running-processes`
 -  :doc:`disk-space-utilization`

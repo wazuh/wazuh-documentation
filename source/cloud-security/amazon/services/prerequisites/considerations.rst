@@ -6,6 +6,8 @@
 Considerations for the Wazuh module for AWS configuration
 =========================================================
 
+This section describes how the Wazuh module for AWS behaves on its first run and how to filter logs, collect older logs, reparse logs, configure connection retries, monitor multiple services, and use VPC and FIPS endpoints.
+
 First execution
 ---------------
 
@@ -22,11 +24,11 @@ Filtering
 
 If the S3 bucket holds a long history of logs organized by date, you can filter which logs Wazuh reads. There are multiple configuration options to do so:
 
--  ``only_logs_after``: Allows filtering logs produced after a given date. The date format must be ``YYYY-MMM-DD``. For example, ``2018-AUG-21`` filters logs generated on or after August 21, 2018. The month abbreviation isn't case sensitive, so ``2018-Aug-21`` also works.
+-  ``only_logs_after``: Allows filtering logs produced after a given date. The date format must be ``YYYY-MMM-DD``. For example, ``2018-AUG-21`` filters logs generated on or after August 21, 2018. The month abbreviation isn't case sensitive. For example, ``2018-Aug-21`` also works.
 -  ``aws_account_id``: This option only works on CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets. If you have logs from multiple accounts, you can filter which ones Wazuh reads. You can specify multiple IDs separating them by commas.
--  ``regions``: Works only with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets, and the Inspector service. Use it to filter which regions Wazuh reads when you have logs from multiple regions. Separate multiple regions with commas.
--  ``path``: If your logs are stored in a given path in an S3 bucket, this option can be specified. For example, to read logs stored in the directory ``vpclogs/``, it is necessary to specify the path ``vpclogs`` in the Wazuh module for AWS configuration. It can also be specified with ``/`` or ``\``.
--  ``aws_organization_id``: This option works on CloudTrail, Config, VPC, and GuardDuty buckets. If you have configured an organization, you need to specify the name of the AWS organization by using this parameter.
+-  ``regions``: Works only with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets, and the Inspector service. Use it to filter which Regions Wazuh reads when you have logs from multiple Regions. Separate multiple Regions with commas.
+-  ``path``: If your logs are stored in a given path in an S3 bucket, this option can be specified. For example, to read logs stored in the directory ``vpclogs/``, specify the path ``vpclogs`` in the Wazuh module for AWS configuration. It can also be specified with ``/`` or ``\``.
+-  ``aws_organization_id``: This option works on CloudTrail, Config, VPC, and GuardDuty buckets. If you have configured an organization, you need to specify the ID of the AWS organization by using this parameter.
 
 In the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent, the configuration is similar to this.
 
@@ -53,7 +55,7 @@ In the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent, the configuration 
 Older logs
 ----------
 
-The Wazuh module for AWS looks for new logs in buckets based on the key of the last processed log object. This key includes the datetime stamp. After the module has processed logs, it cannot retrieve logs that are older than the processed ones, even if you specify the :ref:`only_logs_after <only_logs_aws_buckets>` option. The logs older than the first one processed are ignored and not ingested into Wazuh. The same applies to all supported services except CloudWatch Logs.
+The Wazuh module for AWS looks for new logs in buckets based on the key of the last processed log object. This key includes the datetime stamp. After the module has processed logs, it can't retrieve logs that are older than the processed ones, even if you specify the :ref:`only_logs_after <only_logs_aws_buckets>` option. The same applies to all supported services except CloudWatch Logs.
 
 On the other hand, when monitoring the CloudWatch Logs service, the Wazuh module for AWS can process logs older than the first one processed. To do so, specify an older ``only_logs_after`` value. The Wazuh module for AWS then processes all logs between the ``only_logs_after`` date and the first log processed, without generating duplicate events.
 
@@ -119,7 +121,7 @@ The ``--debug 2`` parameter produces verbose output. The verbose output shows th
 Connection configuration for retries
 ------------------------------------
 
-Some calls to AWS services might fail when made in highly congested environments. The :ref:`Boto3 <boto-3>` client raises ``ClientError`` exceptions describing the errors. This kind of exception often needs repeating the call, without further handling. To help retry these calls, Boto3 provides `retries <https://docs.aws.amazon.com/boto3/latest/guide/retries.html>`__. This feature allows retrying client calls to AWS services when you experience errors like ``ThrottlingException``.
+Calls to AWS services can fail in highly congested environments, with errors such as ``ThrottlingException``. Boto3 provides `retries <https://docs.aws.amazon.com/boto3/latest/guide/retries.html>`__ for these calls.
 
 You can customize two retry configurations.
 
@@ -141,7 +143,7 @@ You can customize two retry configurations.
 
 You can specify the retry configuration in the ``/root/.aws/config`` `configuration file <https://docs.aws.amazon.com/boto3/latest/guide/configuration.html#using-a-configuration-file>`__. The profile section can include the ``max_attempts``, ``retry_mode``, and ``region`` settings.
 
-It is important to use the same profile as the one you chose as your :ref:`authentication method profile <aws_profile>`. If the authentication method lacks a profile, then the ``[default]`` profile must include the configurations. If the configuration file is missing, or the profile sets neither ``retry_mode`` nor ``max_attempts``, the Wazuh module for AWS defines the following values by default:
+Use the same profile as your :ref:`authentication method profile <aws_profile>`. If the authentication method lacks a profile, then the ``[default]`` profile must include the configurations. If the configuration file is missing, or the profile sets neither ``retry_mode`` nor ``max_attempts``, the Wazuh module for AWS defines the following values by default:
 
 -  ``retry_mode=standard``
 -  ``max_attempts=10``
@@ -160,11 +162,11 @@ Additional configuration
 
 Wazuh supports additional configuration options found in the ``/root/.aws/config`` file. The Wazuh module for AWS maps these keys to the options of the `Boto3 configuration <https://docs.aws.amazon.com/boto3/latest/guide/configuration.html>`__. Supported keys are:
 
--  ``region``: The region of the profile. It maps to the Boto3 region_name option.
+-  ``region``: The Region of the profile. It maps to the Boto3 region_name option.
 -  ``signature_version``: The signature version used to sign requests. The default value is s3v4.
 -  ``<PROFILE_NAME>.s3.<KEY>``: The Amazon S3 settings. They map to the Boto3 s3 option.
--  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. These keys don't take effect in this version (wazuh/wazuh#41860), and while they're set, the module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
--  ``max_attempts`` and ``retry_mode``: The retry settings. They map to the Boto3 retries option. The defaults are 10 and standard.
+-  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. The module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
+-  ``max_attempts and retry_mode``: The retry settings. They map to the Boto3 retries option. The defaults are 10 and standard.
 
 The Wazuh module for AWS ignores other keys in the profile.
 
@@ -185,22 +187,13 @@ The following example of a ``/root/.aws/config`` file sets the supported configu
    dev.s3.use_accelerate_endpoint = true
    dev.s3.addressing_style = virtual
 
-   dev.proxy.host = proxy.example.com
-   dev.proxy.port = 8080
-   dev.proxy.username = your-proxy-username
-   dev.proxy.password = your-proxy-password
-
-   dev.proxy.ca_bundle = /path/to/ca_bundle.pem
-   dev.proxy.client_cert = /path/to/client_cert.pem
-   dev.proxy.use_forwarding_for_https = true
-
    signature_version = s3v4
 
 .. note::
 
    All ``s3`` and ``proxy`` configuration sections must start with ``[profile <PROFILE_NAME>]``.
 
-To configure multiple profiles for the Wazuh module for AWS, declare each profile section in ``/root/.aws/config`` with ``[profile <PROFILE_NAME>]``. If you don't declare a profile section in this configuration file, Wazuh uses the ``default`` profile.
+To configure multiple profiles for the Wazuh module for AWS, declare each profile section in ``/root/.aws/config`` with ``[profile <PROFILE_NAME>]``. If this file exists, it must have a section for each profile the module uses, or the module stops with exit code 23.
 
 Configuring multiple services
 -----------------------------
@@ -268,7 +261,7 @@ Where:
 -  ``<skip_on_error>`` skips a log with an error and continues processing other logs.
 -  ``<service type>`` indicates the service configured. The available types are ``cloudwatchlogs`` and ``inspector``.
 -  ``<aws_profile>`` is the name of a valid profile, from the AWS credentials or config file, with permission to access the service.
--  ``<regions>`` limits log parsing to a comma-separated list of regions.
+-  ``<regions>`` limits log parsing to a comma-separated list of Regions.
 -  ``<only_logs_after>`` parses only logs from that date onwards.
 -  ``<bucket type>`` indicates the service configured. The available types are cloudtrail, guardduty, vpcflow, config, custom, cisco_umbrella, waf, alb, clb, nlb, and server_access.
 -  ``<name>`` is the name of the S3 bucket that stores the logs.
@@ -283,18 +276,12 @@ Where:
 Using VPC and FIPS endpoints
 ----------------------------
 
-In AWS, a VPC (Virtual Private Cloud) is a virtual network dedicated to your AWS account. It provides an isolated environment where you can launch AWS resources such as EC2 instances, RDS databases, and more.
-
-FIPS (Federal Information Processing Standards) endpoints in AWS refer to endpoints that enforce FIPS 140-2 compliance for cryptographic modules. When you enable a FIPS endpoint, AWS ensures that any cryptographic operations performed by the endpoint use FIPS 140-2 validated cryptographic libraries.
-
-Learn how to integrate the Wazuh module for AWS with VPC and FIPS endpoints.
+This section shows how to integrate the Wazuh module for AWS with VPC and FIPS endpoints.
 
 VPC endpoints
 ^^^^^^^^^^^^^
 
-VPC endpoints reduce VPC traffic costs by enabling direct connections to supported AWS services, eliminating the need for public IPs.
-
-The Wazuh module for AWS can pull logs from an AWS S3 bucket regardless of the service the logs originate from. Wazuh can use VPC endpoints for this purpose if it is running within a Virtual Private Cloud (VPC). The same applies to the other AWS services the Wazuh module for AWS supports, such as CloudWatch Logs, provided that they are compatible with VPC endpoints. To check which AWS services support VPC endpoints, see `AWS services that integrate with AWS PrivateLink <https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html>`__.
+When the Wazuh agent runs in a VPC, the module can reach Amazon S3 and other supported services, such as CloudWatch Logs, through VPC endpoints. Traffic then stays on the AWS network, without public IP addresses. To check which AWS services support VPC endpoints, see `AWS services that integrate with AWS PrivateLink <https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html>`__.
 
 Configure the ``service_endpoint`` and ``sts_endpoint`` tags in the ``/var/ossec/etc/ossec.conf`` file. These tags set the VPC endpoint URL for obtaining the data and, when you specify an IAM role, for logging in to STS.
 
@@ -335,7 +322,7 @@ The following is an example of a valid configuration:
 FIPS endpoints
 ^^^^^^^^^^^^^^
 
-Wazuh supports the use of AWS FIPS endpoints to comply with the `Federal Information Processing Standard (FIPS) Publication 140-2 <https://csrc.nist.gov/pubs/fips/140-2/upd2/final>`__. Depending on the service and region of choice, a different endpoint must be selected from the `AWS FIPS endpoints list <https://aws.amazon.com/compliance/fips/>`__. Specify the selected endpoint in the ``/var/ossec/etc/ossec.conf`` file using the ``service_endpoint`` tag.
+Wazuh supports the use of AWS FIPS endpoints to comply with the `Federal Information Processing Standard (FIPS) Publication 140-2 <https://csrc.nist.gov/pubs/fips/140-2/upd2/final>`__. Depending on the service and Region of choice, a different endpoint must be selected from the `AWS FIPS endpoints list <https://aws.amazon.com/compliance/fips/>`__. Specify the selected endpoint in the ``/var/ossec/etc/ossec.conf`` file using the ``service_endpoint`` tag.
 
 The following is an example of a valid configuration.
 

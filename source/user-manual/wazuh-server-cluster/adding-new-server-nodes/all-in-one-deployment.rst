@@ -10,7 +10,7 @@ Add a Wazuh manager node to all-in-one deployments
 
 A worker node spreads the Wazuh agent load of an all-in-one deployment across two endpoints. Do it when one endpoint no longer keeps up with your fleet, or before you put the cluster behind a load balancer.
 
-In an all-in-one deployment, the Wazuh indexer, Wazuh manager, and Wazuh dashboard run on one endpoint. Each package keeps its own certificate authority (CA) and the private key of that CA in its ``ca/`` directory: ``/etc/wazuh-indexer/ca``, ``/etc/wazuh-manager/ca``, and ``/etc/wazuh-dashboard/ca``. The Wazuh indexer listens on ``127.0.0.1`` only.
+The Wazuh manager package keeps its own certificate authority (CA) and the private key of that CA in ``/etc/wazuh-manager/ca``. The Wazuh indexer listens on ``127.0.0.1`` only.
 
 The procedure has four tasks, which you complete in this order:
 
@@ -172,7 +172,7 @@ Complete these steps on the existing node.
       # grep -E '^(WAZUH_MANAGER_API_PASSWORD|WAZUH_MANAGER_WUI_PASSWORD)=' /etc/wazuh-manager/export/credentials.env >> /root/new-manager-node/local.env
       # grep '^WAZUH_INDEXER_MANAGER_PASSWORD=' /etc/wazuh-indexer/export/credentials.env >> /root/new-manager-node/local.env
 
-   -  With the Wazuh manager API passwords, a node promoted to master later comes up with the passwords you already know. The values in ``/etc/wazuh-manager/export/credentials.env`` are current only if nobody changed them with ``rbac_control`` or the Wazuh manager API. The Wazuh indexer password lets the new node write to the Wazuh indexer.
+   -  With the Wazuh manager API passwords, a node promoted to master later comes up with the passwords you already know. The values in ``/etc/wazuh-manager/export/credentials.env`` are current only if nobody changed them with ``rbac_control`` or the Wazuh manager API. If someone changed them, edit ``/root/new-manager-node/local.env`` so it holds the current values. The Wazuh indexer password lets the new node write to the Wazuh indexer.
 
 #. Pack the directory and copy the archive to the new node, for example with ``scp``:
 
@@ -405,6 +405,7 @@ Confirm that the new node joined the cluster and writes to the Wazuh indexer.
       worker-node-01  worker  5.0.0    10.0.0.4
 
    -  If the worker is missing, read ``/var/wazuh-manager/logs/cluster.log`` on the worker and on the master node. The error code names the requirement it breaks. A key mismatch shows error 3025 on the master node only.
+   -  If you rotated the CA, as in :ref:`CA rotation <wazuh_manager_cluster_ca_rotation>`, the new node starts without the CA bundle that the master node publishes. Download the bundle on the new node with ``/var/wazuh-manager/bin/wazuh-manager-certs --from-master``.
 
 Next steps
 ----------

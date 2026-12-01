@@ -6,21 +6,21 @@
 How it works
 ============
 
-The Wazuh Active Response module works with Alerting monitors to run response actions when security findings meet configured conditions. The process works as follows:
+Each active response goes through these steps:
 
-#. An Alerting monitor periodically evaluates security findings stored in the Wazuh indexer against its configured trigger conditions, such as a specific rule ID.
+#. An Alerting monitor periodically evaluates security findings stored in the Wazuh indexer against its configured trigger conditions, such as a match on the rule title.
 
-#. When a finding matches the defined condition, the trigger fires and initiates the configured active response action.
+#. When a finding matches the trigger condition, the monitor writes a response request to the ``wazuh-active-responses`` data stream.
 
 #. The active response configuration selects the executable, location, and :ref:`type <active_response_types>`.
 
-#. The Wazuh manager then sends the active response command, together with the relevant finding information to the selected monitored endpoint.
+#. The Wazuh manager reads the request and sends the active response command, together with the relevant finding information, to the selected monitored endpoint.
 
 #. The Wazuh agent receives the command and executes the specified active response script.
 
-Wazuh records each active response that it sends to the agents in the ``wazuh-active-responses*`` index. Each entry includes details such as the active response name, executable, and execution location, which can be reviewed from the Wazuh dashboard. An entry means that Wazuh sent the active response, not that the script ran successfully. To check the result, read the active response log on the endpoint, listed below.
+Each request in the ``wazuh-active-responses`` data stream includes details such as the active response name, executable, and execution location, which can be reviewed from the Wazuh dashboard. To check that the script ran, read the active response log on the endpoint, listed below.
 
-The default ``stream-active-responses-policy`` Index State Management (ISM) policy controls the retention period. It rolls over the active response index at 20 GB per primary shard or 200,000,000 documents, and deletes each rolled-over index 3 days after the rollover. Deployments that don't reach the rollover threshold keep active response entries until they do. Wazuh restores this default policy on every restart, so don't edit it. To change the retention, create a custom policy in **Indexer management** > **Index Management** > **State management policies** and apply it to the active response indices.
+Wazuh keeps the response requests for 3 days after each index rollover. To change the retention, see :ref:`Changing the active response retention <changing_active_response_retention>`.
 
 You can find the results of active response script executions in:
 

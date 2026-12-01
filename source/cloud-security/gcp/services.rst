@@ -6,11 +6,9 @@
 Monitoring Google Cloud services
 =================================
 
-Wazuh integrates with Google Cloud :doc:`Pub/Sub </cloud-security/gcp/pubsub>` and :doc:`Cloud Storage </cloud-security/gcp/cloud-storage-buckets>` to collect security-related logs from supported Google Cloud services. Pub/Sub provides messaging between applications, while Cloud Storage provides object storage for data in Google Cloud.
+Wazuh integrates with Google Cloud :doc:`Pub/Sub </cloud-security/gcp/pubsub>` and :doc:`Cloud Storage </cloud-security/gcp/cloud-storage-buckets>` to collect security-related logs from supported Google Cloud services.
 
-The Wazuh Google Cloud integration collects logs such as data access, administrative activity, system events, and DNS activity. Wazuh analyzes these logs to detect suspicious activity and provide visibility into security events across your Google Cloud environment.
-
-The following sections describe the prerequisites and supported Google Cloud services for configuring the integration.
+Use Pub/Sub for Cloud Audit Logs, VPC Flow Logs, firewall rule logs, and DNS query logs, which generate findings on the Wazuh dashboard. Use Cloud Storage to collect the legacy usage and storage logs of a bucket.
 
 .. toctree::
    :maxdepth: 2
@@ -18,3 +16,4 @@ The following sections describe the prerequisites and supported Google Cloud ser
    prerequisites/index
    pubsub
    cloud-storage-buckets
+   troubleshooting

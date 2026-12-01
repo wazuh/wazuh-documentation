@@ -124,7 +124,7 @@ Sysmon records driver loads with their hashes, and the Wazuh agent forwards them
 Wazuh dashboard
 ^^^^^^^^^^^^^^^
 
-You create a custom integration and a rule in the **Draft** space, and promote them to the **Custom** space. Then you create the detector that runs the rule. The integration has no decoders, because the standard ``windows`` integration decodes the Sysmon events. A promotion of rules alone needs no root decoder when the **Draft**, **Test**, and **Custom** spaces hold no decoders, key-value databases (KVDBs), or filters. See :doc:`Spaces </user-manual/data-analysis/space>`.
+You create a custom integration and a rule in the **Draft** space, and promote them to the **Custom** space. Then you create the detector that runs the rule. The integration has no decoders, because the standard ``windows`` integration decodes the Sysmon events. A promotion of rules alone needs no root decoder when the **Draft**, **Test**, and **Custom** spaces hold no decoders, key-value databases (KVDBs), or filters. See :doc:`Spaces </user-manual/data-analysis/space>` and :doc:`Key concepts </user-manual/data-analysis/key-concepts>`.
 
 Create the integration
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -214,7 +214,7 @@ Replace ``<DRIVER_SHA256>`` with the hash from step 6 of the Windows Server endp
 
 The ``logsource.product`` value must equal the integration title, ``vulnerable_drivers``. Otherwise, the rule is rejected with an error that says ``logsource.product`` must match the integration ``metadata.title``.
 
-To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never raises a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run.
+To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never raises a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run. For a large hash list, store the hashes in a key-value database (KVDB) and look them up with a custom decoder. See :doc:`Key-Value Databases (KVDBs) </user-manual/data-analysis/key-value-databases>`.
 
 Promote the content
 ~~~~~~~~~~~~~~~~~~~
@@ -369,6 +369,8 @@ The finding includes these fields to start an investigation:
 -  ``wazuh.agent.name``: The endpoint that loaded the driver.
 
 The test driver has a valid Microsoft signature, so the standard ``Unsigned kernel driver loaded`` rule raises no finding for it. The emulation also raises two standard findings for the new service, outside the ``event.action: driver-loaded`` search. The first is ``Kernel driver service created with sc.exe (Sysmon)``, followed by the ``sc.exe`` command line. The second is ``System service installed - byovdtest``.
+
+To respond to this finding on a real endpoint, isolate the endpoint from the network. Stop and delete the kernel service that loaded the driver, then delete the file at ``file.path``. Compare ``file.hash.sha256`` with your list of vulnerable drivers to identify the driver. Then block the hash, for example with the Microsoft vulnerable driver blocklist, so the driver can't load again.
 
 Troubleshooting
 ---------------

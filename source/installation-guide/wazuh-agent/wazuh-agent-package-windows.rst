@@ -6,13 +6,11 @@
 Deploying Wazuh agents on Windows endpoints
 ===========================================
 
-The Wazuh agent runs on the endpoint you want to monitor. It sends data to the Wazuh manager in near real time through an encrypted and authenticated channel. For the supported Windows versions, see :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+Before you start, make sure you have:
 
-Before you start, create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**. The endpoint must reach the Wazuh manager on port 1517/TCP.
-
-.. note::
-
-   You must have administrator privileges to perform the installation.
+-  An enrollment token. Create it on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`, or in the Wazuh dashboard, under **Agents management** > **Enrollment tokens**.
+-  An endpoint that reaches the Wazuh manager on port 1517/TCP and runs a supported Windows version. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
+-  Administrator privileges on the endpoint.
 
 #. Download the `Windows installer <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`__ to start the installation process.
 
@@ -42,9 +40,9 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
             .. note::
 
-               Alternatively, if you want to install an agent without enrolling it, omit the deployment variables. To learn more about the different enrollment methods, see the :doc:`Wazuh agent enrollment </user-manual/agent/agent-enrollment/index>` section.
+               To keep the token out of the shell history, install without the deployment variables, then enroll the agent from a token file, as :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_windows>` describes.
 
-         #. Start the Wazuh agent from the GUI or by running:
+         #. The Wazuh agent service name is ``WazuhSvc``, and its display name is Wazuh. Start the Wazuh agent from the GUI or by running:
 
             -  Using CMD:
 
@@ -67,22 +65,7 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
 
             ``Get-Service`` shows ``Running``, and ``Select-String`` shows ``Token bootstrap: enrollment succeeded``. If ``Get-Service`` shows ``StopPending`` or ``Stopped`` within a few seconds of the start, wait a few seconds and run it again.
 
-            If the service stopped or the agent didn't enroll, the cause is one of these:
-
-            -  ``ERR_BAD_TOKEN``: the installer refused the token, for example because it lost a character when you copied it. No token was stored, and the service stops when you start it.
-            -  ``Enrollment rejected by the manager`` or ``Enrollment-token bootstrap failed`` means that the Wazuh manager refused the enrollment. For example, the token was revoked or expired, or another agent already uses the name. The service stops.
-
-            In each case, enroll the agent with a valid token. In an administrator PowerShell, run:
-
-            .. code-block:: ps1con
-               :emphasize-lines: 1,2,3
-
-               > Set-Content -Path "<TOKEN_FILE_PATH>" -Value '<ENROLLMENT_TOKEN>' -Encoding ascii
-               > & "C:\Program Files (x86)\ossec-agent\wazuh-agent-auth.exe" --token-file "<TOKEN_FILE_PATH>"
-               > Remove-Item "<TOKEN_FILE_PATH>"
-               > Start-Service WazuhSvc
-
-            You can also uninstall the agent and reinstall it with a valid token. After ``ERR_BAD_TOKEN``, the agent enrolls under the endpoint's host name. ``Select-String`` keeps showing the old failure lines above the new success line, because ``C:\Program Files (x86)\ossec-agent\ossec.log`` keeps them.
+            If the service stopped or the agent didn't enroll, see :ref:`Troubleshooting Wazuh agent installation and startup <troubleshooting_agent_installation_windows>` at the end of this section.
 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment. The installation process is now complete, and the Wazuh agent is successfully installed and configured.
 
@@ -101,3 +84,28 @@ Before you start, create an enrollment token on the Wazuh manager, as described 
          In the Wazuh dashboard, **Agents management** > **Summary** lists the agent as **Active**. Its first findings can take a few minutes to appear on a new deployment. The installation process is now complete, and the Wazuh agent is successfully installed on your Windows endpoint.
 
 By default, all agent files are stored in ``C:\Program Files (x86)\ossec-agent`` after the installation.
+
+.. _troubleshooting_agent_installation_windows:
+
+Troubleshooting Wazuh agent installation and startup
+----------------------------------------------------
+
+If the service stopped or the agent didn't enroll, the cause is one of these:
+
+-  ``ERR_BAD_TOKEN``: the installer refused the token, for example because it lost a character when you copied it. No token was stored, and the service stops when you start it.
+-  ``Enrollment rejected by the manager`` or ``Enrollment-token bootstrap failed`` means that the Wazuh manager refused the enrollment. For example, the token was revoked or expired, or another agent already uses the name. With a revoked or expired token the service stops. With a name that another agent uses, the service keeps running and retries.
+
+If the manager refused the name (``Duplicate name``), remove the other agent from the Wazuh manager, or edit ``<agent_name>`` inside ``<enrollment>`` in ``C:\Program Files (x86)\ossec-agent\ossec.conf``, or uninstall and reinstall with another ``WAZUH_AGENT_NAME``.
+
+In each case, enroll the agent with a valid token. Replace ``<TOKEN_FILE_PATH>`` with a file path, for example ``C:\wazuh-token.txt``. In an administrator PowerShell, run:
+
+.. code-block:: ps1con
+   :emphasize-lines: 2,3,4
+
+   > Stop-Service WazuhSvc
+   > Set-Content -Path "<TOKEN_FILE_PATH>" -Value '<ENROLLMENT_TOKEN>' -Encoding ascii
+   > & "C:\Program Files (x86)\ossec-agent\wazuh-agent-auth.exe" --token-file "<TOKEN_FILE_PATH>"
+   > Remove-Item "<TOKEN_FILE_PATH>"
+   > Start-Service WazuhSvc
+
+You can also uninstall the agent and reinstall it with a valid token. After ``ERR_BAD_TOKEN``, the agent enrolls under the endpoint's host name. ``Select-String`` keeps showing the old failure lines above the new success line, because ``C:\Program Files (x86)\ossec-agent\ossec.log`` keeps them.

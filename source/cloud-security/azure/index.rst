@@ -1,14 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how Wazuh monitors Microsoft Azure through Wazuh agents and integrations with Azure Log Analytics, Azure Storage, and the Microsoft Graph API in this section of the documentation.
+   :description: Learn how Wazuh collects security data from Microsoft Azure through Wazuh agents, the Wazuh module for Azure, and the Wazuh module for Microsoft Graph, and shows the findings on the Wazuh dashboard.
 
 Monitoring Microsoft Azure
 ==========================
 
-Microsoft Azure is a cloud computing platform that offers a wide range of services, including compute, storage, networking, and analytics, for businesses and developers. Securing your cloud instance is an essential consideration for companies that use cloud services from providers such as Microsoft Azure.
+Wazuh collects security data from your Microsoft Azure environment, and you review the resulting findings on the Wazuh dashboard.
 
-Wazuh provides solutions to collect and analyze security and runtime event data in Microsoft Azure environments. Integrating Wazuh with Microsoft Azure enhances the security posture of Azure deployments and ensures regulatory compliance and operational integrity.
+Wazuh monitors Microsoft Azure in three ways. Install the Wazuh agent on Azure virtual machines to monitor them like any other endpoint. Use the Wazuh module for Azure to collect Azure Log Analytics, Azure Storage, and Microsoft Entra ID audit logs. Use the Wazuh module for Microsoft Graph to collect Microsoft Defender alerts and incidents, Microsoft Intune device data, and other Microsoft Graph resources.
 
 .. toctree::
    :maxdepth: 1
@@ -17,3 +17,4 @@ Wazuh provides solutions to collect and analyze security and runtime event data 
    platform-and-services
    monitoring-ms-graph
    ms-intune-integration
+   troubleshooting

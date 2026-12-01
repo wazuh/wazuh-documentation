@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Learn more about the Syscollector configuration in this section of the Wazuh documentation.
+   :description: Learn how to configure the Syscollector module on the Wazuh agent and the Wazuh manager to collect and store system inventory data.
 
-Configuration
-=============
+Configuring system inventory (Syscollector)
+===========================================
 
-The Syscollector module requires both Wazuh agent and Wazuh manager configurations to collect, process, and store system inventory data.
+The Wazuh agent sends inventory changes to the Wazuh manager every 5 minutes. The Wazuh manager stores the inventory in the Wazuh indexer, one index per data type, such as ``wazuh-states-inventory-packages``.
 
 .. contents::
    :local:
@@ -22,7 +22,7 @@ The Syscollector module is enabled by default on all endpoints where the Wazuh a
 - ``C:\Program Files (x86)\ossec-agent\ossec.conf`` for Windows endpoints.
 - ``/Library/Ossec/etc/ossec.conf`` for macOS endpoints.
 
-You can also use the centralized configuration file to make changes to the Wazuh Syscollector module across multiple monitored endpoints that belong to the same agent group. For example, the ``default`` group uses the ``agent.conf`` centralized configuration file at ``/etc/wazuh-manager/shared/default/agent.conf`` on the Wazuh manager. Settings applied with the centralized configuration take precedence over the local Wazuh agent configuration.
+To change the Syscollector module on every endpoint of an agent group, edit the centralized configuration file of the group. For example, the ``default`` group uses the ``agent.conf`` centralized configuration file at ``/etc/wazuh-manager/shared/default/agent.conf`` on the Wazuh manager. Settings applied with the centralized configuration take precedence over the local Wazuh agent configuration.
 
 The following block shows the default Syscollector configuration on a Wazuh agent:
 
@@ -54,12 +54,12 @@ The following block shows the default Syscollector configuration on a Wazuh agen
 
 Where:
 
-- ``<disabled>`` specifies whether the Wazuh Syscollector module is enabled or not. The default value is ``no``, which means the module is enabled. The allowed values are ``yes`` and ``no``.
+- ``<disabled>`` specifies whether the Wazuh Syscollector module is enabled or not. The default value is ``no``, which means the module is enabled. Setting it to ``yes`` removes the inventory data and vulnerabilities of the agent from the Wazuh indexer.
 
 .. _interval_syscollector:
 
 - ``<interval>`` specifies the time between system scans. The default value is ``1h`` (one hour). The allowed value is a positive number with a suffix character indicating a time unit, such as ``s`` (seconds), ``m`` (minutes), ``h`` (hours), and ``d`` (days).
-- ``<scan_on_start>`` specifies whether the module runs a scan immediately when the Wazuh agent service starts. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
+- ``<scan_on_start>`` specifies whether the module runs a scan immediately when the Wazuh agent service starts. The default value is ``yes``.
 - ``<hardware>`` enables or disables the hardware information collection. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
 - ``<os>`` enables or disables the operating system scan. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
 - ``<network>`` enables or disables the network scan. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
@@ -71,103 +71,19 @@ Where:
 - ``<services>`` enables or disables the scanning for services. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
 - ``<browser_extensions>`` enables or disables the scanning for browser extensions. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
 - ``<synchronization>`` contains the settings that control how the Wazuh agent synchronizes inventory data with the Wazuh manager.
-- ``<enabled>`` specifies whether synchronization is active. The default value is ``yes``. The allowed values are ``yes`` and ``no``.
+- ``<enabled>`` specifies whether synchronization is active. The default value is ``yes``.
 - ``<interval>`` specifies the time between synchronization operations. The default value is ``5m`` (five minutes).
 - ``<integrity_interval>`` specifies the time between full integrity checks of the synchronized inventory data. The default value is ``24h`` (24 hours).
 
-On Windows endpoints, the ``<hotfixes>`` option enables or disables the collection of installed updates. The default value is ``yes``.
+Setting a scan option to ``no`` removes the data of that scan from the Wazuh indexer. Setting it back to ``yes`` fills the data again at the next scan.
+
+On Windows endpoints, the ``<hotfixes>`` option enables or disables the collection of installed updates. The default value is ``yes``. To change it, add ``<hotfixes>`` inside the ``<wodle name="syscollector">`` block on the Windows endpoint.
 
 .. note::
 
-   Restart the Wazuh agent after you change the configuration file to apply the changes. If you use centralized configuration, no manual restart is required because the Wazuh agent restarts automatically after receiving the update.
+   Restart the Wazuh agent after you change the configuration file to apply the changes. If you use centralized configuration, no manual restart is required because the Wazuh agent restarts automatically after receiving the update. After the restart, the first scan is complete when ``/var/ossec/logs/ossec.log`` on a Linux endpoint shows a ``wazuh-modulesd:syscollector`` line ending in ``Evaluation finished``.
 
 Wazuh manager configuration
 ---------------------------
 
-The Wazuh manager processes the collected system inventory data and forwards it to the Wazuh indexer. The ``<indexer>`` block inside the ``<wazuh_config>`` element of the ``/etc/wazuh-manager/wazuh-manager.conf`` file configures this connection. The block is present by default.
-
-By default, the connector points to the localhost and uses the certificates in ``/etc/wazuh-manager/certs/`` on the Wazuh manager. This default works for an all-in-one deployment, where the Wazuh manager and the Wazuh indexer run on the same host. In a distributed deployment, where the indexer runs on separate nodes, you must update the connector configuration to point to your indexer nodes. Follow the steps below to update it.
-
-#. Locate the ``<indexer>`` block in the ``/etc/wazuh-manager/wazuh-manager.conf`` file on the Wazuh manager. By default, it points to the local host:
-
-   .. code-block:: xml
-
-      <indexer>
-        <hosts>
-          <host>https://127.0.0.1:9200</host>
-        </hosts>
-        <ssl>
-          <certificate_authorities>
-            <ca>/etc/wazuh-manager/certs/indexer-ca.pem</ca>
-          </certificate_authorities>
-          <certificate>/etc/wazuh-manager/certs/indexer-connector.pem</certificate>
-          <key>/etc/wazuh-manager/certs/indexer-connector-key.pem</key>
-        </ssl>
-      </indexer>
-
-   For a distributed deployment, update the block to point to your Wazuh indexer nodes instead. Add a ``<host>`` entry for each one of your Wazuh indexer nodes. For example, in a two-node configuration:
-
-   .. code-block:: xml
-      :emphasize-lines: 2,3
-
-      <hosts>
-        <host>https://<WAZUH_INDEXER1_IP>:9200</host>
-        <host>https://<WAZUH_INDEXER2_IP>:9200</host>
-      </hosts>
-
-   Ensure the Wazuh indexer CA and the Wazuh manager client certificate and key exist in ``/etc/wazuh-manager/certs/`` as ``indexer-ca.pem``, ``indexer-connector.pem``, and ``indexer-connector-key.pem``. If the Wazuh indexer runs on the same host, the Wazuh manager imports these files from ``/etc/wazuh-indexer/export/`` when it is installed and before every start.
-
-   You can check the certificates and the configuration files of the Wazuh manager with the following command. It prints ``check: no problem found`` on success, and exits ``1`` on any problem:
-
-   .. code-block:: console
-
-      # /var/wazuh-manager/bin/wazuh-manager-resolve-credentials --check
-
-#. Run the command below to verify the connection to the Wazuh indexer from the Wazuh manager. Enter the Wazuh indexer password when prompted:
-
-   .. code-block:: console
-
-      # curl --cacert /etc/wazuh-manager/certs/indexer-ca.pem -u <WAZUH_INDEXER_USERNAME> -XGET https://<INDEXER_IP_ADDRESS>:9200/_cluster/health?pretty
-
-   Replace ``<INDEXER_IP_ADDRESS>`` with the address in the ``<host>`` entry of the ``<indexer>`` section.
-
-   A successful connection returns a result similar to the following:
-
-   .. code-block:: none
-      :class: output
-
-      {
-        "cluster_name" : "wazuh-cluster",
-        "status" : "green",
-        "timed_out" : false,
-        "number_of_nodes" : 1,
-        "number_of_data_nodes" : 1,
-        "discovered_master" : true,
-        "discovered_cluster_manager" : true,
-        "active_primary_shards" : 108,
-        "active_shards" : 108,
-        "relocating_shards" : 0,
-        "initializing_shards" : 0,
-        "unassigned_shards" : 0,
-        "delayed_unassigned_shards" : 0,
-        "number_of_pending_tasks" : 0,
-        "number_of_in_flight_fetch" : 0,
-        "task_max_waiting_in_queue_millis" : 0,
-        "active_shards_percent_as_number" : 100.0
-      }
-
-   .. note::
-
-      A ``green`` or ``yellow`` status means the connection works. A ``red`` status means some primary shards are unavailable, and the Wazuh manager stops sending data to that node until it recovers.
-
-      The Wazuh manager connects to the Wazuh indexer as the ``wazuh-manager`` user and stores its password in the keystore during installation. After you change the ``wazuh-manager`` user password on the Wazuh indexer, update the keystore and restart the Wazuh manager:
-
-      .. code-block:: console
-
-         # printf '%s' '<NEW_INDEXER_PASSWORD>' | /var/wazuh-manager/bin/wazuh-manager-keystore -f indexer -k password
-
-#. Restart the Wazuh manager to apply the configuration:
-
-   .. code-block:: console
-
-      # systemctl restart wazuh-manager
+The Wazuh manager forwards the inventory data to the Wazuh indexer through the Wazuh indexer connector. The default configuration works for an all-in-one deployment, so you don't need to change anything on the Wazuh manager. For distributed deployments, see :doc:`/user-manual/manager/wazuh-indexer-connector`.

@@ -12,7 +12,7 @@ A worker node raises the number of Wazuh agents a distributed deployment serves,
 
 In a distributed deployment, the Wazuh indexer, Wazuh manager, and Wazuh dashboard run on separate endpoints. Where the private key of the root certificate authority (CA), ``root-ca.key``, stays depends on the installation method:
 
--  **Installation assistant deployment**: In the ``wazuh-ca`` directory next to ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh``, on the endpoint where you ran ``--generate-config-files``, or in the directory set in ``WAZUH_CA_DIR``.
+-  **Installation assistant deployment**: In the ``wazuh-ca`` directory next to ``wazuh-install-|WAZUH_CURRENT|.sh``, on the endpoint where you ran ``--generate-config-files``, or in the directory set in ``WAZUH_CA_DIR``.
 -  **Step-by-step deployment**: In ``/etc/wazuh-indexer/ca`` on the first Wazuh indexer node. This root CA also signed the Wazuh indexer certificates. If ``/etc/wazuh-manager/ca`` on the master node also holds ``root-ca.key``, the Wazuh manager nodes issue their agent listener and Wazuh manager API certificates from that CA.
 
 You issue the certificates of the new node on that endpoint, from that root CA. A node issued from another root CA doesn't work in the cluster. If no endpoint holds root-ca.key, see :ref:`Missing root CA <wazuh_manager_cluster_missing_root_ca>`.
@@ -39,7 +39,7 @@ If the deployment has a single Wazuh manager node, its ``<cluster>`` block still
 
 .. warning::
 
-   Don't run ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --generate-config-files`` again to add the node. It generates a new cluster key, so a node installed from the new bundle does not join the cluster. Do not run the certificates tool with ``-A`` or ``-ca`` on an endpoint without the root CA either. Both options create a new root CA there.
+   Don't run ``wazuh-install-|WAZUH_CURRENT|.sh --generate-config-files`` again to add the node. It generates a new cluster key, so a node installed from the new bundle does not join the cluster. Do not run the certificates tool with ``-A`` or ``-ca`` on an endpoint without the root CA either. Both options create a new root CA there.
 
 .. _wazuh_manager_cluster_issue_the_certificates_for_the_new_node:
 
@@ -65,11 +65,11 @@ Complete these steps on the endpoint that holds ``root-ca.key``.
       # mkdir -p ~/certs-tool && cd ~/certs-tool
       # cp /usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh ~/certs-tool/
 
-   The Wazuh indexer package ships this copy of the tool. Work on a copy, so the new ``config.yml`` and certificates don't replace the files of the deployment in ``/usr/share/wazuh-indexer/tools/``. On an endpoint without the Wazuh indexer, `download the tool <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__ to the same path instead:
+   The Wazuh indexer package ships this copy of the tool. Work on a copy, so the new ``config.yml`` and certificates don't replace the files of the deployment in ``/usr/share/wazuh-indexer/tools/``. On an endpoint without the Wazuh indexer, `download the tool <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh>`__ to the same path instead:
 
    .. code-block:: console
 
-      # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
 
 #. Create the ``~/certs-tool/config.yml`` file with the new node only:
 
@@ -110,7 +110,7 @@ Complete these steps on the endpoint that holds ``root-ca.key``.
       # ssh "<USER>@<MASTER_NODE_IP>" sudo cat /etc/wazuh-manager/export/credentials.env > manager-credentials.env
       # ssh "<USER>@<WAZUH_INDEXER_IP>" sudo cat /etc/wazuh-indexer/export/credentials.env > indexer-credentials.env
 
-   -  Both files are readable by ``root`` only, so the copy needs root privileges on the source endpoint. Replace ``<USER>`` with a user that can run ``sudo`` there without a password prompt, or have root copy the files another way. Replace ``<MASTER_NODE_IP>`` and ``<WAZUH_INDEXER_IP>`` with the node addresses. The first file holds the Wazuh manager API passwords, current only if nobody changed them with ``rbac_control`` or the Wazuh manager API. The second file holds the Wazuh indexer password.
+   -  Both files are readable by ``root`` only, so the copy needs root privileges on the source endpoint. Replace ``<USER>`` with a user that can run ``sudo`` there without a password prompt, or have root copy the files another way. Replace ``<MASTER_NODE_IP>`` and ``<WAZUH_INDEXER_IP>`` with the node addresses. The first file holds the Wazuh manager API passwords, current only if nobody changed them with ``rbac_control`` or the Wazuh manager API. The second file holds the Wazuh indexer password. If someone changed the Wazuh manager API passwords, edit ``manager-credentials.env`` so it holds the current values.
 
 #. Add the passwords of the deployment to the certificates directory, and remove the copies:
 
@@ -145,6 +145,8 @@ Install the new Wazuh manager node
 ----------------------------------
 
 Place the certificates and the passwords on the new node **before** you install the package. The package then uses these files instead of creating a CA and certificates of its own. If the package already created its own CA, see :ref:`Fix a node that created its own CA <wazuh_manager_cluster_fix_a_node_that_created_its_own_ca>`.
+
+Steps 4 and 6 have two variants. Choose one before you start. On the master node, check whether ``/etc/wazuh-manager/ca/`` holds ``root-ca.key``, for example with ``ls /etc/wazuh-manager/ca/``. If it does, use the Step-by-step deployment variant in steps 4 and 6, and remove ``root-ca.key`` from the new node at the end. Otherwise, use the Installation assistant deployment variant.
 
 Complete the first step on the master node and the rest on the new node, in the directory that holds ``wazuh-certificates.tar``.
 
@@ -233,7 +235,7 @@ Complete the first step on the master node and the rest on the new node, in the 
             # install -m 0640 wazuh-certificates/root-ca.pem /etc/wazuh-manager/certs/indexer-ca.pem
             # rm -rf wazuh-certificates wazuh-certificates.tar manager-ca.tar
 
-         -  Replace ``<NEW_NODE_IP>`` with the IP address of the new node and ``<LOAD_BALANCER_NAME>`` with the address that Wazuh agents use to reach the load balancer. Without a load balancer, leave out the ``WAZUH_MANAGER_REMOTED_CERT_SANS`` line. The package issues the agent listener and Wazuh manager API certificates from the root CA of the master node when you install it in step 5. These commands use only ``root-ca.pem`` and ``credentials.env`` from ``wazuh-certificates.tar``, not the pairs in it.
+         -  Replace ``<NEW_NODE_IP>`` with the IP address of the new node and ``<LOAD_BALANCER_NAME>`` with the address that Wazuh agents use to reach the load balancer. Without a load balancer, leave out the ``WAZUH_MANAGER_REMOTED_CERT_SANS`` line. The package issues the agent listener and Wazuh manager API certificates from the root CA of the master node in step 5. These commands use only ``root-ca.pem`` and ``credentials.env`` from ``wazuh-certificates.tar``, not the pairs in it.
 
 #. Install the Wazuh manager package at the version that step 1 printed.
 
@@ -400,6 +402,7 @@ Confirm that the new node joined the cluster and writes to the Wazuh indexer.
       worker-2  worker  5.0.0    10.0.0.5
 
    -  If the new node is missing, read ``/var/wazuh-manager/logs/cluster.log`` on it. The error code names the requirement it breaks.
+   -  If you rotated the CA, as in :ref:`CA rotation <wazuh_manager_cluster_ca_rotation>`, the new node starts without the CA bundle that the master node publishes. Download the bundle on the new node with ``/var/wazuh-manager/bin/wazuh-manager-certs --from-master``.
 
 The Wazuh dashboard needs no change. It connects to the Wazuh manager API, which runs on the master node only.
 

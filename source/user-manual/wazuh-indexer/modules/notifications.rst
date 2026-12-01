@@ -6,24 +6,17 @@
 Notifications module
 ====================
 
-The Notifications module enables the Wazuh indexer to send alerts, reports, and messages to external services. These external services include: Slack, Microsoft Teams, Amazon Chime, Amazon SNS, email, and custom webhooks.
-
-The module acts as a bridge between internal Wazuh indexer components such as Alerting, Reporting, and Index State Management (ISM) and external destinations. When an alert fires or a report is generated, these components call the Notifications module. The notification module resolves the destination type and sends the message through the appropriate transport.
-
-All channel configurations are managed through a unified REST API at ``/_plugins/_notifications/`` and are accessible from the Wazuh dashboard under **Explore** > **Notifications** > **Channels**.
+The Notifications module sends alerts and reports from the Wazuh indexer to Slack, Microsoft Teams, Amazon Chime, Amazon SNS, email, and custom webhooks. You set up each destination as a channel in **Explore** > **Notifications** > **Channels**.
 
 Key capabilities
 ----------------
 
-The Notifications module provides the following capabilities, enabling administrators and security teams to integrate the Wazuh indexer with a wide range of external notification services and platforms.
+The Notifications module provides the following capabilities:
 
 -  **Multi-channel delivery:** Send notifications to Slack, Microsoft Teams, Amazon Chime, email (SMTP and AWS SES), AWS SNS, and custom HTTP webhooks.
--  **Unified REST API:** Create, update, delete, and query notification channel configurations through a single API surface at ``/_plugins/_notifications/``.
 -  **Test notifications:** Validate a channel configuration by sending a test message before relying on it for production alerts.
--  **Feature discovery:** Other modules can dynamically query the supported notification features and allowed channel types.
 -  **RBAC integration:** Access to notification configurations is governed by the Wazuh indexer security module, with optional backend-role-based filtering.
 -  **Default channels:** Pre-configured channel templates for Slack, Jira, PagerDuty, and Shuffle SOAR are created automatically on first startup.
--  **Extensible architecture:** The module uses a Service Provider Interface (SPI) pattern, making it straightforward to add new destination types.
 
 Supported channel types
 -----------------------
@@ -59,8 +52,6 @@ Default notification channels
 
 The Notifications module creates a set of predefined notification channels when the Wazuh indexer starts for the first time. These channels are disabled by default and contain placeholder values that must be updated before use.
 
-You can modify the channel configuration and enable it after providing the required credentials and connection details.
-
 The following default channels are created:
 
 +-------------------+-------------+-------------------------+-------------------------------+
@@ -83,7 +74,7 @@ The following rules govern how the module creates and manages default channels.
 -  Default channels are created only on the cluster manager node during startup.
 -  If a default channel already exists, it is not recreated or overwritten on subsequent startups.
 -  All default channels are created with an empty access list, making them visible to all users.
--  Each channel has a fixed, predictable ID (for example, ``default_slack_channel``) so they can be referenced consistently.
+-  Each channel has a fixed, predictable ID (for example, default_slack_channel) so they can be referenced consistently.
 -  No alerting monitors are created with these channels. Create monitors under **Explore** > **Alerting** > **Monitors** in the Wazuh dashboard.
 
 Activating a default channel
@@ -97,10 +88,6 @@ Configuration
 -------------
 
 All Notifications module settings are dynamic. You can set them in ``/etc/wazuh-indexer/opensearch.yml``, where they apply when the Wazuh indexer starts, or change them at runtime with the cluster settings API, without a restart. The exceptions are the HTTP connection settings, which take effect only after a restart, and the Active Response bulk settings, which are static.
-
-The module also loads default values from bundled configuration files during startup. These defaults can be overridden through ``/etc/wazuh-indexer/opensearch.yml`` or by using the cluster settings API.
-
-The following sections describe the configuration files, available settings, and secure credential storage options used by the Notifications module.
 
 Configuration files
 ^^^^^^^^^^^^^^^^^^^
@@ -116,39 +103,6 @@ The Notifications module loads default configuration values from the following f
 +--------------------------------------------------------------------------------+------------------------------------------------------------+
 
 Settings configured in ``/etc/wazuh-indexer/opensearch.yml`` or through the cluster settings API override the values defined in these files.
-
-The following example shows a minimal ``/etc/wazuh-indexer/opensearch.yml`` configuration for the Notifications module. If you set ``opensearch.notifications.core.allowed_config_types``, include ``active_response``. Your list replaces the default list, and the Wazuh dashboard offers only the listed channel types. The REST API doesn't check the list. Active Response monitors need the ``active_response`` channel type. Setting ``host_deny_list`` replaces the built-in list, so the example list no longer blocks loopback, link-local, or 192.168.0.0/16 addresses. Keep every range you still want to block in your list.
-
-.. code-block:: yaml
-
-   # Notification core settings
-   opensearch.notifications.core.email.size_limit: 10000000
-
-   opensearch.notifications.core.http.max_connections: 60
-   opensearch.notifications.core.http.connection_timeout: 5000
-   opensearch.notifications.core.http.socket_timeout: 50000
-
-   opensearch.notifications.core.http.host_deny_list:
-     - "10.0.0.0/8"
-     - "172.16.0.0/12"
-
-   # Allowed channel types
-   opensearch.notifications.core.allowed_config_types:
-     - slack
-     - chime
-     - microsoft_teams
-     - webhook
-     - email
-     - sns
-     - ses_account
-     - smtp_account
-     - email_group
-     - active_response
-
-   # Plugin settings
-   opensearch.notifications.general.operation_timeout_ms: 60000
-   opensearch.notifications.general.default_items_query_count: 100
-   opensearch.notifications.general.filter_by_backend_roles: false
 
 Core settings
 -------------
@@ -218,13 +172,13 @@ Module settings control the general behavior of the Notifications module.
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
 | ``plugins.notifications.max_notification_configs``                  | Maximum number of notification configurations of any type, including channels, recipient groups, senders, and active response channels.                              | Integer | 40      |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
-| ``plugins.notifications.max_notification_groups``                   | Maximum number of ``email_group`` configurations. They also count toward ``max_notification_configs``.                                                               | Integer | 10      |
+| ``plugins.notifications.max_notification_groups``                   | Maximum number of email_group configurations. They also count toward max_notification_configs.                                                                       | Integer | 10      |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
-| ``plugins.notifications.max_notification_senders``                  | Maximum number of ``smtp_account`` and ``ses_account`` configurations combined. They also count toward ``max_notification_configs``.                                 | Integer | 5       |
+| ``plugins.notifications.max_notification_senders``                  | Maximum number of smtp_account and ses_account configurations combined. They also count toward max_notification_configs.                                             | Integer | 5       |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
-| ``plugins.notifications.max_active_responses``                      | Maximum number of ``active_response`` channels. They also count toward ``max_notification_configs``.                                                                 | Integer | 10      |
+| ``plugins.notifications.max_active_responses``                      | Maximum number of active_response channels. They also count toward max_notification_configs.                                                                         | Integer | 10      |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
-| ``opensearch.notifications.active_response.bulk_flush_interval_ms`` | Maximum time, in milliseconds, that queued active response documents wait before they're written to the ``wazuh-active-responses`` data stream. Static. Minimum 100. | Long    | 500     |
+| ``opensearch.notifications.active_response.bulk_flush_interval_ms`` | Maximum time, in milliseconds, that queued active response documents wait before they're written to the wazuh-active-responses data stream. Static. Minimum 100.     | Long    | 500     |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
 | ``opensearch.notifications.active_response.bulk_max_actions``       | Number of queued active response documents that triggers a bulk write before the flush interval ends. Static. Minimum 1.                                             | Integer | 1000    |
 +---------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+---------+
@@ -234,7 +188,7 @@ A request that would create more configurations than a ``max_*`` limit is reject
 Update dynamic settings
 -----------------------
 
-The settings in the Core settings and Module settings tables support dynamic updates through the OpenSearch Cluster Settings API, except the two static ``opensearch.notifications.active_response.*`` settings. The ``http.*`` connection settings are accepted as dynamic updates but take effect only after a restart, as described in HTTP connection settings. Unlike static settings configured in the ``/etc/wazuh-indexer/opensearch.yml`` file, dynamic settings can be modified without restarting the Wazuh indexer.
+The settings in the Core settings and Module settings tables support dynamic updates through the OpenSearch Cluster Settings API, except the two static ``opensearch.notifications.active_response.*`` settings. The ``http.*`` connection settings are accepted as dynamic updates but take effect only after a restart, as described in HTTP connection settings.
 
 The following example updates two Notifications module settings as persistent cluster settings:
 
@@ -293,7 +247,7 @@ The Notifications module supports the following email delivery methods:
 -  **SMTP (Simple Mail Transfer Protocol):** used to send email through a mail server such as Microsoft Exchange, Microsoft 365, Gmail, Postfix, or other SMTP-compatible services.
 -  Amazon Simple Email Service (SES): sends email through Amazon Web Services (AWS).
 
-SMTP accounts that require authentication need credentials. To protect sensitive information, the Notifications module stores SMTP credentials in the OpenSearch Keystore rather than plain-text configuration files. SES and SNS channels don't use the keystore. They authenticate with the AWS default credentials chain, optionally assuming the IAM role set in the channel's ``role_arn``.
+SMTP accounts that require authentication need credentials. To protect sensitive information, the Notifications module stores SMTP credentials in the Wazuh indexer keystore rather than plain-text configuration files. SES and SNS channels don't use the keystore. They authenticate with the AWS default credentials chain, optionally assuming the IAM role set in the channel's ``role_arn``.
 
 .. _wazuh_indexer_notifications_smtp_credentials:
 
@@ -309,7 +263,7 @@ The Wazuh indexer uses these credentials only when the SMTP sender uses SSL/TLS 
       # /usr/share/wazuh-indexer/bin/opensearch-keystore add \
       opensearch.notifications.core.email.my_smtp_account.username
 
--  Enter the SMTP username when prompted
+-  Enter the SMTP username when prompted.
 -  Run the command below to add the SMTP password:
 
    .. code-block:: console
@@ -368,9 +322,9 @@ The keystore holds no credentials for the account, so the module connects withou
 Active Response requests are not queued
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-An Active Response monitor triggers, but no request reaches the ``wazuh-active-responses`` data stream, and ``/var/log/wazuh-indexer/wazuh-cluster.log`` reports status ``424`` with ``Failed to prepare active response document``. The alert itself stays ``Active`` and shows no error. The module couldn't read the event that triggered the alert, usually because the event or its index no longer exists. Check the ``ERROR`` entry in ``/var/log/wazuh-indexer/wazuh-cluster.log`` for the document ID and index name, and confirm that the document exists.
+An Active Response monitor triggers, but no request reaches the ``wazuh-active-responses`` data stream, and ``/var/log/wazuh-indexer/wazuh-cluster.log`` reports status 424 with ``Failed to prepare active response document``. The alert itself stays Active and shows no error. The module couldn't read the event that triggered the alert, usually because the event or its index no longer exists. Check the ``ERROR`` entry in ``/var/log/wazuh-indexer/wazuh-cluster.log`` for the document ID and index name, and confirm that the document exists.
 
-A message that doesn't resolve to ``<doc_id>|<index>`` is refused with status ``400`` and ``Invalid active response payload. Expected format: docId|indexName``, which is also logged in ``/var/log/wazuh-indexer/wazuh-cluster.log``. In that case, check that the monitor's message template resolves to the document ID and the index name separated by ``|``.
+A message that doesn't resolve to ``<doc_id>|<index>`` is refused with status 400 and ``Invalid active response payload. Expected format: docId|indexName``, which is also logged in ``/var/log/wazuh-indexer/wazuh-cluster.log``. In that case, check that the monitor's message template resolves to the document ID and the index name separated by ``|``.
 
 User doesn't have backend roles configured
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

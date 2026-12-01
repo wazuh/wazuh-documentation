@@ -8,7 +8,7 @@ Backup and restore
 
 This guide explains how to create and restore a backup of your Wazuh indexer configuration files. The backup preserves the original file permissions, ownership, and directory structure. This allows you to restore the configuration on the same system or migrate it to another server running the same Wazuh version.
 
-This backup procedure includes the Wazuh indexer configuration, certificates, security configuration, keystore, plugin configuration, and other required files. However, it does not back up the data stored in the Wazuh indexer.
+This backup procedure includes the Wazuh indexer configuration, certificates, security configuration, keystore, plugin configuration, and other required files.
 
 .. note::
 
@@ -20,10 +20,6 @@ Creating a backup
 -----------------
 
 This section explains how to create a backup of your Wazuh indexer configuration files. Perform these steps on every Wazuh indexer node that you want to back up.
-
-.. note::
-
-   You need root user privileges to execute the commands below.
 
 Preparing the backup
 ^^^^^^^^^^^^^^^^^^^^
@@ -70,13 +66,13 @@ Backing up the Wazuh indexer
 Restoring Wazuh from backup
 ---------------------------
 
-This guide explains how to restore a backup of your Wazuh indexer configuration files. Restoring Wazuh files can be useful when migrating your Wazuh installation to a different system. To carry out this restore process, you first need to back up the necessary files. The :ref:`Creating a backup <backup_and_restore_creating_a_backup>` section describes how to create it.
+This guide explains how to restore a backup of your Wazuh indexer configuration files. The :ref:`Creating a backup <backup_and_restore_creating_a_backup>` section describes how to create it.
 
 .. note::
 
    This guide is designed specifically for restoration from a backup of the same version.
 
-   For multi-node deployments, restore the corresponding backup on each Wazuh indexer node. You need root user privileges to run all the commands described below.
+   For multi-node deployments, restore the corresponding backup on each Wazuh indexer node.
 
 Preparing the data restoration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -114,13 +110,13 @@ Perform the following steps to restore Wazuh indexer files on the new server.
       # rsync -a etc/wazuh-indexer/ /etc/wazuh-indexer/
       # rsync -a usr/lib/sysctl.d/wazuh-indexer.conf /usr/lib/sysctl.d/wazuh-indexer.conf
 
-#. Start the Wazuh indexer service and check that the cluster status in the output is green. If the output is ``OpenSearch Security not initialized.``, or the status is ``red`` or ``yellow`` while shards are still recovering, wait a few seconds and run the ``curl`` command again:
+#. Start the Wazuh indexer service and check that the cluster status in the output is green. Replace ``<WAZUH_INDEXER_IP>`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``: ``127.0.0.1`` on an all-in-one deployment, or the IP address of the node on a distributed deployment. If the output is ``OpenSearch Security not initialized.``, or the status is ``red`` or ``yellow`` while shards are still recovering, wait a few seconds and run the ``curl`` command again:
 
    .. code-block:: console
       :emphasize-lines: 2
 
       # systemctl start wazuh-indexer
-      # curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> "https://127.0.0.1:9200/_cluster/health?pretty"
+      # curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> "https://<WAZUH_INDEXER_IP>:9200/_cluster/health?pretty"
 
    Load the restored security configuration into the cluster. Until you do, the restored files under ``/etc/wazuh-indexer/opensearch-security/`` aren't used, and the cluster keeps the users, roles, and role mappings it already had:
 

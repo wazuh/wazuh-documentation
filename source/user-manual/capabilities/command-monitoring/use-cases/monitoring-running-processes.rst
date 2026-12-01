@@ -11,7 +11,7 @@ In this use case, you configure the Command module locally to run a script that 
 Configuration
 --------------
 
-Wazuh generates a finding when notepad.exe runs on the Windows endpoint or when nc (netcat) runs on the Linux endpoint.
+Wazuh generates a finding when ``notepad.exe`` runs on the Windows endpoint or when nc (netcat) runs on the Linux endpoint.
 
 Windows endpoint
 ^^^^^^^^^^^^^^^^^
@@ -194,15 +194,22 @@ Perform the steps below to create a rule to analyze the event received from the 
 Test the configuration
 ------------------------
 
-Launch the Notepad application on the monitored Windows endpoint to trigger the detection of the process. On the monitored Linux endpoint, start a netcat listener, for example with nc -l 4444, and leave it running for at least 2 minutes.
+Launch the Notepad application on the monitored Windows endpoint to trigger the detection of the process. On the monitored Linux endpoint, start a netcat listener, for example with ``nc -l 4444``, and leave it running for at least 2 minutes.
 
 View the findings
 -------------------
 
-Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab on the Wazuh dashboard to view the generated finding:
+Navigate to **Threat intelligence** > **Threat Hunting**, then select the **Findings** tab on the Wazuh dashboard to view the generated finding. Its title is ``Wazuh CM - A monitored process is running``. Allow up to 4 minutes: the 2-minute command interval plus the 2-minute detector schedule.
 
 .. thumbnail:: /images/manual/command-monitoring/wazuh-dashboard-process.png
    :title: Generated finding
    :alt: Generated finding
    :align: center
    :width: 80%
+
+Clean up
+----------
+
+After you view the findings, close Notepad on the Windows endpoint and stop the netcat listener on the Linux endpoint.
+
+To stop the monitoring, remove the ``<wodle name="command">`` block you added to the Wazuh agent ``ossec.conf`` file on each endpoint, delete the ``process-check.bat`` and ``process-check.sh`` scripts, and restart the Wazuh agent. Then delete ``wazuh-process-detector`` in **Ruleset management** > **Detection** > **Detectors**.

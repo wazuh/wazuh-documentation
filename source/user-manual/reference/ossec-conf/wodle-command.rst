@@ -15,7 +15,7 @@ wodle name="command"
       <wodle name="command">
       </wodle>
 
-Configuration options of the Command wodle.
+Configures the command module, which runs a command or script on the Wazuh agent on a schedule. The module sends the command output to the Wazuh manager for analysis.
 
 Options
 -------
@@ -65,13 +65,16 @@ Descriptive name for the command.
 command
 ^^^^^^^
 
-Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``.
+Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``. The Wazuh agent runs the command directly, so pipes, redirections, and ``$VARIABLES`` reach the program as literal arguments. To use them, put them in a script, or call a shell, as in ``/bin/sh -c "<COMMAND>"``.
 
-+----------------------+-----------------------------------------------------------+
-| **Default value**    | N/A                                                       |
-+----------------------+-----------------------------------------------------------+
-| **Allowed values**   | An existing command; path to a binary; path to a script   |
-+----------------------+-----------------------------------------------------------+
++----------------------+--------------------------------------------------------------------------------------+
+| **Default value**    | N/A                                                                                  |
++----------------------+--------------------------------------------------------------------------------------+
+| **Allowed values**   | An existing command; path to a binary; path to a script                              |
++----------------------+--------------------------------------------------------------------------------------+
+
+.. note::
+   On Windows, PowerShell doesn't run ``.ps1`` scripts if the execution policy blocks them, and the command fails with ``running scripts is disabled on this system``. Call PowerShell with the ``-ExecutionPolicy Bypass`` option, for example ``<command>powershell.exe -ExecutionPolicy Bypass -File C:\tmp\test.ps1</command>``, or change the execution policy of the endpoint.
 
 ignore_output
 ^^^^^^^^^^^^^^
@@ -87,10 +90,10 @@ Ignore the command output when executed.
 timeout
 ^^^^^^^
 
-Timeout for each command to wait for the end of the execution. If this parameter is set to 0, it will wait indefinitely for the end of the process. However, if the timeout is other than 0, the execution will finish if it expires.
+Maximum time, in seconds, that the module waits for the command to finish. With 0, it waits indefinitely. When the timeout expires, the execution ends.
 
 +----------------------+-------------------------------+
-| **Default value**    | n/a                           |
+| **Default value**    | 0                             |
 +----------------------+-------------------------------+
 | **Allowed values**   | A positive number (seconds)   |
 +----------------------+-------------------------------+
@@ -142,7 +145,7 @@ Run the defined command even when the checksum does not match. In this case, the
 run_on_start
 ^^^^^^^^^^^^^
 
-Run command immediately when service is started.
+Runs the command as soon as the Wazuh agent starts.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -160,8 +163,9 @@ Time between commands executions.
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 2s                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
-| **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days), M (months).                                     |
+| **Allowed values**   | A positive number with a suffix character indicating a time unit, such as, s (seconds), m    |
+|                      | (minutes), h (hours), d (days), M (months).                                                  |
+|                      |                                                                                              |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 .. _wodle_command_day:
@@ -222,11 +226,9 @@ Time of the day to run the scan. It must be represented in the format *hh:mm*.
 Centralized configuration
 -----------------------------
 
-You can specify remote commands in the centralized configuration. However, they are disabled by default due to security reasons.
+You can define commands in the centralized configuration, ``agent.conf``. Remote commands are disabled by default for security reasons, so the Wazuh agent runs them only after you enable them.
 
-When setting commands in a shared agent configuration, **you must enable remote commands for Agent Modules**.
-
-This is enabled by adding the following line to the file ``etc/local_internal_options.conf`` in the agent:
+To enable them, add the following line to ``/var/ossec/etc/local_internal_options.conf`` on Linux agents, or ``C:\Program Files (x86)\ossec-agent\local_internal_options.conf`` on Windows agents, and restart the Wazuh agent:
 
 .. code-block:: ini
 

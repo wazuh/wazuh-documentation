@@ -10,7 +10,7 @@ A Wazuh manager cluster forms when worker nodes connect to the master node with 
 
 Every Wazuh manager already has a ``<cluster>`` section in ``/etc/wazuh-manager/wazuh-manager.conf``. The section is mandatory, and the installer fills it with a random key and the default values for a master node. You edit that section on each node.
 
-The ``<cluster>`` section has no ``<disabled>`` option, because the cluster is always on. The Wazuh manager rejects a ``<cluster>`` section with ``<disabled>`` or any other option outside the schema.
+The cluster is always on. The Wazuh manager rejects a ``<cluster>`` section that holds ``<disabled>`` or any other unknown option.
 
 .. note::
 
@@ -26,6 +26,7 @@ Check these items before you edit the configuration of any node.
 -  The Wazuh manager is installed on every node, at the same Wazuh version. The master node refuses a worker node with a different version.
 -  You have root privileges on every node.
 -  Each worker node reaches the master node on TCP port ``1516``.
+-  Every node has certificates from the root certificate authority (CA) of the deployment and its own ``<indexer>`` settings. To set up both, see :ref:`Adding Wazuh manager nodes <wazuh_manager_cluster_adding_wazuh_manager_nodes>`.
 
 .. _wazuh_manager_cluster_configure_the_master_node:
 

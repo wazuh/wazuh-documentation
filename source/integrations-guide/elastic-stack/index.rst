@@ -6,18 +6,17 @@
 Elasticsearch integration
 =========================
 
-The Elasticsearch integration exports the Wazuh findings and events from the Wazuh indexer to Elasticsearch
-data streams through Logstash, and provides Kibana dashboards to explore them. Before you start, read the
-:doc:`overview </integrations-guide/index>` at the beginning of this guide. It describes what the integrations export, the export window, and the
-settings that all integrations share.
+The Elasticsearch integration exports Wazuh findings and events from the Wazuh indexer to Elasticsearch data
+streams through Logstash. Kibana dashboards let you explore them. Before you start, read the
+:doc:`overview </integrations-guide/index>` at the beginning of this guide. It describes what the integrations
+export, the export window, and the settings that all integrations share.
 
 Architecture
 ------------
 
-Logstash reads the ``wazuh-findings-v5-*`` data streams and, optionally, the ``wazuh-events-v5-*`` data
-streams from the Wazuh indexer with the ``wazuh-export`` user. It writes every source data stream to its own
-Elasticsearch data stream, ``logs-wazuh.findings.*-default`` or ``logs-wazuh.events.*-default``, with the
-``wazuh-logstash`` user. See :ref:`integrations_destination_of_every_source`. The ``wazuh`` index template
+Logstash reads the ``wazuh-findings-v5-*`` and ``wazuh-events-v5-*`` data streams from the Wazuh indexer with
+the ``wazuh-export`` user. It writes every source data stream to its own Elasticsearch data stream,
+``logs-wazuh.findings.*-default`` or ``logs-wazuh.events.*-default``, with the ``wazuh-logstash`` user. See :ref:`integrations_destination_of_every_source`. The ``wazuh`` index template
 maps the WCS fields of all these data streams, and Kibana shows them in the Wazuh dashboards.
 
 Prerequisites
@@ -27,10 +26,12 @@ Prerequisites
 -  Elasticsearch and Kibana, in a version listed in :ref:`integrations_compatibility`.
 -  Logstash, with the ``logstash-input-opensearch`` plugin to read from the Wazuh indexer. The
    ``elasticsearch`` output plugin is bundled with Logstash.
--  The ``integrations`` folder of the same version as the Wazuh indexer.
+-  The ``integrations`` folder must match the Wazuh indexer version.
 
 The commands in this section use ``ca.crt`` for the CA certificate of Elasticsearch, and ``root-ca.pem`` for
 the CA certificate of the Wazuh indexer.
+
+.. _elastic_preparing_elasticsearch:
 
 Preparing Elasticsearch
 -----------------------
@@ -39,8 +40,7 @@ Run these steps as an Elasticsearch administrator.
 
 Install the index template of the ``logs-wazuh.*-*`` data streams. The template maps the WCS fields and
 assigns the built-in ``logs`` lifecycle policy to the data streams: they roll over at 30 days or 50 GB per
-primary shard, and no data is deleted. Elasticsearch creates the data streams in the ``logsdb`` index mode,
-which it applies to every ``logs-*-*`` data stream to reduce storage.
+primary shard, and no data is deleted.
 
 .. code-block:: bash
    :emphasize-lines: 1
@@ -192,7 +192,8 @@ default, replace ``https`` with ``http`` and remove ``--cacert ca.crt`` from the
 Validating the integration
 --------------------------
 
-After the export delay (5 minutes by default) plus one minute, check that the Wazuh data streams exist:
+After the export delay (5 minutes by default) plus one minute, check that the Wazuh data streams exist. The response lists one data stream per source
+data stream with documents, such as ``logs-wazuh.findings.system_activity-default``:
 
 .. code-block:: bash
 

@@ -139,6 +139,22 @@ removedUrls['3.8'] = [
 
 This way, in the version selector, all versions from **3.8** will be disabled when visiting `page-deprecated.html`, preventing 404 errors and bad user experience.
 
+If another page in the new version covers the deleted page's topic (a page that replaces it, one that explains why the feature was removed, or the nearest related page, such as the index of the section the deleted page was in), also add a one-way redirect to it, so links and bookmarks land on current content instead of the previous version's archive:
+
+```javascript
+redirections.push(
+  {
+    'target': ['3.7=>3.8'],
+    '3.7': '/path/to/page-deprecated.html',
+    '3.8': '/path/to/closest-page.html#section',
+  },
+);
+```
+
+Keep the `removedUrls` entry too: the version selector still uses it. `moved-content.js` uses the last matching entry in the `redirections` array, so if the deleted page's path already appears in an older redirect, add the new entry after it.
+
+If a page that fits better is published later, update the redirect to point to it.
+
 ### Adding a docu page in a new version
 
 In this example, we add a new section (called `page-new.html`) to the documentation starting on version **3.10**. 

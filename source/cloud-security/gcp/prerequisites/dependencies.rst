@@ -1,23 +1,23 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Install Python and Pip on the Wazuh agent endpoint you are performing the integration to monitor Google Cloud.
+   :description: Install Python and Pip on the Wazuh agent you are using to monitor Google Cloud, and the Google Cloud pip dependencies.
 
 Installing dependencies
 =======================
 
-The Google Cloud integration runs on a Wazuh agent. Install the required dependencies on the monitored endpoint before configuring the integration.
+The Google Cloud integration runs on a Wazuh agent. Install the required dependencies on that Wazuh agent before configuring the integration.
 
 Python
 ------
 
-The Google Cloud integration is compatible with Python 3.8 – 3.15. Later Python versions might also work, but we can't guarantee they are compatible. This documentation uses Python 3.11 or later for the configuration examples.
+The Google Cloud integration is compatible with Python 3.8 to 3.15.
 
-If Python 3 is not installed on the monitored endpoint, use the following commands to install it.
+If Python 3 is not installed on the Wazuh agent, use the following commands to install it.
 
 .. note::
 
-   -  Python 3.8 and 3.9 have reached end of support. Python 3.10 reached end of support in October 2026.
+   -  Python 3.8 - 3.10 have reached end of support.
    -  We recommend using Python 3.11 or later.
 
 .. tabs::
@@ -34,7 +34,7 @@ If Python 3 is not installed on the monitored endpoint, use the following comman
 
          # yum update && yum install python3
 
-Install the required Python modules using Pip. Most UNIX distributions provide Pip through their package repositories. If Pip is not installed on the monitored endpoint, use the following command to install it.
+Install the required Python modules using Pip. If Pip is not installed on the Wazuh agent, use the following command to install it.
 
 .. tabs::
 
@@ -50,18 +50,10 @@ Install the required Python modules using Pip. Most UNIX distributions provide P
 
          # yum update && yum install python3-pip
 
-Run the command below to check your pip version.
-
-.. code-block:: console
-
-   # pip3 --version
-
 Google Cloud pip dependencies
 ------------------------------
 
 The `google-cloud-pubsub <https://pypi.org/project/google-cloud-pubsub/>`__ and `google-cloud-storage <https://pypi.org/project/google-cloud-storage/>`__ packages provide Python clients for Google Cloud Pub/Sub and Cloud Storage.
-
-The integration uses the Pub/Sub client to retrieve messages from configured subscriptions and the Cloud Storage client to retrieve data from configured buckets.
 
 On Debian and Ubuntu, first install the ``typing_extensions`` package with ``--ignore-installed``. The newer copy is installed next to the one from the system package, which pip can't remove:
 
@@ -74,6 +66,12 @@ Run the following command to install the required dependencies. On Python 3.8–
 .. code-block:: console
 
    # pip3 install --break-system-packages google-api-core==2.19.2 google-cloud-pubsub==2.21.5 google-cloud-storage==2.19.0 pytz==2020.1
+
+Check that the modules load. The command prints nothing when the install worked:
+
+.. code-block:: console
+
+   # python3 -c "from google.cloud import pubsub_v1, storage"
 
 .. note::
 
