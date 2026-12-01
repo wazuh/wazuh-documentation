@@ -125,7 +125,7 @@ In the **Log test** result, click the **Detection** tab, then click the rule tit
    :align: center
    :width: 80%
 
-On the **Rules** page, click the **View rule details** icon in the **Actions** column of the rule, then click **YAML** in the **Rule details** flyout to see the rule definition.
+On the **Rules** page, click the **View rule details** icon in the **Actions** column of the rule, then click **YAML** in the **Rule details** flyout to see the rule definition. The ``supports`` field under ``metadata`` is optional. It lists the platforms or products the rule is meant for, and this rule leaves it empty.
 
 .. code-block:: yaml
 
