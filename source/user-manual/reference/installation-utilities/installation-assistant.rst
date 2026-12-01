@@ -97,13 +97,13 @@ If you want to use Wazuh pre-release packages instead of the official ones, simp
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --all-in-one --development pre-release
+   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --all-in-one --development pre-release
 
 Or the short form:
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d pre-release
+   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d pre-release
 
 Use development packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
