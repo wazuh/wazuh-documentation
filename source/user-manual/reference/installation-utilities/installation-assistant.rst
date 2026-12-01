@@ -8,9 +8,9 @@
 Wazuh Installation Assistant
 ===============================
 
-The Wazuh Installation Assistant, ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh``, installs and configures the Wazuh components.
+The Wazuh Installation Assistant, ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh``, installs and configures the Wazuh components.
 
-Download it here: `wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__.
+Download it here: `wazuh-install-|WAZUH_INSTALLER_VERSION|.sh <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh>`__.
 
 Options list
 --------------
@@ -97,18 +97,18 @@ If you want to use Wazuh pre-release packages instead of the official ones, simp
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --all-in-one --development pre-release
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --all-in-one --development pre-release
 
 Or the short form:
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d pre-release
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d pre-release
 
 Use development packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To use packages that are in development, it is necessary to have an ``artifact_urls.yaml`` file located in the same path as the ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` script. This file must contain the URLs of the development packages that will be used in the installation.
+To use packages that are in development, it is necessary to have an ``artifact_urls.yaml`` file located in the same path as the ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh`` script. This file must contain the URLs of the development packages that will be used in the installation.
 
 It must have the following format:
 
@@ -131,15 +131,15 @@ Then, to use these development packages in the installation, simply add the ``-d
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --all-in-one --development local
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --all-in-one --development local
 
 Or the short form:
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d local
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d local
 
-This command will automatically detect the ``artifact_urls.yaml`` file in the same path as the ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` script and will use the URLs specified in it to download the necessary packages for the installation.
+This command will automatically detect the ``artifact_urls.yaml`` file in the same path as the ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh`` script and will use the URLs specified in it to download the necessary packages for the installation.
 
 Package signature check
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -150,4 +150,4 @@ Packages in the nightly, pre-release and production repositories are signed. Dev
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d local --skip-signature-check
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d local --skip-signature-check

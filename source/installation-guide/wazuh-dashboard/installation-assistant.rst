@@ -17,7 +17,7 @@ Wazuh dashboard installation
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
 #. Run the Wazuh installation assistant with the option ``--wazuh-dashboard`` and the node name to install and configure the Wazuh dashboard. The node name must be the same one used in ``config.yml`` for the initial configuration, for example, ``dashboard``:
 
@@ -27,7 +27,7 @@ Wazuh dashboard installation
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --wazuh-dashboard dashboard -id -d pre-release
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --wazuh-dashboard dashboard -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
    .. note::
 
@@ -143,7 +143,7 @@ After the installation, each component keeps the passwords it needs in its own k
 
    .. code-block:: console
 
-      # rm -rf ./wazuh-install-files.tar ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # rm -rf ./wazuh-install-files.tar ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
    On the host where you ran ``--generate-config-files``, keep ``config.yml`` with the ``wazuh-ca`` directory. You need both to add nodes or issue certificates again. Run this command there instead:
 
