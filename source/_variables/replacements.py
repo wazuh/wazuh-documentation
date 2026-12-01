@@ -273,5 +273,6 @@ def installer_version(revision_key):
 
 custom_replacements["|WAZUH_INSTALLER_VERSION|"] = installer_version("|WAZUH_MANAGER_CURRENT_REV|")
 custom_replacements["|WAZUH_OFFLINE_INSTALLER_VERSION|"] = installer_version("|WAZUH_CURRENT_OFFLINE_INSTALL_REV|")
+custom_replacements["|WAZUH_INSTALLER_VERSION_PLACEHOLDER|"] = '<VERSION>-<REVISION>' if is_prerelease else '<VERSION>'
 custom_replacements["|WAZUH_INSTALL_PRERELEASE_OPTION|"] = ' -d pre-release' if is_prerelease else ''
 custom_replacements["|WAZUH_ANSIBLE_PRERELEASE_OPTION|"] = ' -e "source=prerelease"' if is_prerelease else ''
