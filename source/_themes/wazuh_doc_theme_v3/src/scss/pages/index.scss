@@ -156,9 +156,12 @@ header {
     }
   }
   .title {
-    font-weight: 400;
-    text-align: center;
+    margin-top: 0;
     margin-bottom: 1.5rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.2;
+    text-align: center;
     @include media-max(sm){
       font-size: 1.5rem;
     }
@@ -228,11 +231,9 @@ main {
     padding-right: 0;
   }
 
+  // The visible title above the search box is the page heading.
   h1 {
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    margin: 3px 0;
+    display: none;
   }
 
   .toctree-wrapper {
