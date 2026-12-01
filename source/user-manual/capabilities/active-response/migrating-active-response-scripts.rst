@@ -20,4 +20,4 @@ Wazuh 5.x changes how custom active response scripts are configured, triggered, 
 
 -  Active response configuration no longer requires a restart. In Wazuh 5.x, creating or updating an active response configuration from the dashboard takes effect without restarting the Wazuh manager or agent.
 
--  Agent restart and reload actions move to the Control module. In Wazuh 4.x, some active response scripts, such as ``restart-wazuh``/``restart.sh``, restart or reload the Wazuh agent as part of their response action. In Wazuh 5.x, redesign any custom script that relies on these actions to use the Wazuh manager API instead, such as ``PUT /agents/{agent_id}/restart``.
+-  Agent restart and reload actions move to the control module of the Wazuh agent. The module restarts or reloads the agent when the Wazuh manager requests it. In Wazuh 4.x, some active response scripts, such as ``restart-wazuh``/``restart.sh``, restart or reload the Wazuh agent as part of their response action. In Wazuh 5.x, redesign any custom script that relies on these actions to use the Wazuh manager API instead, such as ``PUT /agents/{agent_id}/restart``.

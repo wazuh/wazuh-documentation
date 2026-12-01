@@ -180,7 +180,7 @@ The script also writes execution and error information to the active response lo
 Linux/Unix custom active response configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The script runs with ``/usr/bin/python3``, so the endpoint needs Python 3. Save the script above as ``custom-ar.py`` in your current directory and copy it to ``/var/ossec/active-response/bin/custom-ar`` on the monitored endpoint. Then, set the required permissions and ownership:
+The script runs with ``/usr/bin/python3``, so the endpoint needs Python 3. Save the script above as ``custom-ar.py`` in your current directory and copy it to ``/var/ossec/active-response/bin/custom-ar`` on the monitored endpoint. Then, set the required permissions and ownership. The ``root:wazuh`` owner and group and the ``750`` mode match the default scripts in the directory, such as ``block-ip``:
 
 .. code-block:: console
 
