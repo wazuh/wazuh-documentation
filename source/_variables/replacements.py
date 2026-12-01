@@ -224,7 +224,7 @@ else:
 
 # === Git and container image tags
 # While this version is a prerelease, a tag is the version plus its stage, such as
-# v5.0.0-rc3. Once it's released, /promote-version sets is_prerelease to False and
+# v5.0.0-rc3. Once it's released and settings.py sets is_prerelease to False,
 # every tag drops the stage, such as v5.0.0, with no page changes. If a release's
 # tags ever carry a suffix, such as v5.0.0-1, set it here once.
 # Package file names keep using the revision variables above.
