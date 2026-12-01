@@ -36,11 +36,11 @@ The :doc:`Wazuh normalization engine </user-manual/manager/wazuh-normalization-e
 
 A consistent schema simplifies log analysis, threat hunting, and detection engineering. Security teams can use the same search query, dashboard panel, or detection rule across multiple log sources without adapting it to each log format. For applications with proprietary or custom log formats, Wazuh supports :ref:`custom decoders <data_analysis_custom_decoders>` that integrate into the same normalization pipeline.
 
-The **Decoders** subsection of the **Ruleset Management** section in the Wazuh dashboard shows the decoders used to normalize log sources into the WCS.
+The **Decoders** subsection of the **Ruleset management** section in the Wazuh dashboard shows the decoders used to normalize log sources into the WCS.
 
 .. thumbnail:: /images/getting-started/use-cases/log-data-analysis/wcs-decoders.png
-   :title: Decoders sub-section of Ruleset Management showing decoders that normalize logs into the WCS
-   :alt: Decoders sub-section of Ruleset Management showing decoders that normalize logs into the WCS
+   :title: Decoders sub-section of Ruleset management showing decoders that normalize logs into the WCS
+   :alt: Decoders sub-section of Ruleset management showing decoders that normalize logs into the WCS
    :align: center
    :width: 80%
 
@@ -51,7 +51,7 @@ Wazuh evaluates normalized events against out-of-the-box :ref:`detection rules <
 
 Each finding includes additional context, such as MITRE ATT&CK tactics and techniques, severity, and compliance mappings for supported frameworks. This information helps security teams understand the detected activity and prioritize investigation.
 
-The Wazuh indexer stores generated findings in a dedicated data stream. Security teams can extend detection coverage by creating custom rules or adding :doc:`Sigma-based rules </user-manual/wazuh-indexer/wazuh-sigma-rules>` without changing how logs are collected or normalized. The **Rules** subsection of the **Ruleset Management** section in the Wazuh dashboard lets you view the default and custom detection rules.
+The Wazuh indexer stores generated findings in a dedicated data stream. Security teams can extend detection coverage by creating custom rules or adding :doc:`Sigma-based rules </user-manual/wazuh-indexer/wazuh-sigma-rules>` without changing how logs are collected or normalized. The **Rules** subsection of the **Ruleset management** section in the Wazuh dashboard lets you view the default and custom detection rules.
 
 .. thumbnail:: /images/getting-started/use-cases/log-data-analysis/detection-rule-details.png
    :title: Detection rule details including MITRE ATT&CK and compliance mappings
