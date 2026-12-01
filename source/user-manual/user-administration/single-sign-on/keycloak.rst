@@ -15,6 +15,8 @@ Learn how to create administrator and read-only roles on Keycloak and map them w
    :depth: 1
    :backlinks: none
 
+.. _keycloak_admin_role_setup:
+
 Set up Keycloak single sign-on with administrator role
 ------------------------------------------------------
 
@@ -507,6 +509,8 @@ Set up Keycloak single sign-on with read-only role
 --------------------------------------------------
 
 Follow these steps to give Keycloak users the read-only role in Wazuh:
+
+If you already completed :ref:`keycloak_admin_role_setup`, use the same Wazuh realm and ``wazuh-saml`` client. Skip steps 1, 2, 3, 7, and 8 of :ref:`configuration_keycloak_ro`, and start at step 4, Create a new role. Skip :ref:`indexer_configuration_keycloak_ro`, because the ``saml_auth_domain`` is already in place. In :ref:`dashboard_configuration_keycloak_ro`, complete steps 1, 2, and 5.
 
 #. :ref:`configuration_keycloak_ro`
 #. :ref:`indexer_configuration_keycloak_ro`

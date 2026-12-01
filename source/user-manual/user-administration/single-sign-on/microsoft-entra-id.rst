@@ -6,7 +6,7 @@
 Microsoft Entra ID
 ==================
 
-`Microsoft Entra ID <https://portal.azure.com/>`_ (ME-ID) is a cloud-based identity and access management service by Microsoft. It provides single sign-on, multifactor authentication, and access to internal and cloud developed applications. In this guide, we integrate the Microsoft Entra ID IdP to authenticate users into the Wazuh platform.
+`Microsoft Entra ID <https://portal.azure.com/>`_ is a cloud-based identity and access management service by Microsoft. It provides single sign-on, multifactor authentication, and access to internal and cloud developed applications. In this guide, we integrate the Microsoft Entra ID IdP to authenticate users into the Wazuh platform.
 
 Learn how to create administrator and read-only roles on Microsoft Entra ID and map them with Wazuh in the sections below.
 
@@ -43,7 +43,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/01-create-app-own-application.png
          :title: Create an app in Microsoft Entra ID
-         :alt: Microsoft Entra ID Create your own application pane with the app name and non-gallery option
+         :alt: Create an app in Microsoft Entra ID | Microsoft Entra ID Create your own application pane with the app name and non-gallery option
          :align: center
          :width: 80%
 
@@ -53,6 +53,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/02-app-registrations-page.png
          :title: Click on App registrations
+         :alt: Microsoft Entra ID App registrations page listing the wazuh-sso application.
          :align: center
          :width: 80%
 
@@ -60,7 +61,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/03-app-roles-create-app-role.png
          :title: Select your new app
-         :alt: Microsoft Entra ID app, App roles page with the Create app role button
+         :alt: Select your new app | Microsoft Entra ID app, App roles page with the Create app role button
          :align: center
          :width: 80%
 
@@ -74,7 +75,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/04-create-app-role-admin.png
          :title: Add a new role to your application's Manifest
-         :alt: Microsoft Entra ID Create app role pane with the Wazuh admin role name, value and Apply button
+         :alt: Add a new role to your application's Manifest | Microsoft Entra ID Create app role pane with the Wazuh admin role name, value and Apply button
          :align: center
          :width: 80%
 
@@ -86,7 +87,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/05-users-and-groups-add-user.png
          :title: Assign a user to the app
-         :alt: Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
+         :alt: Assign a user to the app | Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
          :align: center
          :width: 80%
 
@@ -94,7 +95,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/06-add-assignment-admin-role.png
          :title: Click on Add user/group
-         :alt: Microsoft Entra ID Add Assignment page with the Wazuh admin role selected and the Assign button
+         :alt: Click on Add user/group | Microsoft Entra ID Add Assignment page with the Wazuh admin role selected and the Assign button
          :align: center
          :width: 80%
 
@@ -104,23 +105,25 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/07-enterprise-app-overview-sso.png
          :title: Configure Single sign-on
+         :alt: Microsoft Entra ID wazuh-sso enterprise application Overview with the Set up single sign on card highlighted.
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/08-single-sign-on-saml-method.png
          :title: Set up single sign-on > SAML
-         :alt: Microsoft Entra ID Single sign-on page with the SAML method selected
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID Single sign-on page with the SAML method selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/09-saml-sign-on-basic-config.png
          :title: Set up single sign-on > SAML
-         :alt: Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/10-saml-certificates-set-up-section.png
          :title: Set up single sign-on > SAML
+         :alt: Microsoft Entra ID wazuh-sso SAML-based Sign-on page with the SAML certificates, the login and identifier URLs, and the Test section.
          :align: center
          :width: 80%
 
@@ -128,7 +131,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/11-basic-saml-configuration-edited.png
          :title: Click edit and set wazuh-saml
-         :alt: Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
+         :alt: Click edit and set wazuh-saml | Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
          :align: center
          :width: 80%
 
@@ -136,7 +139,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/12-manage-claim-roles.png
          :title: Click edit and select Add new claim
-         :alt: Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
+         :alt: Click edit and select Add new claim | Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
          :align: center
          :width: 80%
 
@@ -383,7 +386,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/15-create-app-own-application-readonly.png
          :title: Create an app in Microsoft Entra ID
-         :alt: Microsoft Entra ID Create your own application pane with the app name and non-gallery option
+         :alt: Create an app in Microsoft Entra ID | Microsoft Entra ID Create your own application pane with the app name and non-gallery option
          :align: center
          :width: 80%
 
@@ -393,6 +396,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/16-app-registrations-page-readonly.png
          :title: Click on App registrations
+         :alt: Microsoft Entra ID App registrations page listing the wazuh-sso application.
          :align: center
          :width: 80%
 
@@ -400,7 +404,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/03-app-roles-create-app-role.png
          :title: Select your new app
-         :alt: Microsoft Entra ID app, App roles page with the Create app role button
+         :alt: Select your new app | Microsoft Entra ID app, App roles page with the Create app role button
          :align: center
          :width: 80%
 
@@ -414,7 +418,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/17-create-app-role-readonly.png
          :title: Create app role
-         :alt: Microsoft Entra ID app, App roles page with the Create app role pane for the Wazuh read-only role
+         :alt: Create app role | Microsoft Entra ID app, App roles page with the Create app role pane for the Wazuh read-only role
          :align: center
          :width: 80%
 
@@ -426,7 +430,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/18-users-and-groups-add-user-readonly.png
          :title: Assign a user to the app
-         :alt: Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
+         :alt: Assign a user to the app | Microsoft Entra ID enterprise application, Users and groups page with the Add user/group button
          :align: center
          :width: 80%
 
@@ -434,7 +438,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/19-add-assignment-readonly-role.png
          :title: Click on Add user/group
-         :alt: Microsoft Entra ID Add Assignment page with the Wazuh read-only role selected and the Assign button
+         :alt: Click on Add user/group | Microsoft Entra ID Add Assignment page with the Wazuh read-only role selected and the Assign button
          :align: center
          :width: 80%
 
@@ -444,24 +448,25 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/20-enterprise-app-overview-sso-readonly.png
          :title: Configure Single sign-on
-         :alt: Microsoft Entra ID enterprise application Overview with the Set up single sign on tile
+         :alt: Configure Single sign-on | Microsoft Entra ID enterprise application Overview with the Set up single sign on tile
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/21-single-sign-on-saml-method-readonly.png
          :title: Set up single sign-on > SAML
-         :alt: Microsoft Entra ID Single sign-on page with the SAML method selected
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID Single sign-on page with the SAML method selected
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/22-saml-sign-on-basic-config-readonly.png
          :title: Set up single sign-on > SAML
-         :alt: Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
+         :alt: Set up single sign-on > SAML | Microsoft Entra ID SAML-based sign-on page, Basic SAML Configuration and Attributes & Claims sections
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/23-saml-certificates-set-up-readonly.png
          :title: Set up single sign-on > SAML
+         :alt: Microsoft Entra ID wazuh-sso SAML-based Sign-on page with the token signing certificate and the login, identifier, and logout URLs.
          :align: center
          :width: 80%
 
@@ -469,7 +474,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/11-basic-saml-configuration-edited.png
          :title: Click edit and set wazuh-saml
-         :alt: Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
+         :alt: Click edit and set wazuh-saml | Microsoft Entra ID Basic SAML Configuration edited with the wazuh-saml identifier
          :align: center
          :width: 80%
 
@@ -477,7 +482,7 @@ Microsoft Entra ID configuration
 
       .. thumbnail:: /images/single-sign-on/azure-active-directory/12-manage-claim-roles.png
          :title: Click edit and select Add new claim
-         :alt: Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
+         :alt: Click edit and select Add new claim | Microsoft Entra ID Manage claim page with the Roles claim and the user.assignedroles source attribute
          :align: center
          :width: 80%
 

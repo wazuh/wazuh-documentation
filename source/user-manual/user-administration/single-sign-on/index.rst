@@ -56,6 +56,6 @@ If two domains in the ``authc`` section use the same ``order`` value, the ``secu
 
 .. thumbnail:: /images/single-sign-on/single-sign-on-failed-page.png
    :title: Single sign-on failed page
-   :alt: Single sign-on failed page with the message that the identity provider configuration was rejected by the indexer
+   :alt: Wazuh dashboard Single sign-on failed page saying the indexer rejected the identity provider configuration, with a Back to login button.
    :align: center
    :width: 80%

@@ -63,7 +63,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/04-add-new-app.png
          :title: Create a new app using the SAML Custom Connector (Advanced)
-         :alt: OneLogin Applications page with the Add App button
+         :alt: Create a new app using the SAML Custom Connector (Advanced) | OneLogin Applications page with the Add App button
          :align: center
          :width: 80%
 
@@ -85,13 +85,13 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/05-saml-connector-audience-recipient-acs.png
          :title: Search for SAML Custom Connector (Advanced) application
-         :alt: OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/onelogin/06-saml-connector-initiator-nameid.png
          :title: Search for SAML Custom Connector (Advanced) application
-         :alt: OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
          :align: center
          :width: 80%
 
@@ -99,7 +99,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/07-parameters-tab.png
          :title: Go to the Parameters tab
-         :alt: OneLogin app, Parameters tab with the Add parameter button
+         :alt: Go to the Parameters tab | OneLogin app, Parameters tab with the Add parameter button
          :align: center
          :width: 80%
 
@@ -107,7 +107,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/08-roles-parameter.png
          :title: We named the new parameter as Roles
-         :alt: OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
+         :alt: We named the new parameter as Roles | OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
          :align: center
          :width: 80%
 
@@ -129,7 +129,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/10-saml-metadata.png
          :title: Click on More Actions and then select SAML Metadata
-         :alt: OneLogin app, More Actions menu with the SAML Metadata option
+         :alt: Click on More Actions and then select SAML Metadata | OneLogin app, More Actions menu with the SAML Metadata option
          :align: center
          :width: 80%
 
@@ -139,6 +139,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/11-issuer-url.png
          :title: Save the file as XML
+         :alt: OneLogin SAML Custom Connector (Advanced) SSO page with the Issuer URL highlighted.
          :align: center
          :width: 80%
 
@@ -146,7 +147,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/12-audience-entity-id.png
          :title: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration
-         :alt: OneLogin app, Configuration tab with the Audience (EntityID) field
+         :alt: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration | OneLogin app, Configuration tab with the Audience (EntityID) field
          :align: center
          :width: 80%
 
@@ -419,7 +420,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/04-add-new-app.png
          :title: Create a new app using the SAML Custom Connector (Advanced)
-         :alt: OneLogin Applications page with the Add App button
+         :alt: Create a new app using the SAML Custom Connector (Advanced) | OneLogin Applications page with the Add App button
          :align: center
          :width: 80%
 
@@ -441,13 +442,13 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/05-saml-connector-audience-recipient-acs.png
          :title: Search for SAML Custom Connector (Advanced) application
-         :alt: OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with the Audience, Recipient and ACS URL fields
          :align: center
          :width: 80%
 
       .. thumbnail:: /images/single-sign-on/onelogin/06-saml-connector-initiator-nameid.png
          :title: Search for SAML Custom Connector (Advanced) application
-         :alt: OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
+         :alt: Search for SAML Custom Connector (Advanced) application | OneLogin SAML Custom Connector (Advanced), Configuration tab with SAML initiator, nameID format and signature element
          :align: center
          :width: 80%
 
@@ -455,7 +456,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/07-parameters-tab.png
          :title: Go to the Parameters tab
-         :alt: OneLogin app, Parameters tab with the Add parameter button
+         :alt: Go to the Parameters tab | OneLogin app, Parameters tab with the Add parameter button
          :align: center
          :width: 80%
 
@@ -463,7 +464,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/08-roles-parameter.png
          :title: We named the new parameter as Roles
-         :alt: OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
+         :alt: We named the new parameter as Roles | OneLogin Edit Field Roles dialog with Department as the value and Include in SAML assertion selected
          :align: center
          :width: 80%
 
@@ -485,7 +486,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/10-saml-metadata.png
          :title: Click on More Actions and then select SAML Metadata
-         :alt: OneLogin app, More Actions menu with the SAML Metadata option
+         :alt: Click on More Actions and then select SAML Metadata | OneLogin app, More Actions menu with the SAML Metadata option
          :align: center
          :width: 80%
 
@@ -495,6 +496,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/11-issuer-url.png
          :title: Save the file as XML
+         :alt: OneLogin SAML Custom Connector (Advanced) SSO page with the Issuer URL highlighted.
          :align: center
          :width: 80%
 
@@ -502,7 +504,7 @@ OneLogin configuration
 
       .. thumbnail:: /images/single-sign-on/onelogin/18-audience-entity-id-read-only.png
          :title: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration
-         :alt: OneLogin app, Configuration tab with the Audience (EntityID) field
+         :alt: The Audience (EntityID) will be the sp.entity_id in the Wazuh indexer security configuration | OneLogin app, Configuration tab with the Audience (EntityID) field
          :align: center
          :width: 80%
 

@@ -158,7 +158,7 @@ Without a certificate authority server, you can enable LDAPS with a self-signed 
 
    .. thumbnail:: /images/manual/user-administration/ldap/copy-self-signed-certificate.png
       :title: Copy the self-signed certificate to trusted roots
-      :alt: Copy the self-signed certificate to trusted roots
+      :alt: certlm console showing the DC01.example.org certificate in Trusted Root Certification Authorities > Certificates.
       :align: center
       :width: 80%
 
@@ -174,7 +174,7 @@ Without a certificate authority server, you can enable LDAPS with a self-signed 
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldp-connect-port-636.png
       :title: Connect using SSL over port 636
-      :alt: Connect using SSL over port 636
+      :alt: ldp.exe Connect dialog with the server DC01.example.org, port 636, and SSL selected.
       :align: center
       :width: 80%
 
@@ -182,7 +182,7 @@ Without a certificate authority server, you can enable LDAPS with a self-signed 
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldaps-connection-success.png
       :title: Successful LDAPS connection
-      :alt: Successful LDAPS connection
+      :alt: ldp.exe output for ldaps://DC01.example.org with the Established connection to dc01.example.org message highlighted.
       :align: center
       :width: 80%
 
@@ -429,7 +429,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
       .. thumbnail:: /images/manual/user-administration/ldap/select-roles-mapping.png
          :title: Roles mapping selection
-         :alt: Roles mapping selection
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -446,7 +446,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
       .. thumbnail:: /images/manual/user-administration/ldap/create-administrator-new-role-mapping.png
          :title: Create administrator new role mapping
-         :alt: Create administrator new role mapping
+         :alt: Create new role mapping panel with the LDAP-ADMIN name, the administrator role, and a backend_roles FIND wazuh-admins rule.
          :align: center
          :width: 80%
 
@@ -460,7 +460,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldap-admin-login.png
       :title: LDAP administrator login
-      :alt: LDAP administrator login
+      :alt: Wazuh dashboard roles dialog for the LDAP administrator user, listing the wazuh_ai_assistant and all_access roles and the wazuh-admins backend role.
       :align: center
       :width: 80%
 
@@ -499,7 +499,7 @@ Map LDAP role to Wazuh read-only role
 
       .. thumbnail:: /images/manual/user-administration/ldap/select-roles-mapping.png
          :title: Roles mapping selection
-         :alt: Roles mapping selection
+         :alt: Server management API access control, Roles mapping tab listing the reserved role mappings, with the Create Role mapping button.
          :align: center
          :width: 80%
 
@@ -516,7 +516,7 @@ Map LDAP role to Wazuh read-only role
 
       .. thumbnail:: /images/manual/user-administration/ldap/create-readonly-new-role-mapping.png
          :title: Create readonly new role mapping
-         :alt: Create readonly new role mapping
+         :alt: Create new role mapping panel with the LDAP-READONLY name, the readonly role, and a backend_roles FIND wazuh-readonly rule.
          :align: center
          :width: 80%
 
@@ -530,6 +530,6 @@ Map LDAP role to Wazuh read-only role
 
    .. thumbnail:: /images/manual/user-administration/ldap/ldap-readonly-login.png
       :title: LDAP read-only login
-      :alt: LDAP read-only login
+      :alt: Wazuh dashboard roles dialog for the LDAP read-only user, listing the wazuh_ai_assistant and ldap_readonly roles and the wazuh-readonly backend role.
       :align: center
       :width: 80%
