@@ -27,6 +27,8 @@ Other
 
 -  `#41454 <https://github.com/wazuh/wazuh/pull/41454>`__ Updated the embedded Python dependencies ``anyio``, ``certifi``, ``multidict``, ``pyasn1``, ``PyJWT``, ``setuptools``, ``urllib3`` and ``Werkzeug``.
 
+   .. Corrected from the upstream changelog: the entry has no reference, so the bullet cites #41454, the pull request that added it.
+
 Resolved issues
 ---------------
 
