@@ -55,24 +55,24 @@ Run the following command to import the GPG key and add the Wazuh repository. On
 
       .. code-block:: console
 
-         # curl -fsS https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && \
+         # curl -fsS |WAZUH_GPG_KEY_URL| | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && \
            chmod 644 /usr/share/keyrings/wazuh.gpg && \
-           echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/apt/ unstable main" | tee /etc/apt/sources.list.d/wazuh.list && \
+           echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] |WAZUH_PACKAGES_URL|/5.x/apt/ |WAZUH_APT_SUITE| main" | tee /etc/apt/sources.list.d/wazuh.list && \
            apt-get update
 
    .. group-tab:: Yum
 
       .. code-block:: console
 
-         # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH && \
-           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/yum/\nprotect=1' | tee /etc/yum.repos.d/wazuh.repo
+         # rpm --import |WAZUH_GPG_KEY_URL| && \
+           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=|WAZUH_GPG_KEY_URL|\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=|WAZUH_PACKAGES_URL|/5.x/yum/\nprotect=1' | tee /etc/yum.repos.d/wazuh.repo
 
    .. group-tab:: DNF
 
       .. code-block:: console
 
-         # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH && \
-           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
+         # rpm --import |WAZUH_GPG_KEY_URL| && \
+           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=|WAZUH_GPG_KEY_URL|\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=|WAZUH_PACKAGES_URL|/5.x/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
 
 .. _wazuh_dashboard_deploying_certificates:
 
@@ -166,16 +166,18 @@ Installing the Wazuh dashboard
 
             # dnf -y install wazuh-dashboard|WAZUH_DASHBOARD_RPM_PKG_INSTALL|
 
-   .. raw:: html
+   .. only:: prerelease
 
-      <details>
-      <summary><b>Checking which release candidate the repository holds</b></summary>
+      .. raw:: html
 
-   To check which release candidate the repository holds before you install, read the file name with ``apt-cache show wazuh-dashboard | grep Filename`` on APT, ``repoquery --location wazuh-dashboard`` on Yum (from the ``yum-utils`` package), or ``dnf repoquery --location wazuh-dashboard`` on DNF.
+         <details>
+         <summary><b>Checking which release candidate the repository holds</b></summary>
 
-   .. raw:: html
+      To check which release candidate the repository holds before you install, read the file name with ``apt-cache show wazuh-dashboard | grep Filename`` on APT, ``repoquery --location wazuh-dashboard`` on Yum (from the ``yum-utils`` package), or ``dnf repoquery --location wazuh-dashboard`` on DNF.
 
-      </details>
+      .. raw:: html
+
+         </details>
 
 .. _wazuh_dashboard_configuring:
 

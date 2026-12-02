@@ -62,7 +62,7 @@ Run the installation assistant:
 
 .. code-block:: console
 
-   $ curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh && sudo bash ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -id -d pre-release
+   $ curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && sudo bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
 When it finishes, the assistant prints the address of the Wazuh dashboard and the admin credentials:
 
