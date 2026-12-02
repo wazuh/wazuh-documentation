@@ -28,17 +28,19 @@ Options list
 |                                                           | also listens on all network interfaces instead of only on the local host. Must be used along              |
 |                                                           | with -a or -g.                                                                                            |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-d [pre-release|local]``, ``--development``             | Use development repositories. By default, it uses the pre-release package repository. If                  |
-|                                                           | local is specified, it will use a local ``artifact_urls.yaml`` file located in the same                   |
-|                                                           | directory as the installation assistant script.                                                           |
+| ``-d [pre-release|local]``, ``--development``             | Use development repositories. By default, it uses the pre-release package repository. If local is         |
+|                                                           | specified, it will use a local ``artifact_urls.yaml`` file located in the same directory as the           |
+|                                                           | installation assistant script. Use it with ``-a``, ``-wm``, ``-s``, ``-wi``, ``-wd``, or ``-dw``. The     |
+|                                                           | ``-g`` option downloads no packages and doesn't accept ``-d``.                                            |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 | --skip-signature-check                                    | Install packages that are not signed with the Wazuh key. Only for development packages, must              |
 |                                                           | be used along with -d.                                                                                    |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-dw``, ``--download-wazuh <deb|rpm>``                   | Download all the packages necessary for offline installation. Allowed package types:                      |
-|                                                           | ``deb``, ``rpm``.                                                                                         |
+| ``-dw``, ``--download-wazuh <deb|rpm>``                   | Download all the packages necessary for offline installation. Allowed package types: ``deb``, ``rpm``.    |
+|                                                           | Use it with ``-da``.                                                                                      |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-da``, ``--download-arch <amd64|arm64|x86_64|aarch64>`` | Define the architecture of the packages to download for offline installation.                             |
+| ``-da``, ``--download-arch <amd64|arm64|x86_64|aarch64>`` | Define the architecture of the packages to download for offline installation. It must match the package   |
+|                                                           | type: ``amd64`` or ``arm64`` for ``deb``, and ``x86_64`` or ``aarch64`` for ``rpm``.                      |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 | ``-g``, ``--generate-config-files``                       | Generate ``wazuh-install-files.tar`` file containing the files that will be needed for                    |
 |                                                           | installation from ``config.yml``. In distributed deployments, you will need to copy this file to          |

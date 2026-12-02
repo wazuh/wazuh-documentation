@@ -82,7 +82,7 @@ An existing root CA is validated and reused, never replaced. To use a root CA cr
 
    # WAZUH_CA_DIR=/path/to/ca bash wazuh-certs-tool.sh -A
 
-Back up the CA directory in a safe place. When there is no root CA in the CA directory, ``-A``, ``-ca`` and ``--generate-config-files`` create a new one and log a warning. That's expected for a new deployment, but the nodes of an existing deployment only trust the root CA they were issued from. To issue certificates for an existing deployment, run the tool on the node that holds its root CA, or point ``WAZUH_CA_DIR`` at a copy of it.
+Back up the CA directory in a safe place. When there is no root CA in the CA directory, ``-A``, ``-ca`` and ``--generate-config-files`` create a new one and log a message that says so. That's expected for a new deployment, but the nodes of an existing deployment only trust the root CA they were issued from. To issue certificates for an existing deployment, run the tool on the node that holds its root CA, or point ``WAZUH_CA_DIR`` at a copy of it.
 
 Addresses in the Wazuh manager certificates
 ---------------------------------------------
@@ -103,7 +103,7 @@ A proxy that terminates the agents' TLS sessions presents its own certificate. D
 Renew and deploy certificates
 -------------------------------
 
-Run the tool again on the node that holds ``root-ca.key``, with the ``config.yml`` of the deployment, and copy each file to its node. The existing root CA is reused, so every node keeps trusting the others. Remove the ``wazuh-certificates`` directory of a previous run first: the tool doesn't write into one that isn't empty.
+Run the tool again on the node that holds ``root-ca.key``, with the ``config.yml`` of the deployment, and copy each file to its node. The existing root CA is reused, so every node keeps trusting the others. Remove the ``wazuh-certificates`` directory of a previous run first: the tool doesn't write into one that isn't empty. This keeps the root CA. Replacing the root CA itself, for example before it expires or after its private key was exposed, means issuing every certificate again from a new root CA and making every component, including the Wazuh agents, trust it. That is a separate procedure.
 
 +-----------------+----------------------------------------------------+-----------------------------------------------------------------------------------+------------------------------------+
 | Node            | File in ``wazuh-certificates``                     | Destination                                                                       | Owner and mode                     |

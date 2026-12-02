@@ -25,7 +25,7 @@ Options
 
 ``<hosts>`` is required. ``<ssl>`` is optional. It sets the CA certificates that the Wazuh manager uses to verify the Wazuh indexer certificate, and the client certificate and key that the Wazuh manager presents for mutual TLS.
 
-When a host uses ``https://`` and ``<certificate_authorities>`` isn't set, the Wazuh manager verifies the Wazuh indexer certificate against the first system CA bundle it finds, for example ``/etc/ssl/certs/ca-certificates.crt`` or ``/etc/pki/tls/certs/ca-bundle.crt``. The Wazuh manager presents a client certificate only when both ``certificate`` and ``key`` are set.
+When a host uses ``https://`` and ``<certificate_authorities>`` isn't set, the Wazuh manager verifies the Wazuh indexer certificate against the first system CA bundle it finds, for example ``/etc/ssl/certs/ca-certificates.crt`` or ``/etc/pki/tls/certs/ca-bundle.crt``. If the system has no CA bundle, the Wazuh manager refuses the configuration: ``wazuh-manager-control check``, every start, and a configuration upload through the Wazuh manager API report ``no certificate authority to verify the indexer with``. The Wazuh manager presents a client certificate only when both ``certificate`` and ``key`` are set.
 
 hosts
 ^^^^^

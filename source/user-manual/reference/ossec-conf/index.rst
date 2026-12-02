@@ -37,7 +37,7 @@ You can define multiple ``<ossec_config>`` elements in the file. The Wazuh agent
 
 Use ``ossec.conf`` to configure an individual agent locally. To distribute supported configuration settings centrally, use the ``agent.conf`` file for the agent group. See :doc:`centralized configuration <../centralized-configuration>`.
 
-Sections written as ``<wodle name="...">`` configure wodles. A wodle (Wazuh module) is a data-collection module that the Wazuh agent runs inside ``wazuh-modulesd``, such as ``aws-s3``, ``azure-logs``, ``command``, ``docker-listener`` or ``syscollector``.
+Sections written as ``<wodle name="...">`` configure modules. Each one is a data-collection module that the Wazuh agent runs inside ``wazuh-modulesd``, such as ``aws-s3``, ``azure-logs``, ``command``, ``docker-listener`` or ``syscollector``.
 
 +---------------------------------------------------------+----------------------------------------------------------------------------------------------+
 | Configuration sections                                  | Description                                                                                  |

@@ -34,7 +34,7 @@ Options
 disabled
 ^^^^^^^^
 
-Disables the AWS-S3 wodle.
+Disables the AWS-S3 module.
 
 +----------------------+-----------+
 | **Default value**    | no        |

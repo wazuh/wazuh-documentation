@@ -72,7 +72,7 @@ Enables IPv6 support for the enrollment service.
 use_source_ip
 ^^^^^^^^^^^^^^
 
-Registers agents with the source IP address of their enrollment request instead of registering them with the address ``any``.
+Registers agents with the source IP address of their enrollment request instead of registering them with the address ``any``. When enabled, an enrollment from the network (port ``1515``, or ``POST /enroll`` on port ``1517``) can replace the agent that holds the requested IP address only when the request comes from that address, or when that agent also holds the requested name. Otherwise, the Wazuh manager refuses the enrollment with ``Duplicate IP``. Enrollments through the Wazuh manager API or the command line have no such restriction.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -86,7 +86,7 @@ purge
 Controls whether the Wazuh manager keeps a record of a removed agent in ``client.keys``. An agent is removed when you delete it or when a re-enrollment replaces it. With ``no``, the Wazuh manager keeps a placeholder line that starts with ``!``, so the old ID, name, and IP address aren't reused. With ``yes``, it removes the entry completely.
 
 +----------------------+-------------------------------------+
-| **Default value**    | no (the installer sets it to yes)   |
+| **Default value**    | yes                                 |
 +----------------------+-------------------------------------+
 | **Allowed values**   | yes, no                             |
 +----------------------+-------------------------------------+
@@ -198,7 +198,7 @@ Verify that the CN of the agent certificate matches the Wazuh agent's IP address
 ssl_manager_cert
 ^^^^^^^^^^^^^^^^^
 
-Path to the Wazuh manager's TLS certificate presented to agents during enrollment.
+Path to the Wazuh manager's TLS certificate presented to agents during enrollment. The file must exist directly in ``/etc/wazuh-manager/certs``, even when ``<disabled>`` is ``yes``. The Wazuh manager checks the certificate content only while ``wazuh-manager-authd`` is enabled.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | /etc/wazuh-manager/certs/remoted.pem                                                         |
@@ -263,7 +263,8 @@ Minimum time an agent must have been disconnected before it can be forcibly re-e
 +----------------------+---------------------------------------------------------------------------+
 | **Default value**    | 1h with enabled="yes"                                                     |
 +----------------------+---------------------------------------------------------------------------+
-| **Allowed values**   | Time value with optional suffix - s, m, h, d; attribute enabled: yes/no   |
+| **Allowed values**   | Seconds, or a number with the suffix ``s``, ``m``, ``h``, or ``d``, up to |
+|                      | 999999999 seconds. Attribute ``enabled``: ``yes`` or ``no``.              |
 +----------------------+---------------------------------------------------------------------------+
 
 .. code-block:: xml
@@ -281,7 +282,9 @@ Minimum time since an agent was last registered before a forced re-enrollment is
 +----------------------+------------------------------------------------+
 | **Default value**    | 1h                                             |
 +----------------------+------------------------------------------------+
-| **Allowed values**   | Time value with optional suffix - s, m, h, d   |
+| **Allowed values**   | Seconds, or a number with the suffix ``s``,    |
+|                      | ``m``, ``h``, or ``d``, up to 999999999        |
+|                      | seconds. ``0`` disables the check.             |
 +----------------------+------------------------------------------------+
 
 .. _auth_agents_allow_higher_versions:
