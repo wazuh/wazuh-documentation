@@ -36,7 +36,7 @@ The ``/etc/wazuh-manager/wazuh-manager-internal-options.conf`` file allows you t
 
 In Wazuh 5.0, the default values for manager internal options are compiled into the manager binaries. The ``wazuh-manager-internal-options.conf`` file ships with comments only and should contain only the options that you want to override.
 
-You can add any of the following settings to ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``. Edit the file and restart the Wazuh manager service for changes to take effect.
+You can add any of the following settings to ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``. Edit the file and restart the Wazuh manager service for changes to take effect. Keep the file as a regular file owned by ``root`` and not writable by group or others. The shipped file has mode ``640`` and owner ``root:wazuh-manager``. ``wazuh-manager-analysisd`` ignores a symbolic link or any other file, logs an error, and uses the default values.
 
 .. _internal_options_manager_analysisd:
 
@@ -73,8 +73,10 @@ The ``analysisd.*`` internal options configure the Wazuh normalization engine (`
 |                                                              | Allowed range: 1 to 3600.                                                                    |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.indexer_logger_queue_size**                      | Maximum number of _bulk responses and their payloads that can wait in the indexer            | 8                                                          |
-|                                                              | error-logger queue. When the queue is full, error details are dropped and a warning is       |                                                            |
-|                                                              | logged. Allowed range: 1 to 1024.                                                            |                                                            |
+|                                                              | error-logger queue. The queue holds only responses with item errors other than HTTP ``429``  |                                                            |
+|                                                              | or ``cluster_block_exception``. Items rejected with ``429`` or ``cluster_block_exception``   |                                                            |
+|                                                              | are retried independently of the queue. When the queue is full, error details are dropped    |                                                            |
+|                                                              | and a warning is logged. Allowed range: 1 to 1024.                                           |                                                            |
 +--------------------------------------------------------------+----------------------------------------------------------------------------------------------+------------------------------------------------------------+
 | **analysisd.indexer_logger_threads**                         | Number of worker threads that parse _bulk error responses to log per-item failures. Allowed  | 1                                                          |
 |                                                              | range: 1 to 16.                                                                              |                                                            |
@@ -238,7 +240,12 @@ The ``remoted.*`` internal options configure the agent connection service (``waz
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.keyupdate_interval**                   | Interval, in seconds, for reloading agent key files.                                           | 10                       | Integer from 1 to 3600               |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
-| **remoted.rlimit_nofile**                        | Maximum number of file descriptors that the Remoted process can open.                          | 65536                    | Integer from 1024 to 1048576         |
+| **remoted.rlimit_nofile**                        | Maximum number of file descriptors that the Remoted process can open. When the legacy listener | 65536                    | Integer from 1024 to 1048576         |
+|                                                  | for Wazuh 4.x agents is enabled, Remoted keeps a reserve of ``2 x                              |                          |                                      |
+|                                                  | remoted.max_parallel_connections + 256`` descriptors, at most half the limit. With the default |                          |                                      |
+|                                                  | values, the reserve is ``768``. Remoted closes a new legacy TCP connection that needs a        |                          |                                      |
+|                                                  | descriptor inside the reserve and logs ``Closed <N> legacy TCP connection(s) at accept: the    |                          |                                      |
+|                                                  | descriptor reserve was reached``. Raise ``remoted.rlimit_nofile`` if you see this warning.     |                          |                                      |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
 | **remoted.send_chunk**                           | Maximum number of bytes sent in a single write operation to an agent.                          | 4096                     | Integer from 512 to 16384            |
 +--------------------------------------------------+------------------------------------------------------------------------------------------------+--------------------------+--------------------------------------+
@@ -483,7 +490,7 @@ The ``wazuh_clusterd.*`` internal options configure the Wazuh cluster daemon.
 Database sync
 ^^^^^^^^^^^^^^^
 
-The ``wazuh_database.*`` internal options configure the database sync module of ``wazuh-manager-modulesd``. They don't configure the Wazuh database daemon, ``wazuh-manager-db``, which uses the ``wazuh_db.*`` options described in `Wazuh DB`_.
+The ``wazuh_database.*`` internal options configure the database sync module of ``wazuh-manager-modulesd``. They don't configure the Wazuh database daemon, ``wazuh-manager-db``, which uses the ``wazuh_db.*`` options described in `Wazuh DB`_. Each value must be a plain non-negative integer inside its range. Any other value makes ``wazuh-manager-modulesd`` exit with error ``(2302)``, and ``wazuh-manager-control check`` refuses it too. Restart the Wazuh manager after a change.
 
 +------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------+
 | Setting                            | Description                                                                                  | Default value   | Allowed values                |
@@ -534,7 +541,7 @@ These internal options apply to every module of ``wazuh-manager-modulesd``. ``wa
 Inventory sync server
 ^^^^^^^^^^^^^^^^^^^^^
 
-The ``wazuh_modules.inventory_sync_server_*`` internal options configure the Inventory Sync Server module, which receives the inventory and state data of the Wazuh agents and writes it to the Wazuh indexer.
+The ``wazuh_modules.inventory_sync_server_*`` internal options configure the Inventory Sync Server module, which receives the inventory and state data of the Wazuh agents and writes it to the Wazuh indexer. A value outside the allowed range, or a value that isn't a number, stops ``wazuh-manager-modulesd`` at start with error ``(2302)``. ``wazuh-manager-control check`` and every start, restart, or reload refuse it. A change applies at the next restart or reload.
 
 +----------------------------------------------------------------------------------+------------------------------------------------------------+----------------------+--------------------------+
 | Setting                                                                          | Description                                                | Default value        | Allowed values           |
@@ -635,7 +642,10 @@ The ``wazuh_modules.inventory_sync_server_*`` internal options configure the Inv
 | **wazuh_modules.inventory_sync_server_indexer_async_max_retry_delay_seconds**    | Maximum delay, in seconds, between retries of a failed     | 15                   | 1 to 3600                |
 |                                                                                  | asynchronous request.                                      |                      |                          |
 +----------------------------------------------------------------------------------+------------------------------------------------------------+----------------------+--------------------------+
-| **wazuh_modules.inventory_sync_server_indexer_async_logger_queue_size**          | Bulk error responses that can wait to be logged.           | 8                    | 1 to 65536               |
+| **wazuh_modules.inventory_sync_server_indexer_async_logger_queue_size**          | Bulk error responses that can wait to be logged. Items the | 8                    | 1 to 65536               |
+|                                                                                  | Wazuh indexer rejects with HTTP ``429`` or                 |                      |                          |
+|                                                                                  | ``cluster_block_exception`` are retried independently of   |                      |                          |
+|                                                                                  | this queue.                                                |                      |                          |
 +----------------------------------------------------------------------------------+------------------------------------------------------------+----------------------+--------------------------+
 | **wazuh_modules.inventory_sync_server_indexer_async_logger_threads**             | Threads that log bulk error responses.                     | 1                    | 1 to 64                  |
 +----------------------------------------------------------------------------------+------------------------------------------------------------+----------------------+--------------------------+
@@ -783,7 +793,8 @@ The ``wazuh_db.*`` internal options configure the Wazuh database daemon (``wazuh
 +---------------------------------------------+----------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | Setting                                     | Description                                                                            | Default value   | Allowed values                         |
 +=============================================+========================================================================================+=================+========================================+
-| **wazuh_db.debug**                          | Debug logging level for Wazuh DB.                                                      | 0               | 0 (disabled), 1 (basic), 2 (verbose)   |
+| **wazuh_db.debug**                          | Debug logging level for Wazuh DB. When ``wazuh-manager-control enable debug`` starts   | 0               | 0 (disabled), 1 (basic), 2 (verbose)   |
+|                                             | the daemons in debug mode, ``wazuh-manager-db`` ignores this option.                   |                 |                                        |
 +---------------------------------------------+----------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **wazuh_db.worker_pool_size**               | Number of worker threads used by Wazuh DB.                                             | 8               | Integer from 1 to 32                   |
 +---------------------------------------------+----------------------------------------------------------------------------------------+-----------------+----------------------------------------+
@@ -830,6 +841,11 @@ The ``agent.*`` internal options configure the Wazuh agent daemon. The ``monitor
 | **agent.https_request_timeout**          | Time budget, in milliseconds, for each /control, /stateless, /stats and /config request,     | 10000           | 1000 to 600000                                                    |
 |                                          | including DNS, TCP, TLS and transfer. Change it together with the Wazuh manager timeouts.    |                 |                                                                   |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
+| **agent.https_enroll_timeout**           | Time budget, in milliseconds, for each POST /enroll request: token enrollment at first       | 35000           | 1000 to 600000                                                    |
+|                                          | start, ``wazuh-agent-auth``, and re-enrollment. Keep it above the Wazuh manager              |                 |                                                                   |
+|                                          | ``remoted.http_request_timeout`` (30 seconds by default). Below ``30000``, the Wazuh agent   |                 |                                                                   |
+|                                          | logs a warning.                                                                              |                 |                                                                   |
++------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **agent.https_stateful_timeout**         | Time budget, in milliseconds, for each /stateful request and each POST /download of shared   | 90000           | 1000 to 3600000                                                   |
 |                                          | configuration or a WPK file.                                                                 |                 |                                                                   |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
@@ -840,6 +856,10 @@ The ``agent.*`` internal options configure the Wazuh agent daemon. The ``monitor
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **agent.https_rejected_retry_interval**  | Time, in seconds, between Startup retries after the Wazuh manager rejects the Wazuh agent    | 60              | 1 to 86400                                                        |
 |                                          | version.                                                                                     |                 |                                                                   |
++------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
+| **agent.https_unknown_agent_retry**      | Time, in milliseconds, that the Wazuh agent keeps retrying with its current key after a      | 30000           | 1000 to 600000                                                    |
+|                                          | Wazuh manager node answers ``401 unknown_agent``, before it enrolls again. A node answers    |                 |                                                                   |
+|                                          | ``unknown_agent`` until it has the key of a newly enrolled agent.                            |                 |                                                                   |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
 | **agent.https_wpk_max_download_bytes**   | Largest WPK file, in bytes, that a remote upgrade download accepts.                          | 209715200       | 1048576 to 2147483647                                             |
 +------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+-------------------------------------------------------------------+
@@ -917,12 +937,16 @@ The ``execd.*`` internal options configure additional Active response settings.
 Wazuh command
 ^^^^^^^^^^^^^^
 
-The ``wazuh_command.*`` internal options configure the Command wodle.
+The ``wazuh_command.*`` internal options configure the Command module.
 
 +-------------------------------------+---------------------------------------------------------------------------------------+-----------------+-----------------------------+
 | Setting                             | Description                                                                           | Default value   | Allowed values              |
 +=====================================+=======================================================================================+=================+=============================+
-| **wazuh_command.remote_commands**   | Controls whether the Command wodle accepts commands from centralized configuration.   | 0               | 0 (disabled), 1 (enabled)   |
+| **wazuh_command.remote_commands**   | Controls whether the Command module accepts commands from centralized configuration.  | 0               | 0 (disabled), 1 (enabled)   |
++-------------------------------------+---------------------------------------------------------------------------------------+-----------------+-----------------------------+
+| **wazuh_command.split_output**      | Controls how the Command module sends output larger than one message (64 KB). With    | 1               | 0 (truncate), 1 (split)     |
+|                                     | ``1``, it sends the output in several events split on line boundaries. With ``0``, it |                 |                             |
+|                                     | truncates the output.                                                                 |                 |                             |
 +-------------------------------------+---------------------------------------------------------------------------------------+-----------------+-----------------------------+
 
 Syscheck
@@ -969,7 +993,9 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | Setting                                   | Description                                                                                  | Default value   | Allowed values                         |
 +===========================================+==============================================================================================+=================+========================================+
-| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes.                          | 2               | Integer from 1 to 120                  |
+| **logcollector.loop_timeout**             | Interval, in seconds, for checking monitored log files for changes. Each check reads         | 2               | Integer from 1 to 120                  |
+|                                           | everything new in a file and queues it at once. A lower value sends smaller bursts to the    |                 |                                        |
+|                                           | output queue (``logcollector.queue_size``).                                                  |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.open_attempts**            | Number of attempts to open a log file before stopping retries. A value of 0 means unlimited  | 0               | 0 or integer from 1 to 998             |
 |                                           | retries.                                                                                     |                 |                                        |
@@ -990,7 +1016,12 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.input_threads**            | Number of threads used to read log files.                                                    | 4               | Integer from 1 to 128                  |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
-| **logcollector.queue_size**               | Size of the internal output queue for collected log events.                                  | 1024            | Integer from 128 to 220000             |
+| **logcollector.queue_size**               | Size of the internal output queue for collected log events. Logcollector keeps one queue for | 1024            | Integer from 128 to 220000             |
+|                                           | each target, ``agent`` or a ``<socket>`` target. A line that does not fit in a full queue is |                 |                                        |
+|                                           | dropped, counted in the ``drops`` value of the target in ``wazuh-logcollector.state``, and   |                 |                                        |
+|                                           | reported at most once a minute as ``Target '<TARGET>' message queue is full (<SIZE>). <N>    |                 |                                        |
+|                                           | log line(s) lost since the last warning.`` Set the queue to at least the peak lines per      |                 |                                        |
+|                                           | second of the target times ``logcollector.loop_timeout``, with margin.                       |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.sample_log_length**        | Maximum number of characters from a log sample included in error messages.                   | 64              | Integer from 1 to 4096                 |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
@@ -1009,8 +1040,10 @@ The ``logcollector.*`` internal options configure the Logcollector module.
 |                                           | state-file creation and updates.                                                             |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.ip_update_interval**       | Interval, in seconds, for refreshing the host IP address that Logcollector uses in output    | 60              | Integer from 0 to 3600                 |
-|                                           | formats (``$(host_ip)``). A value of 0 means Logcollector never resolves the address, so     |                 |                                        |
-|                                           | ``$(host_ip)`` is always ``0.0.0.0``.                                                        |                 |                                        |
+|                                           | formats (``$(host_ip)``). Logcollector resolves the address only when an ``<out_format>``    |                 |                                        |
+|                                           | uses ``$(host_ip)``. It checks the interval on each ``logcollector.vcheck_files`` cycle, so  |                 |                                        |
+|                                           | a change can take up to that long to show. A value of 0 means Logcollector never resolves    |                 |                                        |
+|                                           | the address, so ``$(host_ip)`` is always ``0.0.0.0``.                                        |                 |                                        |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+
 | **logcollector.debug**                    | Debug logging level for the Logcollector module.                                             | 0               | 0 (disabled), 1 (basic), 2 (verbose)   |
 +-------------------------------------------+----------------------------------------------------------------------------------------------+-----------------+----------------------------------------+

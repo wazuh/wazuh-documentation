@@ -40,7 +40,7 @@ repeated_offenders
 
 Defines increasing timeout periods for repeated offenders. Specify a comma-separated list of up to six values in increasing order.
 
-The timeout configured on the Wazuh manager applies to the first occurrence. The values configured here apply to subsequent occurrences. An occurrence counts as repeated only if it starts within the largest configured value after the previous timeout ends. Otherwise, it gets the Wazuh manager timeout again. This time includes the delay between the finding and the Wazuh agent receiving the response, so very small values might never apply.
+The timeout configured on the Wazuh manager applies to the first occurrence. The values configured here apply to subsequent occurrences. An occurrence counts as repeated only if it starts within the largest configured value after the previous timeout ends. Otherwise, it gets the Wazuh manager timeout again. This time includes the delay between the finding and the Wazuh agent receiving the response, so very small values might never apply. ``wazuh-execd`` keeps the count of occurrences in memory, and the count restarts when ``wazuh-execd`` restarts. ``wazuh-execd`` tracks at most 10,000 offenders. While the table is full, a new offender gets the base timeout, and ``wazuh-execd`` logs ``(1308): Tracking the maximum of 10000 repeated offenders. New offenders get the base timeout until older entries expire.`` at most once a minute.
 
 +----------------------+-----------------------------------------------------+
 | **Default value**    | n/a                                                 |

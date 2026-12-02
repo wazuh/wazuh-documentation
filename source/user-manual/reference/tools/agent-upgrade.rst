@@ -28,7 +28,9 @@ Options
 |                                                                      | with an error. The ``-r``, ``-v``, ``-F``, ``--http``, and ``--package_type`` options do   |
 |                                                                      | not apply to custom WPK upgrades.                                                          |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
-| -F, --force                                                          | Forces the upgrade, ignoring version validation checks.                                    |
+| -F, --force                                                          | Forces the upgrade, ignoring version validation checks. The upgrade installs the version   |
+|                                                                      | that the WPK file carries. A forced upgrade to the installed version reinstalls it, and a  |
+|                                                                      | forced upgrade to an older version downgrades the Wazuh agent.                             |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -h, --help                                                           | Displays the help message and exits.                                                       |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
@@ -38,7 +40,9 @@ Options
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -l, --list_outdated                                                  | Lists all outdated agents.                                                                 |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
-| --package_type <type>                                                | Specifies the Linux package type to use (rpm or deb).                                      |
+| --package_type <type>                                                | Specifies the Linux package type to use (rpm or deb). An RPM WPK file installs only over a |
+|                                                                      | Wazuh agent installed from the ``wazuh-agent`` RPM package. On any other agent, it         |
+|                                                                      | installs nothing and the upgrade fails.                                                    |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -r <repository>, --repository <repository>                           | Specifies the repository URL used to download upgrade packages. The default is the value   |
 |                                                                      | of ``task-manager.wpk_repository`` when set, otherwise                                     |

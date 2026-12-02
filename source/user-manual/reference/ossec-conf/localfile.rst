@@ -285,7 +285,7 @@ The labels appear in the resulting event, as follows. An event that no decoder m
    }
 
 .. note::
-   If a label key already exists in the log data, the configured field value will not be included. It is recommended that a unique label key is defined by using a symbol prior to the key name as in ``@source``.
+   If a label key already exists in the log data, the configured field value will not be included. It is recommended that a unique label key is defined by using a symbol prior to the key name as in ``@source``. Label keys that start with ``_`` are reserved. The Wazuh agent skips such a label with a warning and loads the rest of the ``<localfile>`` block. In a group ``agent.conf`` file, the Wazuh manager refuses the label, and ``verify-agent-conf`` fails.
 
 .. _ossec_localfile_target:
 
@@ -425,7 +425,10 @@ The list of available parameters is:
 +----------------------+---------------------------------------------------------------------+
 | hostname             | System's host name.                                                 |
 +----------------------+---------------------------------------------------------------------+
-| host_ip              | Host's primary IP address.                                          |
+| host_ip              | Source IP address the host uses to reach the Internet, found with a |
+|                      | route lookup toward ``1.1.1.1`` and ``2606:4700::1111``. IPv4 is    |
+|                      | used first, and IPv6 when there is no IPv4 route. Without any       |
+|                      | route, the value is ``0.0.0.0``.                                    |
 +----------------------+---------------------------------------------------------------------+
 
 Attributes:

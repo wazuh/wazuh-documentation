@@ -130,7 +130,7 @@ Specifies the interval, in seconds, between agent keepalive messages sent to the
 auto_restart
 ^^^^^^^^^^^^^
 
-Toggles on and off the automatic restart of agents when a new valid configuration is received from the manager.
+Reloads the Wazuh agent when the Wazuh manager provides a changed shared configuration, ``agent.conf`` and the group files, or changed module limits. On Linux and macOS, the reload restarts every daemon except ``wazuh-agentd``. On Windows, it restarts the whole service. With ``no``, the Wazuh agent stores the changed configuration, applies it at the next restart, and logs ``Agent must restart to apply the new shared configuration; auto_restart is disabled.`` A newly enrolled Wazuh agent reloads once to apply its group configuration, whatever this option says.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -141,7 +141,7 @@ Toggles on and off the automatic restart of agents when a new valid configuratio
 disable-active-response
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Deprecated. Linux and macOS agents ignore this option. On Windows agents, ``yes`` drops every active response that the Wazuh manager sends. To turn off active response, set ``<disabled>`` to ``yes`` in the ``<active-response>`` section.
+Deprecated. Linux and macOS agents ignore this option. On Windows agents, ``yes`` drops every active response that the Wazuh manager sends, and active response timeouts stop expiring. Don't set it on Windows agents. To turn off active response, set ``<disabled>`` to ``yes`` in the ``<active-response>`` section.
 
 +--------------------+---------+
 | **Default value**  | no      |
@@ -228,14 +228,17 @@ Sub options
 | **agent_address**           | IP address to register for the agent. When it's not set, the | Not set            | Valid IPv4 or IPv6 address               |
 |                             | Wazuh manager registers ``any``, or the source IP address of |                    |                                          |
 |                             | the request when its ``<auth><use_source_ip>`` option is     |                    |                                          |
-|                             | ``yes``. Can't be combined with ``use_source_ip``.           |                    |                                          |
+|                             | ``yes``. If you also set ``use_source_ip``,                  |                    |                                          |
+|                             | ``agent_address`` wins and the Wazuh agent ignores           |                    |                                          |
+|                             | ``use_source_ip`` with a warning.                            |                    |                                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 | **delay_after_enrollment**  | Delay in seconds after successful enrollment before starting | 20                 | Positive integer (seconds) from 1 upward |
-|                             | normal agent operations.                                     |                    |                                          |
+|                             | normal agent operations. The Wazuh agent skips the delay     |                    |                                          |
+|                             | after an enrollment with an enrollment token.                |                    |                                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 | **use_source_ip**           | Registers the agent with the source IP address of its        | no                 | yes, no                                  |
-|                             | enrollment request. Can't be combined with                   |                    |                                          |
-|                             | ``agent_address``.                                           |                    |                                          |
+|                             | enrollment request. The Wazuh agent ignores this option,     |                    |                                          |
+|                             | with a warning, when ``agent_address`` is also set.          |                    |                                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 
 .. note::
@@ -281,7 +284,7 @@ batch
         <batch></batch>
       </agent>
 
-The ``<batch>`` section sets how the Wazuh agent groups events before it sends them to the Wazuh manager. It goes inside ``<agent>`` and replaces the Wazuh 4.x ``<client_buffer>`` section. It is the only ``<agent>`` option that can be set in a group's ``agent.conf``. The other ``<agent>`` options only work in the local ``ossec.conf``.
+The ``<batch>`` section sets how the Wazuh agent groups events before it sends them to the Wazuh manager. It goes inside ``<agent>`` and replaces the Wazuh 4.x ``<client_buffer>`` section. The Wazuh agent keeps events in memory and sends them every ``interval``, or once ``size`` bytes are queued. The buffer holds up to four times ``size``, and new events are dropped when it is full. Events are kept in memory only. It is the only ``<agent>`` option that can be set in a group's ``agent.conf``. The other ``<agent>`` options only work in the local ``ossec.conf``.
 
 Options
 ^^^^^^^

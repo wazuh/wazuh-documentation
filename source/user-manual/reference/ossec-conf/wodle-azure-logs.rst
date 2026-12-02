@@ -36,7 +36,7 @@ Options
 disabled
 ^^^^^^^^
 
-Disables the Azure-Logs wodle.
+Disables the Azure-Logs module.
 
 +----------------------+-----------+
 | **Default value**    | no        |

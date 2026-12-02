@@ -43,7 +43,7 @@ Scheduling options
 disabled
 ^^^^^^^^
 
-Disable the Command wodle.
+Disable the Command module.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -65,7 +65,7 @@ Descriptive name for the command.
 command
 ^^^^^^^
 
-Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``. The Wazuh agent runs the command directly, so pipes, redirections, and ``$VARIABLES`` reach the program as literal arguments. To use them, put them in a script, or call a shell, as in ``/bin/sh -c "<COMMAND>"``.
+Path and arguments of the command to be executed. A script that runs directly must be executable, for example after ``chmod +x /root/script.sh``. The Wazuh agent runs the command directly, without a shell. It splits the line into arguments at spaces, and only double quotes group words into one argument. Single quotes, pipes, redirections, and ``$VARIABLES`` reach the program as literal arguments. To use them, put them in a script, or call a shell, as in ``/bin/sh -c "<COMMAND>"``.
 
 +----------------------+--------------------------------------------------------------------------------------+
 | **Default value**    | N/A                                                                                  |
@@ -90,7 +90,7 @@ Ignore the command output when executed.
 timeout
 ^^^^^^^
 
-Maximum time, in seconds, that the module waits for the command to finish. With 0, it waits indefinitely. When the timeout expires, the execution ends.
+Maximum time, in seconds, that the module waits for the command to finish. With 0, it waits indefinitely. When the timeout expires, the Wazuh agent stops the command. On Linux and macOS, the process group receives ``SIGTERM``, then ``SIGKILL`` after ``wazuh_modules.kill_timeout`` seconds, 10 by default. The agent logs ``Timeout overtaken.``, and the event reports exit code ``-1``.
 
 +----------------------+-------------------------------+
 | **Default value**    | 0                             |

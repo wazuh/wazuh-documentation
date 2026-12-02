@@ -34,7 +34,7 @@ Commands
 
 .. note::
 
-   On a Linux agent where the ``wazuh-agent`` systemd unit is active, ``stop``, ``restart``, and ``reload`` run ``systemctl <COMMAND> wazuh-agent`` so that systemd keeps supervising the Wazuh agent. Before a restart, ``wazuh-control`` tests the configuration. To run these commands in ``wazuh-control`` itself, set ``WAZUH_CONTROL_SKIP_SYSTEMD=1``, for example ``WAZUH_CONTROL_SKIP_SYSTEMD=1 /var/ossec/bin/wazuh-control restart``. On a Wazuh agent that systemd manages, this can leave the Wazuh agent stopped.
+   On a Linux agent where the ``wazuh-agent`` systemd unit is active, ``stop``, ``restart``, and ``reload`` run ``systemctl <COMMAND> wazuh-agent`` so that systemd keeps supervising the Wazuh agent. If the unit is still starting or reloading, ``wazuh-control`` first waits up to 95 seconds for it to finish. Before a restart, ``wazuh-control`` tests the configuration. To run these commands in ``wazuh-control`` itself, set ``WAZUH_CONTROL_SKIP_SYSTEMD=1``, for example ``WAZUH_CONTROL_SKIP_SYSTEMD=1 /var/ossec/bin/wazuh-control restart``. On a Wazuh agent that systemd manages, this can leave the Wazuh agent stopped.
 
 Examples
 --------

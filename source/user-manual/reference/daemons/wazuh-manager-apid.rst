@@ -28,7 +28,10 @@ The API enables applications, the Wazuh dashboard, and other clients to securely
 | -h, --help    | Displays the help message and exits.                                                      |
 +---------------+-------------------------------------------------------------------------------------------+
 | -r            | Keeps the service running as root. Without this option, the service switches to the       |
-|               | ``wazuh-manager`` user when it starts.                                                    |
+|               | ``wazuh-manager`` user when it starts. ``wazuh-manager-control`` acts only on processes   |
+|               | that run as ``wazuh-manager``. With ``-r``, ``wazuh-manager-control status`` shows the    |
+|               | service as not running, and ``wazuh-manager-control stop`` leaves it running. Stop it by  |
+|               | hand.                                                                                     |
 +---------------+-------------------------------------------------------------------------------------------+
 | -t            | Tests the configuration.                                                                  |
 +---------------+-------------------------------------------------------------------------------------------+

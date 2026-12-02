@@ -115,7 +115,7 @@ Treat the cluster key as a credential. Do not include it in scripts, source cont
 port
 ^^^^
 
-Specifies the port to use for the cluster node communications.
+Specifies the port to use for the cluster node communications. The master node listens on this port. A worker node connects to the master node on its own ``port`` value, so set the same value on every node.
 
 +----------------------+---------------------------------------------------------+
 | **Default value**    | 1516                                                    |
@@ -200,13 +200,12 @@ Worker node
      <node_type>worker</node_type>
      <key><CLUSTER_KEY></key>
      <port>1516</port>
-     <bind_addr>0.0.0.0</bind_addr>
      <nodes>
        <node><WAZUH_MASTER_ADDRESS></node>
      </nodes>
    </cluster>
 
-Replace ``<CLUSTER_KEY>`` with the key of the master node and ``<WAZUH_MASTER_ADDRESS>`` with the actual IP address of the master node, and use a unique ``node_name`` for each worker.
+Replace ``<CLUSTER_KEY>`` with the key of the master node and ``<WAZUH_MASTER_ADDRESS>`` with the actual IP address of the master node, and use a unique ``node_name`` for each worker. Worker nodes ignore ``bind_addr``, so the sample leaves it out.
 
 Applying configuration changes
 --------------------------------
