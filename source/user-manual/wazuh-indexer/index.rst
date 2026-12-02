@@ -23,12 +23,12 @@ Run the Wazuh indexer as a single node, or as a cluster of three or more nodes s
    .. toctree::
       :titlesonly:
 
-      wazuh-indexer-indices
-      modules/index
+      Indices <wazuh-indexer-indices>
+      Modules <modules/index>
       wazuh-common-schema
       wazuh-sigma-rules
       index-templates-reference
-      wazuh-indexer-tuning
+      Tuning <wazuh-indexer-tuning>
       migrating-wazuh-indices
       backup-and-restore
       security

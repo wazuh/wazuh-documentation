@@ -31,12 +31,12 @@ Refer to the :doc:`Wazuh manager API reference </user-manual/api/reference>` for
    .. toctree::
       :maxdepth: 2
 
-      getting-started
-      requests-responses
-      api-examples
-      configuration
-      securing-api
+      Getting started <getting-started>
+      Requests and responses <requests-responses>
+      Practical examples <api-examples>
+      Configuration <configuration>
+      Securing the API <securing-api>
       rbac/index
       queries
-      use-cases
+      Use cases <use-cases>
       reference
