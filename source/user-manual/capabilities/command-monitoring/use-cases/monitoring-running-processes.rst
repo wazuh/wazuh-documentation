@@ -71,7 +71,7 @@ Perform the following steps to configure the Command module to run a Bash script
 
 #. Create a Bash script named process-check.sh in the ``/usr/local/bin/`` directory with the command below. The script prints the output ``process-check: WARNING nc is running`` when the nc (netcat) process is running:
 
-   .. code-block:: bash
+   .. code-block:: console
 
       # tee /usr/local/bin/process-check.sh > /dev/null << 'EOF'
       #!/bin/bash
