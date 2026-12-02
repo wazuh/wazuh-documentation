@@ -32,3 +32,5 @@ Run the Wazuh indexer as a single node, or as a cluster of three or more nodes s
       migrating-wazuh-indices
       backup-and-restore
       security
+      /user-manual/wazuh-indexer-cluster/index
+      /user-manual/indexer-api/index
