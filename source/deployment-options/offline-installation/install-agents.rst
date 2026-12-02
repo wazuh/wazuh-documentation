@@ -94,7 +94,7 @@ Windows
 
          .. code-block:: ps1con
 
-            > Start-Service wazuhsvc
+            > Start-Service WazuhSvc
 
 macOS
 -----
