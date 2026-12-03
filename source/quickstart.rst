@@ -86,4 +86,4 @@ To find or change the passwords, see :doc:`Password management </user-manual/use
 Deploying a Wazuh agent
 -----------------------
 
-Install a Wazuh agent on each endpoint you want to monitor. Follow the :doc:`Deploying Wazuh agents </installation-guide/wazuh-agent/index>` guide for installation instructions.
+Follow the :doc:`Deploying Wazuh agents </installation-guide/wazuh-agent/index>` guide to protect your endpoints.
