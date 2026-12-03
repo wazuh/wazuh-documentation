@@ -248,7 +248,7 @@ header {
 
 /* Top bar from the website */
 .nav-top {
-  height: 50px;
+  height: $nav-top-height;
   @include media-max(xl){
     display: none;
   }
