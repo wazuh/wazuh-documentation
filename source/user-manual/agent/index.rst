@@ -15,6 +15,6 @@ After you install the Wazuh agent on an endpoint, enroll it with the Wazuh manag
    .. toctree::
       :maxdepth: 3
 
-      agent-enrollment/index
-      agent-management/agent-connection
-      agent-management/agent-administration
+      Enrollment <agent-enrollment/index>
+      Connection <agent-management/agent-connection>
+      Administration <agent-management/agent-administration>
