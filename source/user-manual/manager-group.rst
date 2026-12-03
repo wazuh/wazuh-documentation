@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh manager, the Wazuh manager cluster, and the Wazuh manager API.
+   :description: Find the Wazuh manager documentation in the Wazuh User manual, including the Wazuh manager cluster and the Wazuh manager API.
 
 Wazuh manager, cluster, and API
 ===============================

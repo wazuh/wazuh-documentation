@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh indexer, the Wazuh indexer cluster, and the Wazuh indexer API.
+   :description: Find the Wazuh indexer documentation in the Wazuh User manual, including the Wazuh indexer cluster and the Wazuh indexer API.
 
 Wazuh indexer, cluster, and API
 ===============================
