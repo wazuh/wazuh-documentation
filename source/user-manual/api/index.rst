@@ -36,7 +36,7 @@ Refer to the :doc:`Wazuh manager API reference </user-manual/api/reference>` for
       Practical examples <api-examples>
       Configuration <configuration>
       Securing the API <securing-api>
-      rbac/index
-      queries
+      RBAC <rbac/index>
+      Filtering data using WQL <queries>
       Use cases <use-cases>
       reference

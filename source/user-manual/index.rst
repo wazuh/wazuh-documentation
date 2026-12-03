@@ -34,8 +34,8 @@ The user manual contains the following sections:
    :maxdepth: 2
    :titlesonly:
 
-   manager/index
-   wazuh-indexer/index
+   Wazuh manager <manager-group>
+   Wazuh indexer <indexer-group>
    wazuh-dashboard/index
    agent/index
    data-analysis/index

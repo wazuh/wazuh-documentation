@@ -35,11 +35,11 @@ The cluster follows a set of rules that shape how you plan, secure, and scale it
       architecture-overview
       security-requirements
       How the cluster works <how-server-cluster-works>
-      cluster-nodes-configuration
+      Node configuration <cluster-nodes-configuration>
       data-synchronization
       certificates-deployment
       Adding nodes <adding-new-server-nodes/index>
-      agent-connections
+      Agent connections <agent-connections>
       Load balancers <load-balancers>
-      troubleshooting
+      Troubleshooting <troubleshooting>
 

@@ -28,7 +28,7 @@ The following sections provide an overview of the Wazuh dashboard, covering topi
 
    Navigating the dashboard <navigating-the-wazuh-dashboard>
    Configurations <wazuh-dashboard-configurations>
-   Querying security information <global-queries>
+   Querying data <global-queries>
    certificates
    Credentials <credentials>
    custom-branding

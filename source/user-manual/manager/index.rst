@@ -34,6 +34,4 @@ This manual shows how the Wazuh manager processes events, how to configure its s
       Services <wazuh-manager-services>
       Service sandbox <service-sandbox>
       logging
-      /user-manual/wazuh-server-cluster/index
-      /user-manual/api/index
       reference
