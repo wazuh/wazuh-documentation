@@ -115,6 +115,15 @@ $('.desktop-search-form .header-search .btn-close').on('click', function(e){  /*
 
 checkScroll();
 
+/* Share the height of the version notice, which grows when its text wraps, so
+   the scroll offset of the headings can clear it */
+const versionNotice = document.querySelector('.no-latest-notice-wrapper');
+if (versionNotice) {
+  new ResizeObserver(function() {
+    document.documentElement.style.setProperty('--no-latest-notice-height', versionNotice.offsetHeight + 'px');
+  }).observe(versionNotice);
+}
+
 /* Hide top nav when scroll */
 $(window).on('scroll', function(){
   checkScroll();
