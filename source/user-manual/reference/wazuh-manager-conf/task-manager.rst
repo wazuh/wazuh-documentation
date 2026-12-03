@@ -30,6 +30,8 @@ Options
 - `upgrade_enabled`_
 - `wpk_repository`_
 
+.. _reference_wazuh_manager_conf_task_manager_task_ttl:
+
 task_ttl
 ^^^^^^^^^
 

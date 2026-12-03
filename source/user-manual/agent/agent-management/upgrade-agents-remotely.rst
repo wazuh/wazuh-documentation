@@ -29,7 +29,7 @@ You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command li
 
 .. note::
 
-   The Wazuh manager serves the WPK file only to the Wazuh agent whose upgrade task names that file, and only for a limited time after the Wazuh agent receives the task, one hour by default. The :ref:`task_ttl <reference_wazuh_manager_conf_task_manager>` option sets this time. In a Wazuh manager cluster, the Wazuh agent can download the file from any node that has the upgrade task. A node has no copy of the task if it was disconnected when you requested the upgrade, if it hadn't yet received a status message from the Wazuh agent, or if it doesn't have the WPK file.
+   The Wazuh manager serves the WPK file only to the Wazuh agent whose upgrade task names that file, and only for a limited time after the Wazuh agent receives the task, one hour by default. The :ref:`task_ttl <reference_wazuh_manager_conf_task_manager_task_ttl>` option sets this time. In a Wazuh manager cluster, the Wazuh agent can download the file from any node that has the upgrade task. A node has no copy of the task if it was disconnected when you requested the upgrade, if it hadn't yet received a status message from the Wazuh agent, or if it doesn't have the WPK file.
 
    -  If the download fails with a ``404`` error, the task is no longer open or the node that answered doesn't have it.
    -  If it fails with a ``503`` error, the task manager of that node couldn't authorize the download. The Wazuh agent waits 20 to 40 seconds and tries again, two attempts in total.
