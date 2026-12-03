@@ -287,7 +287,7 @@ The package writes a single-node ``<cluster>`` block on every node: ``node_type`
       .. raw:: html
 
          <details>
-         <summary><b>Master node values</b></summary>
+         <summary><b id="wazuh-server-master-node">Master node values</b></summary>
 
       #. On the master node, set the following values in the ``<cluster>`` block of the ``/etc/wazuh-manager/wazuh-manager.conf`` file. Replace ``<CLUSTER_KEY>`` with the key you created with ``openssl rand -hex 16``:
 
@@ -335,7 +335,7 @@ The package writes a single-node ``<cluster>`` block on every node: ``node_type`
       .. raw:: html
 
          <details>
-         <summary><b>Worker node values</b></summary>
+         <summary><b id="wazuh-server-worker-nodes">Worker node values</b></summary>
 
       #. The Wazuh manager cluster lets you scale horizontally by distributing the load across multiple nodes. On each worker node, edit the ``<cluster>`` block in ``/etc/wazuh-manager/wazuh-manager.conf`` as follows. Use a unique ``node_name``, for example ``worker-node1`` and ``worker-node2``, set ``node_type`` to ``worker``, and use the same ``<CLUSTER_KEY>`` as the master node:
 

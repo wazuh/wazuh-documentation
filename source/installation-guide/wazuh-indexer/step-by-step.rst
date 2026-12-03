@@ -457,7 +457,7 @@ Starting the service
    .. raw:: html
 
       <details>
-      <summary><b>If the Wazuh indexer doesn't start</b></summary>
+      <summary><b id="troubleshooting-wazuh-indexer-installation-and-startup">If the Wazuh indexer doesn't start</b></summary>
 
    Before starting, the Wazuh indexer validates its passwords, certificates, file ownership, and permissions. If a check fails, the service does not start. The journal records one line per problem, prefixed with ``MISSING``, ``INVALID``, or ``UNSAFE``.
 
