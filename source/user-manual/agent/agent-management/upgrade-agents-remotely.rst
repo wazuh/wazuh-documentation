@@ -27,6 +27,29 @@ You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command li
 
    Each upgrade request creates a new upgrade task. Don't repeat the request for a Wazuh agent while it waits, or the Wazuh agent runs the upgrade more than once.
 
+.. note::
+
+   The Wazuh manager serves the WPK file only to the Wazuh agent whose upgrade task names that file, and only for a limited time after the Wazuh agent receives the task, one hour by default. The :ref:`task_ttl <reference_wazuh_manager_conf_task_manager_task_ttl>` option sets this time. In a Wazuh manager cluster, the Wazuh agent can download the file from any node that has the upgrade task. A node has no copy of the task if it was disconnected when you requested the upgrade, if it hadn't yet received a status message from the Wazuh agent, or if it doesn't have the WPK file.
+
+   -  If the download fails with a ``404`` error, the task is no longer open or the node that answered doesn't have it.
+   -  If it fails with a ``503`` error, the task manager of that node couldn't authorize the download. The Wazuh agent waits 20 to 40 seconds and tries again, two attempts in total.
+
+   When the Wazuh agent abandons the upgrade, it logs the reason in its ``ossec.log`` file:
+
+   .. code-block:: none
+
+      https_client: task <TASK_ID> (remote_upgrade) failed before dispatch: <REASON>
+
+   Wazuh agents earlier than 5.0 receive the WPK file from the Wazuh manager over their existing connection and aren't affected.
+
+The Wazuh manager isn't told when an upgrade fails, and doesn't deliver the same task again. To relaunch the upgrade for the Wazuh agents still on the old version, wait until the Wazuh agents that upgraded have restarted, then select the others by version with the ``q`` parameter:
+
+.. code-block:: none
+
+   PUT /agents/upgrade?agents_list=all&upgrade_version=<TARGET_VERSION>&q=version~<OLD_VERSION>
+
+Wazuh agents already on the target version are rejected with error ``1820``.
+
 Using the Wazuh dashboard
 -------------------------
 
@@ -278,7 +301,11 @@ Follow these steps to upgrade a Wazuh agent using a WPK file:
 
    .. note::
 
-      In a multi-node Wazuh manager cluster, the WPK file must exist in ``/var/wazuh-manager/var/upgrade/`` on every Wazuh manager node.
+      In a multi-node Wazuh manager cluster, the WPK file must exist in ``/var/wazuh-manager/var/upgrade/`` on every Wazuh manager node. A node without the file creates no upgrade task, and answers a download from the Wazuh agent with a ``404`` error.
+
+   .. warning::
+
+      Don't replace the WPK file after you create the upgrade tasks. The Wazuh agent would download the new file and reject it, because its checksum no longer matches the task.
 
 #. Run the ``agent_upgrade`` tool and specify the agent ID of the Wazuh agent you want to upgrade. Pass the WPK file name with the ``-f`` option. This example upgrades agent ``002``, which has Wazuh agent 4.14.5 installed.
 

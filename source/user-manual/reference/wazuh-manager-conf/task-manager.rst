@@ -30,10 +30,19 @@ Options
 - `upgrade_enabled`_
 - `wpk_repository`_
 
+.. _reference_wazuh_manager_conf_task_manager_task_ttl:
+
 task_ttl
 ^^^^^^^^^
 
 Time-to-live for a pending agent task, measured from its creation. Pending agent tasks older than this are moved to the expired state. Manager tasks are never expired by age.
+
+This option also sets how long a remote upgrade task allows its Wazuh agent to download the WPK file from a Wazuh manager node:
+
+-  On the node that delivered the task to the Wazuh agent, for ``task_ttl`` seconds from the delivery.
+-  On a node that didn't deliver the task, for twice ``task_ttl`` plus `cleanup_interval`_ seconds from the task's creation, 7500 seconds with the default values. This way the other nodes of a Wazuh manager cluster don't close the download before the node that delivered the task.
+
+See :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
 +--------------------+----------------------------------------------------------------+
 | **Default value**  | 3600 (1 hour)                                                  |
