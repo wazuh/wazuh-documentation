@@ -95,7 +95,7 @@ if ( $('.index') ) {
     indexBlocks.each( function() {
       const singleIndexBlock = $(this);
       const childList = singleIndexBlock.find('ul');
-      if ( childList.length > 0 ) {
+      if ( childList.length > 0 && !singleIndexBlock.hasClass('release-notes-card') ) {
         if ( singleIndexBlock.find('ul .toctree-l2').length > maxShowItems ) {
           singleIndexBlock.addClass('collapsible').addClass('collapsed');
           singleIndexBlock.append(a.cloneNode(true));
