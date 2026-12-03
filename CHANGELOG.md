@@ -83,6 +83,7 @@ All notable changes to this project will be documented in this file.
 - Updated the *User manual*, *Capabilities*, and *Cloud security* landing pages with new introductions and a description for each section. ([#11048](https://github.com/wazuh/wazuh-documentation/pull/11048))
 - Updated the documentation links in the *Release notes* of earlier versions to point to the documentation of the version each release note covers. ([#11049](https://github.com/wazuh/wazuh-documentation/pull/11049))
 - Updated the *Amazon Machine Images (AMI)* documentation to Wazuh 5.0, covering the Amazon Linux 2023 image with the pre-installed Wazuh agent, the x86_64 and aarch64 support, the launch methods, the first-boot credentials, the Wazuh agent enrollment and the upgrade path. Made the section visible in *Deployment options*. ([#11127](https://github.com/wazuh/wazuh-documentation/pull/11127))
+- Updated the *MITRE ATT&CK* pages and examples to the 15 Enterprise tactics of ATT&CK v19, including the renamed *Stealth* tactic.
 
 ### Removed
 
