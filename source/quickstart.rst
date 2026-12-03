@@ -6,7 +6,7 @@
 Quickstart
 ==========
 
-Install the Wazuh manager, Wazuh indexer, and Wazuh dashboard on one server with the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`. It takes about 10 minutes. For other options, such as a distributed deployment, see the :doc:`Installation guide </installation-guide/index>`.
+This quickstart deploys the Wazuh manager, Wazuh indexer, and Wazuh dashboard on a single server using the installation assistant. The assistant is a script that downloads, installs, and configures all three components in about 10 minutes. For other deployment options, such as a distributed deployment, see the :doc:`Installation guide </installation-guide/index>`.
 
 .. _installation_requirements:
 
@@ -58,7 +58,7 @@ Before you start
 Installing Wazuh
 ----------------
 
-#. Run the installation assistant:
+#. Run the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`:
 
    .. code-block:: console
 
