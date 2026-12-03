@@ -200,7 +200,7 @@
       &.current {
         background-color: rgba($light-color-base-space, .3);
         > a {
-          background-color: $light-color-global-toc-highlight;
+          background-color: $light-color-primary;
           color: $light-color-base-space;
           &:hover {
             color: $light-color-base-space;
@@ -256,7 +256,7 @@
       &.current {
         background-color: rgba($dark-color-base-space, .3);
         > a {
-          background-color: $light-color-global-toc-highlight;
+          background-color: $light-color-primary;
           color: $light-color-base-space;
           &::before {
             border-top-color: $light-color-primary;
