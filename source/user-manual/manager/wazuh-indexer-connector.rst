@@ -10,7 +10,7 @@ The Wazuh indexer connector sends events, vulnerability results, and Wazuh agent
 
 The connector uses TLS and checks the Wazuh indexer certificate against the Wazuh indexer CA. It logs in as the ``wazuh-manager`` user, with the password stored in the :doc:`Wazuh manager keystore </user-manual/reference/tools/wazuh-manager-keystore>`. Without these credentials, the Wazuh manager doesn't start, and ``wazuh-manager-control`` prints :ref:`Unresolved credentials. Exiting <manager_credentials_start_refusals_and_troubleshooting>`.
 
-To change these credentials, follow these steps. They change only the credentials that the Wazuh manager stores in its keystore. The new values must match a user that already exists on the Wazuh indexer. Run the steps as root.
+To change these credentials, follow these steps. These steps change only the credentials that the Wazuh manager stores in its keystore. The new values must match a user that already exists on the Wazuh indexer. Run the steps as root.
 
 #. Create a file whose first line is the new password, and restrict it to root, for example with ``chmod 600``.
 
