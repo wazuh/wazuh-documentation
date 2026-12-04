@@ -35,30 +35,30 @@ Run the following command to import the GPG key and add the Wazuh repository. On
       .. code-block:: console
 
          # apt-get update && apt-get install -y gnupg apt-transport-https curl && \
-           curl -fsS https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && \
+           curl -fsS |WAZUH_GPG_KEY_URL| | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && \
            chmod 644 /usr/share/keyrings/wazuh.gpg && \
-           echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/apt/ unstable main" | tee /etc/apt/sources.list.d/wazuh.list && \
+           echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/apt/ |WAZUH_APT_SUITE| main" | tee /etc/apt/sources.list.d/wazuh.list && \
            apt-get update
 
    .. group-tab:: DNF / Yum
 
       .. code-block:: console
 
-         # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH && \
-           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
+         # rpm --import |WAZUH_GPG_KEY_URL| && \
+           echo -e '[wazuh]\ngpgcheck=1\ngpgkey=|WAZUH_GPG_KEY_URL|\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
 
    .. group-tab:: ZYpp
 
       .. code-block:: console
 
-         # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH && \
+         # rpm --import |WAZUH_GPG_KEY_URL| && \
            cat > /etc/zypp/repos.d/wazuh.repo <<\EOF && zypper refresh
          [wazuh]
          gpgcheck=1
-         gpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
+         gpgkey=|WAZUH_GPG_KEY_URL|
          enabled=1
          name=Wazuh repository
-         baseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/yum/
+         baseurl=|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/
          EOF
 
 Deploy a Wazuh agent

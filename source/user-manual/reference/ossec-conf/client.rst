@@ -36,7 +36,7 @@ A Wazuh 5.x agent ignores the ``config-profile``, ``notify_time``, ``time-reconn
 server
 ^^^^^^
 
-The ``<server>`` subsection configures the connection parameters for a Wazuh manager. Wazuh 4.x agents can define several ``<server>`` subsections to configure more than one manager. A Wazuh 5.x agent reads only the address (``<address>`` or ``<endpoint>``) of the last ``<server>`` subsection, with no failover, and ignores ``port``, ``interface_index``, ``max_retries`` and ``retry_interval``.
+The ``<server>`` subsection configures the connection parameters for a Wazuh manager. Wazuh 4.x agents can define several ``<server>`` subsections to configure more than one manager. A Wazuh 5.x agent connects to a single Wazuh manager, with no failover. It uses the first ``<client>`` block that has a ``<server>``, takes its last ``<endpoint>``, or its last ``<address>`` when no ``<endpoint>`` is set, and logs a warning that names the ignored managers. A manager set in ``<agent><manager>`` takes precedence over every ``<client>`` block. The agent ignores ``port``, ``interface_index``, ``max_retries`` and ``retry_interval``.
 
 Server subsection options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -207,7 +207,7 @@ Any value equal to or lower than the configured ``notify_time`` will cause the I
 auto_restart
 ^^^^^^^^^^^^^
 
-Toggles on and off the automatic restart of agents when a new valid configuration is received from the manager.
+Reloads the Wazuh agent when the Wazuh manager provides a changed shared configuration, ``agent.conf`` and the group files, or changed module limits. On Linux and macOS, the reload restarts every daemon except ``wazuh-agentd``. On Windows, it restarts the whole service. With ``no``, the Wazuh agent stores the changed configuration, applies it at the next restart, and logs ``Agent must restart to apply the new shared configuration; auto_restart is disabled.`` A newly enrolled Wazuh agent reloads once to apply its group configuration, whatever this option says.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -401,7 +401,7 @@ Set this option to ``yes`` to negotiate the most secure TLS method supported by 
 delay_after_enrollment
 """"""""""""""""""""""""
 
-Specifies how long the agent waits after successful enrollment before continuing startup.
+Specifies how long the agent waits after successful enrollment before continuing startup. The Wazuh agent skips the wait when it enrolls with an enrollment token at first start. It connects at once, and if a Wazuh manager node answers ``401 unknown_agent``, it retries with the new key for up to ``agent.https_unknown_agent_retry`` milliseconds.
 
 +----------------------+---------------------+
 | **Default value**    | 20                  |

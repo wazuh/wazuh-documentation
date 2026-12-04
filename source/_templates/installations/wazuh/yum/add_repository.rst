@@ -4,7 +4,7 @@
 
    .. code-block:: console
 
-      # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
+      # rpm --import |WAZUH_GPG_KEY_URL|
 
 #. Add the repository:
 
@@ -15,10 +15,10 @@
          # cat > /etc/yum.repos.d/wazuh.repo << EOF
          [wazuh]
          gpgcheck=1
-         gpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
+         gpgkey=|WAZUH_GPG_KEY_URL|
          enabled=1
          name=EL-\$releasever - Wazuh
-         baseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/yum/
+         baseurl=|WAZUH_PACKAGES_URL|/5.x/yum/
          protect=1
          EOF
 
@@ -29,10 +29,10 @@
          # cat > /etc/yum.repos.d/wazuh.repo << EOF
          [wazuh]
          gpgcheck=1
-         gpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
+         gpgkey=|WAZUH_GPG_KEY_URL|
          enabled=1
          name=EL-\$releasever - Wazuh
-         baseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/yum/
+         baseurl=|WAZUH_PACKAGES_URL|/5.x/yum/
          priority=1
          EOF
 

@@ -87,7 +87,7 @@ Creating a KVDB
 
 The following example demonstrates how to set up a KVDB on the Wazuh dashboard. In this example, you create a KVDB and use it to enrich an event when the source IP address matches a known entry. The KVDB, the decoder, and the rule must belong to an integration in the draft space. If you don't have one yet, create it first as described in :doc:`Integration </user-manual/data-analysis/integration>`.
 
-#. Navigate to **Ruleset Management** > **Normalization** > **KVDBs**. Make sure you are in the **Draft** space, click **Actions**, and select **Create**.
+#. Navigate to **Ruleset management > Normalization > KVDBs**. Make sure you are in the **Draft** space, click **Actions**, and select **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-kvdb.png
       :title: Create a KVDB
@@ -110,7 +110,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
 
    Click **Create KVDB**.
 
-#. Navigate to **Ruleset Management** > **Normalization** > **Decoders** > **Actions** and click **Create**.
+#. Navigate to **Ruleset management > Normalization > Decoders > Actions** and click **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-decoder-menu.png
       :title: Create a decoder
@@ -202,9 +202,9 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
       :align: center
       :width: 80%
 
-#. Navigate to **Ruleset Management** > **Overview** > **Space actions** > **Edit**, confirm the status is **Enabled**, select ``decoder/test-wazuh-message/0`` as the **Root decoder** and click **Save**.
+#. Navigate to **Ruleset management > Overview > Space actions > Edit**. In **Edit Draft**, confirm the status is **Enabled**, select ``decoder/test-wazuh-message/0`` under **Root decoder**, and click **Save**.
 
-#. Navigate to **Ruleset Management** > **Overview** > **Space actions** and click **Promote**. Review the list of changes, which includes the decoders and the KVDB you created, and confirm the promotion. Promotion moves all the changes in the space together.
+#. Navigate to **Ruleset management > Overview > Space actions** and click **Promote**. Review the list of changes, which includes the decoders and the KVDB you created, and confirm the promotion. Promotion moves all the changes in the space together.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-promote-test-integration.png
       :title: Promote the test integration
@@ -215,7 +215,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
 Log test
 ^^^^^^^^
 
-#. Navigate to **Ruleset Management** > **Log test** and test the following sample log. Make sure you are in the test space.
+#. Navigate to **Ruleset management > Log test** and test the following sample log. Make sure you are in the test space.
 
    **Raw log**:
 

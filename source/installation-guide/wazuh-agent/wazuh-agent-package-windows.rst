@@ -12,7 +12,7 @@ Before you start, make sure you have:
 -  An endpoint that reaches the Wazuh manager on port 1517/TCP and runs a supported Windows version. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 -  Administrator privileges on the endpoint.
 
-#. Download the `Windows installer <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`__ to start the installation process.
+#. Download the `Windows installer <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`__ to start the installation process.
 
 #. Select the installation method you want to follow: Command Line Interface (CLI) or Graphical User Interface (GUI).
 

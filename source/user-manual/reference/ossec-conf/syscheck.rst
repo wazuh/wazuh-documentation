@@ -137,7 +137,7 @@ On macOS agents, the installed ``ossec.conf`` monitors ``/private/etc`` instead 
 
 Attributes
 
-``realtime``: This will enable real-time/continuous monitoring on Linux (using the inotify system calls), macOS and Windows systems. Real time only works with directories, not individual files.
+``realtime``: This will enable real-time/continuous monitoring on Linux (using the inotify system calls) and Windows systems. On macOS, the Wazuh agent ignores this option, logs a warning, and relies on scheduled scans. Real time only works with directories, not individual files.
 
 +------------------+-----------+
 | Default value    | no        |
@@ -217,7 +217,7 @@ check_sha256sum: Check only the SHA-256 hash of the files.
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_owner``: Check the owner of the files. On Windows, uid will always be 0.
+``check_owner``: Checks the owner of the files, its UID and user name. On Windows, it checks the SID and account name of the owner.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -225,7 +225,7 @@ check_sha256sum: Check only the SHA-256 hash of the files.
 | Allowed values   | yes, no   |
 +------------------+-----------+
 
-``check_group``: Check the group owner of the files/directories. Available for UNIX. On Windows, gid will always be 0 and the group name will be blank.
+``check_group``: Checks the group owner of the files and directories, its GID and group name. Available on UNIX systems only.
 
 +------------------+-----------+
 | Default value    | yes       |
@@ -608,7 +608,7 @@ Example:
    <scan_time>8:30</scan_time>
 
 .. note::
-   Setting ``scan_time`` or ``scan_day`` replaces ``frequency`` with one week, ``604800`` seconds. FIM still runs the first scan when the Wazuh agent starts.
+   Setting ``scan_time`` or ``scan_day`` replaces ``frequency`` with one week, ``604800`` seconds. FIM still runs the first scan when the Wazuh agent starts. Real-time and who-data monitoring start right after the first scan.
 
 skip_dev
 ^^^^^^^^
@@ -922,7 +922,7 @@ Specifies the who-data mode of the FIM module on Linux endpoints. Without this o
 restart_audit
 ~~~~~~~~~~~~~~~
 
-Allows the system to restart Auditd after installing the plugin. Note that by setting this field to no the new whodata rules won't be applied automatically.
+Allows the Wazuh agent to restart auditd after installing the plugin. It runs ``service auditd restart``, or ``/usr/libexec/initscripts/legacy-actions/auditd/restart`` on Red Hat-based endpoints without the ``initscripts-service`` package. Note that by setting this field to no the new whodata rules won't be applied automatically.
 
 +----------------------+-----------+
 | **Default value**    | yes       |
@@ -999,7 +999,7 @@ windows_registry
 
 List of registry entries to be monitored. One entry per line. Multiple lines may be entered to include multiple registry entries.
 
-To scan paths matching a pattern, you can use the wildcard characters ``?`` and ``*``. For example ``HKEY_LOCAL_MACHINE\SOFTWARE\*``. The Wazuh agent expands the wildcards when it loads its configuration. A key created later is monitored only after the Wazuh agent restarts, and its creation isn't reported.
+To scan paths matching a pattern, you can use the wildcard characters ``?`` and ``*``. For example ``HKEY_LOCAL_MACHINE\SOFTWARE\*``. The Wazuh agent expands the wildcards again on every scheduled scan. A key that matches a pattern after the initial scan is monitored from the next scheduled scan.
 
 +----------------------+-------------------------------------------------------------------------+
 | **Default value**    | The default configuration may vary depending on the operating system.   |

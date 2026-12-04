@@ -39,8 +39,8 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-      # curl -fsS -o config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
+      # curl -fsS -o config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_INSTALLER_VERSION|.yml
 
 #. Edit ``./config.yml`` and replace the node names and IP values with the corresponding names and IP addresses. You need to do this for all Wazuh manager, Wazuh indexer, and Wazuh dashboard nodes. Add as many node fields as needed:
 
@@ -142,7 +142,7 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --generate-config-files -id -as <ALTERNATE_ADDRESS> -ap <MANAGER_API_ADDRESS>
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --generate-config-files -id -as <ALTERNATE_ADDRESS> -ap <MANAGER_API_ADDRESS>
 
    .. raw:: html
 
@@ -152,7 +152,7 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --generate-config-files -id
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --generate-config-files -id
 
    Where
 
@@ -162,7 +162,7 @@ Run these steps as root on one host of your deployment, for example, your first 
 
       The root CA private key, ``root-ca.key``, stays in the ``wazuh-ca`` directory beside the installation assistant and is not included in the archive. The archive includes only the root CA certificate, ``root-ca.pem``. Back up ``wazuh-ca`` securely: you need the key to add nodes or renew certificates.
 
-#. **Distributed deployments only:** Copy ``wazuh-install-files.tar`` and ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` from the host where you generated them to every Wazuh indexer, Wazuh manager, and Wazuh dashboard node. Use ``scp`` or another secure file transfer method available in your environment.
+#. **Distributed deployments only:** Copy ``wazuh-install-files.tar`` and ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh`` from the host where you generated them to every Wazuh indexer, Wazuh manager, and Wazuh dashboard node. Use ``scp`` or another secure file transfer method available in your environment.
 
 Wazuh indexer nodes installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -173,7 +173,7 @@ Follow these steps to install and configure a single-node or multi-node Wazuh in
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
 #. Run the Wazuh installation assistant with the option ``--wazuh-indexer`` and the node name to install and configure the Wazuh indexer. The node name must be the same one used in the ``config.yml`` file for the initial configuration, for example, ``indexer``:
 
@@ -183,11 +183,13 @@ Follow these steps to install and configure a single-node or multi-node Wazuh in
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --wazuh-indexer indexer -id -d pre-release
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --wazuh-indexer indexer -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
-   Where
+   .. only:: prerelease
 
-   -  ``-d pre-release`` downloads the release candidate packages. Remove ``-d pre-release`` for the final release.
+      Where
+
+      -  ``-d pre-release`` downloads the release candidate packages. Remove ``-d pre-release`` for the final release.
 
 Repeat this stage of the installation process for every Wazuh indexer node in your cluster. The command installs, configures, and starts the Wazuh indexer on the host. Then proceed with initializing your single-node or multi-node cluster in the next stage.
 
@@ -214,7 +216,7 @@ The final stage of installing the Wazuh indexer single-node or multi-node cluste
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --start-cluster -id
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --start-cluster -id
 
 Testing the cluster installation
 --------------------------------

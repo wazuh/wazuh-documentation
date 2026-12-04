@@ -38,7 +38,7 @@ Scheduling options
 attempts
 ^^^^^^^^
 
-Number of attempts to execute the wodle.
+Number of attempts to execute the module.
 
 +----------------------+---------------------+
 | **Default value**    | 5                   |
@@ -49,7 +49,7 @@ Number of attempts to execute the wodle.
 disabled
 ^^^^^^^^
 
-Disable the Docker wodle.
+Disable the Docker module.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -71,7 +71,7 @@ Runs the Docker listener as soon as the Wazuh agent starts.
 interval
 ^^^^^^^^
 
-Waiting time to rerun the wodle in case it fails.
+Waiting time to rerun the module in case it fails.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 1m                                                                                           |

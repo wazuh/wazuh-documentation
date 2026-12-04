@@ -131,7 +131,7 @@ The following table describes the CTI content indices:
 |                                        | Vulnerability Scanner module.                |
 +----------------------------------------+----------------------------------------------+
 
-The ``.wazuh-threatintel-vulnerabilities`` index is a hidden index used by the Vulnerability Scanner module.
+The ``.wazuh-threatintel-vulnerabilities`` index is a hidden index used by the Vulnerability Scanner module. A ``_cat/indices`` request lists it only with ``expand_wildcards=all``. Query it through its alias, like the other content indices.
 
 To view the CTI content indices on the Wazuh dashboard, navigate to **Indexer management** > **Index Management** > **Indexes** and search for ``wazuh-threatintel``. Each name in the table is an alias. The data lives in an index of the same name ending in ``-a`` or ``-b``, which is what the index list shows. Always query the alias, because the Content Manager loads new content into the other index while the current one stays in use.
 

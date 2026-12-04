@@ -15,7 +15,7 @@ Enrichment adds context to normalized events. Geo enrichment adds the geographic
 Pre-enrichment
 --------------
 
-Pre-enrichment runs right after decoding: it tags each event with its space in ``wazuh.space.name``, removes temporary fields whose names start with ``_``, and drops events that a decoder marked as discarded unless **Index discarded events** is on. To change that setting, go to **Ruleset Management** > **Overview**, select the draft or standard space, and click **Space actions** > **Edit**.
+Pre-enrichment runs right after decoding: it tags each event with its space in ``wazuh.space.name``, removes temporary fields whose names start with ``_``, and drops events that a decoder marked as discarded unless **Index discarded events** is on. To change that setting, go to **Ruleset management > Overview**, select the draft or standard space, and click **Space actions > Edit**.
 
 Enrichment
 ----------
@@ -117,7 +117,7 @@ If an IOC match is found, the event is enriched with threat context in the ``waz
    :align: center
    :width: 80%
 
-To choose the enrichments that a space applies, open the settings of the space:
+The enrichment options are **Geolocation**, **Connection**, **URL full**, **URL domain**, **Hash MD5**, **Hash SHA1**, and **Hash SHA256**. The Standard space has all of them on, and the Draft space starts with none. To choose them, go to **Ruleset management > Overview**, select the Draft or Standard space, click **Space actions > Edit**, and select them in **Enrichments**:
 
 .. thumbnail:: /images/manual/data-analysis/security-analytics-space-enrichment-settings.png
    :title: Space enrichment data source settings
