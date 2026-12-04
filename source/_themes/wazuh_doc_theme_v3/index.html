@@ -6,7 +6,7 @@
     
 -#}
 
-{% if is_latest_release and theme_breadcrumb_root_title == 'Documentation' %}
+{% if (is_latest_release or is_prerelease) and theme_breadcrumb_root_title == 'Documentation' %}
 
   {%- extends "!wazuh_doc_theme_v3/template-parts/body.html" -%}
   
@@ -20,9 +20,9 @@
   <div id="large-search-box">
     <div class="container">
       <div class="inner-container">
-        <div class="h2 title">
+        <h1 class="h2 title">
           Documentation <span class="text-bold">Index</span>
-        </div>
+        </h1>
         {% include "template-parts/search-box.html" %}
       </div>
     </div>

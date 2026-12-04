@@ -35,7 +35,7 @@
         
         {# Main content #}
         {% set is_orphan = meta and meta.orphan is defined %}
-        <main role="main" 
+        <main id="main-content" role="main" 
         {%- if pagename in ignore_page_search or is_orphan -%}
           data-pagefind-ignore="all"
         {%- else -%}
