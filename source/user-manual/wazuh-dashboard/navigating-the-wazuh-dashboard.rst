@@ -389,7 +389,7 @@ From the **Miscellaneous** tab, you can run a health check on the Wazuh componen
 About
 ^^^^^
 
-This section provides information about your currently installed Wazuh dashboard package, such as version, revision, and installation date. If you want to discover what's new on each release, you can go to our `Changelog file <https://github.com/wazuh/wazuh-dashboard-plugins/blob/v|WAZUH_CURRENT|/CHANGELOG.md>`__ to check it out.
+This section provides information about your currently installed Wazuh dashboard package, such as its version. If you want to discover what's new on each release, you can go to our `Changelog file <https://github.com/wazuh/wazuh-dashboard-plugins/blob/v|WAZUH_CURRENT|/CHANGELOG.md>`__ to check it out.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/about.png
    :align: center
