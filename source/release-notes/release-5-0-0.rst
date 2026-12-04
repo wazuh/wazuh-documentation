@@ -49,7 +49,7 @@ Wazuh manager
 -  `#39554 <https://github.com/wazuh/wazuh/issues/39554>`__ Changed ``wazuh-manager-apid`` to refuse to start when ``/var/wazuh-manager/api/configuration/security/rbac.db`` is absent or empty, instead of creating it. Creating it there seeded the two default users with generated passwords published nowhere -- not to ``/etc/wazuh-manager/export/credentials.env``, not to the log -- so the API came up and nobody could authenticate against it, with no record of the credential on the host. The database is the credential resolver's to create, through ``rbac_control seed``, and ``wazuh-manager-control start`` resolves credentials before any daemon runs; error ``2012`` now names that step. ``rbac_control factory-reset`` still recreates it.
 -  `#39554 <https://github.com/wazuh/wazuh/issues/39554>`__ Changed the Server API password rule to PCI DSS v4.0 requirement 8.3.6: 12 to 64 characters with at least one letter and one digit, from any printable ASCII except the space, no longer requiring both cases and a symbol -- it has to accept what rotation tools and other clients send. A value **supplied to the credential resolver** (the environment or ``/etc/wazuh-manager/local.env``) is held to a stricter rule: the same 12 to 64 length, drawn only from ``A-Z a-z 0-9 . , _ + : @ % ^ = ~ -``, with a lowercase letter, an uppercase letter, a digit and a symbol. That set is a subset of the API's and every class it requires satisfies the API's, so a value accepted at installation is never one the Server API rejects at rotation. Generated passwords meet both by construction.
 -  `#38842 <https://github.com/wazuh/wazuh/issues/38842>`__ Changed the RBAC action required by ``GET /agents/{agent_id}/key`` from ``agent:read`` to the new ``agent:read_secrets`` action, so a role that can list agents no longer exports the pre-shared key needed to impersonate them. The new action applies to an ``rbac.db`` seeded from the defaults — a fresh installation or a ``rbac_control factory-reset``; a database preserved across a package upgrade keeps the policies it already had, and on such a box the endpoint is denied for every role until the database is reseeded. The action lives in the ``secrets_read`` default policy next to ``cluster:read_secrets``, so on a seeded database ``administrator`` is the only built-in role that can export an agent's key: ``agents_admin`` and ``wazuh_indexer_admin`` keep every other agent operation through ``agents_all`` but lose key export, as do ``readonly`` and ``agents_readonly``. Provisioning does not change: ``POST /agents`` still returns the key of the agent it creates under ``agent:create``, and minting an enrollment token is unchanged, so only re-reading an existing agent's key needs ``administrator``. Every key read is now recorded as a ``secret_read`` audit line naming the caller and the agents served. Custom policies that grant ``agent:read`` must add ``agent:read_secrets`` explicitly to retain key export.
--  `#38863 <https://github.com/wazuh/wazuh/issues/38863>`__ Updated the bundled MITRE ATT&CK Enterprise dataset from v18.1 to v19.2 (new tactic TA0112 Defense Impairment, tactic TA0005 renamed to Stealth, 23 new and 17 revoked techniques). The database is generated at installation time; existing installations are not migrated.
+-  `#38863 <https://github.com/wazuh/wazuh/issues/38863>`__ `#42140 <https://github.com/wazuh/wazuh/issues/42140>`__ Updated the bundled MITRE ATT&CK Enterprise dataset from v18.1 to v20.1 (new tactic TA0112 Defense Impairment, tactic TA0005 renamed to Stealth, 32 new and 17 revoked techniques). The database is generated at installation time; existing installations are not migrated.
 -  `#38816 <https://github.com/wazuh/wazuh/issues/38816>`__ Replaced the manager's pseudo-XML configuration parser with a schema-validated strict-XML loader (``shared_modules/manager_config``): every consumer — the C daemons, the engine, the control script, the Python framework and the API — reads the same effective document; any daemon's ``-t`` and the new ``/var/wazuh-manager/bin/wazuh-manager-conf validate|get|dump`` CLI validate the whole file (including the installed schema copy ``/etc/wazuh-manager/wazuh-manager.schema.json``) with JSON-pointer diagnostics (error 1244); ``GET /cluster/{node_id}/configuration`` serves the canonical schema shape with native types, and ``cluster.key`` becomes mandatory. Constructs the old parser tolerated (multiple roots, raw ``&``, legacy comments, unknown options) are now rejected at startup — see the migration guide.
 -  `#33377 <https://github.com/wazuh/wazuh/issues/33377>`__ `#33570 <https://github.com/wazuh/wazuh/issues/33570>`__ Upgraded embedded Python interpreter from 3.10 to 3.12.
 -  `#30535 <https://github.com/wazuh/wazuh/issues/30535>`__ Adapted Vulnerability Detector input pipeline to the new Wazuh 5.0 synchronization algorithm, covering first-scan, inventory-change, and feed-update scenarios.
@@ -140,6 +140,7 @@ Wazuh agent
 -  `#40681 <https://github.com/wazuh/wazuh/issues/40681>`__ The deb, rpm and macOS installers' no-token message ends with the ``wazuh-agent-auth`` command that enrolls the agent, and an agent that refuses to start because it was never enrolled says how to enroll it, with ``(4128)``.
 -  `#40349 <https://github.com/wazuh/wazuh/pull/40349>`__ Changed the AWS module to pass inline ``access_key``/``secret_key`` to its script through the environment instead of the command line.
 -  `#40531 <https://github.com/wazuh/wazuh/issues/40531>`__ Aligned ``host.os.kernel``, ``host.os.display_version`` and ``host.os.full`` in the syscollector system inventory with the inventory schema.
+-  `#42062 <https://github.com/wazuh/wazuh/pull/42062>`__ The Windows agent binaries are built with the stack protector (``-fstack-protector-strong``).
 -  `#30435 <https://github.com/wazuh/wazuh/issues/30435>`__ Removed deprecated agent binaries and legacy modules as part of the Wazuh 5.0 agent cleanup.
 -  `#31582 <https://github.com/wazuh/wazuh/issues/31582>`__ Removed NSIS-based Windows agent installer; Windows agent now ships exclusively as an MSI package.
 -  `#38091 <https://github.com/wazuh/wazuh/issues/38091>`__ Removed the ``<enrollment><auto_method>`` option; enrollment now always requires TLS 1.3, so there is nothing left for it to negotiate down to. The ``ssl_cipher`` option now expects a TLS 1.3 ciphersuite list instead of an OpenSSL cipher-list string.
@@ -164,6 +165,7 @@ Wazuh indexer
 -  `#1 <https://github.com/wazuh/wazuh-indexer-reporting/issues/1>`__ `#999 <https://github.com/wazuh/wazuh-indexer/issues/999>`__ Add ``wazuh-indexer-reports-scheduler`` plugin, replacing ``opensearch-reports-scheduler``.
 -  `#1 <https://github.com/wazuh/wazuh-indexer-security-analytics/issues/1>`__ `#1270 <https://github.com/wazuh/wazuh-indexer/issues/1270>`__ Add ``wazuh-indexer-security-analytics`` plugin, a fork of ``opensearch-security-analytics``.
 -  `#1 <https://github.com/wazuh/wazuh-indexer-alerting/issues/1>`__ Add ``wazuh-indexer-alerting`` plugin, replacing ``opensearch-alerting``.
+-  `#1 <https://github.com/wazuh/wazuh-indexer-security/issues/1>`__ `#2184 <https://github.com/wazuh/wazuh-indexer/issues/2184>`__ Add ``wazuh-indexer-security`` plugin, a fork of ``opensearch-security``, replacing the Maven Central release.
 -  `#2 <https://github.com/wazuh/wazuh-indexer-notifications/issues/2>`__ `#1335 <https://github.com/wazuh/wazuh-indexer/issues/1335>`__ Add ``wazuh-indexer-notifications`` and ``wazuh-indexer-notifications-core`` plugins, replacing ``opensearch-notifications`` and ``opensearch-notifications-core``.
 -  `#2020 <https://github.com/wazuh/wazuh-indexer/issues/2020>`__ Keep the indexer's credentials, CA and what it publishes for the other components under ``/etc/wazuh-indexer`` (``export/``, ``ca/``, ``local.env``) instead of the shared ``/etc/wazuh``, make the configuration directory root-owned, run ``securityadmin`` as root, issue every certificate through ``openssl ca`` (ten years, backdated one day), and declare only ``openssl``, ``iproute`` and the account tools as host dependencies.
 -  `#874 <https://github.com/wazuh/wazuh-indexer/issues/874>`__ `#1000 <https://github.com/wazuh/wazuh-indexer/issues/1000>`__ `#1086 <https://github.com/wazuh/wazuh-indexer/issues/1086>`__ `#1177 <https://github.com/wazuh/wazuh-indexer/issues/1177>`__ `#1207 <https://github.com/wazuh/wazuh-indexer/issues/1207>`__ `#1284 <https://github.com/wazuh/wazuh-indexer/issues/1284>`__ `#1332 <https://github.com/wazuh/wazuh-indexer/issues/1332>`__ `#1410 <https://github.com/wazuh/wazuh-indexer/issues/1410>`__ `#1341 <https://github.com/wazuh/wazuh-indexer/issues/1341>`__ Upgrade to OpenSearch 3.6.0 and JDK 25.
@@ -175,6 +177,7 @@ Wazuh indexer
 -  `#1581 <https://github.com/wazuh/wazuh-indexer/issues/1581>`__ Log the disabled automatic import of dangling indices at ``INFO`` instead of ``WARN`` on every startup.
 -  `#1998 <https://github.com/wazuh/wazuh-indexer/issues/1998>`__ Enable transport hostname verification (``transport.ssl.enforce_hostname_verification``) by default.
 -  `#2062 <https://github.com/wazuh/wazuh-indexer/issues/2062>`__ Set ``path.repo`` to ``/var/lib/wazuh-indexer/backup`` and ship that directory, so a filesystem snapshot repository can be registered without editing ``opensearch.yml`` and restarting.
+-  `#2040 <https://github.com/wazuh/wazuh-indexer/issues/2040>`__ Store the security plugin's audit events by default in the ``security-auditlogs`` data stream, deleted after 90 days.
 -  `#2148 <https://github.com/wazuh/wazuh-indexer/issues/2148>`__ Set the alerting, ``MergeSchedulerConfig`` and ``PluginsService`` loggers to ``WARN`` by default to stop INFO lines repeated on every monitor run.
 -  `#893 <https://github.com/wazuh/wazuh-indexer/issues/893>`__ `#874 <https://github.com/wazuh/wazuh-indexer/issues/874>`__ Remove deprecated OpenSearch settings in 3.0.0 from ``opensearch.yml``.
 -  `#891 <https://github.com/wazuh/wazuh-indexer/issues/891>`__ Remove ``opensearch-performance-analyzer`` plugin.
@@ -229,6 +232,8 @@ Plugins
 -  `#1821 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1821>`__ Detect at every boot the indices created from an older schema version, record their status in ``.wazuh-setup-status`` and keep the readiness marker at ``running`` until they are upgraded.
 -  `#1823 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1823>`__ Back the stateful indices with a write alias over a ``<name>-a`` index, so a breaking schema change can be applied by a rebuild and an atomic alias switch.
 -  `#1822 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1822>`__ Apply the shipped mappings and dynamic settings in place to the indices created from an older but compatible schema version, and roll over the data streams whose schema change is breaking, on the first boot after a package upgrade.
+-  `#1824 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1824>`__ Rebuild the stateful indices behind their write alias on a breaking schema change, blocking writes only for the final catch-up copy and the alias flip, and resume an interrupted rebuild on the next boot.
+-  `#1810 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1810>`__ Customize the settings of the Wazuh index templates and replace the default ISM policies through ``setup.yml``.
 -  `#529 <https://github.com/wazuh/wazuh-indexer-plugins/issues/529>`__ `#1538 <https://github.com/wazuh/wazuh-indexer/issues/1538>`__ `#1927 <https://github.com/wazuh/wazuh-indexer/issues/1927>`__ `#1960 <https://github.com/wazuh/wazuh-indexer/issues/1960>`__ `#1975 <https://github.com/wazuh/wazuh-indexer/issues/1975>`__ `#1976 <https://github.com/wazuh/wazuh-indexer/issues/1976>`__ `#934 <https://github.com/wazuh/wazuh-indexer-plugins/issues/934>`__ `#1240 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1240>`__ `#1530 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1530>`__ `#1656 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1656>`__ `#1692 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1692>`__ `#1707 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1707>`__ Add the Wazuh indexer 5.x documentation.
 -  `#1716 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1716>`__ Add agent groups and host metadata fields to the ``wazuh-agent-stats`` and ``wazuh-agent-config`` indices.
 -  `#1198 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1198>`__ Record the time of the last content update of each CTI consumer and of the last CTI check.
@@ -244,6 +249,7 @@ Plugins
 -  `#477 <https://github.com/wazuh/wazuh-indexer-plugins/issues/477>`__ `#539 <https://github.com/wazuh/wazuh-indexer-plugins/issues/539>`__ `#547 <https://github.com/wazuh/wazuh-indexer-plugins/issues/547>`__ `#562 <https://github.com/wazuh/wazuh-indexer-plugins/issues/562>`__ `#582 <https://github.com/wazuh/wazuh-indexer-plugins/issues/582>`__ `#641 <https://github.com/wazuh/wazuh-indexer-plugins/issues/641>`__ `#697 <https://github.com/wazuh/wazuh-indexer-plugins/issues/697>`__ `#741 <https://github.com/wazuh/wazuh-indexer-plugins/issues/741>`__ `#811 <https://github.com/wazuh/wazuh-indexer-plugins/issues/811>`__ `#906 <https://github.com/wazuh/wazuh-indexer-plugins/issues/906>`__ `#1015 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1015>`__ `#1123 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1123>`__ `#298 <https://github.com/wazuh/wazuh-indexer-plugins/issues/298>`__ `#372 <https://github.com/wazuh/wazuh-indexer-plugins/issues/372>`__ `#1653 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1653>`__ Update third-party integrations to their latest versions.
 -  `#1736 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1736>`__ Swap ``@timestamp`` to ``date_nanos``.
 -  `#1787 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1787>`__ Record the standard policy enrichments the user turned off, so types published later reach a saved policy.
+-  `#1811 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1811>`__ Write the events, raw events and findings data streams with asynchronous translog durability, which can lose up to 5 seconds of acknowledged events if a node crashes.
 -  `#689 <https://github.com/wazuh/wazuh-indexer-plugins/issues/689>`__ Remove the alerts and archives index templates.
 -  `#1063 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1063>`__ Remove the vulnerability scanner reference field.
 
@@ -300,6 +306,7 @@ Reporting
 -  `#140 <https://github.com/wazuh/wazuh-indexer-reporting/issues/140>`__ Compatibility with OpenSearch 3.6.0.
 -  `#62 <https://github.com/wazuh/wazuh-indexer-reporting/issues/62>`__ Add email notifications for scheduled and on-demand reports.
 -  `#1276 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1276>`__ `#1420 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1420>`__ Add a setting to limit the number of report definitions.
+-  `#1 <https://github.com/wazuh/wazuh-indexer-security/issues/1>`__ Extend the ``wazuh-indexer-security`` plugin instead of ``opensearch-security``.
 
 
 Common utils
@@ -312,6 +319,14 @@ Common utils
 -  `#1589 <https://github.com/wazuh/wazuh-indexer/issues/1589>`__ Add an ``internalCaller`` flag to monitor index requests.
 -  `#285 <https://github.com/wazuh/wazuh-indexer-security-analytics/issues/285>`__ `#1529 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1529>`__ Allow ``keyword`` and ``match_only_text`` fields in custom query index mappings.
 -  `#181 <https://github.com/wazuh/wazuh-indexer-security-analytics/issues/181>`__ Allow ``{{ field }}`` placeholders in doc-level query tags.
+
+
+Security
+~~~~~~~~
+
+-  `#1 <https://github.com/wazuh/wazuh-indexer-security/issues/1>`__ Initialize ``wazuh-indexer-security`` repository.
+-  `#2191 <https://github.com/wazuh/wazuh-indexer/issues/2191>`__ Add an optional dashboard session timeout, ``session_ttl``, to the dynamic dashboard configuration (``config.dynamic.kibana``), set with the tenancy configuration API and returned by ``dashboardsinfo``.
+-  `#4 <https://github.com/wazuh/wazuh-indexer-security/issues/4>`__ Read the security configuration from ``wazuh-indexer-security/`` instead of ``opensearch-security/``.
 
 
 Wazuh dashboard
@@ -347,6 +362,7 @@ Wazuh dashboard
 -  `#1668 <https://github.com/wazuh/wazuh-dashboard/issues/1668>`__ Changed the packages to declare only ``passwd`` (DEB) and ``/bin/sh`` with the account tools (RPM), and their scripts and the service launcher to no longer call ``grep``, ``sed``, ``cut``, ``xargs`` or ``ps``.
 -  `#1752 <https://github.com/wazuh/wazuh-dashboard/issues/1752>`__ `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the bundled Node.js runtime from ``22.22.0`` to ``22.23.4`` to fix the October 2026 Node.js security vulnerabilities.
 -  `#1770 <https://github.com/wazuh/wazuh-dashboard/issues/1770>`__ Changed the ``axios`` dependency from ``1.13.5`` to ``1.18.1``, removing the unused ``wait-on`` dependency.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned the ``dompurify``, ``@hapi/wreck``, ``qs``, ``tmp``, ``fast-uri``, ``ip-address``, ``hono``, ``@hono/node-server`` and ``basic-ftp`` dependency versions with 4.x.
 -  `#699 <https://github.com/wazuh/wazuh-dashboard/issues/699>`__ Removed creation of ``/usr/lib/.build-id/*`` links to prevent conflicts when installing Wazuh Dashboard alongside OpenSearch Dashboards on the same system.
 -  `#1381 <https://github.com/wazuh/wazuh-dashboard/issues/1381>`__ Removed the Anomaly Detection plugin from the default Wazuh dashboard package.
 
@@ -574,6 +590,7 @@ Plugins
 -  `#9671 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9671>`__ Changed the MITRE ATT&CK technique flyout to show the description, sub-techniques, mitigations, groups, software and a findings summary.
 -  `#9700 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9700>`__ Changed the AI Assistant to disclose that the user is interacting with an AI: a notice in the welcome state of the full page and the header panel, and a reworded disclaimer under the composer.
 -  `#9680 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9680>`__ Changed the agent upgrade errors to stay until dismissed, and the upgrade dialogs to show the target version and that 4.x agents start the upgrade on the manager's next delivery cycle.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned the ``dompurify`` version with the platform.
 -  `#8523 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8523>`__ `#9170 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9170>`__ Removed the Comms tab from ``Server Management`` > ``Statistics``.
 
    .. Corrected from the upstream changelog: #9170 removed the Comms tab, so #8523's rename of the Listener Engine tab to Comms is listed here instead of as a change of its own.
@@ -775,7 +792,7 @@ Alerting
 -  `#1518 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1518>`__ Fix rules over a field the source index does not map being silently dropped.
 -  `#1746 <https://github.com/wazuh/wazuh-indexer/issues/1746>`__ Fix a memory leak in doc-level monitors that exhausted the Java heap.
 -  `#1730 <https://github.com/wazuh/wazuh-indexer/issues/1730>`__ `#1731 <https://github.com/wazuh/wazuh-indexer/issues/1731>`__ Fix errors from unresolved query index aliases and lock acquisition races during monitor runs.
--  `#1770 <https://github.com/wazuh/wazuh-indexer/issues/1770>`__ `#1867 <https://github.com/wazuh/wazuh-indexer/issues/1867>`__ `#2003 <https://github.com/wazuh/wazuh-indexer/issues/2003>`__ Fix node restarts being logged as errors and workflow alert failures being logged twice.
+-  `#1770 <https://github.com/wazuh/wazuh-indexer/issues/1770>`__ `#1867 <https://github.com/wazuh/wazuh-indexer/issues/1867>`__ `#2003 <https://github.com/wazuh/wazuh-indexer/issues/2003>`__ `#2175 <https://github.com/wazuh/wazuh-indexer/issues/2175>`__ Fix node restarts being logged as errors and workflow alert failures being logged twice.
 -  `#1577 <https://github.com/wazuh/wazuh-indexer/issues/1577>`__ Fix SLF4J "no provider" warnings at startup.
 -  `#1968 <https://github.com/wazuh/wazuh-indexer/issues/1968>`__ Fix doc-level monitor runs being abandoned, or losing documents, when their detector is updated while they run.
 -  `#2108 <https://github.com/wazuh/wazuh-indexer/issues/2108>`__ Fix monitor and workflow updates failing with a version conflict when a run updates the monitor metadata at the same time.
@@ -896,7 +913,13 @@ Plugins
 -  `#9694 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9694>`__ Fixed the empty state of the endpoint stats view sending users to the group configuration, which rejects ``stats_report``: it now shows a copyable ``<stats_report>`` block to add inside ``<agent>`` in the agent's local ``ossec.conf``, asks to restart the agent, and says when the first report arrives.
 -  `#9698 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9698>`__ Fixed PDF reports including the AI Assistant panel and its conversation when the panel was open.
 -  `#9693 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9693>`__ Fixed requests to the server API running with the token of the previous user when the session ended without logging out, which made the Home **Agents by status** card say that no agents are registered.
+-  `#9757 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9757>`__ Fixed the CTI activation modal repeatedly asking to reload the page once the session expired: it now stops polling and lets the page go to the login page.
 -  `#9753 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9753>`__ Fixed the enrollment settings forced in the configuration file, which broke Advanced settings, and locked their inputs in the deploy agent and enrollment token forms.
+-  `#9715 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9715>`__ Fixed the missing fields health check flagging built-in visualizations at startup: the visualizations shared by several dashboards had different definitions, and the check ran before the saved objects were created.
+-  `#264 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/264>`__ Fixed the Active responses overview and agent dashboards sharing the same title in the dashboard list.
+-  `#9763 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9763>`__ Fixed PDF reports including the CTI registration bar, or the new release bar, at the bottom of the page.
+-  `#9786 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9786>`__ Fixed the MITRE ATT&CK views showing deprecated and revoked objects as current: they are hidden by default with a switch to show them, marked in the tables and flyouts, and a revoked object links the one that replaces it.
+-  `#9787 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9787>`__ Fixed the sample and mock data to use MITRE ATT&CK v20.1 names and ids: **Defense Evasion** (TA0005) is now **Stealth**, the new **Defense Impairment** tactic holds **T1685**, revoked technique ids are replaced by their successors, and each technique is listed with its own tactics.
 
 Changelogs
 ----------
@@ -914,6 +937,7 @@ Product repositories
 -  `wazuh/wazuh-indexer-alerting <https://github.com/wazuh/wazuh-indexer-alerting/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-indexer-reporting <https://github.com/wazuh/wazuh-indexer-reporting/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-indexer-common-utils <https://github.com/wazuh/wazuh-indexer-common-utils/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-indexer-security <https://github.com/wazuh/wazuh-indexer-security/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-dashboard <https://github.com/wazuh/wazuh-dashboard/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-dashboard-plugins <https://github.com/wazuh/wazuh-dashboard-plugins/blob/v5.0.0/CHANGELOG.md>`__
 
