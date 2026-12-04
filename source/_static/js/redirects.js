@@ -865,6 +865,11 @@ redirections.push(
     '5.0': '/user-manual/reference/tools/index.html',
   },
   {
+    'target': ['4.14=>5.0'],
+    '4.14': '/proof-of-concept-guide/detect-web-attack-shellshock.html',
+    '5.0': '/proof-of-concept-guide/detect-web-attack-xss.html',
+  },
+  {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
     '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',

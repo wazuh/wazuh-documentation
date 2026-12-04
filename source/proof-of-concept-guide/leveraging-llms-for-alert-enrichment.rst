@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to remove a known malicious file with Wazuh Active Response and add a large language model (LLM) explanation of the event as a finding in the Proof of Concept guide.
+   :description: Learn how to remove a known malicious file with Wazuh Active Response and add a large language model (LLM) explanation of the event as a finding.
 
 Enriching Wazuh findings with an LLM
 ====================================

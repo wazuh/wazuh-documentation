@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh detects Cross-Site Scripting (XSS) and Shellshock attacks by analyzing web server access logs for suspicious request patterns in a monitored endpoint. Learn more about this in this use case.
+   :description: Wazuh detects Cross-Site Scripting (XSS) and Shellshock attacks by analyzing web server access logs for suspicious request patterns.
 
 Detecting cross-site scripting (XSS) and Shellshock attacks
 ===========================================================

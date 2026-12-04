@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh enriches events with the Wazuh CTI indicator of compromise feed, creates a finding when a file hash matches a known malicious indicator, and removes the file with Active Response. Learn more in this use case.
+   :description: Wazuh creates a finding when a file hash matches the Wazuh CTI indicator of compromise feed, and removes the file with Active Response. Learn more here.
 
 Detecting and removing a known malicious file
 =============================================

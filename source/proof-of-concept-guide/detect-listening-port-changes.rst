@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to detect unapproved listening ports with Wazuh, using a KVDB of approved ports, and how to track closed ports. Try this use case in the Wazuh Proof of Concept guide.
+   :description: Learn how to detect unapproved listening ports with Wazuh, using a KVDB of approved ports, and how to track closed ports in the Wazuh PoC guide.
 
 Detecting listening port changes
 ================================
