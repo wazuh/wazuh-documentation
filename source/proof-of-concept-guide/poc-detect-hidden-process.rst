@@ -8,7 +8,7 @@ Detecting hidden processes
 
 Rootkits hide malicious activity from standard system tools. The :doc:`Wazuh Rootcheck module </user-manual/capabilities/malware-detection/rootkit-detection>` scans monitored endpoints periodically to detect rootkits, hidden processes, and other anomalies.
 
-In this use case, you load the `Diamorphine kernel-mode rootkit <https://github.com/m0nad/Diamorphine>`__ on the Ubuntu endpoint. It hides itself from the kernel module list and hides selected processes from the ``ps`` command. Wazuh still detects the hidden processes. It compares the results of the ``kill()``, ``getsid()``, and ``getpgid()`` system calls with the ``ps`` output and the entries in ``/proc``.
+In this use case, you load the `Diamorphine kernel-mode rootkit <https://github.com/m0nad/Diamorphine>`__ on the Ubuntu endpoint. It hides itself from the kernel module list and hides selected processes from the ``ps`` command. Wazuh still detects the hidden processes. Rootcheck compares the results of the ``kill()``, ``getsid()``, and ``getpgid()`` system calls with the ``ps`` output and the entries in ``/proc``.
 
 Endpoints
 ---------
@@ -72,7 +72,7 @@ Run these steps on the Ubuntu endpoint.
 Verify data ingestion
 ---------------------
 
-Rootcheck scans when the agent starts and then every 2 minutes. Check that a scan ended:
+Rootcheck scans when the Wazuh agent starts and then every 2 minutes. On the Ubuntu endpoint, check that a scan ended:
 
 .. code-block:: console
 
@@ -154,14 +154,14 @@ The last command returns no output. The next Rootcheck scan creates a finding ab
 
 .. note::
 
-   On Linux, Rootcheck checks PIDs up to ``rootcheck.max_pid`` (``32768`` by default). The ``rsyslogd`` process usually has a low PID. If you hide a process with a higher PID, add ``rootcheck.max_pid=4194304`` to ``/var/ossec/etc/local_internal_options.conf`` and restart the Wazuh agent before the next scan. See :ref:`Internal configuration <reference_internal_options>`.
+   On Linux, Rootcheck checks PIDs up to ``rootcheck.max_pid`` (``32768`` by default). The ``rsyslogd`` process usually has a low PID. If you hide a process with a higher PID, add ``rootcheck.max_pid=4194304`` to ``/var/ossec/etc/local_internal_options.conf`` and restart the Wazuh agent before the next scan. See :doc:`Internal configuration </user-manual/reference/internal-options>`.
 
 View the findings
 -----------------
 
 You see the finding ``Wazuh Rootcheck - Rootkit or malware detected``. Its message names the PID of the hidden ``rsyslogd`` process, not its name.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and enter ``wazuh.integration.name: wazuh-rootcheck`` in the search bar.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, select the **Findings** tab, and enter ``wazuh.integration.name: wazuh-rootcheck`` in the search bar.
 
    .. thumbnail:: /images/poc/hidden-processes-findings.png
       :title: Hidden processes findings
@@ -169,7 +169,7 @@ You see the finding ``Wazuh Rootcheck - Rootkit or malware detected``. Its messa
       :align: center
       :width: 80%
 
-#. Click the magnifying glass icon to see the details of a finding.
+#. Click the magnifying glass button to see the details of a finding.
 
    .. thumbnail:: /images/poc/hidden-processes-finding-details.png
       :title: Hidden processes finding details
@@ -185,7 +185,7 @@ Troubleshooting
 +================================================+==================================================================================================================+
 | A scan ran after the process was hidden        | A ``Rootcheck scan ended`` message is newer than the ``kill -31`` command.                                       |
 +------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
-| The process is hidden                          | ``ps auxw | grep rsyslogd | grep -v grep`` returns no output.                                                    |
+| The process is hidden                          | The ``ps auxw | grep rsyslogd | grep -v grep`` command returns no output.                                        |
 +------------------------------------------------+------------------------------------------------------------------------------------------------------------------+
 | The rootkit is loaded                          | After ``kill -63 <ANY_PID>``, ``lsmod | grep diamorphine`` shows the module. Run ``kill -63`` again to hide it.  |
 +------------------------------------------------+------------------------------------------------------------------------------------------------------------------+

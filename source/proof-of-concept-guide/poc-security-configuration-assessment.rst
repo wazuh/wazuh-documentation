@@ -54,7 +54,7 @@ Check the default SCA policy
 
       $ sudo cat /var/ossec/ruleset/sca/cis_ubuntu24-04.yml
 
-#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment** and select the Ubuntu endpoint to view the results of the default policy.
+#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment** and select the Ubuntu agent to view the results of the default policy.
 
 See the full list of :doc:`available SCA policies </user-manual/capabilities/sec-config-assessment/available-sca-policies>`.
 
@@ -62,6 +62,8 @@ Add a custom SCA policy
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 You can write :ref:`custom SCA policies <sca_creating_custom_policies>` for your own requirements. The following policy checks basic hardening settings of NGINX and Apache web servers.
+
+Perform the following steps on the Ubuntu endpoint.
 
 #. Create a directory for custom policy files:
 
@@ -71,7 +73,7 @@ You can write :ref:`custom SCA policies <sca_creating_custom_policies>` for your
 
    .. note::
 
-      Keep custom policies in their own directory instead of ``/var/ossec/ruleset/sca/``. Agent or ruleset updates can overwrite files in that directory, and a separate directory keeps your policies apart from the built-in ones.
+      Keep custom policies in their own directory instead of ``/var/ossec/ruleset/sca/``. Wazuh agent or ruleset updates might overwrite files in that directory, and a separate directory keeps your policies apart from the built-in ones.
 
 #. Create the policy file ``/var/ossec/etc/custom-sca-files/custom-web-hardening.yml`` with the following content:
 
@@ -195,7 +197,7 @@ In this test, only NGINX is installed, so the Apache checks (10013 to 10015) don
 Verify data ingestion
 ---------------------
 
-SCA scans when the agent starts. NGINX isn't installed yet, so the agent skips the custom policy because its requirements aren't met. Check that the agent loaded the policy:
+SCA scans when the agent starts. NGINX isn't installed yet, so the agent skips the custom policy because its requirements aren't met. Check that the agent log shows the custom policy as skipped:
 
 .. code-block:: console
 
@@ -233,7 +235,7 @@ Test the configuration
 View the findings
 -----------------
 
-You see a ``Wazuh SCA check failed - <CHECK_TITLE>`` finding for checks 10010, 10011, and 10012. After you fix the settings in :ref:`Clean up <poc_sca_clean_up>`, you see a ``Wazuh SCA check passed - <CHECK_TITLE>`` finding for each one. ``<CHECK_TITLE>`` is the ``name`` value of the check in the policy file.
+You see a ``Wazuh SCA check failed - <CHECK_TITLE>`` finding for checks 10010, 10011, and 10012. After you fix the settings in :ref:`Clean up <poc_sca_clean_up>`, you see a ``Wazuh SCA check passed - <CHECK_TITLE>`` finding for each one. Here, ``<CHECK_TITLE>`` is the ``name`` value of the check in the policy file.
 
 #. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment**.
 
@@ -278,19 +280,19 @@ Each failed check shows why it failed and how to fix it. Expand a failed check t
 Troubleshooting
 ---------------
 
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
-| Check                                    | How                                                                                                                    |
-+==========================================+========================================================================================================================+
-| The scan ran after the change            | A ``sca: INFO: Scan ended`` message is newer than the agent restart.                                                   |
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
-| The policy loaded before the change      | Run the steps in order. If NGINX already had the insecure settings when the policy loaded, the scan raises no finding. |
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
-| The policy is loaded                     | The ``<policies>`` block is in the ``<sca>`` block, and the policy file is owned by ``wazuh``.                         |
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
-| NGINX runs                               | ``systemctl is-active nginx`` prints ``active``. If not, check that port 80 is free.                                   |
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
-| The ``wazuh-sca`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.       |
-+------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| Check                                    | How                                                                                                                       |
++==========================================+===========================================================================================================================+
+| The scan ran after the change            | A ``sca: INFO: Scan ended`` message is newer than the agent restart.                                                      |
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| The policy loaded before the change      | Run the steps in order. If NGINX already had the insecure settings when the policy loaded, the scan generates no finding. |
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| The policy is loaded                     | The ``<policies>`` block is in the ``<sca>`` block, and the policy file is owned by ``wazuh``.                            |
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| NGINX runs                               | The ``systemctl is-active nginx`` command prints ``active``. If not, check that port 80 is free.                          |
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| The ``wazuh-sca`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.          |
++------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
 
 .. _poc_sca_clean_up:
 
@@ -314,7 +316,7 @@ Fix the insecure settings and check that the SCA results change:
 
       $ sudo systemctl restart wazuh-agent
 
-#. Go to **Endpoint security** > **Configuration Assessment**, select the Ubuntu agent, and filter by the ``Custom Web Server Hardening`` policy. Checks 10010, 10011, and 10012 now pass.
+#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment**, select the Ubuntu agent, and filter by the ``Custom Web Server Hardening`` policy. Checks 10010, 10011, and 10012 now pass.
 
    .. thumbnail:: /images/poc/sca-custom-policy-resolved.png
       :title: Custom Web Server Hardening resolved checks

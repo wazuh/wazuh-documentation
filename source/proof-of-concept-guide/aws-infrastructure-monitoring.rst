@@ -31,7 +31,7 @@ AWS CloudTrail
 
 #. `Create a new trail <https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-a-trail-using-the-console-first-time.html>`__.
 
-#. Create a new S3 bucket or select an existing one to store the CloudTrail logs. Note the bucket name, because you need it in the Wazuh configuration. The image below shows a new trail with a new S3 bucket.
+#. Create a new S3 bucket or select an existing one to store the CloudTrail logs. Note the bucket name, because you need it in the Wazuh configuration. The following image shows a new trail with a new S3 bucket.
 
    .. thumbnail:: /images/poc/cloudtrail.gif
       :title: Creating a CloudTrail service
@@ -65,7 +65,7 @@ Ubuntu endpoint
       $ sudo apt install -y python3-pip
       $ sudo pip3 install --break-system-packages boto3==1.34.135 pyarrow==14.0.1 numpy==1.26.0
 
-#. Create an IAM user for Wazuh with the ``s3:GetObject`` and ``s3:ListBucket`` permissions on the bucket, plus ``kms:Decrypt`` if the trail encrypts its logs with AWS KMS.
+#. In the AWS IAM console, create an IAM user for Wazuh with the ``s3:GetObject`` and ``s3:ListBucket`` permissions on the bucket, plus ``kms:Decrypt`` if the trail encrypts its logs with AWS KMS.
 
 #. Create an access key for the user and save it as root in ``/root/.aws/credentials`` under a profile name, for example ``wazuh-poc``.
 
@@ -107,14 +107,14 @@ The output includes ``Module AWS started`` and ``Executing Bucket Analysis`` wit
 Test the configuration
 ----------------------
 
-Generate a CloudTrail event, for example by `creating a new IAM user <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html>`__ in the IAM service. The default Wazuh ruleset parses AWS logs and creates findings automatically. Findings appear after the next run of the module, every ``<interval>`` (``30m`` in this example). To test sooner, set ``<interval>`` to ``5m``. See more :ref:`CloudTrail use cases <cloudtrail-use-cases>`.
+Generate a CloudTrail event, for example by `creating a new IAM user <https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html>`__ in the IAM service. The default Wazuh ruleset parses AWS logs and creates findings automatically. Findings appear after the next run of the module, every ``<interval>`` (``30m`` in this example). To test sooner, set ``<interval>`` to ``5m`` and restart the Wazuh agent. See more :ref:`CloudTrail use cases <cloudtrail-use-cases>`.
 
 View the findings
 -----------------
 
 You see findings such as ``New user account created`` for the IAM user you created. CloudTrail delivers events to the bucket a few minutes after the API call.
 
-In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and select **Findings**.
+In the Wazuh dashboard, go to **Cloud security** > **Amazon Web Services** and select the **Findings** tab.
 
 .. thumbnail:: /images/poc/aws-findings.png
    :title: Visualize Amazon Web Services findings
@@ -150,4 +150,4 @@ Troubleshooting
 Clean up
 --------
 
-Delete the test IAM user. If you no longer need the trail, delete it in the CloudTrail service so it stops writing logs to the S3 bucket.
+Delete the test IAM user and the access key of the Wazuh IAM user. If you no longer need the trail, delete it in the CloudTrail service so it stops writing logs to the S3 bucket.
