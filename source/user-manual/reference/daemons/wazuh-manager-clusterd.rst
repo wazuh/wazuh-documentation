@@ -28,6 +28,10 @@ For more information about configuring and managing a Wazuh cluster, see the :do
 +---------------+------------------------------------------------------------------------+
 | -r            | Keeps the service running as root. Without this option, the service    |
 |               | switches to the ``wazuh-manager`` user when it starts as root.         |
+|               | ``wazuh-manager-control`` acts only on processes that run as           |
+|               | ``wazuh-manager``. With ``-r``, ``wazuh-manager-control status`` shows |
+|               | the service as not running, and ``wazuh-manager-control stop`` leaves  |
+|               | it running. Stop it by hand.                                           |
 +---------------+------------------------------------------------------------------------+
 | -t            | Tests the configuration and exits.                                     |
 +---------------+------------------------------------------------------------------------+

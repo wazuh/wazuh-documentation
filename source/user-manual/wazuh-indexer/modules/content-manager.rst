@@ -46,6 +46,8 @@ By default, synchronization runs every 60 minutes. The ``plugins.content_manager
 
 When new content becomes available, the Content Manager module updates the local content repository and automatically synchronizes related Security Analytics resources.
 
+.. _wazuh_indexer_content_manager_security_analytics_integration:
+
 Security Analytics integration
 ------------------------------
 
@@ -56,6 +58,16 @@ The Content Manager module automatically synchronizes Security Analytics resourc
 -  Security Analytics integrations
 
 When CTI content changes, Content Manager updates the corresponding Security Analytics resources automatically.
+
+During synchronization, the Content Manager module creates one detector for each integration in the standard space that has at least one enabled rule. The ``plugins.content_manager.catalog.create_detectors`` setting controls this behavior. Each standard detector has the following properties:
+
+-  It uses the rules of its integration from the standard space.
+-  It monitors the ``wazuh-events-v5-<CATEGORY>`` data stream that matches the integration category, unless the Wazuh CTI content defines a different source.
+-  It runs at the interval that the Wazuh CTI content defines. If the content defines none, or a value outside the range of 1 to 10080 minutes, it uses the ``plugins.content_manager.security_analytics.detector_interval`` setting.
+-  It's enabled only when its integration is enabled.
+-  It doesn't count toward the ``max_detectors`` and ``max_rules_per_detector`` limits of the Security Analytics module.
+
+The Content Manager module skips detector synchronization if the ``wazuh-events-v5-*`` data streams don't exist yet.
 
 Content management
 ------------------
@@ -149,6 +161,9 @@ The Content Manager module settings are configured in the ``/etc/wazuh-indexer/o
 | ``catalog.update_on_demand``                    | Boolean | ``true``                                                         | Allows on-demand updates through ``POST /_plugins/_content_manager/update``. When ``false``, the endpoint returns ``403`` for every caller. |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``catalog.create_detectors``                    | Boolean | ``true``                                                         | Creates Security Analytics detectors from Wazuh CTI integrations during synchronization.                                                    |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``security_analytics.detector_interval``        | Integer | ``2``                                                            | Interval, in minutes, at which standard detectors run when the Wazuh CTI content doesn't define a valid interval. Valid range: 1-10080.     |
+|                                                 |         |                                                                  | Dynamic.                                                                                                                                    |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``telemetry.enabled``                           | Boolean | ``true``                                                         | Sends the daily telemetry ping. It does not turn off update notifications in the Wazuh dashboard. Dynamic.                                  |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+

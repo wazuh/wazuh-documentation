@@ -13,13 +13,30 @@ sys.path.append(os.path.abspath("_variables"))
 from settings import version, is_latest_release, is_prerelease, release
 
 
+# === Package repository
+# While this version is a prerelease, packages, the GPG key and the installation
+# assistant files come from the staging repository. Once it's released and
+# settings.py sets is_prerelease to False, they come from the GA repository, with
+# no page changes.
+if is_prerelease:
+    PACKAGES_URL = "https://packages-staging.xdrsiem.wazuh.info/pre-release"
+    GPG_KEY_URL = "https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH"
+    APT_SUITE = "unstable"
+else:
+    PACKAGES_URL = "https://packages.wazuh.com/production"
+    GPG_KEY_URL = "https://packages.wazuh.com/key/GPG-KEY-WAZUH"
+    APT_SUITE = "stable"
+
 custom_replacements = {
     # === URLs and base URLs
-    "|CHECKSUMS_URL|" : "https://packages.wazuh.com/5.x/checksums/wazuh/",
-    "|RPM_AGENT_URL|" : "https://packages.wazuh.com/5.x/yum/wazuh-agent",
-    "|RPM_MANAGER_URL|" : "https://packages.wazuh.com/5.x/yum/wazuh-manager",
-    "|DEB_AGENT_URL|" : "https://packages.wazuh.com/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent",
-    "|DEB_MANAGER_URL|" : "https://packages.wazuh.com/5.x/apt/pool/main/w/wazuh-manager/wazuh-manager",
+    "|WAZUH_PACKAGES_URL|" : PACKAGES_URL,
+    "|WAZUH_GPG_KEY_URL|" : GPG_KEY_URL,
+    "|WAZUH_APT_SUITE|" : APT_SUITE,
+    "|CHECKSUMS_URL|" : PACKAGES_URL + "/5.x/checksums/wazuh/",
+    "|RPM_AGENT_URL|" : PACKAGES_URL + "/5.x/yum/wazuh-agent",
+    "|RPM_MANAGER_URL|" : PACKAGES_URL + "/5.x/yum/wazuh-manager",
+    "|DEB_AGENT_URL|" : PACKAGES_URL + "/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent",
+    "|DEB_MANAGER_URL|" : PACKAGES_URL + "/5.x/apt/pool/main/w/wazuh-manager/wazuh-manager",
     #
     "|CTI_URL|" : "https://cti.wazuh.com/api/v1/catalog/contexts/vd_1.0.0/consumers/vd_4.8.0",
     # Set at build time by the wcs-fields extension (source/_exts/wcs-fields.py)
@@ -242,3 +259,20 @@ custom_replacements["|WAZUH_CURRENT_ANSIBLE_TAG|"] = tag_name("|WAZUH_CURRENT_AN
 custom_replacements["|WAZUH_CURRENT_FROM_SOURCES_TAG|"] = tag_name("|WAZUH_CURRENT_FROM_SOURCES|", "|WAZUH_MANAGER_CURRENT_REV|")
 custom_replacements["|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|"] = tag_name("|WAZUH_CURRENT_WIN_FROM_SOURCES|", "|WAZUH_REVISION_WINDOWS|")
 custom_replacements["|WAZUH_CURRENT_OSX_TAG|"] = tag_name("|WAZUH_CURRENT_OSX|", "|WAZUH_REVISION_OSX|")
+
+# === Installation assistant files and prerelease options
+# While this version is a prerelease, the installation assistant files carry the
+# stage, such as wazuh-install-5.0.0-rc3.sh, and the commands add the option that
+# installs the prerelease packages. Once settings.py sets is_prerelease to False,
+# the files drop the stage, such as wazuh-install-5.0.0.sh, and the option goes
+# away. Text that applies only to a prerelease goes in ".. only:: prerelease".
+def installer_version(revision_key):
+    if is_prerelease:
+        return custom_replacements["|WAZUH_CURRENT|"] + '-' + custom_replacements[revision_key]
+    return custom_replacements["|WAZUH_CURRENT|"]
+
+custom_replacements["|WAZUH_INSTALLER_VERSION|"] = installer_version("|WAZUH_MANAGER_CURRENT_REV|")
+custom_replacements["|WAZUH_OFFLINE_INSTALLER_VERSION|"] = installer_version("|WAZUH_CURRENT_OFFLINE_INSTALL_REV|")
+custom_replacements["|WAZUH_INSTALLER_VERSION_PLACEHOLDER|"] = '<VERSION>-<REVISION>' if is_prerelease else '<VERSION>'
+custom_replacements["|WAZUH_INSTALL_PRERELEASE_OPTION|"] = ' -d pre-release' if is_prerelease else ''
+custom_replacements["|WAZUH_ANSIBLE_PRERELEASE_OPTION|"] = ' -e "source=prerelease"' if is_prerelease else ''

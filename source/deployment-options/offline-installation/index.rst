@@ -75,8 +75,8 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
 
    .. code-block:: console
 
-      # curl -sSfO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh
-      # chmod 744 wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh
+      # curl -sSfO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh
+      # chmod 744 wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh
 
 #. Download packages by architecture and format:
 
@@ -88,13 +88,13 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
 
          .. code-block:: console
 
-            # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -dw rpm -da x86_64 -d pre-release
+            # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -dw rpm -da x86_64|WAZUH_INSTALL_PRERELEASE_OPTION|
 
          **AARCH64 / ARM64**
 
          .. code-block:: console
 
-            # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -dw rpm -da aarch64 -d pre-release
+            # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -dw rpm -da aarch64|WAZUH_INSTALL_PRERELEASE_OPTION|
 
       .. group-tab:: DEB
 
@@ -102,26 +102,33 @@ Run the Wazuh installation assistant on any Linux system with Internet access to
 
          .. code-block:: console
 
-            # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -dw deb -da amd64 -d pre-release
+            # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -dw deb -da amd64|WAZUH_INSTALL_PRERELEASE_OPTION|
 
          **AARCH64 / ARM64**
 
          .. code-block:: console
 
-            # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -dw deb -da arm64 -d pre-release
+            # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -dw deb -da arm64|WAZUH_INSTALL_PRERELEASE_OPTION|
 
    Where:
 
-   -  ``-dw|--download-wazuh`` sets the package format.
-   -  ``-da|--download-arch`` sets the architecture.
-   -  ``-d|--development pre-release`` downloads the release candidate packages from the pre-release repository.
+   .. only:: prerelease
+
+      -  ``-dw|--download-wazuh`` sets the package format.
+      -  ``-da|--download-arch`` sets the architecture.
+      -  ``-d|--development pre-release`` downloads the release candidate packages from the pre-release repository.
+
+   .. only:: not prerelease
+
+      -  ``-dw|--download-wazuh`` sets the package format.
+      -  ``-da|--download-arch`` sets the architecture.
 
    The assistant downloads the Wazuh indexer, Wazuh manager, and Wazuh dashboard packages and the Wazuh GPG key. It packs them into ``wazuh-offline.tar.gz`` in the current directory, about 1.05 GB for DEB and 1.25 GB for RPM. The file doesn't include operating system dependencies. The output shows ``INFO: Creating wazuh-offline.tar.gz with all packages.`` when it packs the file.
 
 All-in-one deployment
 ^^^^^^^^^^^^^^^^^^^^^
 
-Copy ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh`` and ``wazuh-offline.tar.gz`` to the same directory on the all-in-one host, and run the installation commands from that directory. Then continue with :ref:`Next steps <offline_installation_next_steps>`.
+Copy ``wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh`` and ``wazuh-offline.tar.gz`` to the same directory on the all-in-one host, and run the installation commands from that directory. Then continue with :ref:`Next steps <offline_installation_next_steps>`.
 
 Distributed deployment
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -130,7 +137,7 @@ Distributed deployment
 
    .. code-block:: console
 
-      # curl -o config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.yml
+      # curl -o config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_OFFLINE_INSTALLER_VERSION|.yml
 
 #. Edit the ``config.yml`` file to prepare for certificate creation. Replace the node names and IP addresses with the corresponding values. Do this for all the Wazuh manager, Wazuh indexer, and Wazuh dashboard nodes. Add as many node fields as needed. If there is more than one Wazuh manager node, set ``node_type`` to ``master`` on one node and to ``worker`` on the others. Don't use ``127.0.0.1`` for a Wazuh manager node. The next step fails, because the agent listener certificate then names only loopback addresses.
 
@@ -189,13 +196,13 @@ Distributed deployment
 
    .. code-block:: console
 
-      # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -g
+      # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -g
 
    If Wazuh agents reach a Wazuh manager through an address that isn't in ``config.yml``, add it with ``-as|--agent-san <ALTERNATE_ADDRESS>``. Examples are a load balancer, a NAT address, or a public DNS name. Each ``-as`` takes one address. To add several, repeat it. Enrollment tokens can only be created for an address in the agent listener certificate. For example, the following command adds a NAT address and a public DNS name to the agent listener certificate of every Wazuh manager node:
 
    .. code-block:: console
 
-      # ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh -g -as 203.0.113.10 -as wazuh.example.com
+      # ./wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh -g -as 203.0.113.10 -as wazuh.example.com
 
    .. note::
 
@@ -207,7 +214,7 @@ Distributed deployment
 
 #. Copy the following files to the same directory on each host where you install Wazuh.
 
-   -  ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh``
+   -  ``wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh``
    -  ``wazuh-offline.tar.gz``
    -  ``wazuh-install-files.tar``
 
@@ -215,7 +222,7 @@ Distributed deployment
 
    .. code-block:: console
 
-      # scp wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh wazuh-offline.tar.gz wazuh-install-files.tar <USER>@<OFFLINE_HOST_IP>:<DIRECTORY>
+      # scp wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh wazuh-offline.tar.gz wazuh-install-files.tar <USER>@<OFFLINE_HOST_IP>:<DIRECTORY>
 
    On each offline host, run the installation commands from that directory.
 

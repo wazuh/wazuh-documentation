@@ -8,9 +8,9 @@
 Wazuh Installation Assistant
 ===============================
 
-The Wazuh Installation Assistant, ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh``, installs and configures the Wazuh components.
+The Wazuh Installation Assistant, ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh``, installs and configures the Wazuh components.
 
-Download it here: `wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh <https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh>`__.
+Download it here: `wazuh-install-|WAZUH_INSTALLER_VERSION|.sh <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh>`__.
 
 Options list
 --------------
@@ -28,17 +28,19 @@ Options list
 |                                                           | also listens on all network interfaces instead of only on the local host. Must be used along              |
 |                                                           | with -a or -g.                                                                                            |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-d [pre-release|local]``, ``--development``             | Use development repositories. By default, it uses the pre-release package repository. If                  |
-|                                                           | local is specified, it will use a local ``artifact_urls.yaml`` file located in the same                   |
-|                                                           | directory as the installation assistant script.                                                           |
+| ``-d [pre-release|local]``, ``--development``             | Use development repositories. By default, it uses the pre-release package repository. If local is         |
+|                                                           | specified, it will use a local ``artifact_urls.yaml`` file located in the same directory as the           |
+|                                                           | installation assistant script. Use it with ``-a``, ``-wm``, ``-s``, ``-wi``, ``-wd``, or ``-dw``. The     |
+|                                                           | ``-g`` option downloads no packages and doesn't accept ``-d``.                                            |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 | --skip-signature-check                                    | Install packages that are not signed with the Wazuh key. Only for development packages, must              |
 |                                                           | be used along with -d.                                                                                    |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-dw``, ``--download-wazuh <deb|rpm>``                   | Download all the packages necessary for offline installation. Allowed package types:                      |
-|                                                           | ``deb``, ``rpm``.                                                                                         |
+| ``-dw``, ``--download-wazuh <deb|rpm>``                   | Download all the packages necessary for offline installation. Allowed package types: ``deb``, ``rpm``.    |
+|                                                           | Use it with ``-da``.                                                                                      |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
-| ``-da``, ``--download-arch <amd64|arm64|x86_64|aarch64>`` | Define the architecture of the packages to download for offline installation.                             |
+| ``-da``, ``--download-arch <amd64|arm64|x86_64|aarch64>`` | Define the architecture of the packages to download for offline installation. It must match the package   |
+|                                                           | type: ``amd64`` or ``arm64`` for ``deb``, and ``x86_64`` or ``aarch64`` for ``rpm``.                      |
 +-----------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+
 | ``-g``, ``--generate-config-files``                       | Generate ``wazuh-install-files.tar`` file containing the files that will be needed for                    |
 |                                                           | installation from ``config.yml``. In distributed deployments, you will need to copy this file to          |
@@ -108,7 +110,7 @@ Or the short form:
 Use development packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To use packages that are in development, it is necessary to have an ``artifact_urls.yaml`` file located in the same path as the ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` script. This file must contain the URLs of the development packages that will be used in the installation.
+To use packages that are in development, it is necessary to have an ``artifact_urls.yaml`` file located in the same path as the ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh`` script. This file must contain the URLs of the development packages that will be used in the installation.
 
 It must have the following format:
 
@@ -131,15 +133,15 @@ Then, to use these development packages in the installation, simply add the ``-d
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --all-in-one --development local
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --all-in-one --development local
 
 Or the short form:
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d local
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d local
 
-This command will automatically detect the ``artifact_urls.yaml`` file in the same path as the ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh`` script and will use the URLs specified in it to download the necessary packages for the installation.
+This command will automatically detect the ``artifact_urls.yaml`` file in the same path as the ``wazuh-install-|WAZUH_INSTALLER_VERSION|.sh`` script and will use the URLs specified in it to download the necessary packages for the installation.
 
 Package signature check
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -150,4 +152,4 @@ Packages in the nightly, pre-release and production repositories are signed. Dev
 
 .. code-block:: console
 
-   # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -d local --skip-signature-check
+   # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -d local --skip-signature-check

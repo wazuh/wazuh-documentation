@@ -46,6 +46,6 @@ The Wazuh indexer stores time-based data in data streams and the current state o
 
       getting-started
       configuration
-      securing-indexer-api
+      Securing the API <securing-indexer-api>
       use-case
       reference

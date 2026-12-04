@@ -3,8 +3,8 @@
 .. meta::
    :description: Reference information for the Wazuh manager daemons and CLI tools. Learn more in this section of the documentation.
 
-Reference
-=========
+Daemons and CLI tools reference
+===============================
 
 The reference tables describe the Wazuh manager daemons and CLI tools for quick lookup.
 

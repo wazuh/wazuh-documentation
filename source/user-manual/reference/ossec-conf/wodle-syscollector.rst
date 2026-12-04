@@ -41,7 +41,7 @@ Options
 disabled
 ^^^^^^^^
 
-Disable the Syscollector wodle. Setting this option to ``yes`` removes the agent's inventory data and its vulnerabilities from the Wazuh indexer. Setting a scan option, such as ``processes``, to ``no`` removes the data of that scan. When set in ``agent.conf``, this applies to every agent of the group. Enabling the scan again fills the data at the next scan.
+Disable the Syscollector module. Setting this option to ``yes`` removes the agent's inventory data and its vulnerabilities from the Wazuh indexer. Setting a scan option, such as ``processes``, to ``no`` removes the data of that scan. When set in ``agent.conf``, this applies to every agent of the group. Enabling the scan again fills the data at the next scan.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -75,7 +75,7 @@ Runs a system scan as soon as the Wazuh agent starts.
 max_eps
 ^^^^^^^
 
-Maximum number of events per second the Syscollector wodle sends. A value of 0 applies the default, 50.
+Maximum number of events per second the Syscollector module sends. A value of 0 applies the default, 50.
 
 +--------------------+---------------------------+
 | **Default value**  | 50                        |

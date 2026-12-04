@@ -55,7 +55,7 @@ The following table lists all supported top-level fields in a Wazuh Sigma rule. 
 Wazuh rule sample
 -----------------
 
-The following example shows a complete Wazuh detection rule using all supported blocks:
+The following example shows a complete Wazuh detection rule using all supported blocks. To use it, replace ``python`` in ``logsource.product`` with the title of your integration:
 
 .. code-block:: yaml
 
@@ -492,7 +492,7 @@ Findings include the MITRE ATT&CK tactics, techniques, and subtechniques of the 
 
 Follow these steps to review findings by MITRE ATT&CK tactic and technique:
 
-#. Go to **Threat intelligence** > **MITRE ATT&CK**. The **Dashboard** tab shows the top tactics and techniques in your findings, and the agents they come from.
+#. Go to **Threat intelligence > MITRE ATT&CK**. The **Dashboard** tab shows the top tactics and techniques in your findings, and the agents they come from.
 
    .. thumbnail:: /images/manual/data-analysis/mitre-attack-dashboard.png
       :title: MITRE ATT&CK dashboard

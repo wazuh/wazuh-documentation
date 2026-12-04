@@ -3,6 +3,11 @@
 .. meta::
    :description: Enrollment registers the Wazuh agent with the Wazuh manager and gives it a unique client key. The Wazuh agent uses the key to prove its identity on every request to the Wazuh manager.
 
+Wazuh agent enrollment
+======================
+
+Enrollment registers the Wazuh agent with the Wazuh manager and gives it a unique client key. The Wazuh agent uses the key to prove its identity on every request to the Wazuh manager.
+
 .. note::
 
    When you follow the :ref:`installation guide <installing_the_wazuh_agent>`, we recommend that you use :doc:`deployment variables <deployment-variables/index>` to configure the Wazuh agent automatically. This method allows the Wazuh agent to enroll with the Wazuh manager and connect to it.
