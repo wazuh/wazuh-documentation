@@ -6,9 +6,9 @@
 Detecting vulnerable driver loading
 ===================================
 
-In a Bring Your Own Vulnerable Driver (BYOVD) attack, a threat actor with administrator rights installs a legitimately signed driver that has a known flaw. The actor then exploits the driver to run code in the kernel, for example to stop security tools. Windows loads the driver because its signature is valid. Sysmon logs every driver load as Event ID 6, with the driver path, hashes, and signature details.
+In a Bring Your Own Vulnerable Driver (BYOVD) attack, a threat actor with administrator rights installs a legitimately signed driver that has a known flaw. The actor then exploits the driver to run code in the kernel, for example to stop security tools. Windows loads the driver because its signature is valid. `Sysmon <https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon>`__ logs every driver load as Event ID 6, with the driver path, hashes, and signature details.
 
-In this use case, you collect Sysmon events from the Windows Server endpoint with the Wazuh agent. Then you create a custom rule that matches driver loads against a list of vulnerable driver hashes. Finally, you load a test driver and check that Wazuh raises a finding.
+In this use case, you collect Sysmon events from the Windows Server endpoint with the Wazuh agent. Then you create a custom rule that matches driver loads against a list of vulnerable driver hashes. Finally, you load a test driver and check that Wazuh generates a finding.
 
 .. note::
 
@@ -43,7 +43,7 @@ The decoder maps the Sysmon Event ID 6 fields to the following Wazuh Common Sche
 | ``SignatureStatus`` | ``file.code_signature.status``, and ``file.code_signature.valid`` set to ``true`` when the status is ``Valid``                |
 +---------------------+-------------------------------------------------------------------------------------------------------------------------------+
 
-The standard ``windows`` integration also includes a rule titled ``Unsigned kernel driver loaded``. It raises a finding when a driver without a valid signature loads. A BYOVD driver has a valid signature, so that rule doesn't flag it. The hash list in your custom rule closes that gap.
+The standard ``windows`` integration also includes a rule titled ``Unsigned kernel driver loaded``. It generates a finding when a driver without a valid signature loads. A BYOVD driver has a valid signature, so that rule doesn't flag it. The hash list in your custom rule closes that gap.
 
 Endpoints
 ---------
@@ -88,7 +88,7 @@ Sysmon records driver loads with their hashes, and the Wazuh agent forwards them
         </EventFiltering>
       </Sysmon>
 
-   The configuration filters only driver loads. Sysmon also keeps logging its default events, such as process creation and process termination.
+   The configuration only adds rules for driver loads. Sysmon also keeps logging its default events, such as process creation and process termination.
 
 #. Install Sysmon with the configuration file:
 
@@ -214,7 +214,7 @@ Replace ``<DRIVER_SHA256>`` with the hash from step 6 of the Windows Server endp
 
 The ``logsource.product`` value must equal the integration title, ``vulnerable_drivers``. Otherwise, the rule is rejected with an error that says ``logsource.product`` must match the integration ``metadata.title``.
 
-To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never raises a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run. For a large hash list, store the hashes in a key-value database (KVDB) and look them up with a custom decoder. See :doc:`Key-Value Databases (KVDBs) </user-manual/data-analysis/key-value-databases>`.
+To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never generates a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run. For a large hash list, store the hashes in a KVDB and look them up with a custom decoder. See :doc:`Key-Value Databases (KVDBs) </user-manual/data-analysis/key-value-databases>`.
 
 Promote the content
 ~~~~~~~~~~~~~~~~~~~
@@ -229,7 +229,7 @@ Detectors run your rules only from the **Custom** space, so you promote the cont
       :align: center
       :width: 80%
 
-#. Click **Promote**, type ``promote`` in the confirmation dialog, and click **Promote** to move the content to the **Test** space.
+#. Click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the **Test** space.
 
    .. thumbnail:: /images/poc/vulnerable-driver-promote-draft-dialog.png
       :title: Confirm the promotion to the Test space
@@ -254,9 +254,9 @@ The detector runs your rule on the Windows events and creates the findings.
 
 #. Go to **Ruleset management** > **Detectors** and click **Create detector**.
 
-#. Enter ``vulnerable_drivers_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` in the **Select indexes/aliases** drop-down, in the **Data source** section.
+#. Enter ``vulnerable_drivers_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
 
-#. In the **Rules** section, change the space to **Custom** and select ``vulnerable_drivers`` in the **Integration** drop-down.
+#. In the **Rules** section, change the space to **Custom** and select ``vulnerable_drivers`` from the **Integration** drop-down list.
 
 #. Click **Create detector**.
 
@@ -322,7 +322,7 @@ You emulate the BYOVD loading step with a benign driver. Like a threat actor, yo
 
       > sc.exe start byovdtest
 
-   The kernel loads the driver image, and Sysmon logs Event ID 6. The ``STATE`` line of the output shows ``4  RUNNING``. If the original Beep driver already runs, the command can report an error instead. The image still loads, so continue with the next step.
+   The kernel loads the driver image, and Sysmon logs Event ID 6. The ``STATE`` line of the output shows ``4  RUNNING``. If the original Beep driver already runs, the command might report an error instead. The image still loads, so continue with the next step.
 
 #. Check that Sysmon logged the driver load:
 
@@ -368,7 +368,7 @@ The finding includes these fields to start an investigation:
 -  ``file.code_signature.subject_name`` and ``file.code_signature.valid``: The signer and the signature state. A valid signature doesn't make a vulnerable driver safe.
 -  ``wazuh.agent.name``: The endpoint that loaded the driver.
 
-The test driver has a valid Microsoft signature, so the standard ``Unsigned kernel driver loaded`` rule raises no finding for it. The emulation also raises two standard findings for the new service, outside the ``event.action: driver-loaded`` search. The first is ``Kernel driver service created with sc.exe (Sysmon)``, followed by the ``sc.exe`` command line. The second is ``System service installed - byovdtest``.
+The test driver has a valid Microsoft signature, so the standard ``Unsigned kernel driver loaded`` rule generates no finding for it. The emulation also generates two standard findings for the new service, outside the ``event.action: driver-loaded`` search. The first is ``Kernel driver service created with sc.exe (Sysmon)``, followed by the ``sc.exe`` command line. The second is ``System service installed - byovdtest``.
 
 To respond to this finding on a real endpoint, isolate the endpoint from the network. Stop and delete the kernel service that loaded the driver, then delete the file at ``file.path``. Compare ``file.hash.sha256`` with your list of vulnerable drivers to identify the driver. Then block the hash, for example with the Microsoft vulnerable driver blocklist, so the driver can't load again.
 

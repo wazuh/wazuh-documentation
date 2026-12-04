@@ -1,23 +1,25 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh detects a Cross-Site Scripting (XSS) attack by analyzing web server access logs for suspicious request patterns in a monitored endpoint. Learn more about this in this PoC.
+   :description: Wazuh detects Cross-Site Scripting (XSS) and Shellshock attacks by analyzing web server access logs for suspicious request patterns in a monitored endpoint. Learn more about this in this use case.
 
-Detecting a cross-site scripting (XSS) attack
-=============================================
+Detecting cross-site scripting (XSS) and Shellshock attacks
+===========================================================
 
-In an XSS attack, an attacker injects malicious scripts into the pages of a web application. Wazuh analyzes web server access logs to detect suspicious request patterns, such as injection attempts and known attack signatures in URLs and query parameters. In this use case, you send an XSS request from the RHEL endpoint to an Apache web server on the Ubuntu endpoint.
+In a cross-site scripting (XSS) attack, a threat actor injects malicious scripts into a web application's pages. In a Shellshock attack (CVE-2014-6271), a threat actor places a Bash function definition in an HTTP header, such as ``User-Agent``, followed by a command. A vulnerable Bash version executes the command when processing the header.
+
+Wazuh analyzes web server access logs to identify suspicious requests, including injection attempts and known attack patterns in URLs and query parameters. In this use case, you send `XSS <https://owasp.org/www-community/attacks/xss/>`__ and Shellshock requests from the RHEL endpoint to an Apache web server running on the Ubuntu endpoint.
 
 Endpoints
 ---------
 
-+--------------+-----------------------------------------------------------------+
-| Endpoint     | Role                                                            |
-+==============+=================================================================+
-| Ubuntu 24.04 | Victim running an Apache web server.                            |
-+--------------+-----------------------------------------------------------------+
-| RHEL 9.0     | Attacker that sends a malicious HTTP request to the web server. |
-+--------------+-----------------------------------------------------------------+
++--------------+----------------------------------------------------------------+
+| Endpoint     | Role                                                           |
++==============+================================================================+
+| Ubuntu 24.04 | Victim running an Apache web server.                           |
++--------------+----------------------------------------------------------------+
+| RHEL 9.0     | Attacker that sends malicious HTTP requests to the web server. |
++--------------+----------------------------------------------------------------+
 
 Configuration
 -------------
@@ -32,7 +34,7 @@ Ubuntu endpoint
       $ sudo apt update
       $ sudo apt install -y apache2
 
-#. If the firewall is enabled, allow access to the web ports. Skip this step if the firewall is disabled:
+#. If the firewall is enabled, allow access to the web ports:
 
    .. code-block:: console
 
@@ -68,7 +70,7 @@ Ubuntu endpoint
 Verify data ingestion
 ---------------------
 
-#. From the RHEL endpoint, request the landing page. This creates an access log event but no finding:
+#. From the RHEL endpoint, request the landing page. The request creates an access log event but no finding:
 
    .. code-block:: console
 
@@ -85,24 +87,25 @@ Verify data ingestion
 Attack emulation
 ----------------
 
-Run the following command on the RHEL endpoint. Replace ``<UBUNTU_IP>`` with the IP address of the Ubuntu endpoint:
+Run the following commands on the RHEL endpoint to send an XSS request and a Shellshock request. Replace ``<UBUNTU_IP>`` with the IP address of the Ubuntu endpoint:
 
 .. code-block:: console
 
    $ curl -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" "http://<UBUNTU_IP>/index.html?q=<script>document.cookie</script>"
+   $ curl -H "User-Agent: () { :; }; /bin/cat /etc/passwd" "http://<UBUNTU_IP>/"
 
 View the findings
 -----------------
 
-You see the finding ``Cross site scripting strings - <RHEL_IP>``.
+You see the findings ``Cross site scripting strings - <RHEL_IP>`` and ``Shellshock attack attempt - <RHEL_IP>``.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select **Findings**.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select the **Findings** tab.
 
-#. Enter ``event.dataset:apache-access`` in the search bar. The finding title is ``Cross site scripting strings - <RHEL_IP>``, with level high.
+#. Enter ``event.dataset:apache-access`` in the search bar. The finding titles are ``Cross site scripting strings - <RHEL_IP>`` and ``Shellshock attack attempt - <RHEL_IP>``, both with level high.
 
-   .. thumbnail:: /images/poc/xss-attack-findings.png
-      :title: XSS attack findings
-      :alt: Wazuh dashboard Threat Hunting Findings tab showing the Cross site scripting strings findings for the Ubuntu 24.04 agent
+   .. thumbnail:: /images/poc/xss-shellshock-findings.png
+      :title: XSS and Shellshock findings
+      :alt: Findings tab listing the Shellshock attack attempt and Cross site scripting strings findings for the Ubuntu endpoint
       :align: center
       :width: 80%
 
@@ -114,17 +117,25 @@ You see the finding ``Cross site scripting strings - <RHEL_IP>``.
       :align: center
       :width: 80%
 
+For the Shellshock finding, the payload is in ``user_agent.original``.
+
+.. thumbnail:: /images/poc/shellshock-finding-details.png
+   :title: Details of the Shellshock finding
+   :alt: Document details of the Shellshock finding with the payload in the user_agent.original field highlighted
+   :align: center
+   :width: 80%
+
 Troubleshooting
 ---------------
 
-+--------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+
-| Check                                      | How                                                                                                                     |
-+============================================+=========================================================================================================================+
-| Apache logs the request with status 200    | ``sudo tail -n 1 /var/log/apache2/access.log``. A 404 reply never raises this finding, so keep the Apache default page. |
-+--------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh                         | The **Discover** search from :ref:`Verify data ingestion <poc_xss_verify_data_ingestion>` returns the request.          |
-+--------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+
-| The agent reads the log                    | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``.                   |
-+--------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+
-| The ``apache-http`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.        |
-+--------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| Check                                      | How                                                                                                                        |
++============================================+============================================================================================================================+
+| Apache logs the request with status 200    | ``sudo tail -n 1 /var/log/apache2/access.log``. A 404 reply never generates this finding, so keep the Apache default page. |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                         | The **Discover** search from :ref:`Verify data ingestion <poc_xss_verify_data_ingestion>` returns the request.             |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| The agent reads the log                    | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``.                      |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| The ``apache-http`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.           |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+

@@ -6,7 +6,7 @@
 Detecting an SQL injection attack
 =================================
 
-SQL injection is an attack in which a threat actor inserts malicious code into strings that an application passes to its database. A successful attack can give unauthorized access to confidential data. Wazuh detects SQL injection attempts in web server logs by looking for patterns such as ``select`` and ``union``. In this use case, you send an SQL injection request from the RHEL endpoint to an Apache web server on the Ubuntu endpoint.
+`SQL injection <https://owasp.org/www-community/attacks/SQL_Injection>`__ is an attack in which a threat actor inserts malicious code into strings that an application passes to its database. A successful attack can give unauthorized access to confidential data. Wazuh detects SQL injection attempts in web server logs by looking for patterns such as ``select`` and ``union``. In this use case, you send an SQL injection request from the RHEL endpoint to an Apache web server on the Ubuntu endpoint.
 
 Endpoints
 ---------
@@ -32,7 +32,7 @@ Ubuntu endpoint
       $ sudo apt update
       $ sudo apt install -y apache2
 
-#. If the firewall is enabled, allow access to the web ports. Skip this step if the firewall is disabled:
+#. If the firewall is enabled, allow access to the web ports:
 
    .. code-block:: console
 
@@ -74,7 +74,7 @@ Ubuntu endpoint
 Verify data ingestion
 ---------------------
 
-#. From the RHEL endpoint, request the landing page. This creates an access log event but no finding:
+#. From the RHEL endpoint, request the landing page. The request creates an access log event but no finding:
 
    .. code-block:: console
 
@@ -110,7 +110,7 @@ View the findings
 
 You see the finding ``SQL injection strings in URI - <RHEL_IP>``.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select **Findings**.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select the **Findings** tab.
 
 #. Enter ``event.dataset: apache-access`` in the search bar and click **Update**. You see a finding for the SQL injection request.
 
@@ -123,14 +123,14 @@ You see the finding ``SQL injection strings in URI - <RHEL_IP>``.
 Troubleshooting
 ---------------
 
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| Check                                      | How                                                                                                                      |
-+============================================+==========================================================================================================================+
-| Apache logs the request with status 200    | ``sudo tail -n 1 /var/log/apache2/access.log``. A 404 reply never raises this finding, so keep the Apache default page.  |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh                         | The **Discover** search from :ref:`Verify data ingestion <poc_sql_injection_verify_data_ingestion>` returns the request. |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| The agent reads the log                    | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``.                    |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| The ``apache-http`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.         |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| Check                                      | How                                                                                                                        |
++============================================+============================================================================================================================+
+| Apache logs the request with status 200    | ``sudo tail -n 1 /var/log/apache2/access.log``. A 404 reply never generates this finding, so keep the Apache default page. |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                         | The **Discover** search from :ref:`Verify data ingestion <poc_sql_injection_verify_data_ingestion>` returns the request.   |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| The agent reads the log                    | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``.                      |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| The ``apache-http`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.           |
++--------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
