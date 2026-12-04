@@ -28,10 +28,15 @@ Wazuh agent
 Other
 ^^^^^
 
--  `#41054 <https://github.com/wazuh/wazuh/pull/41054>`__ Updated embedded Python to 3.10.21 and refreshed the framework dependencies, including ``pip``, ``setuptools``, ``wheel``, ``cryptography``, ``PyJWT``, ``PyYAML``, ``starlette``, ``urllib3``, ``requests``, ``Werkzeug``, ``python-multipart``, ``grpcio``, ``protobuf``, ``psutil`` and ``idna``, to address known vulnerabilities and outdated packages.
+-  `#41054 <https://github.com/wazuh/wazuh/pull/41054>`__ `#41535 <https://github.com/wazuh/wazuh/pull/41535>`__ Refreshed the framework dependencies, including ``pip``, ``setuptools``, ``wheel``, ``cryptography``, ``PyJWT``, ``PyYAML``, ``starlette``, ``urllib3``, ``requests``, ``Werkzeug``, ``python-multipart``, ``grpcio``, ``protobuf``, ``psutil`` and ``idna``, to address known vulnerabilities and outdated packages.
+
+   .. Corrected from the upstream changelog: #41535 replaced the embedded Python 3.10.21 with 3.12.16 before 4.10.6-rc1, so the entry no longer names 3.10.21.
+
 -  `#41054 <https://github.com/wazuh/wazuh/pull/41054>`__ Updated the Google Cloud dependencies (``google-cloud-storage``, ``google-cloud-core``, ``google-auth`` and ``google-resumable-media``) to releases that no longer rely on the ``pkg_resources`` module removed in ``setuptools`` 82.
 -  Updated the embedded Python dependencies ``anyio``, ``certifi``, ``multidict``, ``pyasn1``, ``PyJWT``, ``setuptools``, ``urllib3`` and ``Werkzeug``.
--  `#41535 <https://github.com/wazuh/wazuh/pull/41535>`__ Updated embedded Python from 3.10.21 to 3.12.16, as the 3.10 series has reached end of life. Updated the dependencies without Python 3.12 support for the oldest supported systems (``google-crc32c``, ``grpcio-status`` and ``yarl``, which now requires ``propcache``), and replaced the calls removed or deprecated in Python 3.12 in the framework and API.
+-  `#41535 <https://github.com/wazuh/wazuh/pull/41535>`__ Updated embedded Python from 3.10.19 to 3.12.16, as the 3.10 series has reached end of life. Updated the dependencies without Python 3.12 support for the oldest supported systems (``google-crc32c``, ``grpcio-status`` and ``yarl``, which now requires ``propcache``), and replaced the calls removed or deprecated in Python 3.12 in the framework and API.
+
+   .. Corrected from the upstream changelog: 4.10.5 shipped Python 3.10.19, and the 3.10.21 interpreter from #41054 never shipped in a 4.10 release.
 
 Wazuh dashboard
 ^^^^^^^^^^^^^^^
