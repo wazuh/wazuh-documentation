@@ -26,10 +26,10 @@ The following sections provide an overview of the Wazuh dashboard, covering topi
 .. toctree::
    :maxdepth: 1
 
-   navigating-the-wazuh-dashboard
-   wazuh-dashboard-configurations
-   global-queries
+   Navigating the dashboard <navigating-the-wazuh-dashboard>
+   Configurations <wazuh-dashboard-configurations>
+   Querying data <global-queries>
    certificates
-   credentials
+   Credentials <credentials>
    custom-branding
    troubleshooting

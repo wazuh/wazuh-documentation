@@ -17,11 +17,11 @@ Perform the following checks:
 
 #. Check that scheduled synchronization is on. ``plugins.content_manager.catalog.update_on_schedule`` must be ``true``. Check ``/etc/wazuh-indexer/opensearch.yml`` and the cluster settings with ``GET _cluster/settings?flat_settings=true``.
 
-#. Verify network connectivity. Confirm that the Wazuh indexer can reach the Wazuh CTI API over HTTPS on port 443 through any firewall or proxy. The check passes when ``curl`` connects and verifies the certificate, even though the response is a ``404``.
+#. Verify network connectivity. Confirm that the Wazuh indexer can reach the Wazuh CTI API over HTTPS on port 443 through any firewall or proxy. The Content Manager downloads all Wazuh CTI content from this host, the default of ``plugins.content_manager.cti.api``. The check passes when ``curl`` connects and verifies the certificate, even though the response is a ``401``.
 
    .. code-block:: console
 
-      $ curl -v https://cti.wazuh.com/api/v1
+      $ curl -v https://api.cloud.wazuh.com/api/v1/ping
 
    The command output looks similar to this:
 
@@ -180,6 +180,8 @@ Run the same check on each CTI content index:
 -  ``.wazuh-threatintel-vulnerabilities``
 
 A non-zero document count confirms that the index contains content, but it doesn't by itself confirm that the content is current. On the Open Feed, ``wazuh-threatintel-filters`` can hold zero documents on a deployment that synchronizes correctly.
+
+Sometimes the rules are synchronized, but **Ruleset management** > **Detectors** lists no detectors. Search the Wazuh indexer log for ``detector(s) missing from the Security Analytics plugin``. Trigger a synchronization with ``POST /_plugins/_content_manager/update``. Then check the log for the error that stops the detector creation, such as missing ``wazuh-events-v5-*`` indices.
 
 Content Manager jobs do not start
 ---------------------------------

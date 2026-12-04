@@ -63,8 +63,8 @@ On ``restart`` and ``reload``, the first three checks run before anything is sto
 
 The error numbers appear only in the JSON output, when ``-j`` is the first argument, for example ``{"error":21,"message":"Unresolved credentials."}``. Without ``-j``, the tool prints a message such as ``Unresolved credentials. Exiting``. In both cases it exits with status 1, and it writes the reason to ``/var/wazuh-manager/logs/wazuh-manager.log``.
 
--  ``status`` exits with 1 when a daemon is not running. It can also report that a daemon refused its configuration or failed to start.
--  ``wazuh-manager-apid`` is listed and started only on a master node. ``wazuh-manager-authd`` is skipped when ``<auth><disabled>`` is ``yes``.
+-  ``status`` exits with 1 when a daemon is not running. It can also report that a daemon refused its configuration or failed to start. ``stop`` and ``status`` act only on processes that run as the ``wazuh-manager`` user. A daemon that runs as another user, such as one started by hand with ``-r``, counts as not running, and ``stop`` leaves it running with the message ``<daemon>: Process <pid> does not run as wazuh-manager, left running.`` Stop that process by hand.
+-  ``wazuh-manager-apid`` is listed and started only on a master node. Its configuration test, ``wazuh-manager-apid -t``, runs on every node, so an invalid ``api.yaml`` refuses the start on a worker node too, with error 20. ``wazuh-manager-authd`` is skipped when ``<auth><disabled>`` is ``yes``.
 -  ``enable debug`` and ``disable debug`` take effect at the next start.
 -  ``wazuh-manager-analysisd`` counts as started once its API answers a ``GET /status`` request on ``/var/wazuh-manager/queue/sockets/engine-api-http.sock``. The tool waits up to 10 seconds for its PID file, then sends the request once per second, up to 120 times. If the daemon exits or doesn't answer in time, the start fails.
 -  ``help`` exits with 1.

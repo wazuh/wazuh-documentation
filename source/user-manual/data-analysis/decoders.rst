@@ -12,6 +12,8 @@ Decoders normalize raw events into structured documents that conform to the Wazu
 
 Events enter the decoder tree through the root decoder, then move through a branch of child decoders. Each child decoder performs a more specialized layer of parsing, field extraction, and normalization, progressively refining the event until it reaches its final structured form.
 
+Promoting a space requires a root decoder. To set one, see :ref:`Set the root decoder of the space <data_analysis_set_root_decoder>`.
+
 .. thumbnail:: /images/manual/data-analysis/decoder-tree-flow.png
    :title: Decoder tree
    :alt: Decoder tree
@@ -25,7 +27,7 @@ The above image shows a logical decoder tree.
 Custom decoders
 ---------------
 
-Custom decoders are managed through the draft, test, and custom spaces on the Wazuh Ruleset Management dashboard. To create a decoder in an integration, test it with Log test, and promote it, see :ref:`Create a security analytics detection workflow <data_analysis_detection_workflow>`.
+Custom decoders are managed through the draft, test, and custom spaces on the Wazuh Ruleset management dashboard. To create a decoder in an integration, test it with Log test, and promote it, see :ref:`Create a security analytics detection workflow <data_analysis_detection_workflow>`.
 
 A decoder is a YAML asset with three stages: ``check``, ``parse``, and ``normalize``. Each stage uses literal values, field references, and :ref:`helper functions <data_analysis_helper_functions>`. A decoder accepts or rejects an event in its ``check`` stage, before it maps any fields.
 
@@ -164,6 +166,8 @@ The following decoder YAML parses the key-value fields from the log and maps the
    enabled: true
    metadata:
      description: "Custom firewall key=value logs"
+     title: "Custom firewall key-value decoder"
+     author: "Security Team"
      version: "1.0.0"
 
    check:

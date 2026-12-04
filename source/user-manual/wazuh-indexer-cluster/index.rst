@@ -13,10 +13,10 @@ This page shows how to configure a cluster, connect the other Wazuh components t
 .. toctree::
    :titlesonly:
 
-   cluster-architecture-and-node-types
+   Cluster architecture <cluster-architecture-and-node-types>
    required-ports
    cluster-configuration
-   add-wazuh-indexer-nodes/index
+   Adding nodes <add-wazuh-indexer-nodes/index>
    cluster-management
-   removing-a-wazuh-indexer-node
+   Removing a node <removing-a-wazuh-indexer-node>
    troubleshooting

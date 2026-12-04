@@ -15,7 +15,7 @@ Use the Wazuh assisted installation method to install and configure the Wazuh in
 
    You need root user privileges to run all the commands described below.
 
-Make sure that copies of ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh`` and ``wazuh-offline.tar.gz`` are placed in your working directory.
+Make sure that copies of ``wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh`` and ``wazuh-offline.tar.gz`` are placed in your working directory.
 
 Install the packages for an all-in-one host listed in :ref:`Prerequisites <offline_installation_prerequisites>` before you run the assistant on this host.
 
@@ -23,13 +23,13 @@ Install the packages for an all-in-one host listed in :ref:`Prerequisites <offli
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation -a
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation -a
 
    If Wazuh agents reach this host through an address it doesn't have, add the address with ``-as``. Examples are a NAT address or a public DNS name. Each ``-as`` takes one address. To add several, repeat it, as in this example:
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation -a -as 203.0.113.10 -as wazuh.example.com
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation -a -as 203.0.113.10 -as wazuh.example.com
 
    If scripts or a Wazuh dashboard on other hosts call the Wazuh manager API through an address this host can't detect, add ``-ap|--api-san <MANAGER_API_ADDRESS>``. Replace ``<MANAGER_API_ADDRESS>`` with that address. The API then keeps listening on all network interfaces, and this address is added to its certificate. Repeat ``-ap`` for each address, for example, ``-ap 203.0.113.20 -ap api.example.com``. You can combine ``-as`` and ``-ap``.
 
@@ -80,7 +80,7 @@ Next, continue with :doc:`Securing your Wazuh installation <securing-installatio
 Multi-node offline installation
 -------------------------------
 
-Make sure that copies of ``wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh``, ``wazuh-install-files.tar``, and ``wazuh-offline.tar.gz``, created in :ref:`Download the packages and configuration files <offline_installation_download>`, are in the working directory of every node.
+Make sure that copies of ``wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh``, ``wazuh-install-files.tar``, and ``wazuh-offline.tar.gz``, created in :ref:`Download the packages and configuration files <offline_installation_download>`, are in the working directory of every node.
 
 If a firewall runs on the nodes, allow these incoming connections:
 
@@ -100,7 +100,7 @@ Install and configure the Wazuh indexer nodes on a 64-bit (x86_64/AMD64 or AARCH
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --wazuh-indexer indexer
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation --wazuh-indexer indexer
 
    Repeat this step for every Wazuh indexer node in your cluster. Then, proceed with initializing your multi-node cluster in the next step.
 
@@ -108,7 +108,7 @@ Install and configure the Wazuh indexer nodes on a 64-bit (x86_64/AMD64 or AARCH
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --start-cluster
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation --start-cluster
 
    .. note::
 
@@ -165,7 +165,7 @@ Install the packages for a Wazuh manager node listed in :ref:`Prerequisites <off
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --wazuh-manager manager
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation --wazuh-manager manager
 
    Repeat this step on every Wazuh manager node. To check a node, run ``systemctl status wazuh-manager``. In a cluster, run ``/var/wazuh-manager/bin/cluster_control -l`` on the master node to list every node.
 
@@ -178,7 +178,7 @@ Install the packages for the Wazuh dashboard node listed in :ref:`Prerequisites 
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_CURRENT_OFFLINE_INSTALL_REV|.sh --offline-installation --wazuh-dashboard dashboard
+      # bash wazuh-install-|WAZUH_OFFLINE_INSTALLER_VERSION|.sh --offline-installation --wazuh-dashboard dashboard
 
    After the installation completes, the output shows where the access credentials are and a message that confirms that the installation was successful.
 

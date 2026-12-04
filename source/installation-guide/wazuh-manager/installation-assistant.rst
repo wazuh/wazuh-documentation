@@ -21,7 +21,7 @@ Follow these steps on every Wazuh manager node. For a Wazuh manager cluster, ins
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
 #. Run the Wazuh installation assistant with the option ``--wazuh-manager`` followed by the node name to install the Wazuh manager. The node name must be the same one used in ``config.yml`` for the initial configuration, for example, ``manager``. On every other node, use that node's name in ``config.yml`` instead, for example, ``manager-2``:
 
@@ -31,7 +31,7 @@ Follow these steps on every Wazuh manager node. For a Wazuh manager cluster, ins
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --wazuh-manager manager -id -d pre-release
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --wazuh-manager manager -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
    .. raw:: html
 
@@ -61,9 +61,9 @@ Follow these steps on every Wazuh manager node. For a Wazuh manager cluster, ins
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
       # rm -rf wazuh-certificates
-      # bash wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -wm -as <ALTERNATE_ADDRESS> -as <OTHER_ALTERNATE_ADDRESS>
+      # bash wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh -wm -as <ALTERNATE_ADDRESS> -as <OTHER_ALTERNATE_ADDRESS>
 
    The tool issues new certificates for every Wazuh manager node in ``config.yml``, signs them with the root CA in ``wazuh-ca``, and writes them to ``wazuh-certificates/``. You only need the agent listener pair. Copy ``<MANAGER_NODE_NAME>-remoted.pem`` and ``<MANAGER_NODE_NAME>-remoted-key.pem`` to each Wazuh manager node, replacing ``<MANAGER_NODE_NAME>`` with its name in ``config.yml``. Then, on that node, run:
 

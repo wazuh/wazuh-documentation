@@ -12,7 +12,7 @@ An integration groups the decoders, KVDBs, and rules that add support for one lo
 
 Follow these steps to create an integration:
 
-#. Navigate to the **Ruleset Management** > **Overview** page and ensure you are in the draft space.
+#. Navigate to the **Ruleset management > Overview** page and ensure you are in the draft space.
 
 #. Click the **Actions** drop-down under **Integrations** and select **Create**.
 
@@ -71,7 +71,7 @@ A small set of integrations is enabled by default, including the integrations fo
 
 Follow these steps to find and enable the integration for a log source:
 
-#. Navigate to **Ruleset Management** > **Overview** and select the **Standard** space. The **Integrations** table lists every integration with its category, mode, status, and number of rules, decoders, and KVDBs.
+#. Navigate to **Ruleset management > Overview** and select the **Standard** space. The **Integrations** table lists every integration with its category, mode, status, and number of rules, decoders, and KVDBs.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-standard-integrations.png
       :title: Integrations table in the Standard space

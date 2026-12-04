@@ -13,11 +13,15 @@ The manual starts with the central components: the Wazuh manager, the Wazuh inde
 The user manual contains the following sections:
 
 -  :doc:`Wazuh manager </user-manual/manager/index>`: analyzes event data from Wazuh agents and external APIs, enriches it, and forwards it to the Wazuh indexer
--  :doc:`Wazuh manager cluster </user-manual/wazuh-server-cluster/index>`: runs several Wazuh manager nodes as one service to share Wazuh agent connections and event processing
--  :doc:`Wazuh manager API </user-manual/api/index>`: manages Wazuh agents, agent groups, and the Wazuh manager cluster through a RESTful API
+
+   -  :doc:`Wazuh manager cluster </user-manual/wazuh-server-cluster/index>`: runs several Wazuh manager nodes as one service to share Wazuh agent connections and event processing
+   -  :doc:`Wazuh manager API </user-manual/api/index>`: manages Wazuh agents, agent groups, and the Wazuh manager cluster through a RESTful API
+
 -  :doc:`Wazuh indexer </user-manual/wazuh-indexer/index>`: stores and searches security data, and evaluates events against detection rules to generate findings
--  :doc:`Wazuh indexer cluster </user-manual/wazuh-indexer-cluster/index>`: runs several Wazuh indexer nodes together for scalability, high availability, and performance
--  :doc:`Wazuh indexer API </user-manual/indexer-api/index>`: queries data and manages indices, data streams, users, and detection content through a RESTful API
+
+   -  :doc:`Wazuh indexer cluster </user-manual/wazuh-indexer-cluster/index>`: runs several Wazuh indexer nodes together for scalability, high availability, and performance
+   -  :doc:`Wazuh indexer API </user-manual/indexer-api/index>`: queries data and manages indices, data streams, users, and detection content through a RESTful API
+
 -  :doc:`Wazuh dashboard </user-manual/wazuh-dashboard/index>`: provides the web interface for visualizing security data, investigating events, and managing the platform
 -  :doc:`Wazuh agent </user-manual/agent/index>`: covers Wazuh agent enrollment, the agent life cycle, and connection checks
 -  :doc:`Data analysis </user-manual/data-analysis/index>`: shows how Wazuh normalizes events, applies detection rules, and generates findings
@@ -30,12 +34,8 @@ The user manual contains the following sections:
    :maxdepth: 2
    :titlesonly:
 
-   manager/index
-   wazuh-server-cluster/index
-   api/index
-   wazuh-indexer/index
-   wazuh-indexer-cluster/index
-   indexer-api/index
+   Wazuh manager <manager-group>
+   Wazuh indexer <indexer-group>
    wazuh-dashboard/index
    agent/index
    data-analysis/index

@@ -58,23 +58,23 @@ Once the certificates have been created and copied to the new Wazuh indexer node
 
             .. code-block:: console
 
-               # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
-               # echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/yum/\nprotect=1' | tee /etc/yum.repos.d/wazuh.repo
+               # rpm --import |WAZUH_GPG_KEY_URL|
+               # echo -e '[wazuh]\ngpgcheck=1\ngpgkey=|WAZUH_GPG_KEY_URL|\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/\nprotect=1' | tee /etc/yum.repos.d/wazuh.repo
 
          -  For RHEL-compatible systems version 8 and later, use the following command:
 
             .. code-block:: console
 
-               # rpm --import https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH
-               # echo -e '[wazuh]\ngpgcheck=1\ngpgkey=https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
+               # rpm --import |WAZUH_GPG_KEY_URL|
+               # echo -e '[wazuh]\ngpgcheck=1\ngpgkey=|WAZUH_GPG_KEY_URL|\nenabled=1\nname=EL-$releasever - Wazuh\nbaseurl=|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/\npriority=1' | tee /etc/yum.repos.d/wazuh.repo
 
       .. group-tab:: APT
 
          .. code-block:: console
 
             # apt-get update && apt-get install -y gnupg apt-transport-https curl
-            # curl -s https://packages-staging.xdrsiem.wazuh.info/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
-            # echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/apt/ unstable main" | tee -a /etc/apt/sources.list.d/wazuh.list
+            # curl -s |WAZUH_GPG_KEY_URL| | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
+            # echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/apt/ |WAZUH_APT_SUITE| main" | tee -a /etc/apt/sources.list.d/wazuh.list
             # apt-get update
 
 #. Install the Wazuh indexer package. It uses the passwords and certificates you placed. If no other Wazuh components will be installed on this node, remove the archive afterwards with ``rm -f ./wazuh-certificates-*.tar``:

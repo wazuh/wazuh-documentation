@@ -27,7 +27,7 @@ Options
 agents_disconnection_time
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Time a Wazuh agent can remain without communication before the Wazuh manager marks it as disconnected.
+Time a Wazuh agent can remain without communication before the Wazuh manager marks it as disconnected. When ``wazuh-manager-remoted`` starts, it marks every agent silent for longer than this value as disconnected.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | 15m (900 s)                                                                                  |

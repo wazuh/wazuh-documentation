@@ -33,7 +33,7 @@ The standard space holds the content Wazuh ships and updates from CTI. The custo
 
 .. note::
 
-   Content in the standard space is read-only, so you cannot disable or edit a standard rule directly. To turn off or replace a standard rule's findings, create a detector that excludes that rule (see :ref:`Detectors <data_analysis_detectors>`), or promote a copy of the rule through draft → test → custom if you need to change its logic.
+   Content in the standard space is read-only, so you cannot disable or edit a standard rule directly. To turn off or replace a standard rule's findings, create a detector that excludes that rule (see :ref:`Detectors <data_analysis_detectors>`), or promote a copy of the rule through draft > test > custom if you need to change its logic.
 
 .. thumbnail:: /images/manual/data-analysis/ruleset-management-spaces.png
    :title: Ruleset Management spaces
@@ -48,9 +48,9 @@ Promotion workflow
 
 Promotion moves your content from the draft space to the test space, and then to the custom space, so you can validate changes before they reach production.
 
--  **Draft → Test**: Content is promoted to the test space for validation and functional testing using the Wazuh Log test tool. Log test checks the decoders, KVDBs, and rules defined in the test, custom, and standard spaces.
+-  **Draft > Test**: Content is promoted to the test space for validation and functional testing using the Wazuh Log test tool. Log test checks the decoders, KVDBs, and rules defined in the test, custom, and standard spaces.
 
--  **Test → Custom**: After successful validation, content is promoted to the custom space, where it becomes active in production. The Wazuh data analysis capability then uses the promoted content to decode, normalize, and analyze incoming events.
+-  **Test > Custom**: After successful validation, content is promoted to the custom space, where it becomes active in production. The Wazuh data analysis capability then uses the promoted content to decode, normalize, and analyze incoming events.
 
 .. _data_analysis_removing_promoted_content:
 
@@ -65,7 +65,7 @@ The test and custom spaces are read-only, so you can't delete content from them 
    :align: center
    :width: 80%
 
-#. In the draft space, delete the integration, decoder, KVDB, filter, or rule. To remove all your custom content at once, go to **Ruleset Management** > **Overview** and click **Space actions** > **Clear space**. This removes all integrations, rules, decoders, KVDBs, and filters from the draft space and unsets its root decoder. It doesn't affect detectors.
+#. In the draft space, delete the integration, decoder, KVDB, filter, or rule. To remove all your custom content at once, go to **Ruleset management > Overview** and click **Space actions > Clear space**. This removes all integrations, rules, decoders, KVDBs, and filters from the draft space and unsets its root decoder. It doesn't affect detectors.
 
    .. thumbnail:: /images/manual/data-analysis/space-clear-draft-space.png
       :title: Clear the draft space
@@ -73,7 +73,7 @@ The test and custom spaces are read-only, so you can't delete content from them 
       :align: center
       :width: 80%
 
-#. Go to **Ruleset Management** > **Overview** and click **Space actions** > **Promote**. The Promote page lists the deleted content as ``(remove)``. Promote the content from draft to test.
+#. Go to **Ruleset management > Overview** and click **Space actions > Promote**. The Promote page lists the deleted content as ``(remove)``. Promote the content from draft to test.
 
    .. thumbnail:: /images/manual/data-analysis/space-promote-removed-content.png
       :title: Promote page listing removed content
@@ -85,7 +85,7 @@ The test and custom spaces are read-only, so you can't delete content from them 
 
    .. note::
 
-      If the rule you remove is the only enabled rule of a detector, the promotion to custom fails with "Rule [``<RULE_ID>``] cannot be promoted because it would leave detector [``<DETECTOR_NAME>``] without enabled rules." The promotion from draft to test still succeeds, so the rule is already gone from the test space but stays in the custom space. Stop or delete the detector (**Actions** > **Stop detector** or **Delete** on the detector page) before you start the removal.
+      If the rule you remove is the only enabled rule of a detector, the promotion to custom fails with "Rule [``<RULE_ID>``] cannot be promoted because it would leave detector [``<DETECTOR_NAME>``] without enabled rules." The promotion from draft to test still succeeds, so the rule is already gone from the test space but stays in the custom space. Stop or delete the detector (**Actions > Stop detector** or **Delete** on the detector page) before you start the removal.
 
    .. thumbnail:: /images/manual/data-analysis/space-detector-stop-delete-actions.png
       :title: Stop or delete a detector
@@ -95,4 +95,4 @@ The test and custom spaces are read-only, so you can't delete content from them 
 
    .. note::
 
-      You can't delete a decoder while it's the root decoder of the space. Clear the **Root decoder** field in **Overview** > **Space actions** > **Edit** first, or use **Clear space**.
+      You can't delete a decoder while it's the root decoder of the space. Clear the **Root decoder** field in **Overview > Space actions > Edit** first, or use **Clear space**.

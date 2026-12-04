@@ -12,7 +12,7 @@ The ``resolve-credentials`` tool sets up the passwords, the certificate authorit
 
 It handles:
 
--  The password of the ``kibanaserver`` user on the Wazuh indexer, and the password of ``wazuh-internal-client`` on the Wazuh manager API. It stores them in the keystore, ``/etc/wazuh-dashboard/opensearch_dashboards.keystore``. A password that is already in the keystore or in ``opensearch_dashboards.yml`` is never replaced.
+-  The password of the ``kibanaserver`` user on the Wazuh indexer, and the password of ``wazuh-internal-client`` on the Wazuh manager API. It stores them in the keystore, ``/etc/wazuh-dashboard/opensearch_dashboards.keystore``. A password in ``opensearch_dashboards.yml`` is never replaced. A password in the keystore is kept, unless the ``export/credentials.env`` file of the Wazuh indexer or Wazuh manager on the same host holds a different value written after the keystore. The tool then replaces the stored password with that value.
 -  The Wazuh dashboard CA in ``/etc/wazuh-dashboard/ca``, published as ``/etc/wazuh-dashboard/export/ca.pem``, and the certificate pair ``certs/dashboard.pem`` and ``certs/dashboard-key.pem``. A pair you staged is left as it is.
 -  The CAs of the Wazuh indexer and the Wazuh manager: ``certs/indexer-ca.pem`` and ``certs/manager-ca.pem``. A file you staged is used as it is and never replaced. Otherwise, the tool copies ``/etc/wazuh-indexer/export/ca.pem`` or ``/etc/wazuh-manager/export/ca.pem`` from the same host whenever that file changes.
 
