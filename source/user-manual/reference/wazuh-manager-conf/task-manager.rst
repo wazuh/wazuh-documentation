@@ -30,10 +30,19 @@ Options
 - `upgrade_enabled`_
 - `wpk_repository`_
 
+.. _reference_wazuh_manager_conf_task_manager_task_ttl:
+
 task_ttl
 ^^^^^^^^^
 
 Time-to-live for a pending agent task, measured from its creation. Pending agent tasks older than this are moved to the expired state. Manager tasks are never expired by age.
+
+This option also sets how long a remote upgrade task allows its Wazuh agent to download the WPK file from a Wazuh manager node:
+
+-  On the node that delivered the task to the Wazuh agent, for ``task_ttl`` seconds from the delivery.
+-  On a node that didn't deliver the task, for twice ``task_ttl`` plus `cleanup_interval`_ seconds from the task's creation, 7500 seconds with the default values. This way the other nodes of a Wazuh manager cluster don't close the download before the node that delivered the task.
+
+See :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
 +--------------------+----------------------------------------------------------------+
 | **Default value**  | 3600 (1 hour)                                                  |
@@ -88,7 +97,7 @@ Enables or disables remote Wazuh agent upgrades requested through the Wazuh mana
 wpk_repository
 ^^^^^^^^^^^^^^
 
-Repository from which WPK upgrade packages are downloaded, as ``host/path``. If the value starts with ``http://`` or ``https://``, it is used as given. Otherwise, ``https://`` is prepended. Upgrade requests always use this repository and its scheme. In a Wazuh manager cluster, set the same value on every node, because each node checks requests against its own value.
+Repository from which WPK upgrade packages are downloaded, as ``host/path``. If the value starts with ``http://`` or ``https://``, it is used as given. Otherwise, ``https://`` is prepended. An upgrade request that names another repository, or that asks for HTTP when this value isn't an ``http://`` URL, is refused for each agent with error ``1829``. In a Wazuh manager cluster, set the same value on every node, because each node checks requests against its own value.
 
 +--------------------+-----------------------------------------------------------------------------------+
 | **Default value**  | None. When not set, the repository is chosen from the target Wazuh agent version. |

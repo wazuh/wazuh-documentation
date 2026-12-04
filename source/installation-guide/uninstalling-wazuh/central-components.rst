@@ -36,13 +36,13 @@ Follow these steps to uninstall the Wazuh central components with the installati
 
    .. code-block:: console
 
-      # curl -fsSO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh
 
 #. Run the Wazuh installation assistant with the option ``-u`` or ``--uninstall`` as follows:
 
    .. code-block:: console
 
-      # bash wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh --uninstall
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --uninstall
 
    This removes the Wazuh indexer, Wazuh manager, and Wazuh dashboard packages installed on the host, with their data. It also removes their configuration directories, ``/etc/wazuh-indexer``, ``/etc/wazuh-manager``, and ``/etc/wazuh-dashboard``, including ``local.env``, ``ca/``, ``certs/``, and ``export/``. It also removes the ``wazuh-indexer``, ``wazuh-manager``, and ``wazuh-dashboard`` users.
 
@@ -74,7 +74,7 @@ The ``wazuh-install-files.tar`` holds the passwords and every node's private key
 
 .. code-block:: console
 
-   # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh ./config.yml ./artifact_urls_|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
+   # rm -rf /var/log/wazuh-install.log /var/log/wazuh-passwords-tool.log ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh ./config.yml ./artifact_urls_|WAZUH_INSTALLER_VERSION|.yaml ./wazuh-install-files.tar ./wazuh-install-packages
 
 If you installed the components step by step, also remove the Wazuh repository as described in :ref:`Removing the Wazuh repository <uninstall_wazuh_repository>`.
 

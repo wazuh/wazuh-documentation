@@ -102,9 +102,9 @@ The following screenshots show dashboards of some of the Wazuh capabilities, inc
    * - .. thumbnail:: ../images/getting-started/cti-explorer-dashboard.png
           :title: CTI Explorer
           :alt: CTI Explorer
-     - .. thumbnail:: ../images/getting-started/cti-feed-dashboard.png
-          :title: CTI Feed
-          :alt: CTI Feed
+     - .. thumbnail:: ../images/getting-started/cti-explorer-iocs-dashboard.png
+          :title: CTI Explorer - IOCs
+          :alt: CTI Explorer - IOCs
    * - .. thumbnail:: ../images/getting-started/regulatory-compliance-hipaa.png
           :title: Regulatory compliance - HIPAA
           :alt: Regulatory compliance - HIPAA

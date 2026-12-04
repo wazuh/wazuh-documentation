@@ -104,8 +104,8 @@ Perform the steps below to generate the required certificates for the deployment
    .. code-block:: console
 
       $ cd wazuh
-      $ curl -fsSo wazuh-certs-tool.sh https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-      $ curl -fsSo config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
+      $ curl -fsSo wazuh-certs-tool.sh |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
+      $ curl -fsSo config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_INSTALLER_VERSION|.yml
 
 #. Edit ``./config.yml`` and replace it with the following contents.
 
@@ -323,8 +323,8 @@ Perform the steps below to generate the required certificates for the deployment
    .. code-block:: console
 
       $ cd wazuh
-      $ curl -fsSo wazuh-certs-tool.sh https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh
-      $ curl -fsSo config.yml https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.yml
+      $ curl -fsSo wazuh-certs-tool.sh |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
+      $ curl -fsSo config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_INSTALLER_VERSION|.yml
 
 #. Edit ``./config.yml`` and replace it with the following contents.
 

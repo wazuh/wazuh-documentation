@@ -27,11 +27,11 @@ This manual shows how the Wazuh manager processes events, how to configure its s
    .. toctree::
       :maxdepth: 2
 
-      wazuh-manager-architecture
-      wazuh-normalization-engine
-      wazuh-indexer-connector
-      credentials
-      wazuh-manager-services
-      service-sandbox
+      Architecture <wazuh-manager-architecture>
+      Normalization engine <wazuh-normalization-engine>
+      Indexer connector <wazuh-indexer-connector>
+      Credentials and PKI <credentials>
+      Services <wazuh-manager-services>
+      Service sandbox <service-sandbox>
       logging
       reference

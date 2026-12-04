@@ -14,6 +14,8 @@ wazuh-analysisd.state
 
    GET /cluster/{node_id}/daemons/stats?daemons_list=wazuh-manager-analysisd
 
+The response also includes the ``router.events.id_failed`` counter: events that the router workers drop because the cryptographic random source fails to generate ``wazuh.event.id``. These events aren't decoded or indexed. On a healthy Wazuh manager, the value is 0.
+
 Sample response:
 
 .. code-block:: json

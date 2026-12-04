@@ -116,8 +116,8 @@ Local IP address to which the listener binds. Use this option on hosts with mult
 | **Default value**  | 0.0.0.0 (all IPv4 interfaces) when ``ipv6`` is ``no``; ``::`` (all IPv6 interfaces) when    |
 |                    | ``ipv6`` is ``yes``                                                                         |
 +--------------------+---------------------------------------------------------------------------------------------+
-| **Allowed values** | Any valid IPv4 or IPv6 address configured on the host. IPv6 addresses are expanded to their |
-|                    | full form.                                                                                  |
+| **Allowed values** | One IPv4 or IPv6 address configured on the host, with no CIDR prefix, netmask, or host      |
+|                    | name. IPv6 addresses are expanded to their full form.                                       |
 +--------------------+---------------------------------------------------------------------------------------------+
 
 queue_size

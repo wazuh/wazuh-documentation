@@ -6,7 +6,7 @@
 Quickstart
 ==========
 
-Install the Wazuh manager, Wazuh indexer, and Wazuh dashboard on one server with the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`. It takes about 10 minutes. For other options, such as a distributed deployment, see the :doc:`Installation guide </installation-guide/index>`.
+This quickstart deploys the Wazuh manager, Wazuh indexer, and Wazuh dashboard on a single server using the installation assistant. The assistant is a script that downloads, installs, and configures all three components in about 10 minutes. For other deployment options, such as a distributed deployment, see the :doc:`Installation guide </installation-guide/index>`.
 
 .. _installation_requirements:
 
@@ -50,7 +50,7 @@ A 64-bit Linux server (x86_64/AMD64 or AARCH64/ARM64) with one of these systems:
 Before you start
 ----------------
 
--  A server that meets the :ref:`requirements <installation_requirements>`, with internet access and a user with sudo privileges.
+-  A server that meets the :ref:`requirements <installation_requirements>`, with internet access and a user with ``sudo`` privileges.
 -  Inbound ports open in the server's firewall and cloud security group: ``443/TCP`` for the Wazuh dashboard and ``1517/TCP`` for Wazuh agents. See :ref:`Required ports <default_ports>`.
 
 .. _quickstart_installing_wazuh:
@@ -58,39 +58,32 @@ Before you start
 Installing Wazuh
 ----------------
 
-Run the installation assistant:
+#. Run the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`:
 
-.. code-block:: console
+   .. code-block:: console
 
-   $ curl -sO https://packages-staging.xdrsiem.wazuh.info/pre-release/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh && sudo bash ./wazuh-install-|WAZUH_CURRENT|-|WAZUH_MANAGER_CURRENT_REV|.sh -a -id -d pre-release
+      $ curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && sudo bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
-When it finishes, the assistant prints the address of the Wazuh dashboard and the admin credentials:
+   When it finishes, the assistant prints the address of the Wazuh dashboard and the admin credentials:
 
-.. code-block:: none
-   :class: output
+   .. code-block:: none
+      :class: output
 
-   INFO: --- Summary ---
-   INFO: You can access the web interface https://<WAZUH_DASHBOARD_ADDRESS>:443
-   INFO:     User: admin (Wazuh dashboard login and Wazuh indexer administrator)
-   INFO:     Password: <ADMIN_PASSWORD>
+      INFO: --- Summary ---
+      INFO: You can access the web interface https://<WAZUH_ADDRESS>:443
+      INFO:     User: admin (Wazuh dashboard login and Wazuh indexer administrator)
+      INFO:     Password: <ADMIN_PASSWORD>
 
-Open ``https://<WAZUH_DASHBOARD_ADDRESS>`` in a browser and log in as ``admin`` with that password.
+#. Open ``https://<WAZUH_ADDRESS>`` in a browser and log in as ``admin`` with that password.
 
-.. note::
+   .. note::
 
-   -  On a cloud instance, use its public IP address or DNS name, not the private address the summary shows.
-   -  The browser warns about the certificate, because Wazuh creates its own certificate authority. Accept it, or :doc:`use a certificate from a trusted authority </user-manual/wazuh-dashboard/configuring-third-party-certs/index>`.
+      -  On a cloud instance, use its public IP address or DNS name, not the private address the summary shows.
+      -  The browser warns about the certificate, because Wazuh creates its own certificate authority. Accept it, or :doc:`use a certificate from a trusted authority </user-manual/wazuh-dashboard/configuring-third-party-certs/index>`.
 
-For where passwords are kept and how to change them, see :doc:`Password management </user-manual/user-administration/password-management>`.
+To find or change the passwords, see :doc:`Password management </user-manual/user-administration/password-management>`.
 
-Next steps
-----------
+Deploying a Wazuh agent
+-----------------------
 
-Add your first agent from the Wazuh dashboard. The Wazuh manager doesn't monitor its own server: to monitor it, install an agent on it too.
-
-#. Go to **Agents management** > **Summary**, click **Deploy new agent**, and select the package for your endpoint.
-#. Enter the address the endpoint uses to reach the Wazuh manager, then click **Generate token**. To use an address that isn't in the list, such as a public IP address or a DNS name, see :ref:`Adding the address after the installation <wazuh_manager_adding_address_after_installation>`.
-#. Run the installation and start commands on the endpoint.
-#. Check that **Agents management** > **Summary** lists the agent as **Active**.
-
-For more options, see :doc:`Deploying Wazuh agents </installation-guide/wazuh-agent/index>`.
+Follow the :doc:`Deploying Wazuh agents </installation-guide/wazuh-agent/index>` guide to protect your endpoints.

@@ -25,7 +25,7 @@ Creating custom detectors
 
 Follow the steps below to create a custom detector:
 
-#. Navigate to **Ruleset Management** > **Detection** > **Detectors** and click **Create detector**.
+#. Navigate to **Ruleset management > Detection > Detectors** and click **Create detector**.
 
 #. Enter a name for the detector and select a data source.
 
@@ -60,9 +60,9 @@ Standard content is read-only because Wazuh continuously syncs it from the CTI f
 
 To silence a specific Standard rule:
 
-#. Go to **Ruleset Management** > **Detection** > **Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its **Integration** field. The standard space can have more than one similarly named integration, such as ``windows`` and ``windows-rules``, so confirm you have the right one.
+#. Go to **Ruleset management > Detection > Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its **Integration** field. The standard space can have more than one similarly named integration, such as ``windows`` and ``windows-rules``, so confirm you have the right one.
 
-#. Go to **Ruleset Management** > **Detection** > **Detectors**, apply a filter for content in the standard space, and open the detector that covers that integration.
+#. Go to **Ruleset management > Detection > Detectors**, apply a filter for content in the standard space, and open the detector that covers that integration.
 
 #. From the detector's **Actions** menu, select **Stop detector**.
 
@@ -83,7 +83,7 @@ Example: Silencing a rule that is generating false positives
 
 Suppose the standard ``windows`` integration's "Windows event log cleared - {{user.name}}" rule is generating false positives in your environment. You cannot disable it, so you replace the detector that runs it:
 
-#. Go to **Ruleset Management** > **Detection** > **Detectors** and set the space selector to **Standard**. Search and select the ``windows`` detector, then select **Stop detector** from its **Actions** menu.
+#. Go to **Ruleset management > Detection > Detectors** and set the space selector to **Standard**. Search and select the ``windows`` detector, then select **Stop detector** from its **Actions** menu.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-stop-detector.png
       :title: Stop the Standard detector

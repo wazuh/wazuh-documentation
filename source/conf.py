@@ -36,6 +36,10 @@ from replacements import custom_replacements
 from empty_toc_nodes import emptyTocNodes
 from redirect_same_release import redirectSameRelease
 
+# Text that applies only while this version is a prerelease goes in ".. only:: prerelease".
+if is_prerelease:
+    tags.add('prerelease')
+
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
@@ -584,6 +588,10 @@ def customReplacements(app, docname, source):
         result = result.replace(key, app.config.custom_replacements[key])
     source[0] = result
 
+# Included files, such as the fragments in _templates/, get the same replacements.
+def customReplacementsInclude(app, relative_path, parent_docname, content):
+    customReplacements(app, parent_docname, content)
+
 # -- Customizations ---------------------------------------------------------
 
 ## Redirects within the same release ##
@@ -752,6 +760,7 @@ def setup(app):
 
     app.add_config_value('custom_replacements', {}, True)
     app.connect('source-read', customReplacements)
+    app.connect('include-read', customReplacementsInclude)
 
     # List of compiled documents
     app.connect('html-page-context', collect_compiled_pagename)
