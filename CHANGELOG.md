@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 - Updated the *Rootkits behavior detection* documentation to state that rootcheck checks process IDs up to `rootcheck.max_pid` on Linux, and added a note on checking higher process IDs to the *Detecting hidden processes* proof of concept. ([#10888](https://github.com/wazuh/wazuh-documentation/pull/10888))
 - **Post-release**: Fixed the commands that failed when pasted after copying them with the copy button in the Google Cloud *Use cases* and *Authorization Context* documentation, and left-aligned the hardware table in the *Quickstart*. ([#10968](https://github.com/wazuh/wazuh-documentation/pull/10968))
 - **Post-release**: Fixed the Linux steps of the *Installing the Wazuh agent from sources* documentation, which changed into the source directory twice, so that the Pacman build runs in `src/` and `install.sh` runs from the source directory. ([#10857](https://github.com/wazuh/wazuh-documentation/pull/10857))
+- **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
 
 ## [v4.14.10]
 
