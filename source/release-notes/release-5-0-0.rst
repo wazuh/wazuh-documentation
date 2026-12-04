@@ -33,7 +33,7 @@ Highlights
 Breaking changes
 ----------------
 
-Review these changes before moving a Wazuh 4.x deployment to 5.0. For the full list of removed options, modules, and platforms, see :ref:`Upgrading to Wazuh 5.x <upgrade_guide_5x>`.
+Review these changes before moving a Wazuh 4.x deployment to 5.0.
 
 -  **New installation paths**: The Wazuh manager is installed in ``/var/wazuh-manager`` instead of ``/var/ossec``, and its configuration is in ``/etc/wazuh-manager``. Update any scripts, integrations, or tools that use the old paths.
 -  **No agent 000**: The Wazuh manager no longer monitors its own host as agent ``000``. To keep monitoring that host, install a Wazuh agent on it.
