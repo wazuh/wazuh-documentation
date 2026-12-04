@@ -11,6 +11,7 @@ This section summarizes the most important features of each Wazuh 4.x release.
 ===============================================  ====================
 Wazuh version                                    Release date
 ===============================================  ====================
+:doc:`4.14.12 </release-notes/release-4-14-12>`  TBD
 :doc:`4.14.11 </release-notes/release-4-14-11>`  25 November 2026
 :doc:`4.14.10 </release-notes/release-4-14-10>`  5 November 2026
 :doc:`4.14.9 </release-notes/release-4-14-9>`    14 October 2026
@@ -96,6 +97,7 @@ Wazuh version                                    Release date
 
    .. toctree::
 
+      4.14.12 Release notes <release-4-14-12>
       4.14.11 Release notes <release-4-14-11>
       4.14.10 Release notes <release-4-14-10>
       4.14.9 Release notes <release-4-14-9>
