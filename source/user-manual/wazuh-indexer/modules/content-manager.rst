@@ -46,6 +46,8 @@ By default, synchronization runs every 60 minutes. The ``plugins.content_manager
 
 When new content becomes available, the Content Manager module updates the local content repository and automatically synchronizes related Security Analytics resources.
 
+.. _wazuh_indexer_content_manager_security_analytics_integration:
+
 Security Analytics integration
 ------------------------------
 
