@@ -1,14 +1,16 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Security Analytics module evaluates incoming events against Wazuh Sigma rules to generate findings. Find more information in this section of the documentation.
+   :description: The Security Analytics module is the Wazuh detection engine. It evaluates indexed events against Wazuh Sigma rules to generate findings and correlates related findings across detectors.
 
 Security Analytics module
 =========================
 
-The Security Analytics module is a component of the Wazuh indexer that evaluates incoming events against :doc:`Wazuh Sigma rules </user-manual/wazuh-indexer/wazuh-sigma-rules>` to generate findings.
+The Security Analytics module is the Wazuh detection engine. It runs in the Wazuh indexer, evaluates indexed events against :doc:`Wazuh Sigma rules </user-manual/wazuh-indexer/wazuh-sigma-rules>` to generate findings, and correlates related findings across detectors. It complements the :doc:`Wazuh normalization engine </user-manual/manager/wazuh-normalization-engine>` on the Wazuh manager. The normalization engine decodes and enriches raw events, and the detection engine decides which of those events represent security activity.
 
-It generates findings when events match Sigma rules and correlates related findings across detectors. The module runs within the Wazuh indexer. In the Wazuh dashboard, this module appears as Ruleset management, its user-facing name. Security Analytics is its internal name, which is why its settings use the ``plugins.security_analytics`` prefix, its API uses ``/_plugins/_security_analytics/``, and its raw indices use ``.opensearch-sap-*``.
+In the Wazuh dashboard, this module appears as **Ruleset management**, its user-facing name.
+
+Detection doesn't happen while the Wazuh manager processes an event. The Wazuh manager first indexes each normalized event in a ``wazuh-events-v5-<CATEGORY>`` data stream. Detectors then run on a schedule, evaluate the events indexed since their previous run, and write a finding for every match to the ``wazuh-findings-v5-<CATEGORY>`` data stream. The module relies on the :doc:`Alerting module </user-manual/wazuh-indexer/modules/alerting>` to schedule and run detectors, and on the :doc:`Content Manager module </user-manual/wazuh-indexer/modules/content-manager>` for rules and detectors.
 
 Detectors
 ---------
@@ -26,6 +28,8 @@ A detector evaluates events against a set of Sigma rules for a specific log cate
 .. warning::
 
    Requests that violate either constraint are rejected with ``400 Bad Request``. Both constraints apply to detector creation and update operations. These constraints don't apply to the standard detectors that the Content Manager creates from CTI content. A standard detector accepts only a change to ``enabled`` and can't be deleted. Any other change, and any ``DELETE`` request, returns ``400 Bad Request``.
+
+.. _wazuh_indexer_security_analytics_findings:
 
 Findings
 --------
@@ -48,12 +52,72 @@ The enriched finding includes:
 
 Enriched findings are stored in indices matching the ``wazuh-findings-v5-<CATEGORY>*`` pattern, where ``<CATEGORY>`` represents the log category associated with the triggering event.
 
+Detection pipeline
+------------------
+
+Each detector processes events through the following ordered stages:
+
+#. **Scheduling**: The detector runs at its configured interval.
+#. **Rule matching**: The detector matches the events indexed since its previous run against the queries compiled from its Sigma rules.
+#. **Finding creation**: The detector creates a raw finding for each event that matches one or more rules.
+#. **Enrichment**: The module combines the raw finding with the triggering event and the rule metadata, and writes the result to the findings data stream.
+#. **Correlation**: The module evaluates the finding against correlation rules to link it with related findings.
+
+.. thumbnail:: /images/manual/wazuh-indexer/detection-pipeline.png
+   :title: Detection pipeline
+   :alt: Detection pipeline
+   :align: center
+   :width: 80%
+
+Detector scheduling
+^^^^^^^^^^^^^^^^^^^
+
+The module converts each detector into an Alerting document-level monitor that runs at the detector interval.
+
+Each run evaluates only new events. The monitor records the last sequence number it processed on every shard. On the next run, it evaluates documents from that point to the current end of the shard, and then stores the new position. As a result, each event is evaluated once by each detector.
+
+The interval depends on how the detector is created:
+
+-  **Standard detectors**: The interval that the Wazuh CTI content defines, or the ``plugins.content_manager.security_analytics.detector_interval`` setting when the content doesn't define a valid one. The setting defaults to 2 minutes. See :ref:`Security Analytics integration <wazuh_indexer_content_manager_security_analytics_integration>`.
+-  **Custom detectors**: 1 minute by default. You can change the interval in **Detector schedule** when you create or edit the detector.
+
+A finding typically appears in the findings data stream within one detector interval after the event is indexed, plus the enrichment flush interval.
+
+.. note::
+
+   A detector evaluates only events indexed after it starts. Events indexed before you create or enable a detector don't generate findings from that detector.
+
+Rule matching
+^^^^^^^^^^^^^
+
+The module parses each Sigma rule and compiles its ``detection`` block into an indexer query. It stores these queries in a query index for the rule log category.
+
+During a run, the monitor uses percolate queries to match each new event against all the stored rule queries at once. Rules with aggregation conditions run as bucket-level monitors instead. To learn how to write the ``detection`` block of a rule, see :doc:`Wazuh Sigma rules </user-manual/wazuh-indexer/wazuh-sigma-rules>`.
+
+Finding enrichment
+^^^^^^^^^^^^^^^^^^
+
+For each raw finding, the module retrieves the full triggering event, adds the reference to the source document in ``event.doc_id`` and ``event.index``, and adds the metadata of the matched rule under ``wazuh.rule``. It writes one enriched finding for each matched rule. Each enriched finding has a deterministic document ID derived from the event and the rule, so the Wazuh indexer rejects duplicates. See :ref:`Findings <wazuh_indexer_security_analytics_findings>` for the stored fields.
+
+Enrichment runs asynchronously and doesn't delay the detector run. The module indexes enriched findings in bulk requests. If a bulk request fails with a transient error, the module retries it. Findings that still fail after the retries are dropped and logged at the ``ERROR`` level in the Wazuh indexer log.
+
+Only findings from detectors go through enrichment. Findings from Alerting monitors, including Active Response monitors, do not.
+
+Correlation
+^^^^^^^^^^^
+
+After dispatching a finding to enrichment, the security analytics module queues the finding for correlation. The correlation engine evaluates the finding against correlation rules and links it with related findings from other detectors within the ``correlation_time_window`` setting.
+
+Wazuh doesn't ship correlation rules out of the box. The ``auto_correlations_enabled`` setting generates correlations automatically from the MITRE ATT&CK tags of the findings. When the correlation backlog fills up, the module places a write block on the ``wazuh-events-v5-*`` data streams so that it can catch up. It lifts the block when the backlog drops to a lower threshold. The ``correlation.events_backpressure.*`` settings control both thresholds. See the :ref:`Settings reference <wazuh_indexer_security_analytics_settings_reference>` for these settings.
+
 .. _wazuh_indexer_security_analytics_configuration:
 
 Configuration
 -------------
 
 The Security Analytics module is configured through settings in ``/etc/wazuh-indexer/opensearch.yml``, all using the ``plugins.security_analytics`` prefix. Almost every setting is dynamic, and you can change it at runtime through the Cluster Settings API.
+
+.. _wazuh_indexer_security_analytics_settings_reference:
 
 Settings reference
 ^^^^^^^^^^^^^^^^^^
