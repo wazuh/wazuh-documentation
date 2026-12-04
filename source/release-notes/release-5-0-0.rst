@@ -8,6 +8,42 @@
 
 This section lists the changes in version 5.0.0. Every update of the Wazuh solution is cumulative and includes all enhancements and fixes from previous releases.
 
+Wazuh 5.0.0 is a major release that changes the architecture of the Wazuh platform. It adopts the Wazuh Common Schema (WCS) across the platform, replaces ``analysisd`` with a new normalization engine, moves detection to the Wazuh indexer, and delivers threat intelligence and security content independently of platform upgrades. The Wazuh manager now sends data straight to the Wazuh indexer, and the Wazuh indexer and Wazuh dashboard move to OpenSearch 3.
+
+If you are moving from Wazuh 4.x, read `Breaking changes`_ before you start.
+
+Highlights
+----------
+
+-  **Wazuh Common Schema enforcement**: WCS becomes the foundational schema across the platform, standardizing security-focused field conventions for normalization, detection, search, and visualization.
+-  **New normalization engine**: The new engine replaces ``analysisd`` as the event normalization backbone, introducing WCS-aligned YAML decoders, native IoC enrichment, GeoIP lookups, advanced filtering, and content lifecycle management.
+-  **Indexer-based detection through Security Analytics**: Detection logic has moved to the Wazuh indexer, where WCS-normalized events are evaluated using a modified Sigma-like rule syntax.
+-  **Detection content migration**: Rules and detectors have been adapted to the new Security Analytics model, aligning detection content with the new normalization and indexing architecture.
+-  **Decoupled CTI and content updates**: CTI and security content updates are no longer tied to core platform upgrades, enabling faster and more flexible delivery of CVEs, IoCs, decoders, rules, detectors, and related artifacts.
+-  **Cloud-based CTI and content distribution**: Wazuh Cloud is used as the source for continuous CTI and content delivery, supporting a more centralized and updatable security content model.
+-  **State data synchronization redesign**: Synchronization for FIM, SCA, IT Hygiene, and Vulnerability Detection has been streamlined, reducing reliance on middleware databases and simplifying the synchronization model.
+-  **Additional synchronization improvements**: Further improvements have been introduced to support the new state synchronization architecture and reduce operational complexity.
+-  **Optimized Manager-to-Indexer data flow**: The Wazuh manager now connects directly to the Wazuh indexer, removing the need for Filebeat and simplifying the event ingestion pipeline.
+-  **Agent and Manager separation**: The separation between agent and manager components has been reinforced, improving architectural clarity, maintainability, and deployment consistency.
+-  **Remote agent upgrade support**: Remote upgrades to Wazuh agent 5.0.0 are supported. Wazuh 4.14.x agents remain compatible with Wazuh 5.x managers with limited capabilities, preserving operational continuity during migration.
+-  **Wazuh indexer upgrade to OpenSearch 3.x**: The Wazuh indexer has been upgraded from OpenSearch 2.x to OpenSearch 3.x, improving performance, security, and compatibility with the new indexer generation.
+-  **Wazuh dashboard upgrade to OpenSearch 3.x**: The Wazuh dashboard has also been upgraded to OpenSearch 3.x, ensuring compatibility with the upgraded indexer and supporting the broader platform modernization effort.
+-  **HTTPS agent–manager communication**: Agents can now connect to the manager over HTTPS through a new HTTPS server component in ``wazuh-manager-remoted``, improving load balancing and alignment with industry standards while maintaining compatibility with existing 4.x agent connections.
+
+Breaking changes
+----------------
+
+Review these changes before moving a Wazuh 4.x deployment to 5.0.
+
+-  **New installation paths**: The Wazuh manager is installed in ``/var/wazuh-manager`` instead of ``/var/ossec``, and its configuration is in ``/etc/wazuh-manager``. Update any scripts, integrations, or tools that use the old paths.
+-  **No agent 000**: The Wazuh manager no longer monitors its own host as agent ``000``. To keep monitoring that host, install a Wazuh agent on it.
+-  **Filebeat removed**: The Wazuh manager sends alerts and events to the Wazuh indexer through its own indexer connector. Remove Filebeat and any Filebeat-based customizations, such as custom pipelines or index templates.
+-  **OpenSearch 3**: The Wazuh indexer and Wazuh dashboard are based on OpenSearch 3. Check custom plugins, index templates, ingest pipelines, and dashboard objects for compatibility.
+-  **New ruleset and detection**: The new normalization engine and Security Analytics replace the 4.x decoders and rules. Custom 4.x decoders and rules are not loaded and must be rewritten for the new format.
+-  **Cluster by default**: Every Wazuh server runs as a cluster node. The ``cluster.disabled`` option has been removed.
+-  **Stricter configuration**: Removed options and modules, such as CIS-CAT, OpenSCAP, and Osquery, stop the service from starting. Remove them from ``ossec.conf`` before upgrading.
+-  **Removed platforms**: Wazuh 5.0 agents no longer support HP-UX, Solaris, AIX, CentOS 5, RHEL 5 derivatives, SLES 11, Windows XP, Windows Vista, or Windows Server 2003.
+
 What's new
 ----------
 
