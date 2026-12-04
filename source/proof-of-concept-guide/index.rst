@@ -187,14 +187,14 @@ Each use case is independent. Restore your lab snapshot before you start a new o
    poc-vulnerability-detection
    poc-security-configuration-assessment
    monitoring-docker
-   detect-web-attack-sql-injection
+   Detecting an SQL injection <detect-web-attack-sql-injection>
    aws-infrastructure-monitoring
    network-ids-integration
-   detect-web-attack-xss
+   Detecting an XSS attack <detect-web-attack-xss>
    poc-detect-hidden-process
    detect-known-malicious-file
    block-malicious-actor-ip-reputation
-   detect-vulnerable-driver-loading
+   Detecting vulnerable drivers <detect-vulnerable-driver-loading>
 
 .. Pages not yet updated for this release - kept out of the build until refreshed
 ..
