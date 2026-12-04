@@ -187,7 +187,7 @@ Each use case is independent. Restore your lab snapshot before you start a new o
    poc-vulnerability-detection
    poc-security-configuration-assessment
    monitoring-docker
-   Detecting SQL injection <detect-web-attack-sql-injection>
+   Detecting an SQL injection <detect-web-attack-sql-injection>
    aws-infrastructure-monitoring
    network-ids-integration
    Detecting an XSS attack <detect-web-attack-xss>
