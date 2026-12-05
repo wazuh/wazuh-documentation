@@ -10,6 +10,9 @@ gcp-pubsub
 
 Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Installing dependencies </cloud-security/gcp/prerequisites/dependencies>`.
 
+.. warning::
+   On CentOS 7, the default Python 3 version (3.6.8) is below the minimum required version (3.8) for the GCP module. You must manually install Python >=3.8 before proceeding with the dependency installation steps.
+
 .. topic:: XML section name
 
    .. code-block:: xml

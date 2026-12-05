@@ -1,4 +1,5 @@
 # Change Log
+- Clarify Python >=3.8 requirement for GCP module on CentOS 7 (#10513)
 All notable changes to this project will be documented in this file.
 
 ## [v5.1.0]
