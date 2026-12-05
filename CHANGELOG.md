@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the commands that failed when pasted after copying them with the copy button in the Google Cloud *Use cases* and *Authorization Context* documentation, and left-aligned the hardware table in the *Quickstart*. ([#10968](https://github.com/wazuh/wazuh-documentation/pull/10968))
 - **Post-release**: Fixed the Linux steps of the *Installing the Wazuh agent from sources* documentation, which changed into the source directory twice, so that the Pacman build runs in `src/` and `install.sh` runs from the source directory. ([#10857](https://github.com/wazuh/wazuh-documentation/pull/10857))
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
+- **Post-release**: Fixed the dashboard menu path in the *Detecting creation and deletion of user accounts in Microsoft Azure AD* use case of the *Monitoring Office 365 audit logs* documentation, which sent readers to a **Modules** menu that the 4.14 dashboard does not have instead of **Cloud security** > **Office 365**. ([#11183](https://github.com/wazuh/wazuh-documentation/pull/11183))
 
 ## [v4.14.10]
 
