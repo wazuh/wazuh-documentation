@@ -108,8 +108,6 @@ You see a finding for each technique a few minutes after the commands.
 
 #. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab.
 
-#. Enter ``event.dataset: powershell-operational`` in the search bar and click **Update**.
-
    .. thumbnail:: /images/poc/powershell-findings.png
       :title: Suspicious PowerShell findings
       :alt: Findings tab listing PowerShell findings, such as command history turned off and session history cleared, for the Windows Server endpoint

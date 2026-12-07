@@ -66,7 +66,7 @@ The Wazuh agent runs the command from its local configuration file. Commands fro
    -  ``<log_format>``: ``command`` sends each output line as a separate event.
    -  ``<command>``: The command to run. ``-perm /6000`` matches files with the SUID bit, the SGID bit, or both.
    -  ``<alias>``: The name that replaces the command in the ``wazuh: output: 'suid-sgid-scan':`` header of each event and in the event location.
-   -  ``<frequency>``: The minimum time between two runs, in seconds. For production, use a longer interval such as ``hourly``.
+   -  ``<frequency>``: The minimum time between two runs, in seconds. For production, use a longer interval such as ``3600`` (one hour).
 
 #. Restart the Wazuh agent to apply the changes:
 
@@ -99,7 +99,7 @@ The first decoder is a copy of the Wazuh message root decoder, ``decoder/core-wa
 
 .. note::
 
-   If the Draft space already has a ``decoder/core-wazuh-message/0`` decoder from another use case, skip step 2. A second decoder with this name makes the promotion fail with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``. Instead, edit the existing decoder and add ``|^suid-sgid-scan$`` to the regular expression of its ``check``. For example, with this use case and the LLM enrichment use case, the check is ``regex_match($wazuh.protocol.location, 'llm-enrichment[.]log$|^suid-sgid-scan$')``.
+   If the Draft space already has a ``decoder/core-wazuh-message/0`` decoder from another use case, skip step 2. A second decoder with this name makes the promotion fail with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``. Instead, edit the existing decoder. If its check is a single ``regex_match``, add ``|^suid-sgid-scan$`` to the regular expression of its ``check``. For example, with this use case and the LLM enrichment use case, the check is ``regex_match($wazuh.protocol.location, 'llm-enrichment[.]log$|^suid-sgid-scan$')``. If the check already combines conditions with AND or OR, as in the :doc:`Detecting listening port changes <detect-listening-port-changes>` use case, put it in parentheses and add ``regex_match($wazuh.protocol.location, '^suid-sgid-scan$') OR`` in front of it.
 
 #. Go to **Ruleset management** > **Decoders**, select the Draft space, and select **Actions** > **Create**.
 
@@ -314,7 +314,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, and then delete the decoder.
 
-   The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``^suid-sgid-scan$`` alternative and its ``|`` separator.
+   The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``^suid-sgid-scan$`` alternative and its ``|`` separator. In a combined check, remove the ``regex_match`` condition for ``suid-sgid-scan`` and its OR operator.
 
 #. Delete the ``suid_monitoring`` integration, unless it still holds the shared ``decoder/core-wazuh-message/0`` decoder.
 
