@@ -107,7 +107,11 @@ Run the playbook
 
    .. code-block:: console
 
-      # ansible-playbook wazuh-aio.yml -K
+      # ansible-playbook wazuh-aio.yml|WAZUH_ANSIBLE_PRERELEASE_OPTION| -K
+
+   .. only:: prerelease
+
+      The ``-e "source=prerelease"`` option installs the release candidate packages from the pre-release repository. Omit it to install a published release.
 
    The ``-K`` option makes Ansible ask for the ``BECOME password``, which is the sudo password of ``<USERNAME>`` on the targets. Press **Enter** if ``<USERNAME>`` can use sudo without a password.
 
@@ -208,7 +212,11 @@ Run the playbook
 
    .. code-block:: console
 
-      # ansible-playbook wazuh-distributed.yml -K
+      # ansible-playbook wazuh-distributed.yml|WAZUH_ANSIBLE_PRERELEASE_OPTION| -K
+
+   .. only:: prerelease
+
+      The ``-e "source=prerelease"`` option installs the release candidate packages from the pre-release repository. Omit it to install a published release.
 
    The run first checks the inventory. If a group is empty, a host is in more than one group, or a node has no ``private_ip``, it stops with a message that says what to fix. At the end, the run shows a summary with the Wazuh dashboard address, the file on the Ansible control node that holds the ``admin`` password, and the state of each Wazuh service on each host.
 
@@ -284,7 +292,11 @@ Each password must have 12 to 64 characters from ``A-Z a-z 0-9 . , _ + : @ % ^ =
 
 .. code-block:: console
 
-   # ansible-playbook wazuh-aio.yml -e @credentials-overrides.yml --ask-vault-pass -K
+   # ansible-playbook wazuh-aio.yml|WAZUH_ANSIBLE_PRERELEASE_OPTION| -e @credentials-overrides.yml --ask-vault-pass -K
+
+.. only:: prerelease
+
+   The ``-e "source=prerelease"`` option installs the release candidate packages from the pre-release repository. Omit it to install a published release.
 
 To change a password, see :doc:`Password management </user-manual/user-administration/password-management>`. After you change a password with the Wazuh passwords tool, write the new value to the file of its key on the Ansible control node. In a distributed deployment, later runs use the ``admin`` and ``wazuh`` users to check the Wazuh indexer and the Wazuh manager API. They stop if either password is rejected. In an all-in-one deployment, the next run copies the new passwords to ``deployment-credentials`` itself. If the tool generated the new password, read it from ``/etc/wazuh-indexer/export/credentials.env`` or ``/etc/wazuh-manager/export/credentials.env`` on the host where you ran the tool. For example, after you change the ``admin`` password, run:
 
@@ -501,7 +513,11 @@ Run the playbook
 
    .. code-block:: console
 
-      # ansible-playbook wazuh-agent.yml -K
+      # ansible-playbook wazuh-agent.yml|WAZUH_ANSIBLE_PRERELEASE_OPTION| -K
+
+   .. only:: prerelease
+
+      The ``-e "source=prerelease"`` option installs the release candidate packages from the pre-release repository. Omit it to install a published release.
 
    Add ``--ask-vault-pass`` if you stored a value with Ansible Vault, such as your own token or the Windows password.
 
