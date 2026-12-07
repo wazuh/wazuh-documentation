@@ -122,7 +122,7 @@ Complete the following before you start the use cases:
 
 #. Make sure the RHEL endpoint can reach the Ubuntu and Windows Server endpoints. The web attack use cases send HTTP requests from it.
 
-#. In **Ruleset management** > **Overview**, select the **Standard** space and check that these integrations are enabled: ``apache-http``, ``linux``, ``normalized-host``, ``normalized-identity``, ``system-auth``, ``wazuh-fim``, ``wazuh-ioc``, ``wazuh-it-hygiene``, ``wazuh-rootcheck``, ``wazuh-sca``, ``wazuh-vd``, ``windows``, ``windows-defender``, ``windows-powershell``, and ``windows-security``. Wazuh enables them by default. The Docker, AWS, and network intrusion detection system (IDS) use cases enable the integration they need in their own steps. If an integration is off, Wazuh drops its events without any message.
+#. In **Ruleset management** > **Overview**, select the **Standard** space and check that these integrations are enabled: ``apache-http``, ``auditd``, ``linux``, ``normalized-host``, ``normalized-identity``, ``system-auth``, ``wazuh-command-monitoring``, ``wazuh-fim``, ``wazuh-ioc``, ``wazuh-it-hygiene``, ``wazuh-rootcheck``, ``wazuh-sca``, ``wazuh-vd``, ``windows``, ``windows-defender``, ``windows-powershell``, and ``windows-security``. Wazuh enables them by default. The Docker, AWS, and network intrusion detection system (IDS) use cases enable the integration they need in their own steps. If an integration is off, Wazuh drops its events without any message.
 
 Wazuh dashboard concepts
 ^^^^^^^^^^^^^^^^^^^^^^^^
