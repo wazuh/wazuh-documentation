@@ -41,7 +41,7 @@ Review these changes before moving a Wazuh 4.x deployment to 5.0.
 -  **OpenSearch 3**: The Wazuh indexer and Wazuh dashboard are based on OpenSearch 3. Check custom plugins, index templates, ingest pipelines, and dashboard objects for compatibility.
 -  **New ruleset and detection**: The new normalization engine and Security Analytics replace the 4.x decoders and rules. Custom 4.x decoders and rules are not loaded and must be rewritten for the new format.
 -  **Cluster by default**: Every Wazuh server runs as a cluster node. The ``cluster.disabled`` option has been removed.
--  **Stricter configuration**: Removed options and modules, such as CIS-CAT, OpenSCAP, and Osquery, stop the service from starting. Remove them from ``ossec.conf`` before upgrading.
+-  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from ``ossec.conf`` before upgrading.
 -  **Removed platforms**: Wazuh 5.0 agents no longer support HP-UX, Solaris, AIX, CentOS 5, RHEL 5 derivatives, SLES 11, Windows XP, Windows Vista, or Windows Server 2003.
 
 What's new
