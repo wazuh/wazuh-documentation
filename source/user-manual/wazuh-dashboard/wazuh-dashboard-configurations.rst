@@ -1038,6 +1038,86 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
 
+.. _dashboard_configurations_session_timeout:
+
+Session inactivity timeout
+--------------------------
+
+The session inactivity timeout is how long a Wazuh dashboard session stays open without user activity. When it runs out, the next request takes the user to the login page. The default is 15 minutes. Administrators can change it from the Wazuh dashboard without a restart.
+
+Setting the session inactivity timeout
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+#. Navigate to **Indexer management** > **Users and data access** > **Authentication**.
+
+#. In the **Session** panel, type the timeout in **Inactivity timeout (minutes)**. Use a whole number of minutes from 1 to 1440 (24 hours).
+
+   .. thumbnail:: /images/wazuh-dashboard/configurations/session-timeout-set.png
+      :align: center
+      :width: 80%
+      :title: Session panel
+      :alt: Authentication page, Session panel, with 30 typed in Inactivity timeout (minutes) and the Save button highlighted
+
+#. Click **Save**.
+
+To go back to the timeout in the configuration file, click **Use the default**. This button appears only when a timeout is set from the Wazuh dashboard. The help text under the field says which of the two is in use.
+
+.. thumbnail:: /images/wazuh-dashboard/configurations/session-timeout-use-default.png
+   :align: center
+   :width: 80%
+   :title: Use the default button
+   :alt: Authentication page, Session panel, with a timeout set from the Wazuh dashboard and the Use the default button highlighted
+
+The new timeout applies at once on the Wazuh dashboard node where you saved it, and within 30 seconds on the other nodes. With ``opensearch_security.session.keepalive: true``, the default, open sessions get it on the user's next action. The value is stored in the Wazuh indexer, so it persists across restarts. It's the same for every tenant, whether multi-tenancy is enabled or not.
+
+Which timeout applies
+^^^^^^^^^^^^^^^^^^^^^
+
+The Wazuh dashboard uses the first of these values that is set:
+
+#. The timeout set from the Wazuh dashboard.
+
+#. ``opensearch_security.session.ttl`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, in milliseconds.
+
+#. The default, 15 minutes (``900000``).
+
+With ``opensearch_security.session.keepalive: true``, the default, each user action renews the session, so the timeout counts from the user's last action. Requests that the Wazuh dashboard sends on its own, such as periodic refreshes, don't count as activity. With ``opensearch_security.session.keepalive: false``, the session ends when the timeout runs out, whatever the user is doing, and open sessions keep the expiry they already had. The **Session** panel shows a note in this case.
+
+The timeout applies to basic authentication, OpenID Connect, and proxy authentication. SAML and JWT sessions work differently:
+
+-  **SAML**: User activity never extends the session. If the token has an expiry (``exp``), the session ends then, and the timeout isn't used. Otherwise, the session ends when the timeout runs out after sign-in.
+
+-  **JWT**: The session ends at the timeout or at the token's expiry, whichever comes first.
+
+Who can change the timeout
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+To change the timeout, a user needs a role listed in ``plugins.security.restapi.roles_enabled`` in ``/etc/wazuh-indexer/opensearch.yml``. The default list is ``all_access`` and ``security_rest_api_access``, so only the ``admin`` user can change it out of the box. The ``restapi:admin/tenants`` permission alone isn't enough, and the change is refused if ``plugins.security.restapi.endpoints_disabled.<role>.TENANTS`` includes ``PUT`` for the user's role. Users without a role in that list don't see the **Authentication** page.
+
+The Wazuh dashboard log records every change attempt with the user name, the previous and new values, and the result. For example:
+
+.. code-block:: none
+
+   Session inactivity timeout change by user [admin]: success, from 900000 ms to 1800000 ms
+
+Setting the timeout with the Wazuh indexer API
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The timeout is the ``session_ttl`` field of the security configuration, in milliseconds, from ``60000`` to ``86400000``. To set it to 30 minutes, run this request in **Indexer management** > **Dev Tools**:
+
+.. code-block:: none
+
+   PUT /_plugins/_security/api/tenancy/config
+   {
+     "session_ttl": 1800000
+   }
+
+To remove it, send ``{ "session_ttl": null }``. You can also set ``session_ttl`` in the ``kibana`` section of ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml``. A change in that file applies after you load the security configuration with ``/usr/share/wazuh-indexer/bin/indexer-security-init.sh``.
+
+.. warning::
+
+   Loading the security configuration files using ``indexer-security-init.sh`` or ``securityadmin.sh -cd`` overwrites the session timeout configured in the Wazuh dashboard with the ``session_ttl`` value in ``config.yml``. If ``config.yml`` does not define this value, the timeout setting is removed. This also applies to other security settings configured through the Wazuh dashboard, such as internal users, roles, and role mappings.
+
 .. _creating_custom_dashboards:
 
 Creating custom dashboards
