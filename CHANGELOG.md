@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file.
 - Added the `rootcheck.max_pid` internal option, updated the `rootcheck.sleep` description, and added a note to the `check_pids` setting, in the *Reference* documentation. ([#10805](https://github.com/wazuh/wazuh-documentation/pull/10805))
 - **Post-release**: Added a section on the vulnerability states index being reindexed on every restart after an upgrade to the *Troubleshooting* page of the *Upgrade guide* documentation. ([#11204](https://github.com/wazuh/wazuh-documentation/pull/11204))
 
+### Changed
+
+- **Post-release**: Updated the *Backup guide* documentation to back up and restore the Wazuh indexer data, using a snapshot, and the Wazuh indexer security configuration, and updated its restore steps. ([#11211](https://github.com/wazuh/wazuh-documentation/pull/11211))
+
 ### Fixed
 
 - Corrected the description of the files that the Wazuh manager pushes to the agents in a group, noting that the manager skips files whose names start with a dot and binary files, in the *Centralized configuration* reference documentation. ([#10780](https://github.com/wazuh/wazuh-documentation/pull/10780))
