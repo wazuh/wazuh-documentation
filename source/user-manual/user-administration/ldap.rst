@@ -13,7 +13,7 @@ This page uses Microsoft Active Directory on Windows Server 2025 with LDAP over 
 Required parameters
 -------------------
 
-You set the following parameters in the ``authc`` and ``authz`` sections of ``/etc/wazuh-indexer/opensearch-security/config.yml``:
+You set the following parameters in the ``authc`` and ``authz`` sections of ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml``:
 
 -  ``hosts``: The LDAP server hostname or IP address and its port. The default port is 389 for LDAP and 636 for LDAP over SSL.
 -  ``bind_dn``: DN of the user that the Wazuh indexer binds with to search the directory.
@@ -189,7 +189,7 @@ Without a certificate authority server, you can enable LDAPS with a self-signed 
 LDAP authentication and authorization configuration
 ---------------------------------------------------
 
-In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-security/config.yml``. The ``authc`` section checks the user's password, and the ``authz`` section reads the user's groups. Run steps 1 and 4 on every Wazuh indexer node. Run the other steps on one node. The ``securityadmin`` script loads the changes on the whole cluster.
+In these steps, you add the directory to ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml``. The ``authc`` section checks the user's password, and the ``authz`` section reads the user's groups. Run steps 1 and 4 on every Wazuh indexer node. Run the other steps on one node. The ``securityadmin`` script loads the changes on the whole cluster.
 
 #. Use your hosts file for name resolution if you do not have DNS configured.
 
@@ -225,18 +225,18 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-securit
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
-#. Copy the ``ldapcacert.pem`` file to the ``/etc/wazuh-indexer/opensearch-security/`` directory of every Wazuh indexer node. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Copy the ``ldapcacert.pem`` file to the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory of every Wazuh indexer node. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
-      # mv ldapcacert.pem /etc/wazuh-indexer/opensearch-security/
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/ldapcacert.pem
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/ldapcacert.pem
+      # mv ldapcacert.pem /etc/wazuh-indexer/wazuh-indexer-security/
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/ldapcacert.pem
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/ldapcacert.pem
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the appropriate values.
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the appropriate values.
 
    -  Under the ``authc`` section, modify the LDAP configuration as follows:
 
@@ -257,7 +257,7 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-securit
                type: ldap
                config:
                  enable_ssl: true #Set to true if LDAPS is enabled, otherwise set to false.
-                 pemtrustedcas_filepath: /etc/wazuh-indexer/opensearch-security/ldapcacert.pem #Required when enable_ssl is set to true
+                 pemtrustedcas_filepath: /etc/wazuh-indexer/wazuh-indexer-security/ldapcacert.pem #Required when enable_ssl is set to true
                  enable_start_tls: false
                  enable_ssl_client_auth: false
                  verify_hostnames: true
@@ -285,7 +285,7 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-securit
                type: ldap
                config:
                  enable_ssl: true #Set to true if LDAPS is enabled, otherwise set to false.
-                 pemtrustedcas_filepath: /etc/wazuh-indexer/opensearch-security/ldapcacert.pem #Required when enable_ssl is set to true
+                 pemtrustedcas_filepath: /etc/wazuh-indexer/wazuh-indexer-security/ldapcacert.pem #Required when enable_ssl is set to true
                  enable_start_tls: false
                  enable_ssl_client_auth: false
                  verify_hostnames: true
@@ -324,7 +324,7 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-securit
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The command output must be similar to the following:
 
@@ -341,7 +341,7 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/opensearch-securit
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
@@ -365,12 +365,12 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Configure the ``roles_mapping.yml`` file to map the role in the LDAP server to the appropriate Wazuh indexer role. In our case, we map users in the ``wazuh-admins`` group in LDAP to the ``all_access`` role on the Wazuh indexer.
 
-   Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and add the ``wazuh-admins`` group in LDAP.
+   Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml`` file and add the ``wazuh-admins`` group in LDAP.
 
    .. code-block:: yaml
       :emphasize-lines: 7
@@ -390,7 +390,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The command output must be similar to the following:
 
@@ -407,7 +407,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/rolesmapping' with /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
+      Will update '/rolesmapping' with /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml
          SUCC: Configuration for 'rolesmapping' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["rolesmapping"],"updated_config_size":1,"message":null} is 1 (["rolesmapping"]) due to: null
       Done with success

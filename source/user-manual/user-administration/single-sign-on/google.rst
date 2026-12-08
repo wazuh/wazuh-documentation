@@ -47,7 +47,7 @@ Google Workspace configuration
    #. Take note of the following parameters, as they will be used during the Wazuh indexer configuration:
 
       -  **Entity ID**: This will be used later as the ``idp.entity_id``
-      -  Select **DOWNLOAD METADATA** and place the metadata file in the ``configuration`` directory of the Wazuh indexer. The path to the directory is ``/etc/wazuh-indexer/opensearch-security/``.
+      -  Select **DOWNLOAD METADATA** and place the metadata file in the ``configuration`` directory of the Wazuh indexer. The path to the directory is ``/etc/wazuh-indexer/wazuh-indexer-security/``.
 
       .. thumbnail:: /images/single-sign-on/google/02-take-note-of-parameters.png
          :title: Take note of the parameters
@@ -120,7 +120,7 @@ Google Workspace configuration
          :align: center
          :width: 80%
 
-   #. Add a value to the **Department** field, in this example, we add ``Wazuh_access``, click **SAVE**. You use this value in the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file.
+   #. Add a value to the **Department** field, in this example, we add ``Wazuh_access``, click **SAVE**. You use this value in the ``/etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml`` file.
 
       .. thumbnail:: /images/single-sign-on/google/10-add-value-department-field.png
          :title: Add a value to the Department field
@@ -139,8 +139,8 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -148,16 +148,16 @@ Edit the Wazuh indexer security configuration files.
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``Google_Metadata.xml`` file within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``Google_Metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/Google_Metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/Google_Metadata.xml
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
@@ -186,7 +186,7 @@ Edit the Wazuh indexer security configuration files.
                 challenge: true
                 config:
                   idp:
-                    metadata_file: '/etc/wazuh-indexer/opensearch-security/Google_Metadata.xml'
+                    metadata_file: '/etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml'
                     entity_id: 'https://accounts.google.com/o/saml2?idpid=C02…'
                   sp:
                     entity_id: wazuh-saml
@@ -209,7 +209,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -229,12 +229,12 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml`` file and change the following values:
 
    Map the ``Department`` field value that was obtained in Google IdP to the ``all_access`` role in the Wazuh indexer:
 
@@ -256,7 +256,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The command output must be similar to the following:
 
@@ -274,7 +274,7 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/rolesmapping' with /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
+      Will update '/rolesmapping' with /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml
          SUCC: Configuration for 'rolesmapping' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["rolesmapping"],"updated_config_size":1,"message":null} is 1 (["rolesmapping"]) due to: null
       Done with success
@@ -375,7 +375,7 @@ Google Workspace configuration
    #. Take note of the following parameters, as they will be used during the Wazuh indexer configuration:
 
       -  **Entity ID**: This will be used later as the ``idp.entity_id``
-      -  Select **DOWNLOAD METADATA** and place the metadata file in the ``configuration`` directory of the Wazuh indexer. The path to the directory is ``/etc/wazuh-indexer/opensearch-security/``.
+      -  Select **DOWNLOAD METADATA** and place the metadata file in the ``configuration`` directory of the Wazuh indexer. The path to the directory is ``/etc/wazuh-indexer/wazuh-indexer-security/``.
 
       .. thumbnail:: /images/single-sign-on/google/02-take-note-of-parameters.png
          :title: Take note of the parameters
@@ -467,8 +467,8 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -476,16 +476,16 @@ Edit the Wazuh indexer security configuration files.
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``Google_Metadata.xml`` file within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``Google_Metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/Google_Metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/Google_Metadata.xml
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
@@ -514,7 +514,7 @@ Edit the Wazuh indexer security configuration files.
                 challenge: true
                 config:
                   idp:
-                    metadata_file: '/etc/wazuh-indexer/opensearch-security/Google_Metadata.xml'
+                    metadata_file: '/etc/wazuh-indexer/wazuh-indexer-security/Google_Metadata.xml'
                     entity_id: 'https://accounts.google.com/o/saml2?idpid=C02…'
                   sp:
                     entity_id: wazuh-saml
@@ -537,7 +537,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -557,7 +557,7 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
