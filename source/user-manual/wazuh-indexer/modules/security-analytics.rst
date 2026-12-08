@@ -242,7 +242,7 @@ The table below summarizes the Security Analytics history-index settings for ale
 +-----------------+------------------------------------+-----------------------------------------+------------------------------------------+
 | Control         | Alerts                             | Findings                                | Correlations                             |
 +=================+====================================+=========================================+==========================================+
-| Enable          | ``alert_history_enabled``          | ``alert_finding_enabled``               | —                                        |
+| Enable          | ``alert_history_enabled``          | ``alert_finding_enabled``               | Always on                                |
 +-----------------+------------------------------------+-----------------------------------------+------------------------------------------+
 | Rollover period | ``alert_history_rollover_period``  | ``alert_finding_rollover_period``       | ``correlation_history_rollover_period``  |
 +-----------------+------------------------------------+-----------------------------------------+------------------------------------------+
