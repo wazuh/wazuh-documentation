@@ -6,7 +6,7 @@
 Migrating Wazuh
 ===============
 
-Each deployment type, all-in-one or distributed, supports two migration paths: migrating to new hosts or migrating on existing hosts. See :ref:`Choosing a migration path <transitioning_choosing_a_migration_path>` to determine which option is right for your deployment. 
+Each deployment type, all-in-one or distributed, supports two migration paths: migrating to new hosts or migrating on existing hosts. See :ref:`Choosing a migration path <transitioning_choosing_a_migration_path>` to determine which option is right for your deployment.
 
 Before you start the migration, complete the steps in :doc:`Preparing for the migration </transitioning/preparing-for-the-migration>`.
 
@@ -82,13 +82,13 @@ Perform the following steps:
 
       The export file is encrypted and integrity-protected. It contains your Wazuh agent keys, password hashes, and archived events, which can include sensitive data. Store it as securely as the Wazuh 4.14 host.
 
-#. Copy the export file to the new Wazuh 5.0 host. For example, with ``scp``, replace ``<NEW_HOST>`` with the address of the Wazuh 5.0 host and ``<USER>`` with a user on that host: 
+#. Copy the export file to the new Wazuh 5.0 host. For example, with ``scp``, replace ``<NEW_HOST>`` with the address of the Wazuh 5.0 host and ``<USER>`` with a user on that host:
 
    .. code-block:: console
 
       $ scp <EXPORT_FILE_PATH> <USER>@<NEW_HOST>:
 
-#. Run the import on the new Wazuh 5.0 host. Replace ``<EXPORT_FILE>`` with the name of the export file, and enter the passphrase when prompted. If the file isn't in the current folder, the import looks in ``/root`` and the user home folders. 
+#. Run the import on the new Wazuh 5.0 host. Replace ``<EXPORT_FILE>`` with the name of the export file, and enter the passphrase when prompted. If the file isn't in the current folder, the import looks in ``/root`` and the user home folders.
 
    .. code-block:: console
 
@@ -193,11 +193,11 @@ Perform the following steps:
 #. Copy the following files and configuration settings from the Wazuh 4.14 host to a separate computer, such as your workstation or a backup server. The next steps remove Wazuh 4.14 and change this host:
 
    a. The export file: Contains the exported Wazuh 4.14 data. On the separate computer, copy the file with ``scp <USER>@<WAZUH_HOST>:<EXPORT_FILE_PATH> <LOCAL_FOLDER>``. Replace the placeholders with your user on the Wazuh 4.14 host, its address, the path that the export output shows, and a local folder. Store the passphrase separately from the export file.
-   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back. 
+   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back.
    c. The ``<localfile>`` blocks containing ``<command>`` settings in ``/var/ossec/etc/ossec.conf``: Copy these blocks only if the Wazuh manager uses them to monitor its own host. The removal of Wazuh 4.14 deletes this configuration file. The Wazuh 5.0 manager doesn't monitor its own host. After you install a Wazuh agent on the host, add these blocks to its configuration.
    d. The backup from :ref:`Preparing the hosts <transitioning_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
 
-#. Download the Wazuh 4.14 installation assistant if the Wazuh installation script ``wazuh-install.sh`` isn't on the host. 
+#. Download the Wazuh 4.14 installation assistant if the Wazuh installation script ``wazuh-install.sh`` isn't on the host.
 
    .. code-block:: console
 
@@ -351,7 +351,7 @@ Perform the following steps:
 #. Copy the following files and configuration settings from the Wazuh 4.14 host to a separate computer, such as your workstation or a backup server. The next steps remove Wazuh 4.14 and change this host:
 
    a. The export file: Contains the exported Wazuh 4.14 data. On the separate computer, copy the file with ``scp <USER>@<WAZUH_HOST>:<EXPORT_FILE_PATH> <LOCAL_FOLDER>``. Replace the placeholders with your user on the Wazuh 4.14 host, its address, the path that the export output shows, and a local folder. Store the passphrase separately from the export file.
-   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back. 
+   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back.
    c. The ``<localfile>`` blocks containing ``<command>`` settings in ``/var/ossec/etc/ossec.conf``: Copy these blocks only if the Wazuh manager uses them to monitor its own host. The removal of Wazuh 4.14 deletes this configuration file. The Wazuh 5.0 manager doesn't monitor its own host. After you install a Wazuh agent on the host, add these blocks to its configuration.
    d. The backup from :ref:`Preparing the hosts <transitioning_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
 
@@ -412,7 +412,7 @@ A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <
 
       # sudo tar -C /root -czf /home/wazuh-user/wazuh_files_backup.tgz wazuh_files_backup && sudo chown wazuh-user /home/wazuh-user/wazuh_files_backup.tgz
 
-   Then copy ``/home/wazuh-user/wazuh_files_backup.tgz`` to the separate computer. After you install Wazuh 5.0, run ``sudo systemctl disable updateIndexerHeap.service``. Otherwise, this service of the Wazuh 4.14 image doubles the Wazuh indexer memory at the next reboot. In step 6, the migration tool and the export file are still in ``/home/wazuh-user``. Run ``cd /home/wazuh-user`` instead of ``cd /root``, and skip  copying the export file back.
+   Then copy ``/home/wazuh-user/wazuh_files_backup.tgz`` to the separate computer. After you install Wazuh 5.0, run ``sudo systemctl disable updateIndexerHeap.service``. Otherwise, this service of the Wazuh 4.14 image doubles the Wazuh indexer memory at the next reboot. In step 6, the migration tool and the export file are still in ``/home/wazuh-user``. Run ``cd /home/wazuh-user`` instead of ``cd /root``, and skip copying the export file back.
 
 Wazuh Ansible deployments
 -------------------------

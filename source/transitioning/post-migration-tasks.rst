@@ -24,7 +24,7 @@ Perform the following steps on the Wazuh manager host. On a worker node of a clu
 
 #. Download the Wazuh 5.0 agent package for the host from the :doc:`Wazuh agent packages list </installation-guide/packages-list>`, and install it:
 
-   -  Linux (RPM-based) 
+   -  Linux (RPM-based)
 
       .. code-block:: console
 

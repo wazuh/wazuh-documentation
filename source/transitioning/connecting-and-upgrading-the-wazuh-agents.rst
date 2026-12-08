@@ -45,9 +45,9 @@ After redirecting Wazuh agent connections
 
 Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manager master node on a cluster:
 
-#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port. 
+#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port.
 
-   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp`` 
+   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp``
 
       .. code-block:: console
 
@@ -92,9 +92,9 @@ Before an upgrade, the migration tool checks that the Wazuh manager certificate 
 
 Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manager master node on a cluster:
 
-#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port. 
+#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port.
 
-   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp`` 
+   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp``
 
       .. code-block:: console
 
@@ -125,7 +125,7 @@ Adding an address to the Wazuh manager certificate
 
 Use this procedure to keep the address that your Wazuh agents already use, such as a DNS name or an Elastic IP. After you add it to the Wazuh manager certificate, the migration tool upgrades these Wazuh agents without any change to their configuration.
 
-Perform the following steps on the Wazuh 5.0 manager. On a cluster, perform them on each Wazuh manager node that the Wazuh agents reach. 
+Perform the following steps on the Wazuh 5.0 manager. On a cluster, perform them on each Wazuh manager node that the Wazuh agents reach.
 
 #. Check the names and addresses that the certificate includes:
 
@@ -230,7 +230,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
 #. Download the Wazuh 5.0 agent package for the endpoint from the :doc:`Wazuh agent packages list </installation-guide/packages-list>`, and install it over the Wazuh 4.14 agent. The Wazuh agent keeps its ID and key. Use the command for the endpoint:
 
-   -  Linux (RPM-based) 
+   -  Linux (RPM-based)
 
       .. code-block:: console
 
@@ -242,7 +242,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
          # apt-get install -y ./wazuh-agent_|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|_amd64.deb
 
-   -  macOS. 
+   -  macOS.
 
       .. code-block:: console
 
@@ -275,7 +275,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
          # /var/ossec/bin/wazuh-agent-auth --token-file /root/agent.token --certs-only
          # systemctl start wazuh-agent
 
-   -  macOS 
+   -  macOS
 
       .. code-block:: console
 

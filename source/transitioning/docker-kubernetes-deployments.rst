@@ -345,6 +345,8 @@ When you no longer need the Wazuh 4.14 data, remove the Wazuh 4.14 volumes and i
    # docker compose down -v
    # docker image rm wazuh/wazuh-manager:<WAZUH_4X_TAG> wazuh/wazuh-indexer:<WAZUH_4X_TAG> wazuh/wazuh-dashboard:<WAZUH_4X_TAG>
 
+.. _transitioning_kubernetes_deployments:
+
 Kubernetes deployments
 ----------------------
 
@@ -747,7 +749,7 @@ Use this path on Amazon EKS to keep the ``wazuh`` namespace for Wazuh 5.0. On ``
 
       $ kubectl patch pv <PV_NAME> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
 
-#. Copy the Wazuh 4.14 files that you need for Recreating the configuration. The next step removes the master claim and the ConfigMaps. Delete the ``tool`` volume mount and the ``tool`` volume from ``wazuh-4x-export.yaml``, because the next commands don't need the script. Then start the export pod again and copy the files to this host: 
+#. Copy the Wazuh 4.14 files that you need for Recreating the configuration. The next step removes the master claim and the ConfigMaps. Delete the ``tool`` volume mount and the ``tool`` volume from ``wazuh-4x-export.yaml``, because the next commands don't need the script. Then start the export pod again and copy the files to this host:
 
    .. code-block:: console
 

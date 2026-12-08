@@ -649,6 +649,11 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/deployment-options/docker/upgrading-wazuh-docker.html',
+    '5.0': '/transitioning/docker-kubernetes-deployments.html#docker-deployments',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/capabilities/file-integrity/how-to-configure-fim.html',
     '5.0': '/user-manual/capabilities/file-integrity/basic-settings.html',
   },
@@ -741,6 +746,11 @@ redirections.push(
     'target': ['4.14=>5.0'],
     '4.14': '/deployment-options/deploying-with-ansible/setup-remote-systems.html',
     '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-kubernetes/kubernetes-upgrade.html',
+    '5.0': '/transitioning/docker-kubernetes-deployments.html#kubernetes-deployments',
   },
   {
     'target': ['4.14=>5.0'],
