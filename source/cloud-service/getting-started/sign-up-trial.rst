@@ -20,7 +20,7 @@ Signing up
 Perform the following steps to sign up for a free trial:
 
 #. Go to the Wazuh Cloud page.
-#. Select `Start your free trial <https://console.cloud.wazuh.com/sign-up?landing=trial>`__.
+#. Select `Start your free trial <https://console.cloud.wazuh.com/signup>`__.
 #. Fill in the required information and click **Start free trial**.
 #. Verify your email address.
 
