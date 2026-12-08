@@ -1038,6 +1038,8 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
 
+The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages on other sites from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page on another site sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. If another site must load Wazuh dashboard images or call it through ``server.cors``, set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard.
+
 .. _dashboard_configurations_session_timeout:
 
 Session inactivity timeout
