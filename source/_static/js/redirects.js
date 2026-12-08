@@ -289,6 +289,14 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
   '/cloud-security/azure/troubleshooting.html',
   '/deployment-options/virtual-machine/changing-the-vm-address.html',
+  '/transitioning/index.html',
+  '/transitioning/preparing-for-the-migration.html',
+  '/transitioning/migrating-wazuh.html',
+  '/transitioning/connecting-and-upgrading-the-wazuh-agents.html',
+  '/transitioning/post-migration-tasks.html',
+  '/transitioning/troubleshooting.html',
+  '/transitioning/migration-tool-reference.html',
+  '/transitioning/docker-kubernetes-deployments.html',
 ];
 
 /* Redirections 4.14—5.0  */
