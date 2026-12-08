@@ -101,7 +101,7 @@ Stop the Wazuh 4.14 deployment and export the Wazuh agent registrations from its
       Bundle: /bundle/identity
       It carries agent keys and API password hashes. Move it like a credential.
 
-The ``wazuh-4x-bundle/identity/`` directory contains Wazuh agent keys and password hashes, and only root can read it. Handle it as a credential. You delete it at the end of this procedure.
+   The ``wazuh-4x-bundle/identity/`` directory contains Wazuh agent keys and password hashes, and only root can read it. Handle it as a credential. You delete it at the end of this procedure.
 
 Deploying Wazuh 5.0 for the migration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -202,7 +202,7 @@ Publish the Wazuh manager ports to let the Wazuh agents reconnect with their exi
       # sed -n 's/^WAZUH_MANAGER_WUI_PASSWORD=//p' config/credentials/manager.env | \
         docker compose exec -T wazuh.manager /var/wazuh-manager/bin/rbac_control change-password -u wazuh-internal-client -p -
 
-The Wazuh server API users that you created in Wazuh 4.14 keep their Wazuh 4.14 passwords and roles. The Wazuh 4.14 agents connect to port ``1514`` of the Docker host with their existing keys and need no changes.
+   The Wazuh server API users that you created in Wazuh 4.14 keep their Wazuh 4.14 passwords and roles. The Wazuh 4.14 agents connect to port ``1514`` of the Docker host with their existing keys and need no changes.
 
 Verifying the migration
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -440,7 +440,7 @@ Stop the Wazuh 4.14 managers and export the Wazuh agent registrations from the m
       $ kubectl -n wazuh delete pod wazuh-4x-export
       $ kubectl -n wazuh delete configmap wazuh-migrate-identity
 
-The ``wazuh-4x-identity.tar`` file contains Wazuh agent keys and password hashes, and only your user can read it. Handle it as a credential. You delete it at the end of this procedure.
+   The ``wazuh-4x-identity.tar`` file contains Wazuh agent keys and password hashes, and only your user can read it. Handle it as a credential. You delete it at the end of this procedure.
 
 .. _transitioning_deploying_wazuh_5_0_for_the_migration:
 
@@ -723,7 +723,7 @@ The Wazuh 5.0 indexer doesn't read the Wazuh 4.14 indices. Copy the Wazuh 4.14 a
       $ kubectl -n wazuh-5 delete <SECRET_NAME>
       $ rm -rf wazuh-4x-template.json restored-template.json envs/wazuh-5-reindex
 
-Replace ``<SECRET_NAME>`` with the name from the output of the fourth command ``kubectl -n wazuh-5 get secret -o name | grep indexer-4x-ca``.
+   Replace ``<SECRET_NAME>`` with the name from the output of the fourth command ``kubectl -n wazuh-5 get secret -o name | grep indexer-4x-ca``.
 
 .. _transitioning_reusing_the_wazuh_namespace:
 

@@ -116,7 +116,7 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
       # ./wazuh-migrate.sh import --upgrade-agents --agents-moved <AGENT_ID1>,<AGENT_ID2>
 
-The command waits until the Wazuh agents check in, every 15 minutes by default, and can take about 20 minutes. The output shows how many Wazuh agents upgraded, and ``/root/wazuh-migrate/import/report.md`` shows the result for each Wazuh agent.
+   The command waits until the Wazuh agents check in, every 15 minutes by default, and can take about 20 minutes. The output shows how many Wazuh agents upgraded, and ``/root/wazuh-migrate/import/report.md`` shows the result for each Wazuh agent.
 
 .. _transitioning_adding_an_address_to_the_wazuh_manager_certificate:
 
@@ -209,11 +209,11 @@ Perform the following steps on the Wazuh 5.0 manager. On a cluster, perform them
       # systemctl start wazuh-manager
       # ./wazuh-migrate.sh import --upgrade-agents
 
-The Wazuh agents trust the new certificate right away, because the same CA signed it. Once the Wazuh manager is running, delete the certificate backup from step 3. The backup contains private keys:
+   The Wazuh agents trust the new certificate right away, because the same CA signed it. Once the Wazuh manager is running, delete the certificate backup from step 3. The backup contains private keys:
 
-.. code-block:: console
+   .. code-block:: console
 
-   # rm -rf /root/wazuh-manager-certs.before-san
+      # rm -rf /root/wazuh-manager-certs.before-san
 
 .. _transitioning_upgrading_a_wazuh_agent_manually:
 
@@ -248,7 +248,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
          # installer -pkg wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.<ARCH>.pkg -target /
 
-   Replace ``<ARCH>`` with ``intel64`` or ``arm64``.
+      Replace ``<ARCH>`` with ``intel64`` or ``arm64``.
 
    -  Windows
 
