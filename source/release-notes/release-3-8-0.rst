@@ -151,7 +151,7 @@ Manage your groups from the app, this feature includes:
 - The app detects the agent OS in order to show the right FIM data. For instance, if it's a Windows agent, the app shows Windows registry entries.
 
 .. thumbnail:: ../images/release-notes/3.8.0/fim-files-windows.png
-  :alt: Files monitored on a Windows agent in the Wazuh app
+  :alt: Windows registry entries and files monitored on a Windows agent in the Wazuh app
   :title: FIM monitored files for Windows
   :align: center
   :width: 100%
