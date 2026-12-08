@@ -49,5 +49,5 @@ After the new node joins the cluster, put the cluster behind a load balancer so 
    :titlesonly:
    :hidden:
 
-   all-in-one-deployment
-   distributed-deployment
+   All-in-one deployments <all-in-one-deployment>
+   Distributed deployments <distributed-deployment>

@@ -3,8 +3,8 @@
 .. meta::
    :description: Follow a use case to see how Wazuh runs SCA checks and reports their results in this section of the documentation.
 
-Use cases
-=========
+Use cases for custom SCA policies
+=================================
 
 The following use cases create custom SCA policies on Ubuntu, Windows, and macOS endpoints. The results of a new policy appear in the **Inventory** tab at the next SCA synchronization, usually 5 to 15 minutes after a restart. A finding appears in the **Findings** tab when a check result changes in a later scan. To confirm that the synchronization ran, look for ``SCA synchronization finished successfully`` in the Wazuh agent log.
 

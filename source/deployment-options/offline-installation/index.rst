@@ -245,4 +245,4 @@ After the Wazuh files are ready and copied to the specified hosts, install the W
    step-by-step
    securing-installation
    running-offline
-   install-agents
+   Install Wazuh agents <install-agents>

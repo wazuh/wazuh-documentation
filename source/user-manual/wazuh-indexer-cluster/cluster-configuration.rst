@@ -149,7 +149,7 @@ Apply the :ref:`Wazuh indexer cluster tuning <wazuh_indexer_cluster_tuning>` set
 
       Initialize the security configuration once, on one node. Nodes that join later need no initialization.
 
-The installation generates a password for each Wazuh indexer user, ``admin``, ``kibanaserver``, and ``wazuh-manager``, and stores them in ``/etc/wazuh-indexer/export/credentials.env``. The users themselves are in ``/etc/wazuh-indexer/opensearch-security/internal_users.yml``. Change a password with the Wazuh password tool on any Wazuh indexer node. The password must have between 12 and 64 characters, use only A-Z, a-z, 0-9, and ``. , _ + : @ % ^ = ~ -``, and contain at least one uppercase letter, one lowercase letter, one digit, and one symbol.
+The installation generates a password for each Wazuh indexer user, ``admin``, ``kibanaserver``, and ``wazuh-manager``, and stores them in ``/etc/wazuh-indexer/export/credentials.env``. The users themselves are in ``/etc/wazuh-indexer/wazuh-indexer-security/internal_users.yml``. Change a password with the Wazuh password tool on any Wazuh indexer node. The password must have between 12 and 64 characters, use only A-Z, a-z, 0-9, and ``. , _ + : @ % ^ = ~ -``, and contain at least one uppercase letter, one lowercase letter, one digit, and one symbol.
 
 .. code-block:: console
 

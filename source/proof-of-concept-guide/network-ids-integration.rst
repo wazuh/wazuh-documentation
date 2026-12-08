@@ -54,7 +54,7 @@ Ubuntu endpoint
 #. Edit ``/etc/suricata/suricata.yaml`` and set the following values under their parent keys. Replace ``<UBUNTU_IP>`` with the IP address of the Ubuntu endpoint and ``<INTERFACE>`` with the interface name from the previous step. Leave the other settings as they are:
 
    .. code-block:: yaml
-      :emphasize-lines: 3, 7
+      :emphasize-lines: 3,7
 
       vars:
         address-groups:
@@ -81,11 +81,11 @@ Ubuntu endpoint
         </localfile>
       </ossec_config>
 
-#. Add the ``wazuh`` user to the ``suricata`` group, so that the Wazuh agent can read the ``/var/log/suricata`` directory:
+#. Check that Suricata created the ``/var/log/suricata/eve.json`` file that the Wazuh agent reads:
 
    .. code-block:: console
 
-      $ sudo usermod -aG suricata wazuh
+      $ sudo ls -l /var/log/suricata/eve.json
 
 #. Restart the Wazuh agent to apply the changes:
 
@@ -154,16 +154,16 @@ Wazuh reads the Suricata alerts from ``/var/log/suricata/eve.json`` and creates 
 
       $ sudo grep '"event_type":"alert"' /var/log/suricata/eve.json | tail -1
 
-The output includes ``"signature":"ET HUNTING curl User-Agent to Dotted Quad"``.
+   The output includes ``"signature":"ET HUNTING curl User-Agent to Dotted Quad"``.
 
 View the findings
 -----------------
 
 You see the finding ``Suricata IDS alert triggered - uncategorized - ET HUNTING curl User-Agent to Dotted Quad``, from the Suricata integration rules.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** > **Findings**.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select the **Findings** tab.
 
-#. Filter for ``wazuh.integration.name: suricata``. You see the finding, with level medium.
+#. Enter ``wazuh.integration.name: suricata`` in the search bar and click **Update**. You see the finding, with level medium.
 
    .. thumbnail:: /images/poc/network-ids-findings.png
       :title: Network IDS findings
@@ -171,7 +171,7 @@ You see the finding ``Suricata IDS alert triggered - uncategorized - ET HUNTING 
       :align: center
       :width: 80%
 
-#. Click the magnifying glass icon to see the finding details, including the source and destination IP addresses.
+#. Click the magnifying glass button to see the finding details, including the source and destination IP addresses.
 
    .. thumbnail:: /images/poc/network-ids-findings-details.png
       :title: Network IDS finding details
@@ -185,13 +185,13 @@ Troubleshooting
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
 | Check                                   | How                                                                                                                   |
 +=========================================+=======================================================================================================================+
-| Suricata runs                           | ``systemctl is-active suricata`` prints ``active``.                                                                   |
+| Suricata runs                           | The ``systemctl is-active suricata`` command prints ``active``.                                                       |
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
 | Suricata has rules loaded               | The ``grep -c`` command from :ref:`Verify data ingestion <poc_network_ids_verify_data_ingestion>` prints more than 0. |
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
 | Suricata raised an alert                | The ``grep`` command from :ref:`Attack emulation <poc_network_ids_attack_emulation>` prints one line.                 |
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| The agent can read the log              | The ``wazuh`` user is in the ``suricata`` group: ``id wazuh``.                                                        |
+| The agent can read the log              | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/suricata/eve.json"``.                  |
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
 | The ``suricata`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.      |
 +-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+

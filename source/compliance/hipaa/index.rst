@@ -68,7 +68,7 @@ The `Wazuh for HIPAA guide (PDF) <https://wazuh.com/resources/wazuh-for-HIPAA-gu
    :maxdepth: 1
 
    164.308.a.1.ii.a
-   164.308.a.5.ii.b
+   HIPAA § 164.308(a)(5)(ii)(B) - Protection from malware <164.308.a.5.ii.b>
    164.308.a.6.ii
    164.308.a.8
    164.312.a.2.iii
