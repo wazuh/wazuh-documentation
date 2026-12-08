@@ -621,9 +621,9 @@ Specify a regular expression to ignore log lines or command outputs when matchin
 +--------------------+---------------------------------------------------------------+
 | **Default Value**  | n/a                                                           |
 +--------------------+---------------------------------------------------------------+
-| **Allowed values** | Any `regex <regex.html#regex-os-regex-syntax>`_,              |
-|                    | `sregex <regex.html#sregex-os-match-syntax>`_ or              |
-|                    | `PCRE2 <regex.html#pcre2-syntax>`_ expression.                |
+| **Allowed values** | Any :ref:`regex <os_regex_syntax>`,                           |
+|                    | :ref:`sregex <sregex_os_match_syntax>` or                     |
+|                    | :ref:`PCRE2 <pcre2_syntax>` expression.                       |
 +--------------------+---------------------------------------------------------------+
 
 Use the `type` attribute to define the regular expression type. By default, PCRE2 is applied.
@@ -655,9 +655,9 @@ Specify a regular expression to restrict processed log lines or command outputs.
 +--------------------+---------------------------------------------------------------+
 | **Default Value**  | n/a                                                           |
 +--------------------+---------------------------------------------------------------+
-| **Allowed values** | Any `regex <regex.html#regex-os-regex-syntax>`_,              |
-|                    | `sregex <regex.html#sregex-os-match-syntax>`_ or              |
-|                    | `PCRE2 <regex.html#pcre2-syntax>`_ expression.                |
+| **Allowed values** | Any :ref:`regex <os_regex_syntax>`,                           |
+|                    | :ref:`sregex <sregex_os_match_syntax>` or                     |
+|                    | :ref:`PCRE2 <pcre2_syntax>` expression.                       |
 +--------------------+---------------------------------------------------------------+
 
 Use the `type` attribute to define the regular expression type. By default, PCRE2 is applied.
