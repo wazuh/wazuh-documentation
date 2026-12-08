@@ -45,6 +45,7 @@ The alerts that Wazuh sends to Elasticsearch are now including all these AWS add
 - Windows events are now being fetched in JSON format, which provides a useful format for third-party software and makes Wazuh be more optimized while analyzing Windows events. This improves Windows alerts result and analyzing performance. From this version, Windows agents apply a new rule set
 
 .. thumbnail:: ../images/release-notes/3.8.0/event-channel-alert.png
+  :alt: New Windows event channel alert in the Wazuh app
   :title: New Windows alerts
   :align: center
   :width: 100%
@@ -121,6 +122,7 @@ Manage your groups from the app, this feature includes:
 - Edit group configuration (agent.conf), just open the XML editor we've added, edit the group configuration and send it to the Wazuh API.
 
 .. thumbnail:: ../images/release-notes/3.8.0/xml-edit.png
+  :alt: XML editor for the group configuration in the Wazuh app
   :title: XML editor
   :align: center
   :width: 100%
@@ -128,6 +130,7 @@ Manage your groups from the app, this feature includes:
 - Adding and removing agents in groups. An intuitive view has been added to drag-drop agents in your groups then a button is clicked and your groups are updated.
 
 .. thumbnail:: ../images/release-notes/3.8.0/add-remove-agents.png
+  :alt: Drag-and-drop view to add and remove agents in a group
   :title: Add or remove agents
   :align: center
   :width: 100%
@@ -138,6 +141,7 @@ Manage your groups from the app, this feature includes:
 - It suggests filters, allows multiple filters at the same time, combines string searches with filters, same as before but now in one place.
 
 .. thumbnail:: ../images/release-notes/3.8.0/search-bar.png
+  :alt: Agents table with status and group filters in the new search bar
   :title: AWS sample alert
   :align: center
   :width: 100%
@@ -147,6 +151,7 @@ Manage your groups from the app, this feature includes:
 - The app detects the agent OS in order to show the right FIM data. For instance, if it's a Windows agent, the app shows Windows registry entries.
 
 .. thumbnail:: ../images/release-notes/3.8.0/fim-files-windows.png
+  :alt: FIM monitored files for a Windows agent in the Wazuh app
   :title: FIM monitored files for Windows
   :align: center
   :width: 100%
