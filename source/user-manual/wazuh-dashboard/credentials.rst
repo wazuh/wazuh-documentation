@@ -6,16 +6,16 @@
 Wazuh dashboard credentials
 ===========================
 
-The Wazuh dashboard has no default passwords. It connects to the Wazuh indexer as the ``kibanaserver`` user and to the Wazuh manager API as the ``wazuh-internal-client`` user. The Wazuh indexer and the Wazuh manager own these accounts and publish their passwords. The Wazuh dashboard stores the passwords in its keystore, ``/etc/wazuh-dashboard/opensearch_dashboards.keystore``.
+The Wazuh dashboard has no default passwords. You log in as the ``admin`` user, with the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env`` on a Wazuh indexer node.
 
-The resolver, ``/usr/share/wazuh-dashboard/bin/resolve-credentials``, finds these values at installation and every time the service starts. You run it by hand only to issue a new certificate or to prepare an image.
+The Wazuh dashboard also signs in to two other components. It uses the ``kibanaserver`` user for the Wazuh indexer and the ``wazuh-internal-client`` user for the Wazuh manager API. It keeps both passwords in its keystore, ``/etc/wazuh-dashboard/opensearch_dashboards.keystore``. At installation and at every start, it finds the values in the following table by itself.
 
 .. list-table::
    :header-rows: 1
    :widths: 30 35 35
 
    * - **Value**
-     - **Published by**
+     - **Read from**
      - **Stored by the Wazuh dashboard as**
    * - ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``
      - ``/etc/wazuh-indexer/export/credentials.env``
@@ -30,40 +30,38 @@ The resolver, ``/usr/share/wazuh-dashboard/bin/resolve-credentials``, finds thes
      - ``/etc/wazuh-manager/export/ca.pem`` on the Wazuh manager master node
      - ``/etc/wazuh-dashboard/certs/manager-ca.pem``
 
-You log in to the Wazuh dashboard as the ``admin`` user. Its password is ``WAZUH_INDEXER_ADMIN_PASSWORD`` in ``/etc/wazuh-indexer/export/credentials.env`` on a Wazuh indexer node.
+Changing a service account password
+-----------------------------------
 
-How the Wazuh dashboard finds each password
--------------------------------------------
+To change either password, write the new value to the Wazuh dashboard keystore and restart the Wazuh dashboard. When the Wazuh dashboard runs on the same host, the Wazuh passwords tool updates the keystore for you. For the commands, see :ref:`Unauthorized errors after a password change <dashboard_troubleshooting_password_change>`.
 
-To change either password, write the new value to the Wazuh dashboard keystore and restart the Wazuh dashboard. The keystore value takes precedence over every other source. For the commands, see :ref:`Unauthorized errors after a password change <dashboard_troubleshooting_password_change>`.
-
-For each of the two passwords, the Wazuh dashboard uses the first of these sources that has a value:
+The keystore always wins. The Wazuh dashboard takes each password from the first of these places that has a value:
 
 #. Its keystore.
-#. ``/etc/wazuh-dashboard/opensearch_dashboards.yml``. When this file sets the password, the Wazuh dashboard writes nothing to the keystore.
-#. The environment of the process, as ``WAZUH_INDEXER_KIBANASERVER_PASSWORD`` or ``WAZUH_MANAGER_WUI_PASSWORD``.
-#. ``/etc/wazuh-dashboard/local.env``.
+#. The ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` file. When this file sets the password, the Wazuh dashboard writes nothing to the keystore.
+#. An environment variable, ``WAZUH_INDEXER_KIBANASERVER_PASSWORD`` or ``WAZUH_MANAGER_WUI_PASSWORD``.
+#. The ``/etc/wazuh-dashboard/local.env`` file.
 #. The ``export/credentials.env`` file of the Wazuh indexer or the Wazuh manager on the same host.
 
-The Wazuh dashboard copies a value from sources 3 to 5 into its keystore. From then on, the keystore value wins.
+When the Wazuh dashboard finds a password in an environment variable, ``local.env``, or ``credentials.env``, it saves the value in its keystore. After that, changing the value in those places has no effect.
 
 The local.env file
 ------------------
 
-On a single host, the Wazuh dashboard reads everything from the export directories of the Wazuh indexer and the Wazuh manager. Create ``/etc/wazuh-dashboard/local.env`` on a Wazuh dashboard host without them, or to set the names in the Wazuh dashboard certificate. The file must be owned by root, with mode ``0600``. It holds one ``KEY=VALUE`` pair per line, and the Wazuh dashboard reads it as data, never as a script. It accepts these keys:
+Create ``/etc/wazuh-dashboard/local.env`` when the Wazuh dashboard runs on a different host from the Wazuh indexer or the Wazuh manager. You also need it to set the names in the Wazuh dashboard certificate. On a single host, the Wazuh dashboard finds everything without the file. Make it owned by root, with mode ``0600``, and write one ``KEY=VALUE`` pair per line. It accepts these keys:
 
--  ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``: the password of the ``kibanaserver`` user.
--  ``WAZUH_MANAGER_WUI_PASSWORD``: the password of the ``wazuh-internal-client`` user.
--  ``WAZUH_DASHBOARD_CERT_SANS``: the names and IP addresses of the Wazuh dashboard certificate. See :ref:`dashboard_certificate_issue`.
+-  ``WAZUH_INDEXER_KIBANASERVER_PASSWORD``: The password of the ``kibanaserver`` user.
+-  ``WAZUH_MANAGER_WUI_PASSWORD``: The password of the ``wazuh-internal-client`` user.
+-  ``WAZUH_DASHBOARD_CERT_SANS``: The names and IP addresses of the Wazuh dashboard certificate. See :ref:`dashboard_certificate_issue`.
 
-A value in the environment takes precedence over ``local.env``. ``sudo`` resets the environment by default, so an exported variable never reaches the package scripts. Use ``local.env`` instead.
+Use ``local.env`` rather than exported environment variables. ``sudo`` resets the environment by default, so an exported variable never reaches the package scripts.
 
 Certificate authorities of the Wazuh indexer and the Wazuh manager
 ------------------------------------------------------------------
 
 The Wazuh dashboard verifies the Wazuh indexer with ``/etc/wazuh-dashboard/certs/indexer-ca.pem`` and the Wazuh manager API with ``/etc/wazuh-dashboard/certs/manager-ca.pem``. It checks each file at every start:
 
--  A file that you place there yourself stays as it is. Use this on a Wazuh dashboard host without the Wazuh indexer or the Wazuh manager.
+-  A file that you place there yourself stays as it is. On a Wazuh dashboard host without the Wazuh indexer or the Wazuh manager, copy their ``ca.pem`` files to these paths.
 -  Otherwise, the Wazuh dashboard copies ``/etc/wazuh-indexer/export/ca.pem`` or ``/etc/wazuh-manager/export/ca.pem`` from the same host. It copies the file again whenever the source changes.
 
 Without the Wazuh indexer CA certificate, the Wazuh dashboard refuses to start. Without the Wazuh manager CA certificate, it starts and shows Wazuh indexer data, but it refuses every connection to the Wazuh manager API. The host in the ``url`` setting of ``wazuh_core.hosts`` must also be a name or IP address in the Wazuh manager API certificate. See :ref:`dashboard_troubleshooting_manager_api_certificate`.
@@ -71,7 +69,7 @@ Without the Wazuh indexer CA certificate, the Wazuh dashboard refuses to start. 
 Building images that contain the Wazuh dashboard
 ------------------------------------------------
 
-An image built by installing the Wazuh dashboard package keeps the keystore entries, the certificate, and the CA key of the build host. Every container started from that image shares them. Run this command at the end of the image build:
+A container image built by installing the Wazuh dashboard package keeps the keystore, the certificate, and the CA key of the build host. Every container started from the image then shares them. To give each container its own, run this command at the end of the image build:
 
 .. code-block:: console
 
