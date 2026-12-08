@@ -1,150 +1,307 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: In this proof of concept, you create specific rules to alert about commands run by the user. Learn more about it in our documentation.
+   :description: Learn how to record the commands that users run with auditd and detect suspicious network tools with custom Wazuh rules in the Proof of Concept guide.
 
 Monitoring execution of malicious commands
 ==========================================
 
-Auditd is an auditing utility native to Linux systems. It’s used for accounting actions and changes in a Linux endpoint.
+The Linux Audit system (auditd) records system calls on an endpoint, including every program that a user starts. Each record keeps the user who logged in, also when that user runs a command with ``sudo`` or after switching to the root user. Threat actors run network tools such as netcat and tcpdump to scan networks, move data, or capture traffic. This use case detects when a user runs one of these tools, so you can investigate the command as possibly malicious.
 
-In this use case, you configure Auditd on an Ubuntu endpoint to account for all commands executed by a given user. This includes commands run by a user in ``sudo`` mode or after changing to the root user. You configure a custom Wazuh rule to alert for suspicious commands.
+In this use case, you configure auditd on the Ubuntu endpoint to record every command that users run. The standard auditd integration decodes the audit records. Then you create a custom rule that generates a finding when a user runs a program from a list of suspicious programs.
 
-Consider reading the :doc:`Monitoring system calls </user-manual/capabilities/system-calls-monitoring/index>` section to get a broader picture of the ways to take advantage of it.
+How it works
+------------
 
-Infrastructure
---------------
+Detection runs on the events that the standard auditd integration already decodes. You add a custom integration, a rule, and a detector, but no decoders. The following steps describe the flow.
 
-+---------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Endpoint      | Description                                                                                                                                                                                                            |
-+===============+========================================================================================================================================================================================================================+
-| Ubuntu 22.04  | On this endpoint, you configure Auditd to monitor the execution of malicious commands. Then, make use of the Wazuh CDB list lookup capability to create a list of potential malicious commands that can be run on it.  |
-+---------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+-  An audit rule with the ``audit-wazuh-c`` key records every program that a logged-in user starts.
+-  The Wazuh agent reads ``/var/log/audit/audit.log`` and forwards the records to the Wazuh manager.
+-  The ``decoder/auditd-syscall/0`` decoder of the standard auditd integration normalizes the records. It sets ``rule.name`` to the audit key, ``process.name`` and ``process.command_line`` to the program and its command line, and ``user.name`` to the user who logged in. With ``sudo``, ``user.effective.name`` is ``root``.
+-  The ``audit_commands_detector`` detector runs your custom rule. The rule generates a finding when the program is in its list.
+
+Endpoints
+---------
+
+This use case needs one monitored Ubuntu endpoint with the Wazuh agent installed.
+
++--------------+-----------------------------------------------------------------------------------------------+
+| Endpoint     | Role                                                                                          |
++==============+===============================================================================================+
+| Ubuntu 24.04 | auditd records the commands that users run. You run the suspicious programs on this endpoint. |
++--------------+-----------------------------------------------------------------------------------------------+
 
 Configuration
 -------------
 
+Configure auditd and the Wazuh agent on the Ubuntu endpoint, then create the detection content in the Wazuh dashboard.
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
-Perform the following steps to install Auditd and create the necessary audit rules to query all commands run by a privileged user.
-
-#. Install, start and enable Auditd if it’s not present on the endpoint:
+#. Install auditd:
 
    .. code-block:: console
 
-      $ sudo apt -y install auditd
-      $ sudo systemctl start auditd
-      $ sudo systemctl enable auditd
+      $ sudo apt update
+      $ sudo apt install -y auditd
 
-#. As the root user, execute the following commands to append audit rules to ``/etc/audit/audit.rules`` file:
-
-   .. code-block:: console
-
-      # echo "-a always,exit -F auid=1000 -F egid!=994 -F auid!=-1 -F arch=b32 -S execve -k audit-wazuh-c" >> /etc/audit/audit.rules
-      # echo "-a always,exit -F auid=1000 -F egid!=994 -F auid!=-1 -F arch=b64 -S execve -k audit-wazuh-c" >> /etc/audit/audit.rules
-
-#. Reload the rules and confirm that they are in place:
-
-   .. code-block:: console
-
-      # sudo auditctl -R /etc/audit/audit.rules
-      # sudo auditctl -l
+#. Create the ``/etc/audit/rules.d/wazuh-commands.rules`` file with the following content. The rules record every program that a logged-in user starts, on 64-bit and 32-bit system calls. The ``auid>=1000`` and ``auid!=unset`` filters skip system services:
 
    .. code-block:: none
-      :class: output
 
-      -a always,exit -F arch=b32 -S execve -F auid=1000 -F egid!=994 -F auid!=-1 -F key=audit-wazuh-c
-      -a always,exit -F arch=b64 -S execve -F auid=1000 -F egid!=994 -F auid!=-1 -F key=audit-wazuh-c
+      -a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k audit-wazuh-c
+      -a always,exit -F arch=b32 -S execve -F auid>=1000 -F auid!=unset -k audit-wazuh-c
 
-#. Add the following configuration to the Wazuh agent ``/var/ossec/etc/ossec.conf`` file. This allows the Wazuh agent to read the auditd logs file:
+#. Load the rules and check that auditd uses them:
+
+   .. code-block:: console
+
+      $ sudo augenrules --load
+      $ sudo auditctl -l | grep audit-wazuh-c
+
+   The output shows the two rules.
+
+#. Add the following configuration inside the ``<ossec_config>`` block of ``/var/ossec/etc/ossec.conf`` to collect the audit log:
 
    .. code-block:: xml
 
       <localfile>
         <log_format>audit</log_format>
         <location>/var/log/audit/audit.log</location>
-      </localfile>      
+      </localfile>
 
-#. Restart the Wazuh agent:
+#. Restart the Wazuh agent to apply the changes:
 
    .. code-block:: console
 
       $ sudo systemctl restart wazuh-agent
 
-Wazuh server
-^^^^^^^^^^^^
+Wazuh dashboard
+^^^^^^^^^^^^^^^
 
-Perform the following steps to create a CDB list of malicious programs and rules to detect the execution of the programs in the list.
+You create a custom integration and a rule in the Draft space, and promote them to the Custom space. Then you create the detector that runs the rule. The integration has no decoders, because the standard auditd integration decodes the audit records. See :doc:`Spaces </user-manual/data-analysis/space>`.
 
-#. Look over the key-value pairs in the lookup file ``/var/ossec/etc/lists/audit-keys``.
+Create the integration
+~~~~~~~~~~~~~~~~~~~~~~
 
-   .. code-block:: none
+The custom integration groups your rule and gives its detector a name to select.
 
-      audit-wazuh-w:write
-      audit-wazuh-r:read
-      audit-wazuh-a:attribute
-      audit-wazuh-x:execute
-      audit-wazuh-c:command
+#. Go to **Ruleset management** > **Overview** and select the **Draft** space.
 
-   This CDB list contains keys and values separated by colons. 
+#. In the integrations table, click **Actions** and select **Create**.
 
-   .. note::
+   .. thumbnail:: /images/poc/audit-commands-create-integration-menu.png
+      :title: Create option in the integrations table
+      :alt: Ruleset management Overview with the Actions menu open and the Create option highlighted
+      :align: center
+      :width: 80%
 
-      Wazuh allows you to maintain flat file CDB lists which must be ``key`` only or ``key:value`` pairs. These are compiled into a special binary format to facilitate high-performance lookups in Wazuh rules. Such lists must be created as files, added to the Wazuh configuration, and then compiled. After that, rules can be built to look up decoded fields in those CDB lists as part of their match criteria. For example, in addition to the text file ``/var/ossec/etc/lists/audit-keys``, there is also a binary ``/var/ossec/etc/lists/audit-keys.cdb`` file that Wazuh uses for actual lookups.
+#. Enter ``audit_commands`` as the **Title**, select **System Activity** as the **Category**, and enter your name as the **Author**.
 
-#. Create a CDB list ``/var/ossec/etc/lists/suspicious-programs`` and fill its content with the following:
+   .. thumbnail:: /images/poc/audit-commands-create-integration-form.png
+      :title: Create the audit_commands integration
+      :alt: Create integration form with the audit_commands title, the System Activity category and the author filled in
+      :align: center
+      :width: 80%
 
-   .. code-block:: none
+#. Click **Create integration**.
 
-      ncat:yellow
-      nc:red
-      tcpdump:orange
+Create the rule
+~~~~~~~~~~~~~~~
 
-#. Add the list  to the ``<ruleset>`` section of the Wazuh server ``/var/ossec/etc/ossec.conf`` file:
+The rule matches the commands that the ``audit-wazuh-c`` audit rule records when the program is in your list of suspicious programs.
 
-   .. code-block:: xml
+#. Go to **Ruleset management** > **Rules**, select the **Draft** space, and select **Actions** > **Create**.
 
-      <list>etc/lists/suspicious-programs</list>
+#. Switch to the YAML Editor, select the ``audit_commands`` integration, enter the following rule, and click **Create rule**:
 
-#. Create a high severity rule to fire when a "red" program is executed. Add this new rule to the ``/var/ossec/etc/rules/local_rules.xml`` file on the Wazuh server.
+   .. code-block:: yaml
 
-   .. code-block:: xml
+      logsource:
+        product: audit_commands
+      tags: []
+      falsepositives:
+        - Administrators who use these programs to troubleshoot the network
+      level: high
+      status: experimental
+      enabled: true
+      detection:
+        condition: selection
+        selection:
+          wazuh.integration.name: auditd
+          rule.name: audit-wazuh-c
+          event.action: started
+          process.name:
+            - nc
+            - ncat
+            - tcpdump
+      metadata:
+        title: Suspicious program run by {{user.name}} - {{process.command_line}}
+        author: Custom
+        description: >-
+          Detects a program from a list of suspicious programs that a user runs.
+          The audit-wazuh-c audit rule records the commands, and user.name holds
+          the user who logged in, also when the command runs with sudo.
+        references:
+          - ''
+        documentation: ''
+        supports:
+          - ''
 
-      <group name="audit">
-        <rule id="100210" level="12">
-            <if_sid>80792</if_sid>
-        <list field="audit.command" lookup="match_key_value" check_value="red">etc/lists/suspicious-programs</list>
-          <description>Audit: Highly Suspicious Command executed: $(audit.exe)</description>
-            <group>audit_command,</group>
-        </rule>
-      </group>
+   .. thumbnail:: /images/poc/audit-commands-create-rule.png
+      :title: Create the audit_commands rule
+      :alt: Create rule page in the YAML editor with the audit_commands integration selected and the rule entered
+      :align: center
+      :width: 80%
 
-#. Restart the Wazuh manager:
+The ``logsource.product`` value must equal the integration title, ``audit_commands``. To watch more programs, add their names as more items of the ``process.name`` list.
 
-   .. code-block:: console
+Promote the content
+~~~~~~~~~~~~~~~~~~~
 
-      $ sudo systemctl restart wazuh-manager
+Detectors run your rules only from the Custom space, so you promote the content twice.
+
+#. Go to **Ruleset management** > **Overview**, select the **Draft** space, and select **Space actions** > **Promote**.
+
+   .. thumbnail:: /images/poc/audit-commands-promote-draft.png
+      :title: Promote option in the Draft space
+      :alt: Overview of the Draft space with the Space actions menu open and the Promote option highlighted
+      :align: center
+      :width: 80%
+
+#. Click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the Test space.
+
+   .. thumbnail:: /images/poc/audit-commands-promote-draft-page.png
+      :title: Promote page of the Draft space
+      :alt: Promote page listing the audit_commands integration and the rule to promote from the Draft space to the Test space
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/audit-commands-promote-draft-dialog.png
+      :title: Promote to the Test space
+      :alt: Promote to test space dialog box with promote typed in the confirmation field
+      :align: center
+      :width: 80%
+
+#. Select the **Test** space, select **Space actions** > **Promote**, and confirm the promotion to move the content to the Custom space.
+
+   .. thumbnail:: /images/poc/audit-commands-promote-test.png
+      :title: Promote option in the Test space
+      :alt: Overview of the Test space with the Space actions menu open and the Promote option highlighted
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/audit-commands-promote-test-page.png
+      :title: Promote page of the Test space
+      :alt: Promote page listing the audit_commands integration and the rule to promote from the Test space to the Custom space
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/audit-commands-promote-test-dialog.png
+      :title: Promote to the Custom space
+      :alt: Promote to custom space dialog box with promote typed in the confirmation field
+      :align: center
+      :width: 80%
+
+Wait about 2 minutes for the changes to apply to events.
+
+Create the detector
+~~~~~~~~~~~~~~~~~~~
+
+The detector runs your rule on the audit events and creates the findings.
+
+#. Go to **Ruleset management** > **Detectors** and click **Create detector**.
+
+#. Enter ``audit_commands_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
+
+#. In the **Rules** section, change the space to **Custom** and select ``audit_commands`` from the **Integration** drop-down list.
+
+   .. thumbnail:: /images/poc/audit-commands-create-detector.png
+      :title: Create the audit_commands_detector detector
+      :alt: Create detector form with the audit_commands_detector name, the wazuh-events-v5-system-activity index, the Custom space and the audit_commands integration
+      :align: center
+      :width: 80%
+
+#. Click **Create detector**.
+
+Verify data ingestion
+---------------------
+
+Check that the audit records reach Wazuh before you run the test.
+
+#. On the Ubuntu endpoint, run any command as a regular user, for example ``ls``.
+
+#. In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``rule.name: "audit-wazuh-c"`` in the last 15 minutes. You see the events for the commands you ran, with ``wazuh.integration.name`` set to ``auditd``.
 
 Attack emulation
 ----------------
 
-#. On the Ubuntu endpoint, install and run a "**red**" program ``netcat``:
+Run these commands on the Ubuntu endpoint as a regular user. The first command scans the local SSH port with netcat. The second captures five packets with tcpdump, with root privileges through ``sudo``:
+
+.. code-block:: console
+
+   $ nc -zv 127.0.0.1 22
+   $ sudo tcpdump -c 5 -i any
+
+View the findings
+-----------------
+
+You see the findings ``Suspicious program run by <USER_NAME> - nc -zv 127.0.0.1 22`` and ``Suspicious program run by <USER_NAME> - tcpdump -c 5 -i any``, where ``<USER_NAME>`` is the user you logged in as.
+
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab.
+
+#. Enter ``rule.name: "audit-wazuh-c" and wazuh.rule.level: high`` in the search bar and click **Update**.
+
+   .. thumbnail:: /images/poc/audit-commands-findings.png
+      :title: Findings of suspicious programs
+      :alt: Findings tab listing the findings for the tcpdump and nc commands run on the Ubuntu endpoint
+      :align: center
+      :width: 80%
+
+#. Expand the tcpdump finding. ``user.name`` holds the user who logged in, and ``user.effective.name`` is ``root``, because the command ran with ``sudo``.
+
+   .. thumbnail:: /images/poc/audit-commands-finding-details.png
+      :title: Details of the tcpdump finding
+      :alt: Document details of the tcpdump finding with the user.name and user.effective.name fields highlighted
+      :align: center
+      :width: 80%
+
+The same commands also generate standard findings from the auditd integration, such as ``Netcat executed - nc`` and ``Sudo command executed``.
+
+Troubleshooting
+---------------
+
+Run these checks when the expected findings don't appear.
+
++-----------------------------------+----------------------------------------------------------------------------------+
+| Check                             | How                                                                              |
++===================================+==================================================================================+
+| auditd records the commands       | ``sudo ausearch -k audit-wazuh-c -i``                                            |
++-----------------------------------+----------------------------------------------------------------------------------+
+| The audit rules are loaded        | ``sudo auditctl -l`` lists the two ``audit-wazuh-c`` rules.                      |
++-----------------------------------+----------------------------------------------------------------------------------+
+| Events reach Wazuh                | In **Explore** > **Discover**, search for ``rule.name: "audit-wazuh-c"``.        |
++-----------------------------------+----------------------------------------------------------------------------------+
+| The rule is in the Custom space   | **Ruleset management** > **Rules** lists the rule in the Custom space.           |
++-----------------------------------+----------------------------------------------------------------------------------+
+| The detector is active            | ``audit_commands_detector`` is active in **Ruleset management** > **Detectors**. |
++-----------------------------------+----------------------------------------------------------------------------------+
+| The auditd integration is enabled | **Ruleset management** > **Overview** shows it enabled in the Standard space.    |
++-----------------------------------+----------------------------------------------------------------------------------+
+
+Clean up
+--------
+
+Restore your lab snapshot, or complete these steps.
+
+#. On the Ubuntu endpoint, delete the audit rules and load the remaining rules:
 
    .. code-block:: console
 
-      $ sudo apt -y install netcat
-      # nc -v
+      $ sudo rm /etc/audit/rules.d/wazuh-commands.rules
+      $ sudo augenrules --load
 
-Visualize the alerts
---------------------
+#. Remove the ``<localfile>`` block you added to ``/var/ossec/etc/ossec.conf`` and restart the Wazuh agent.
 
-You can visualize the alert data in the Wazuh dashboard. To do this, go to the **Threat Hunting** module and add the filters in the search bar to query the alerts.
-
--  ``data.audit.command:nc``
-
-   .. thumbnail:: /images/poc/audit-commands-alerts.png
-      :title: Suspicious binary alerts
-      :alt: Wazuh dashboard Threat Hunting events showing alerts for the rule Audit Highly Suspicious Command executed /usr/bin/nc
-      :align: center
-      :width: 80%
+#. To stop the detection, delete ``audit_commands_detector`` in **Ruleset management** > **Detectors**.

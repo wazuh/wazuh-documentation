@@ -127,12 +127,18 @@ The status field takes one of the following values:
 | red    | One or more primary shards are unassigned. Part of the data is unavailable.                                                    | Check for stopped nodes, disk space, and allocation settings immediately.                                                                                         |
 +--------+--------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-.. _replica_shards:
+.. _shards_and_replicas:
 
-Replica shards
---------------
+Shards and replicas
+-------------------
 
-Wazuh creates its indices with ``index.auto_expand_replicas`` set to ``0-1``. A single-node deployment gets no replica and reports green. A cluster gets one replica as soon as a second Wazuh indexer node joins. The Wazuh data streams that hold event and state data need no change.
+Every Wazuh index template sets one primary shard (``number_of_shards: 1``), ``number_of_replicas: 0``, and ``auto_expand_replicas: 0-1``. Each index and data stream backing index therefore has one primary shard, and it gets one replica when the cluster has two or more Wazuh indexer nodes. The Wazuh data streams roll over when the primary shard reaches 20 GB or the backing index holds 200 million documents, as described in :ref:`Data stream lifecycle <wazuh_indexer_indices_data_stream_lifecycle>` in the Wazuh indexer documentation.
+
+The Setup module writes the Wazuh index templates and the default ISM policies again each time a node becomes the cluster manager. Changes made directly to them are lost after a restart or an upgrade.
+
+These defaults suit a single-node deployment. On a cluster, the replica keeps a copy of every shard on another node, and the Wazuh indices and data streams are spread over the nodes. Each data stream still writes to its single primary shard, so the writes to one data stream stay on one node. Wazuh 5.0 doesn't apply the Wazuh 4.x guideline of one primary shard per node. To spread the writes of the events data streams over the data nodes, give them one primary shard per data node, as described in :ref:`Changing the number of primary shards <changing_primary_shards>`.
+
+A single-node deployment gets no replica and reports green. A cluster gets one replica as soon as a second Wazuh indexer node joins. The Wazuh data streams that hold event and state data need no change.
 
 Verify the replica configuration after you build a multi-node cluster, after you enable new detection content, and after an upgrade. Replace ``<INDEXER_USERNAME>``, ``<INDEXER_PASSWORD>``, and ``<WAZUH_INDEXER_IP>`` with the Wazuh indexer credentials and the IP address of any Wazuh indexer node.
 
@@ -217,3 +223,36 @@ Verify the replica configuration after you build a multi-node cluster, after you
    .. note::
 
       Do not send one request that covers several indices with a wildcard. The Wazuh indexer applies a settings request to all of its targets or to none of them. A single rejected index makes the whole request fail and nothing is changed. ``curl`` exits with code ``0`` in that case, so confirm that each response contains ``"acknowledged": true``.
+
+.. _changing_primary_shards:
+
+Changing the number of primary shards
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The Setup module reads ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml`` each time it writes the index templates, so a number of primary shards set in this file survives a restart and an upgrade. The file lists every setting it accepts, commented out, with its default value. One key covers every data stream that a template serves. For example, ``templates.streams.events.settings.index.number_of_shards`` applies to every ``wazuh-events-v5-<CATEGORY>`` data stream.
+
+#. Edit ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml`` on every cluster manager-eligible Wazuh indexer node. Uncomment the key and set the number of primary shards. Use the same file on every node. For example, on a cluster with three data nodes:
+
+   .. code-block:: yaml
+
+      templates.streams.events.settings.index.number_of_shards: 3
+
+#. Restart the Wazuh indexer on these nodes one at a time, and restart the elected cluster manager last. ``GET _cat/cluster_manager?v`` shows the elected cluster manager. Wait for the cluster status to return to green before you restart the next node.
+
+   .. code-block:: console
+
+      # systemctl restart wazuh-indexer
+
+#. Roll each data stream over so that it creates a backing index with the new number of primary shards. Replace ``<DATA_STREAM>`` with the name of the data stream, for example, ``wazuh-events-v5-security``, and repeat for each data stream.
+
+   +----------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+   | Wazuh dashboard console          | Wazuh indexer API                                                                                                     |
+   +==================================+=======================================================================================================================+
+   | ``POST <DATA_STREAM>/_rollover`` | ``curl -k -u <INDEXER_USERNAME>:<INDEXER_PASSWORD> -XPOST "https://<WAZUH_INDEXER_IP>:9200/<DATA_STREAM>/_rollover"`` |
+   +----------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+
+The existing backing indices keep their number of primary shards until their ISM policy deletes them. A stateful index, such as ``wazuh-states-vulnerabilities``, takes a new number of primary shards only when it is reindexed.
+
+The default ISM policies roll a data stream over when one primary shard reaches 20 GB or the backing index holds 200 million documents. More primary shards make each backing index larger before it rolls over. With three primary shards, a backing index rolls over at about 60 GB, and its replica doubles the disk space it uses. The 200 million document limit applies to the whole backing index and doesn't change. Size the disks of the Wazuh indexer nodes for the larger backing indices.
+
+Every shard, primary or replica, counts against the ``cluster.max_shards_per_node`` limit, which is 1000 shards per data node by default, and uses memory on every node. If the cluster refuses a value, the Setup module stops, and ``/var/log/wazuh-indexer/wazuh-cluster.log`` shows the error.
