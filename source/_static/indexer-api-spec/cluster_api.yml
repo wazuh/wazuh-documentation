@@ -1607,14 +1607,17 @@ components:
                   extended_plugins:
                     - "opensearch-knn"
                   has_native_controller: false
-                - name: "opensearch-security"
-                  version: "2.16.0.0"
-                  opensearch_version: "2.16.0"
-                  java_version: "11"
+                - name: "wazuh-indexer-security"
+                  version: "5.0.0.0"
+                  opensearch_version: "3.6.0"
+                  java_version: "21"
                   description: "Provide access control related features for OpenSearch"
                   classname: "org.opensearch.security.OpenSearchSecurityPlugin"
                   custom_foldername: ""
-                  extended_plugins: []
+                  extended_plugins:
+                    - "rule-framework"
+                    - "workload-management"
+                    - "transport-grpc"
                   has_native_controller: false
               network_types:
                 transport_types:
