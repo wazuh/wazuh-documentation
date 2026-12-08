@@ -15,7 +15,7 @@ The Security plugin stores its configuration in the following directory by defau
 
 .. code-block:: none
 
-   /etc/wazuh-indexer/opensearch-security/
+   /etc/wazuh-indexer/wazuh-indexer-security/
 
 This directory contains the YAML configuration files used to initialize and manage the Security plugin configuration. These files are loaded into the security index during installation and can also be used during administrative operations such as migration or recovery.
 
@@ -85,7 +85,7 @@ The Security plugin defines internal users in the following configuration file:
 
 .. code-block:: none
 
-   /etc/wazuh-indexer/opensearch-security/internal_users.yml
+   /etc/wazuh-indexer/wazuh-indexer-security/internal_users.yml
 
 This file contains the metadata for the internal user database together with the definitions of all local user accounts. Each user entry specifies the authentication and authorization attributes associated with that account.
 
@@ -180,7 +180,7 @@ The Security plugin stores role definitions in the following configuration file:
 
 .. code-block:: none
 
-   /etc/wazuh-indexer/opensearch-security/roles.yml
+   /etc/wazuh-indexer/wazuh-indexer-security/roles.yml
 
 This file contains the security roles used by the Wazuh indexer. This includes roles provided by the underlying OpenSearch Security plugin and additional roles required by Wazuh components and plugins. During installation, these definitions are loaded into the security index and are used to authorize authenticated users.
 
@@ -243,7 +243,7 @@ The following table describes the most commonly used fields.
 Default roles
 ~~~~~~~~~~~~~
 
-The default ``/etc/wazuh-indexer/opensearch-security/roles.yml`` file contains roles provided by both the OpenSearch Security plugin and the Wazuh platform.
+The default ``/etc/wazuh-indexer/wazuh-indexer-security/roles.yml`` file contains roles provided by both the OpenSearch Security plugin and the Wazuh platform.
 
 **OpenSearch Security roles**
 
@@ -281,7 +281,7 @@ The Security plugin stores role mappings in the following configuration file:
 
 .. code-block:: none
 
-   /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
+   /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml
 
 This file defines the association between users, backend roles, and security roles. During installation, these mappings are loaded into the security index and are subsequently used to determine the permissions assigned to authenticated users.
 
@@ -494,12 +494,12 @@ Changing the recorded events
 The Security plugin stores the audit configuration in the security index. You can change it in the following ways:
 
 -  In the Wazuh dashboard, go to **Indexer management** > **Users and data access** > **Audit logs**. Changes apply immediately.
--  In the ``/etc/wazuh-indexer/opensearch-security/audit.yml`` file. After editing the file, run the following command on a Wazuh indexer node to load it into the security index:
+-  In the ``/etc/wazuh-indexer/wazuh-indexer-security/audit.yml`` file. After editing the file, run the following command on a Wazuh indexer node to load it into the security index:
 
    .. code-block:: console
 
-      # OPENSEARCH_JAVA_HOME=/usr/share/wazuh-indexer/jdk /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh \
-        -f /etc/wazuh-indexer/opensearch-security/audit.yml -t audit -icl -nhnv \
+      # OPENSEARCH_JAVA_HOME=/usr/share/wazuh-indexer/jdk /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh \
+        -f /etc/wazuh-indexer/wazuh-indexer-security/audit.yml -t audit -icl -nhnv \
         -cacert /etc/wazuh-indexer/certs/root-ca.pem \
         -cert /etc/wazuh-indexer/certs/admin.pem -key /etc/wazuh-indexer/certs/admin-key.pem \
         -h 127.0.0.1

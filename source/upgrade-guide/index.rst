@@ -12,6 +12,8 @@ This guide includes instructions on how to upgrade the Wazuh central components 
 
    Upgrading to Wazuh 5.x enforces stricter configuration validation. If deprecated or removed options remain in ``ossec.conf``, the service fails to start.
 
+.. _upgrade_guide_5x:
+
 Upgrading to Wazuh 5.x
 ----------------------
 

@@ -13,6 +13,8 @@ Use role-based access control (RBAC) to decide what each Wazuh dashboard user ca
 
 You can use them alone or alongside single sign-on and Active Directory or LDAP.
 
+Some Wazuh dashboard settings, such as the session inactivity timeout, also need a Wazuh indexer role listed in ``plugins.security.restapi.roles_enabled`` in ``/etc/wazuh-indexer/opensearch.yml``. By default, only the ``admin`` user has one. See :ref:`Session inactivity timeout <dashboard_configurations_session_timeout>`.
+
 This page covers the following procedures:
 
 - `Creating and setting a Wazuh admin user`_

@@ -12,6 +12,6 @@ Use this guide to deploy Wazuh 5.0 on a `Kubernetes <https://kubernetes.io/>`__ 
    :maxdepth: 1
    :hidden:
 
-   kubernetes-conf
+   Requirements and architecture <kubernetes-conf>
    kubernetes-deployment
    kubernetes-clean-up

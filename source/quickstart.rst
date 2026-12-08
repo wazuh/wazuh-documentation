@@ -58,13 +58,15 @@ Before you start
 Installing Wazuh
 ----------------
 
-#. Run the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`:
+#. Download and run the :doc:`installation assistant </user-manual/reference/installation-utilities/installation-assistant>`:
 
    .. code-block:: console
 
       $ curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && sudo bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -id|WAZUH_INSTALL_PRERELEASE_OPTION|
 
-   When it finishes, the assistant prints the address of the Wazuh dashboard and the admin credentials:
+   If :ref:`agents connect to the Wazuh manager through additional addresses <wazuh_manager_agent_connection_address>`, such as an FQDN, load balancer, or public IP address, add ``-as <ADDRESS>`` to the command before you run it.
+
+   When the installation finishes, the assistant displays the Wazuh dashboard address and the admin credentials:
 
    .. code-block:: none
       :class: output

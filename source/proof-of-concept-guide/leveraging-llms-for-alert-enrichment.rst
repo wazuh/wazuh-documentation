@@ -1,699 +1,555 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to integrate Wazuh with YARA to detect malicious files, and use ChatGPT to enrich the YARA scan results.
+   :description: Learn how to remove a known malicious file with Wazuh Active Response and add a large language model (LLM) explanation of the event as a finding.
 
-Leveraging LLMs for alert enrichment
+Enriching Wazuh findings with an LLM
 ====================================
 
-**Large Language Model** is a type of artificial intelligence (AI) model designed to understand, generate, and manipulate human language. These models are typically built using machine learning techniques, particularly those involving deep learning and neural networks. LLMs can add human-like intelligence to process data, enhancing the efficiency of various business and personal operations. *LLMs* such as the ones adopted by ChatGPT have gained massive popularity and are widely used in various industries including security operations.
+A finding that a file matches a known malicious hash tells you what happened, but not what the file is or what to do next. A large language model (LLM) can add a short explanation for the analyst. In Wazuh 5.0, you call external services from an :doc:`Active Response </user-manual/capabilities/active-response/index>` script, because the Wazuh manager has no integration daemon.
 
-YARA is a tool that detects and classifies malware artifacts. While YARA can identify known patterns and signatures of malicious activity, human intervention is often required to interpret and contextualize the output of YARA scans. ChatGPT is a generative AI chatbot developed by OpenAI. It provides users with various LLMs to process data. These LLMs can analyze and enrich YARA alerts with additional context, providing security teams with deeper insights into the nature and severity of detected threats.
+In this use case, you build on the :doc:`Detecting and removing a known malicious file <detect-known-malicious-file>` use case. Wazuh generates the ``Malicious hash detected`` finding for the EICAR test file on the Ubuntu endpoint. An Active Response monitor triggers a custom script on the endpoint. The script removes the file, asks an LLM to explain the threat, and writes the answer to a log file. A custom decoder and rule turn that log line into a finding.
 
-In this use case, we integrate Wazuh with YARA to detect when a malicious file is added to a monitored endpoint. The integration utilizes the Wazuh :doc:`FIM </user-manual/capabilities/file-integrity/index>` module to monitor a directory for new or modified files. When a file modification or addition is detected, the Wazuh :doc:`Active Response </user-manual/capabilities/active-response/index>` module triggers a YARA scan on the file. The Active Response module automatically deletes the malicious file from the endpoint if it has a positive match with a malicious signature. The Active Response module then queries ChatGPT to enrich the YARA scan result with additional insight into the malicious file that helps security teams understand its nature, potential impact, and remediation.
+How it works
+------------
 
-Infrastructure
---------------
+The response runs in the following order.
 
-============== ====================================================================================================================================
-Endpoint       Description                                                                                                                         
-============== ====================================================================================================================================
-Ubuntu 22.04   Monitored endpoint configured with Wazuh File Integrity Monitoring (FIM) module and YARA integration with ChatGPT log enrichment.
-Windows 11     Monitored endpoint configured with Wazuh File Integrity Monitoring (FIM) module and YARA integration with ChatGPT log enrichment.
-============== ====================================================================================================================================
+#. File integrity monitoring (FIM) reports the new file. Wazuh generates the ``Malicious hash detected`` finding when the file hash matches the Wazuh Cyber Threat Intelligence (CTI) indicator of compromise (IoC) feed.
+
+#. An Active Response monitor checks the findings every minute and triggers the ``llm_enrichment`` Active Response for each new match.
+
+#. The Wazuh manager delivers the response to the Wazuh agent. The agent runs the ``llm-enrich`` script with the finding as JSON on its standard input.
+
+#. The script checks the file hash, removes the file, and sends the file path and hash to an OpenAI-compatible chat completions API.
+
+#. The script writes the answer as one JSON line to ``/var/ossec/logs/llm-enrichment.log``, and the Wazuh agent forwards the line.
+
+#. A custom decoder normalizes the line, and the ``llm_enrichment_detector`` detector generates a finding that carries the LLM answer in ``message``.
+
+   .. warning::
+
+      The script sends the file path and the SHA-256 hash to the LLM provider. It doesn't send the file content. Check that your data handling policy allows sending this data before you use the script outside a lab.
+
+Endpoints
+---------
+
+This use case needs one monitored Ubuntu endpoint with the Wazuh agent installed and internet access to the LLM provider.
+
++--------------+------------------------------------------------------------------------------------------------+
+| Endpoint     | Role                                                                                           |
++==============+================================================================================================+
+| Ubuntu 24.04 | FIM monitors ``/root``, where you create the EICAR file. The Active Response script runs here. |
++--------------+------------------------------------------------------------------------------------------------+
 
 Configuration
 -------------
 
-Perform the following steps to set up the YARA and ChatGPT integration. Choose either Ubuntu or Windows configuration depending on the operating system of the monitored endpoint.
+Configure FIM, the script, and log collection on the Ubuntu endpoint. Then create the detection content and the response in the Wazuh dashboard.
 
-Ubuntu 22.04 endpoint
-^^^^^^^^^^^^^^^^^^^^^
+Ubuntu endpoint
+^^^^^^^^^^^^^^^
 
-Perform the following steps to install YARA and configure the Active Response and FIM modules.
+You need an API key for an OpenAI-compatible chat completions API. The script uses only the Python 3 standard library, and Ubuntu 24.04 includes Python 3.
 
-#. Download, compile, and install YARA:
+#. Complete the Configuration steps of the :doc:`File integrity monitoring <poc-file-integrity-monitoring>` use case on the Ubuntu endpoint, so FIM monitors ``/root`` with who-data.
 
-   .. code-block:: console
-
-      $ sudo apt update
-      $ sudo apt install -y make gcc autoconf libtool libssl-dev pkg-config jq
-      $ sudo curl -LO https://github.com/VirusTotal/yara/archive/v4.5.1.tar.gz
-      $ sudo tar -xvzf v4.5.1.tar.gz -C /usr/local/bin/ && rm -f v4.5.1.tar.gz
-      $ cd /usr/local/bin/yara-4.5.1/
-      $ sudo ./bootstrap.sh && sudo ./configure && sudo make && sudo make install && sudo make check
-      $ sudo ldconfig
-
-#. Test that YARA is running properly:
+#. Store the API key in a file that only the root user can read:
 
    .. code-block:: console
 
-      $ yara
+      $ sudo sh -c 'umask 077; echo "<OPENAI_API_KEY>" > /var/ossec/etc/openai.key'
+      $ sudo ls -l /var/ossec/etc/openai.key
 
-   .. code-block:: none
-      :class: output
+   Replace ``<OPENAI_API_KEY>`` with your API key. The output starts with ``-rw-------`` and shows ``root root`` as the owner and group.
 
-      yara: wrong number of arguments
-      Usage: yara [OPTION]... [NAMESPACE:]RULES_FILE... FILE | DIR | PID
-
-      Try `--help` for more options
-
-#. Download YARA detection rules using valhallaAPI. Valhalla is a YARA and Sigma rule `repository <https://valhalla.nextron-systems.com/>`__ provided by Nextron Systems:
-
-   .. code-block:: console
-
-      $ sudo mkdir -p /var/ossec/active-response/yara/rules
-      $ sudo curl 'https://valhalla.nextron-systems.com/api/v1/get' \
-      -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' \
-      -H 'Accept-Language: en-US,en;q=0.5' \
-      --compressed \
-      -H 'Referer: https://valhalla.nextron-systems.com/' \
-      -H 'Content-Type: application/x-www-form-urlencoded' \
-      -H 'DNT: 1' -H 'Connection: keep-alive' -H 'Upgrade-Insecure-Requests: 1' \
-      --data 'demo=demo&apikey=1111111111111111111111111111111111111111111111111111111111111111&format=text' \
-      -o /var/ossec/active-response/yara/rules/yara_rules.yar
-
-#. Change the owner of the ``yara_rules.yar`` file to ``root:wazuh``, and the file permissions to ``750``:
-
-   .. code-block:: console
-
-      $ sudo chown root:wazuh /var/ossec/active-response/yara/rules/yara_rules.yar
-      $ sudo chmod 750 /var/ossec/active-response/yara/rules/yara_rules.yar
+#. Create the ``/var/ossec/active-response/bin/llm-enrich`` script with the following content:
 
    .. note::
-      
-      If you use a custom YARA rule, ensure that the description field in the YARA rule metadata is present as this field is required to enrich the alert with ChatGPT.
 
-#. Create a script ``yara.sh`` in the ``/var/ossec/active-response/bin/`` directory. This script runs YARA scans on files added or modified in the monitored directories. It also queries ChatGPT to enrich the logs and attempts to remove malware files detected by YARA. 
+      This script is an example for a lab environment. Review, test, and adapt it to your environment before you use it in production.
 
-   Replace ``<API_KEY>`` with your `OpenAI API key <https://platform.openai.com/docs/quickstart>`__ and ``<OPENAI_MODEL>`` with your preferred `OpenAI model <https://platform.openai.com/docs/models>`__. The model used in this POC guide is *gpt-4-turbo*:
+   .. code-block:: python
 
-   .. code-block:: bash
-      :emphasize-lines: 14,15
+      #!/usr/bin/python3
+      # Wazuh Active Response: remove a known malicious file and explain it with an LLM.
+      import datetime
+      import hashlib
+      import json
+      import os
+      import sys
+      import urllib.request
 
-      #!/bin/bash
-      # Wazuh - YARA active response
-      # Copyright (C) 2015-2024, Wazuh Inc.
-      #
-      # This program is free software; you can redistribute it
-      # and/or modify it under the terms of the GNU General Public
-      # License (version 2) as published by the FSF - Free Software
-      # Foundation.
-
-
-      #------------------------- Configuration -------------------------#
-
-      # ChatGPT API key
-      API_KEY="<API_KEY>"
-      OPENAI_MODEL="<OPENAI_MODEL>" #for example gpt-4-turbo
+      API_URL = "https://api.openai.com/v1/chat/completions"
+      MODEL = "<OPENAI_MODEL>"
+      KEY_FILE = "/var/ossec/etc/openai.key"
+      OUT_LOG = "/var/ossec/logs/llm-enrichment.log"
+      TIMEOUT = 30
 
 
-      # Set LOG_FILE path
-      LOG_FILE="logs/active-responses.log"
+      def file_sha256(path):
+          digest = hashlib.sha256()
+          with open(path, "rb") as handle:
+              for block in iter(lambda: handle.read(65536), b""):
+                  digest.update(block)
+          return digest.hexdigest()
 
-      #------------------------- Gather parameters -------------------------#
 
-      # Extra arguments
-      read INPUT_JSON
-      YARA_PATH=$(echo $INPUT_JSON | jq -r .parameters.extra_args[1])
-      YARA_RULES=$(echo $INPUT_JSON | jq -r .parameters.extra_args[3])
-      FILENAME=$(echo $INPUT_JSON | jq -r .parameters.alert.syscheck.path)
+      def ask_llm(path, sha256):
+          with open(KEY_FILE) as handle:
+              key = handle.read().strip()
+          prompt = (
+              f"A file with SHA-256 hash {sha256} was found at {path} on a Linux server. "
+              "It matches a known indicator of compromise. In three sentences or fewer, "
+              "say what the file is likely to be, how risky it is, and what a security "
+              "analyst must check next."
+          )
+          body = {
+              "model": MODEL,
+              "messages": [
+                  {"role": "system", "content": "You are a concise security analyst."},
+                  {"role": "user", "content": prompt},
+              ],
+          }
+          request = urllib.request.Request(
+              API_URL,
+              data=json.dumps(body).encode(),
+              headers={"Content-Type": "application/json", "Authorization": "Bearer " + key},
+          )
+          with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+              answer = json.load(response)
+          return answer["choices"][0]["message"]["content"].strip()
 
-      size=0
-      actual_size=$(stat -c %s ${FILENAME})
-      while [ ${size} -ne ${actual_size} ]; do
-          sleep 1
-          size=${actual_size}
-          actual_size=$(stat -c %s ${FILENAME})
-      done
 
-      #----------------------- Analyze parameters -----------------------#
+      def main():
+          # Read one line only. wazuh-execd keeps standard input open after it.
+          message = json.loads(sys.stdin.readline())
+          if message.get("command") != "enable":
+              return
+          file_info = message.get("file", {})
+          path = file_info.get("path")
+          sha256 = str(file_info.get("hash", {}).get("sha256", "")).lower()
+          # Act only on a file that still exists and still has the flagged hash.
+          if not path or not sha256 or not os.path.isfile(path):
+              return
+          if file_sha256(path) != sha256:
+              return
+          os.remove(path)
+          record = {
+              "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "program": "llm-enrich",
+              "file_path": path,
+              "file_sha256": sha256,
+              "file_removed": True,
+              "llm_model": MODEL,
+          }
+          try:
+              record["llm_summary"] = ask_llm(path, sha256)
+              record["llm_status"] = "success"
+          except Exception as error:
+              record["llm_summary"] = "LLM request failed: " + str(error)
+              record["llm_status"] = "error"
+          with open(OUT_LOG, "a") as log:
+              log.write(json.dumps(record) + "\n")
 
-      if [[ ! $YARA_PATH ]] || [[ ! $YARA_RULES ]]
-      then
-          echo "wazuh-YARA: ERROR - YARA active response error. YARA path and rules parameters are mandatory." >> ${LOG_FILE}
-          exit 1
-      fi
 
-      #------------------------- Main workflow --------------------------#
+      if __name__ == "__main__":
+          main()
 
-      # Execute YARA scan on the specified filename
-      YARA_output="$("${YARA_PATH}"/yara -w -r -m "$YARA_RULES" "$FILENAME")"
+   Replace ``<OPENAI_MODEL>`` with a chat model that your API key can use. To use another OpenAI-compatible provider, change ``API_URL``.
 
-      if [[ $YARA_output != "" ]]
-      then
-          # Attempt to delete the file if any YARA rule matches
-          if rm -rf "$FILENAME"; then
-              echo "wazuh-YARA: INFO - Successfully deleted $FILENAME" >> ${LOG_FILE}
-          else
-              echo "wazuh-YARA: INFO - Unable to delete $FILENAME" >> ${LOG_FILE}
-          fi
-
-          # Flag to check if API key is invalid
-          api_key_invalid=false
-
-          # Iterate every detected rule
-          while read -r line; do
-              # Extract the description from the line using regex
-              description=$(echo "$line" | grep -oP '(?<=description=").*?(?=")')
-              if [[ $description != "" ]]; then
-                  # Prepare the message payload for ChatGPT
-                  payload=$(jq -n \
-                      --arg desc "$description" \
-                      --arg model "$OPENAI_MODEL" \
-                      '{
-                          model: $model,
-                          messages: [
-                              {
-                                  role: "system",
-                                  content: "In one paragraph, tell me about the impact and how to mitigate \($desc)"
-                              }
-                          ],
-                          temperature: 1,
-                          max_tokens: 256,
-                          top_p: 1,
-                          frequency_penalty: 0,
-                          presence_penalty: 0
-                      }')
-
-                  # Query ChatGPT for more information
-                  chatgpt_response=$(curl -s -X POST "https://api.openai.com/v1/chat/completions" \
-                      -H "Content-Type: application/json" \
-                      -H "Authorization: Bearer $API_KEY" \
-                      -d "$payload")
-
-                  # Check for invalid API key error
-                  if echo "$chatgpt_response" | grep -q "invalid_request_error"; then
-                      api_key_invalid=true
-                      echo "wazuh-YARA: ERROR - Invalid ChatGPT API key" >> ${LOG_FILE}
-                      # Log Yara scan result without ChatGPT response
-                      echo "wazuh-YARA: INFO - Scan result: $line | chatgpt_response: none" >> ${LOG_FILE}
-                  else
-                      # Extract the response text from ChatGPT API response
-                      response_text=$(echo "$chatgpt_response" | jq -r '.choices[0].message.content')
-
-                      # Check if the response text is null and handle the error
-                      if [[ $response_text == "null" ]]; then
-                          echo "wazuh-YARA: ERROR - ChatGPT API returned null response: $chatgpt_response" >> ${LOG_FILE}
-                      else
-                          # Combine the YARA scan output and ChatGPT response
-                          combined_output="wazuh-YARA: INFO - Scan result: $line | chatgpt_response: $response_text"
-
-                          # Append the combined output to the log file
-                          echo "$combined_output" >> ${LOG_FILE}
-                      fi
-                  fi
-              else
-                  echo "wazuh-YARA: INFO - Scan result: $line" >> ${LOG_FILE}
-              fi
-          done <<< "$YARA_output"
-
-          # If API key was invalid, log a specific message
-          if $api_key_invalid; then
-              echo "wazuh-YARA: INFO - API key is invalid. ChatGPT response omitted." >> ${LOG_FILE}
-          fi
-      else
-          echo "wazuh-YARA: INFO - No YARA rule matched." >> ${LOG_FILE}
-      fi
-
-      exit 0;
-
-   .. note::
-   
-      If the supplied ``<API_KEY>`` is invalid, Wazuh triggers an alert with the value of the ``chatgpt_response`` field set to ``None``. Logs about the invalid API key are in the ``/var/ossec/logs/active-responses.log`` file.
-
-#. Change the owner of the ``yara.sh`` script to ``root:wazuh``, and the file permissions to ``750``:
+#. Set the owner and permissions of the script:
 
    .. code-block:: console
 
-      $ sudo chown root:wazuh /var/ossec/active-response/bin/yara.sh
-      $ sudo chmod 750 /var/ossec/active-response/bin/yara.sh
+      $ sudo chown root:wazuh /var/ossec/active-response/bin/llm-enrich
+      $ sudo chmod 750 /var/ossec/active-response/bin/llm-enrich
 
-#. Add the following within the ``<syscheck>`` block of the Wazuh agent ``/var/ossec/etc/ossec.conf`` configuration file to monitor the ``/home`` directory:
+#. Create the log file that the script writes to:
+
+   .. code-block:: console
+
+      $ sudo touch /var/ossec/logs/llm-enrichment.log
+
+#. Add the following configuration inside the ``<ossec_config>`` block of ``/var/ossec/etc/ossec.conf`` to collect the log file:
 
    .. code-block:: xml
 
-      <directories realtime="yes">/home</directories>
+      <localfile>
+        <log_format>json</log_format>
+        <location>/var/ossec/logs/llm-enrichment.log</location>
+      </localfile>
 
-#. Restart the Wazuh agent to apply the configuration changes:
+#. Restart the Wazuh agent to apply the changes:
 
    .. code-block:: console
 
       $ sudo systemctl restart wazuh-agent
 
-Windows 11 endpoint
--------------------
-
-Perform the following steps to install Python, YARA, and download YARA rules.
-
-#. Download the Python executable installer from the `official Python website <https://www.python.org/downloads/windows/>`__.
-#. Run the Python installer once downloaded, and make sure to check the following boxes:
-
-   -  ``Install launcher for all users``
-   -  ``Add python.exe to PATH``. This places the Python interpreter in the execution path.
-
-#. Download and install the latest `Visual C++ Redistributable package <https://aka.ms/vs/17/release/vc_redist.x64.exe>`__.
-#. Open PowerShell with administrator privileges to download and extract YARA:
-
-   .. code-block:: powershell
-
-      > Invoke-WebRequest -Uri https://github.com/VirusTotal/yara/releases/download/v4.5.1/yara-v4.5.1-2298-win64.zip -OutFile yara-v4.5.1-2298-win64.zip
-      > Expand-Archive yara-v4.5.1-2298-win64.zip; Remove-Item yara-v4.5.1-2298-win64.zip
-
-#. Create a directory called ``C:\Program Files (x86)\ossec-agent\active-response\bin\yara\`` and copy the YARA executable into it:
-
-   .. code-block:: powershell
-
-      > mkdir 'C:\Program Files (x86)\ossec-agent\active-response\bin\yara\'
-      > cp .\yara-v4.5.1-2298-win64\yara64.exe 'C:\Program Files (x86)\ossec-agent\active-response\bin\yara\'
-
-#. Download YARA rules using valhallaAPI. Valhalla is a YARA and Sigma rule `repository <https://valhalla.nextron-systems.com/>`__ provided by Nextron Systems:
-
-   .. code-block:: powershell
-
-      > python -m pip install valhallaAPI
-      > python -c "from valhallaAPI.valhalla import ValhallaAPI; v = ValhallaAPI(api_key='1111111111111111111111111111111111111111111111111111111111111111'); response = v.get_rules_text(); open('yara_rules.yar', 'w').write(response)"
-      > mkdir 'C:\Program Files (x86)\ossec-agent\active-response\bin\yara\rules\'
-      > cp yara_rules.yar 'C:\Program Files (x86)\ossec-agent\active-response\bin\yara\rules\'
-
-   .. note::
-      
-      If you use a custom YARA rule, ensure that the description field in the YARA rule metadata is present, as this field is required to enrich the alert with ChatGPT.
-
-#. Create a script ``yara.py`` in the ``C:\Program Files (x86)\ossec-agent\active-response\bin\`` directory. This script runs a YARA scan against any file modified or added to the monitored directory. It also queries ChatGPT to enrich the logs and attempts to remove malware files detected by YARA. Replace ``<API_KEY>`` with your `OpenAI API key <https://platform.openai.com/docs/quickstart>`__ and ``<OPENAI_MODEL>`` with your preferred `OpenAI model <https://platform.openai.com/docs/models>`__. The model used in this POC guide is *gpt-4-turbo*:
-
-   .. code-block:: python
-      :emphasize-lines: 7,8
-
-      import os
-      import subprocess
-      import json
-      import re
-      import requests
-
-      API_KEY = '<API_KEY>'
-      OPENAI_MODEL='<OPENAI_MODEL>' #for example gpt-4-turbo
-
-      # Determine OS architecture and set log file path
-      if os.environ['PROCESSOR_ARCHITECTURE'].endswith('86'):
-          log_file_path = os.path.join(os.environ['ProgramFiles'], 'ossec-agent', 'active-response', 'active-responses.log')
-      else:
-          log_file_path = os.path.join(os.environ['ProgramFiles(x86)'], 'ossec-agent', 'active-response', 'active-responses.log')
-
-      def log_message(message):
-          with open(log_file_path, 'a') as log_file:
-              log_file.write(message + '\n')
-
-      def read_input():
-          return input()
-
-      def get_syscheck_file_path(json_file_path):
-          with open(json_file_path, 'r') as json_file:
-              data = json.load(json_file)
-              return data['parameters']['alert']['syscheck']['path']
-
-      def run_yara_scan(yara_exe_path, yara_rules_path, syscheck_file_path):
-          try:
-              result = subprocess.run([yara_exe_path, '-m', yara_rules_path, syscheck_file_path], capture_output=True, text=True)
-              return result.stdout.strip()
-          except Exception as e:
-              log_message(f"Error running Yara scan: {str(e)}")
-              return None
-
-      def extract_description(yara_output):
-          match = re.search(r'description="([^"]+)"', yara_output)
-          if match:
-              return match.group(1)
-          else:
-              return None
+The script reads one line from its standard input and writes nothing to its standard output. A stateless Active Response needs no ``check_keys`` exchange. The ``wazuh-execd`` process runs one response at a time, so ``TIMEOUT`` limits how long a slow API call delays other responses.
+
+Wazuh dashboard
+^^^^^^^^^^^^^^^
+
+You create a custom integration, two decoders, and a rule in the Draft space and promote them to the Custom space. Then you create the detector, the Active Response, and the monitor that runs it. See :doc:`Spaces </user-manual/data-analysis/space>`.
+
+Create the integration
+~~~~~~~~~~~~~~~~~~~~~~
+
+The custom integration groups your decoders and rule and gives the detector a name to select.
+
+#. Go to **Ruleset management** > **Overview** and select the Draft space.
+
+#. In the integrations table, click **Actions** and select **Create**.
+
+#. Enter ``llm_enrichment`` as the **Title**, select **System Activity** as the **Category**, and enter your name as the **Author**.
+
+#. Click **Create integration**.
+
+Create the decoders
+~~~~~~~~~~~~~~~~~~~
+
+The first decoder is a copy of the Wazuh message root decoder, ``decoder/core-wazuh-message/0``. Its check lets only events from the enrichment log enter the ``llm_enrichment`` integration. The second decoder normalizes the log line.
+
+.. note::
+
+   If the Draft space already has a ``decoder/core-wazuh-message/0`` decoder from another use case, skip step 2. A second decoder with this name makes the promotion fail with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``. Instead, edit the existing decoder and add ``|llm-enrichment[.]log$`` to the regular expression of its ``check``. For example, with this use case and the SUID backdoor use case, the check is ``regex_match($wazuh.protocol.location, 'llm-enrichment[.]log$|^suid-sgid-scan$')``.
+
+#. Go to **Ruleset management** > **Decoders**, select the Draft space, and select **Actions** > **Create**.
+
+#. Switch to the YAML editor, select the ``llm_enrichment`` integration, enter the following decoder, and click **Create decoder**:
+
+   .. code-block:: yaml
+
+      name: "decoder/core-wazuh-message/0"
+      metadata:
+        author: "Wazuh, Inc."
+        date: "2026-06-10T19:32:11Z"
+        description: "Base decoder to process Wazuh message format, parses location part\
+          \ and enriches the events that comes from a Wazuh agent with the host information."
+        documentation: ""
+        modified: "2026-06-10T19:32:11Z"
+        references:
+        - "https://documentation.wazuh.com/"
+        supports: []
+        title: "Wazuh message decoder"
+      check: "regex_match($wazuh.protocol.location, 'llm-enrichment[.]log$')"
+      normalize:
+      - map:
+        - _tmp_json: "parse_json($event.original)"
+      enabled: true
+
+#. Select **Actions** > **Create** again, and create the following decoder the same way, in the ``llm_enrichment`` integration:
+
+   .. code-block:: yaml
 
-      def query_chatgpt(description):
-          headers = {
-              'Authorization': f'Bearer {API_KEY}',
-              'Content-Type': 'application/json'
-          }
-          data = {
-              'model': OPENAI_MODEL,
-              'messages': [{'role': 'system', 'content': f'In one paragraph, tell me about the impact and how to mitigate {description}'}],
-              'temperature': 1,
-              'max_tokens': 256,
-              'top_p': 1,
-              'frequency_penalty': 0,
-              'presence_penalty': 0
-          }
-          response = requests.post('https://api.openai.com/v1/chat/completions', headers=headers, json=data)
-          if response.status_code == 200:
-              return response.json()['choices'][0]['message']['content']
-          elif response.status_code == 401:  # Unauthorized (invalid API key)
-              log_message("wazuh-YARA: ERROR - Invalid ChatGPT API key")
-              return None
-          else:
-              log_message(f"Error querying ChatGPT: {response.status_code} {response.text}")
-              return None
+      name: "decoder/llm-enrichment/0"
+      metadata:
+        author: "Custom"
+        date: "2026-12-02T00:00:00Z"
+        description: "Decoder for the JSON lines that the llm-enrich Active Response script writes."
+        documentation: ""
+        modified: "2026-12-02T00:00:00Z"
+        references:
+        - ""
+        supports: []
+        title: "LLM enrichment decoder"
+      parents:
+      - "decoder/core-wazuh-message/0"
+      check:
+      - _tmp_json.program: "llm-enrich"
+      normalize:
+      - map:
+        - event.category: "array_append(file)"
+        - event.type: "array_append(deletion)"
+        - event.action: "llm-enrichment"
+        - event.dataset: "llm-enrichment"
+        - event.kind: "event"
+        - file.path: "$_tmp_json.file_path"
+        - file.hash.sha256: "$_tmp_json.file_sha256"
+        - message: "$_tmp_json.llm_summary"
+      - check:
+        - _tmp_json.llm_status: "success"
+        map:
+        - event.outcome: "success"
+      - check:
+        - _tmp_json.llm_status: "error"
+        map:
+        - event.outcome: "failure"
+      enabled: true
 
-      def main():
-          json_file_path = r"C:\Program Files (x86)\ossec-agent\active-response\stdin.txt"
-          yara_exe_path = r"C:\Program Files (x86)\ossec-agent\active-response\bin\yara\yara64.exe"
-          yara_rules_path = r"C:\Program Files (x86)\ossec-agent\active-response\bin\yara\rules\yara_rules.yar"
+Create the rule
+~~~~~~~~~~~~~~~
 
-          input_data = read_input()
+The rule generates a finding for each enrichment line. The finding title names the removed file.
 
-          with open(json_file_path, 'w') as json_file:
-              json_file.write(input_data)
+#. Go to **Ruleset management** > **Rules**, select the Draft space, and select **Actions** > **Create**.
 
-          syscheck_file_path = get_syscheck_file_path(json_file_path)
+#. Switch to the YAML editor, select the ``llm_enrichment`` integration, enter the following rule, and click **Create rule**:
 
-          yara_output = run_yara_scan(yara_exe_path, yara_rules_path, syscheck_file_path)
-          if yara_output is not None:
-              description = extract_description(yara_output)
+   .. code-block:: yaml
 
-              if description:
-                  chatgpt_response = query_chatgpt(description)
-                  if chatgpt_response:
-                      combined_output = f"wazuh-YARA: INFO - Scan result: {yara_output} | chatgpt_response: {chatgpt_response}"
-                      log_message(combined_output)
-                  else:
-                      # Log the Yara scan result without the ChatGPT response
-                      log_message(f"wazuh-YARA: INFO - Scan result: {yara_output} | chatgpt_response: None")
+      logsource:
+        product: llm_enrichment
+      tags: []
+      falsepositives: []
+      level: medium
+      status: experimental
+      enabled: true
+      detection:
+        condition: selection
+        selection:
+          event.dataset:
+            - llm-enrichment
+      metadata:
+        title: LLM analysis of removed malicious file - {{file.path}}
+        author: Custom
+        description: >-
+          Records the removal of a known malicious file by Active Response and the
+          explanation of the threat returned by an LLM.
+        references:
+          - ''
+        documentation: ''
+        supports:
+          - ''
 
-                  # Delete the scanned file if a description is found
-                  try:
-                      os.remove(syscheck_file_path)
-                      if not os.path.exists(syscheck_file_path):
-                          log_message(f"wazuh-YARA: INFO - Successfully deleted {syscheck_file_path}")
-                      else:
-                          log_message(f"wazuh-YARA: INFO - Unable to delete {syscheck_file_path}")
-                  except Exception as e:
-                      log_message(f"Error deleting file: {str(e)}")
-              else:
-                  log_message("Failed to extract description from Yara output.")
-          else:
-              log_message("Yara scan returned no output.")
+The ``logsource.product`` value must equal the integration title, ``llm_enrichment``.
 
-      if __name__ == "__main__":
-          main()
-
-
-   .. note::
-      
-      If the supplied ``<API_KEY>`` is invalid, Wazuh triggers an alert with the value of the ``chatgpt_response`` field set to ``None``. You can find logs about the invalid API key in the ``C:\Program Files (x86)\ossec-agent\active-response\active-response.log`` file.
-
-#. Run the following command using PowerShell to convert the ``yara.py`` script to an executable file:
-
-   .. code-block:: powershell
-
-      > pip install pyinstaller
-      > pyinstaller -F "C:\Program Files (x86)\ossec-agent\active-response\bin\yara.py"
-
-   This creates a ``yara.exe`` executable in the ``C:\Users\<USER>\dist\`` directory.
-
-   .. note::
-
-      If you run the above commands as Administrator, the executable file will be in the ``C:\Windows\System32\dist`` directory.
-
-#. Copy the ``yara.exe`` executable file to ``C:\Program Files (x86)\ossec-agent\active-response\bin\`` directory on the monitored endpoint.
-#. Add the following within the ``<syscheck>`` block of the Wazuh agent ``C:\Program Files (x86)\ossec-agent\ossec.conf`` configuration file to monitor the Users directory:
-
-   .. code-block:: xml
-
-      <directories realtime="yes">C:\Users\*\Downloads</directories>
-
-#. Restart the Wazuh agent to apply the configuration changes:
-
-   .. code-block:: powershell
-
-      > Restart-Service -Name WazuhSvc
-
-Wazuh server
-------------
-
-Perform the following steps on the Wazuh server to configure custom rules, decoders, and the Active Response module.
-
-#. Add the following decoders to the Wazuh server ``/var/ossec/etc/decoders/local_decoder.xml`` file to parse the data in YARA scan results:
-
-   .. code-block:: xml
-
-      <!--
-        YARA Decoder
-      -->
-
-      <decoder name="YARA_decoder">
-        <prematch>wazuh-YARA:</prematch>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">wazuh-YARA: (\S+)</regex>
-        <order>YARA.log_type</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">Scan result: (\S+)\s+</regex>
-        <order>YARA.rule_name</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">\[description="([^"]+)",</regex>
-        <order>YARA.rule_description</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">author="([^"]+)",</regex>
-        <order>YARA.rule_author</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">reference="([^"]+)",</regex>
-        <order>YARA.reference</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">date="([^"]+)",</regex>
-        <order>YARA.published_date</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">score =(\d+),</regex>
-        <order>YARA.threat_score</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">customer="([^"]+)",</regex>
-        <order>YARA.api_customer</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">hash1="([^"]+)",</regex>
-        <order>YARA.file_hash</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">tags="([^"]+)",</regex>
-        <order>YARA.tags</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">minimum_YARA="([^"]+)"\]</regex>
-        <order>YARA.minimum_YARA_version</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">\] (.*) \|</regex>
-        <order>YARA.scanned_file</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">chatgpt_response: (.*)</regex>
-        <order>YARA.chatgpt_response</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">Successfully deleted (.*)</regex>
-        <order>YARA.file_deleted</order>
-      </decoder>
-
-      <decoder name="YARA_child">
-        <parent>YARA_decoder</parent>
-        <regex type="pcre2">Unable to delete (.*)</regex>
-        <order>YARA.file_not_deleted</order>
-      </decoder>
-
-#. Add the following rules to the ``/var/ossec/etc/rules/local_rules.xml`` file. The rules detect FIM events in the monitored directory. This triggers the YARA Active response script to delete a file if identified as a malicious file.
-
-   .. code-block:: xml
-
-      <group name="syscheck,">
-        <rule id="100300" level="5">
-          <if_sid>550</if_sid>
-          <field name="file">/home</field>
-          <description>File modified in /home directory.</description>
-        </rule>
-
-        <rule id="100301" level="5">
-          <if_sid>554</if_sid>
-          <field name="file">/home</field>
-          <description>File added to /home directory.</description>
-        </rule>
-        <rule id="100302" level="5">
-          <if_sid>550</if_sid>
-          <field name="file" type="pcre2">(?i)C:\\Users.+Downloads</field>
-          <description>File modified in the downloads directory.</description>
-        </rule>
-
-        <rule id="100303" level="5">
-          <if_sid>554</if_sid>
-          <field name="file" type="pcre2">(?i)C:\\Users.+Downloads</field>
-          <description>File added to the downloads directory.</description>
-        </rule>
-      </group>
-
-      <group name="yara,">
-        <rule id="108000" level="0">
-          <decoded_as>YARA_decoder</decoded_as>
-          <description>YARA grouping rule</description>
-        </rule>
-        <rule id="108001" level="10">
-          <if_sid>108000</if_sid>
-          <match>wazuh-YARA: INFO - Scan result: </match>
-          <description>File "$(YARA.scanned_file)" is a positive match for YARA rule: $(YARA.rule_name)</description>
-        </rule>
-
-        <rule id="108002" level="5">
-          <if_sid>108000</if_sid>
-          <field name="yara.file_deleted">\.</field>
-          <description>Active response successfully removed malicious file "$(YARA.file_deleted)"</description>
-        </rule>
-
-        <rule id="108003" level="12">
-          <if_sid>108000</if_sid>
-          <field name="YARA.file_not_deleted">\.</field>
-          <description>Active response unable to delete malicious file "$(YARA.file_not_deleted)"</description>
-        </rule>
-      </group>
-
-#. Add the following configuration to the Wazuh server ``/var/ossec/etc/ossec.conf`` configuration file. This configures the Active Response module to trigger after the rules with ID ``100300``, ``100301``, ``100302``, and ``100303`` are fired:
-
-   .. code-block:: xml
-
-      <ossec_config>  
-        <command>
-          <name>yara_windows</name>
-          <executable>yara.exe</executable>
-          <timeout_allowed>no</timeout_allowed>
-        </command>
-
-        <command>
-          <name>yara_linux</name>
-          <executable>yara.sh</executable>
-          <extra_args>-yara_path /usr/local/bin -yara_rules /var/ossec/active-response/yara/rules/yara_rules.yar</extra_args>
-          <timeout_allowed>no</timeout_allowed>
-        </command>
-
-        <active-response>
-          <disabled>no</disabled>
-          <command>yara_linux</command>
-          <location>local</location>
-          <rules_id>100300,100301</rules_id>
-        </active-response>
-
-        <active-response>
-          <disabled>no</disabled>
-          <command>yara_windows</command>
-          <location>local</location>
-          <rules_id>100302,100303</rules_id>
-        </active-response>
-      </ossec_config>
-
-#. Restart the Wazuh manager to apply the configuration changes:
+Set the root decoder and promote the content
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Detectors run your rules only from the Custom space, so you promote the content twice.
+
+#. Go to **Ruleset management** > **Overview**, select the Draft space, and select **Space actions** > **Edit**.
+
+#. Check that **Status** is on, select ``decoder/core-wazuh-message/0`` in the **Root Decoder** field, and click **Save**.
+
+#. Select **Space actions** > **Promote**, click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the Test space.
+
+#. Select the Test space, select **Space actions** > **Promote**, and confirm the promotion to move the content to the Custom space.
+
+#. Wait a few minutes for the changes to apply to events.
+
+Create the detector
+~~~~~~~~~~~~~~~~~~~
+
+The detector runs your rule on the enrichment events and creates the findings.
+
+#. Go to **Ruleset management** > **Detectors** and click **Create detector**.
+
+#. Enter ``llm_enrichment_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
+
+#. In the **Rules** section, change the space to Custom and select ``llm_enrichment`` from the **Integration** drop-down list.
+
+#. Click **Create detector**.
+
+Create the Active Response
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Active Response tells the Wazuh agent which script to run.
+
+#. Go to **Explore** > **Active Responses** and click **Create active response**.
+
+#. Fill in the following fields.
+
+   +-------------+------------------------------------------------------------+
+   | Field       | Value                                                      |
+   +=============+============================================================+
+   | Name        | ``llm_enrichment``                                         |
+   +-------------+------------------------------------------------------------+
+   | Description | Removes a known malicious file and explains it with an LLM |
+   +-------------+------------------------------------------------------------+
+   | Executable  | ``llm-enrich``                                             |
+   +-------------+------------------------------------------------------------+
+   | Type        | Stateless                                                  |
+   +-------------+------------------------------------------------------------+
+   | Location    | Local                                                      |
+   +-------------+------------------------------------------------------------+
+
+#. Click **Create**.
+
+Create the Active Response monitor
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The monitor matches the ``Malicious hash detected`` findings by their rule ID. You read the rule ID from a test finding. The monitor editor offers the ``wazuh.rule.id`` field only after such a finding exists.
+
+#. On the Ubuntu endpoint, create the EICAR test file in ``/root``:
 
    .. code-block:: console
 
-      $ sudo systemctl restart wazuh-manager
+      $ sudo su
+      # echo 'WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=' | base64 -d > /root/eicar.com
+      # exit
 
-Testing the configuration 
--------------------------
+#. Wait a few minutes, then go to **Threat intelligence** > **Threat Hunting**, select the **Findings** tab, and add the filter ``file.hash.sha256: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"``.
 
-Ubuntu 22.04 endpoint
-^^^^^^^^^^^^^^^^^^^^^
+#. Expand the ``Malicious hash detected`` finding and copy the value of ``wazuh.rule.id``.
 
-Run the following commands on the Ubuntu endpoint to download malware samples to the monitored ``/home`` directory:
+   The finding also carries ``file.path`` and ``file.hash.sha256``, which the script reads.
 
-.. code-block:: console
+#. Delete the test file on the Ubuntu endpoint:
 
-   # curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/mirai" > /home/mirai
-   # curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/xbash" > /home/xbash
-   # curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/webshell" > /home/webshell
+   .. code-block:: console
 
-You can visualize the alert data in the Wazuh dashboard. To do this, go to the **Modules** > **Security events** tab and add the ``rule.groups:yara`` filter in the search bar to query the alerts.
+      $ sudo rm /root/eicar.com
 
-As seen in the image, ChatGPT provides more context to the malicious file detected by YARA. Further insight such as origin, attack vectors, and impact of the malicious file can be seen in the ``yara.chatgpt_response`` field.
+#. Wait about 2 minutes before you create the monitor, so the findings of the deletion are already indexed.
 
-.. thumbnail:: /images/poc/chatgpt_response-ubuntu-alert.png
-   :title: ChatGPT context in alert with YARA
-   :alt: ChatGPT context in alert with YARA
+   Otherwise, the monitor responds to them and removes the test file of the next section early.
+
+#. Go to **Explore** > **Alerting**, select the **Monitors** tab, and click **Create monitor**.
+
+#. Fill in the following fields.
+
+   +-------------------------+----------------------------------------+
+   | Field                   | Value                                  |
+   +=========================+========================================+
+   | Monitor name            | ``malicious_file_llm_monitor``         |
+   +-------------------------+----------------------------------------+
+   | Monitor type            | Active Response monitor                |
+   +-------------------------+----------------------------------------+
+   | Monitor defining method | Visual editor                          |
+   +-------------------------+----------------------------------------+
+   | Frequency               | By interval                            |
+   +-------------------------+----------------------------------------+
+   | Run every               | 1 Minute(s)                            |
+   +-------------------------+----------------------------------------+
+   | Index                   | ``wazuh-findings-v5-system-activity``  |
+   +-------------------------+----------------------------------------+
+   | Query name              | ``malicious_file_llm_query``           |
+   +-------------------------+----------------------------------------+
+   | Field                   | ``wazuh.rule.id`` is ``<IOC_RULE_ID>`` |
+   +-------------------------+----------------------------------------+
+
+   Replace ``<IOC_RULE_ID>`` with the ``wazuh.rule.id`` value you copied. Match the rule ID, not ``wazuh.integration.name``. The finding carries the integration of the FIM event, ``wazuh-fim``, not ``wazuh-ioc``.
+
+#. In the **Triggers** section, click **Add trigger** and fill in the following fields.
+
+   +-------------------------+--------------------------------+
+   | Field                   | Value                          |
+   +=========================+================================+
+   | Trigger name            | ``malicious_file_llm_trigger`` |
+   +-------------------------+--------------------------------+
+   | Severity level          | 1 (Highest)                    |
+   +-------------------------+--------------------------------+
+   | Specify queries or tags | ``malicious_file_llm_query``   |
+   +-------------------------+--------------------------------+
+
+#. In the **Actions** subsection, click **Add active response**, enter ``malicious_file_llm_action`` as the **Action name**, and select ``llm_enrichment`` as the **Active response**.
+
+#. Click **Create**.
+
+Test the configuration
+----------------------
+
+Create the EICAR test file again. This time, the Active Response removes it and adds the LLM explanation.
+
+#. On the Ubuntu endpoint, create the EICAR test file in ``/root``:
+
+   .. code-block:: console
+
+      $ sudo su
+      # echo 'WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=' | base64 -d > /root/eicar.com
+      # exit
+
+#. Wait a few minutes, then check that the file is gone:
+
+   .. code-block:: console
+
+      $ sudo ls /root/eicar.com
+
+   The output is ``ls: cannot access '/root/eicar.com': No such file or directory``.
+
+#. Print the line that the script wrote:
+
+   .. code-block:: console
+
+      $ sudo tail -n 1 /var/ossec/logs/llm-enrichment.log
+
+The line has ``"llm_status": "success"`` and the LLM answer in ``llm_summary``.
+
+The response takes a few minutes. The detector writes the IoC finding within one or two minutes, and the monitor runs every minute. The Wazuh manager reads new responses every 30 seconds, and the Wazuh agent receives them at its next keep-alive, every 10 seconds by default.
+
+View the findings
+-----------------
+
+The test file generates findings for its creation, the hash match, its removal, and the LLM analysis.
+
+You see these findings for the test file:
+
+-  ``Wazuh FIM - File created - /root/eicar.com``
+-  ``Malicious hash detected - <SHA256> <MD5>``, for the creation and again for the deletion. Here, ``<SHA256>`` and ``<MD5>`` are the SHA-256 and MD5 hashes of ``eicar.com``.
+-  ``Wazuh FIM - File deleted - /root/eicar.com``, after the script removes the file
+-  ``LLM analysis of removed malicious file - /root/eicar.com``
+
+The monitor also responds to the deletion finding, but the script finds no file and exits without calling the API.
+
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab.
+
+#. Enter ``event.dataset: llm-enrichment`` in the search bar and click **Update**.
+
+#. Expand the ``LLM analysis of removed malicious file - /root/eicar.com`` finding and read the LLM explanation in the ``message`` field.
+
+The finding also carries ``file.path`` and ``file.hash.sha256``, so you can pivot from it to the ``Malicious hash detected`` finding. If the API call fails, the finding still appears with ``event.outcome: failure``, and ``message`` holds the error.
+
+.. thumbnail:: /images/poc/llm-enrichment-finding-details.png
+   :title: Details of the LLM enrichment finding
+   :alt: Document details of the LLM enrichment finding with the message field highlighted
    :align: center
    :width: 80%
 
-.. thumbnail:: /images/poc/chatgpt-active-response-ubuntu-alert.png
-   :title: Active Response
-   :alt: Active Response
-   :align: center
-   :width: 80%
+Troubleshooting
+---------------
 
-The below image shows an example of an alert triggered when the provided ChatGPT API key is invalid or a matched YARA rule does not contain a description.
+Run these checks when the expected findings don't appear.
 
-.. thumbnail:: /images/poc/chatgpt_response-none-ubuntu-alert.png
-   :title: ChatGPT context none in alert with YARA
-   :alt: ChatGPT context none in alert with YARA
-   :align: center
-   :width: 80%
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Check                              | How                                                                                                                                                                                                                                  |
++====================================+======================================================================================================================================================================================================================================+
+| The IoC finding exists             | The ``Malicious hash detected`` finding for ``/root/eicar.com`` is in the findings list. If not, check the troubleshooting table of the :doc:`Detecting and removing a known malicious file <detect-known-malicious-file>` use case. |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The monitor sent the response      | In **Explore** > **Discover**, select the ``wazuh-active-responses*`` index pattern. A document with ``wazuh.active_response.name: llm_enrichment`` is listed.                                                                       |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent ran the script     | On the Ubuntu endpoint, ``sudo grep llm-enrich /var/ossec/logs/ossec.log`` shows no ``(1311): Invalid command name`` error. That error means that the script is missing or has the wrong permissions.                                |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The script exited correctly        | The Wazuh agent log has no ``Active response command 'active-response/bin/llm-enrich' reported failure`` warning.                                                                                                                    |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The API call worked                | The last line of ``/var/ossec/logs/llm-enrichment.log`` has ``"llm_status": "success"``. Otherwise, ``llm_summary`` holds the error, such as an invalid key or model.                                                                |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The assets are in the Custom space | **Ruleset management** > **Decoders** and **Rules** list them in the Custom space.                                                                                                                                                   |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active             | The ``llm_enrichment_detector`` detector is active in **Ruleset management** > **Detectors**.                                                                                                                                        |
++------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-Windows 11 endpoint
-^^^^^^^^^^^^^^^^^^^
+Clean up
+--------
 
-Run the following commands via PowerShell to download malware samples to the monitored ``C:\Users\*\Downloads`` directory:
+Restore your lab snapshot, or complete these steps.
 
-.. code-block:: powershell
+#. Go to **Explore** > **Alerting** > **Monitors** and delete the ``malicious_file_llm_monitor`` monitor.
 
-   > curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/mirai" -o   $env:USERPROFILE\Downloads\mirai
-   > curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/xbash" -o   $env:USERPROFILE\Downloads\xbash
-   > curl "https://raw.githubusercontent.com/wazuh/wazuh-documentation/refs/heads/|WAZUH_CURRENT_MINOR|/resources/samples/webshell" -o $env:USERPROFILE\Downloads\webshell
+   The monitor's alerts stay in the **Alerts** list as active after you delete the monitor.
 
-You can visualize the alert data in the Wazuh dashboard. To do this, go to the **Security events** module and add the filter in the search bar to query the alerts.
+#. Go to **Ruleset management** > **Detectors** and delete ``llm_enrichment_detector``.
 
--  ``rule.groups:yara``
+#. On the Ubuntu endpoint, delete the script, the API key file, and the log file:
 
-As seen in the image, ChatGPT provides more context to the malicious file detected by YARA. Further insight, such as origin, attack vectors, and impact of the malicious file, can be seen in the ``yara.chatgpt_response`` field.
+   .. code-block:: console
 
-.. thumbnail:: /images/poc/chatgpt_response-windows-alert.png
-   :title: ChatGPT context in alert with YARA
-   :alt: ChatGPT context in alert with YARA
-   :align: center
-   :width: 80%
+      $ sudo rm -f /var/ossec/active-response/bin/llm-enrich /var/ossec/etc/openai.key /var/ossec/logs/llm-enrichment.log
 
-.. thumbnail:: /images/poc/chatgpt-active-response-windows-alert.png
-   :title: Active Response
-   :alt: Active Response
-   :align: center
-   :width: 80%
+#. Remove the ``<localfile>`` block you added to ``/var/ossec/etc/ossec.conf`` and restart the Wazuh agent.
 
-The below image shows an example of an alert triggered when the provided ChatGPT API key is invalid or a matched YARA rule does not contain a description.
+#. Go to **Explore** > **Active Responses** and delete ``llm_enrichment``.
 
-.. thumbnail:: /images/poc/chatgpt_response-none-windows-alert.png
-   :title: ChatGPT context none in alert with YARA
-   :alt: ChatGPT context none in alert with YARA
-   :align: center
-   :width: 80%
+#. Go to **Ruleset management**, select the Draft space, and delete the ``llm_enrichment`` rule and the ``decoder/llm-enrichment/0`` decoder.
+
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+
+   The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``llm-enrichment[.]log$`` alternative and its ``|`` separator.
+
+#. Delete the ``llm_enrichment`` integration, unless it still holds the shared ``decoder/core-wazuh-message/0`` decoder.
+
+   An integration that still has decoders, rules, or KVDBs can't be deleted.
+
+#. Promote the Draft space to the Test space, and the Test space to the Custom space.
