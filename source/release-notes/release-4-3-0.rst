@@ -35,7 +35,7 @@ The new Wazuh dashboard is a flexible and intuitive web interface for mining, an
 An installation assistant ``wazuh-install.sh`` is available to users, allowing any type of installation, whether an all-in-one, single node, or multi-node. This is possible by simply defining a configuration file, with everything connected and secured, including random passwords and generated certificates. In addition, Debian and RPM packages for ppc64le architectures are made available to users.
 
 .. thumbnail::  ../images/release-notes/4.3.0/Wazuh-dashboard.png
-      :alt: The new Wazuh dashboard
+      :alt: Login page of the new Wazuh dashboard on a laptop screen
       :align: center
       :width: 60%
       :title: This new version brings the new Wazuh dashboard
@@ -62,7 +62,7 @@ New integrations to collect auditing logs from Office 365 and GitHub are added t
 The RESTful API availability has been enhanced thanks to the API now using multiple processes. The performance of several API endpoints is also improved, which is especially palpable in large environments. Additionally, the agent batch is upgraded with an increased limit of agents per request and a new set of filters.
 
 .. thumbnail::  ../images/release-notes/4.3.0/agent-batch-upgraded.png
-      :alt: Agent batch upgrade in the Wazuh API
+      :alt: Chart of the DELETE /agents response time before and after the improvement, by number of agents
       :align: center
       :title: The agent batch is upgraded
 
@@ -70,7 +70,7 @@ The RESTful API availability has been enhanced thanks to the API now using multi
 Wazuh v4.3.0 brings significant changes to the cluster, which now uses multiple processes to improve the performance. The results in the table below show a significant improvement for the cluster in this new version. The cluster tasks are performed 423% faster than in the previous version, approximately five times faster, while the RAM consumption decreased to a third. This performance is especially appreciable during the setup phase, where the cluster load is at its highest.
 
 .. thumbnail::  ../images/release-notes/4.3.0/cluster-tasks.png
-      :alt: Cluster task performance results in the new version
+      :alt: Table comparing the cluster setup phase times in versions 4.3.0 and 4.2.5
       :align: center
       :title: The cluster tasks are performed faster
 
