@@ -58,10 +58,10 @@ A JWT lets you authenticate without sending your password on every request.
 
 You can use JWTs in the following ways:
 
--  **On-behalf-of tokens**: The Wazuh indexer issues a short-lived JWT for an authenticated user. It signs the token with a key stored in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file. The following steps use this method.
+-  **On-behalf-of tokens**: The Wazuh indexer issues a short-lived JWT for an authenticated user. It signs the token with a key stored in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file. The following steps use this method.
 -  **External JWTs**: An external identity provider issues the token. The Wazuh indexer validates it with the ``jwt_auth_domain`` settings, or with keys retrieved from a JSON Web Key Set (JWKS) endpoint on the issuer's server. See :ref:`Configuration options <indexer_api_jwt_configuration_options>` for these settings.
 
-On-behalf-of token authentication isn't enabled by default. Its settings are in the ``on_behalf_of`` section under ``config.dynamic`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` configuration file. Follow these steps to enable it and log in to the Wazuh indexer API with a JWT.
+On-behalf-of token authentication isn't enabled by default. Its settings are in the ``on_behalf_of`` section under ``config.dynamic`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` configuration file. Follow these steps to enable it and log in to the Wazuh indexer API with a JWT.
 
 #. Run the following command twice to generate 64 bytes of cryptographically secure random data as a single-line Base64-encoded string:
 
@@ -70,7 +70,7 @@ On-behalf-of token authentication isn't enabled by default. Its settings are in 
       # openssl rand -base64 64 | tr -d '\n'; echo
       # openssl rand -base64 64 | tr -d '\n'; echo
 
-#. Open the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and add the following ``on_behalf_of`` block under ``config.dynamic``, at the same indentation level as the existing ``http`` and ``authc`` keys. Replace ``<SIGNING_KEY>`` with the first output and ``<ENCRYPTION_KEY>`` with the second output of the previous step:
+#. Open the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and add the following ``on_behalf_of`` block under ``config.dynamic``, at the same indentation level as the existing ``http`` and ``authc`` keys. Replace ``<SIGNING_KEY>`` with the first output and ``<ENCRYPTION_KEY>`` with the second output of the previous step:
 
    .. code-block:: yaml
       :emphasize-lines: 5,6
@@ -84,11 +84,11 @@ On-behalf-of token authentication isn't enabled by default. Its settings are in 
 
    The ``signing_key`` signs the tokens with HMAC SHA-512. The ``encryption_key`` is optional and encrypts the role information in the token.
 
-#. Run the ``indexer-security-init.sh`` script to load the changes made in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file:
+#. Run the ``indexer-security-init.sh`` script to load the changes made in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file:
 
    .. code-block:: console
 
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/opensearch-security/config.yml -icl -nhnv"
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -nhnv"
 
    The output ends with ``Done with success``. It can also show the warning ``It makes no sense to specify -cd as well as -f``, which you can ignore.
 
@@ -157,7 +157,7 @@ If you stored the JWT in an environment variable, replace ``<WAZUH_INDEXER_JWT>`
 Configuration options
 ~~~~~~~~~~~~~~~~~~~~~
 
-The external JWT settings are in the ``jwt_auth_domain`` section under the ``authc`` key in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` configuration file. The following tables describe the configuration parameters.
+The external JWT settings are in the ``jwt_auth_domain`` section under the ``authc`` key in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` configuration file. The following tables describe the configuration parameters.
 
 **jwt_auth_domain**
 
