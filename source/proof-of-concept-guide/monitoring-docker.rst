@@ -49,7 +49,7 @@ Ubuntu endpoint
 
    .. note::
 
-      These commands modify the default externally managed Python environment. See `PEP 668 <https://peps.python.org/pep-0668/>`__ for more information. Ubuntu can install ``urllib3`` from a Debian package, so the first command removes it before ``pip3`` installs the required version.
+      These commands modify the default externally managed Python environment. See `PEP 668 <https://peps.python.org/pep-0668/>`__ for more information. Ubuntu installs ``urllib3`` as a Debian package, so the first command removes it before ``pip3`` installs the required version.
 
 #. Start and enable the Docker service:
 
@@ -154,9 +154,9 @@ Run the following Docker commands on the Ubuntu endpoint to generate events.
 View the findings
 -----------------
 
-You see findings for the commands you run in the container and for its pause, unpause, stop, and removal, for example ``Command executed inside Docker container - nginx_container`` and ``Interactive shell session started inside Docker container - nginx_container``. Pulling the image and creating or starting the container raise no finding.
+You see findings for the commands you run in the container and for its pause, unpause, stop, and removal. For example, you see ``Command executed inside Docker container - nginx_container`` and ``Interactive shell session started inside Docker container - nginx_container``. The image pull and the container creation and start generate no finding.
 
-In the Wazuh dashboard, go to **Cloud security** > **Docker** and select **Findings**. You see findings for the container activity.
+In the Wazuh dashboard, go to **Cloud security** > **Docker** and select the **Findings** tab. You see findings for the container activity.
 
 .. thumbnail:: /images/poc/docker-findings.png
    :title: Visualize Docker findings
@@ -173,18 +173,17 @@ In the Wazuh dashboard, go to **Cloud security** > **Docker** and select **Findi
 Troubleshooting
 ---------------
 
-+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                                 | How                                                                                                                                                |
-+=======================================+====================================================================================================================================================+
-| The Docker module runs                | ``sudo grep -i docker-listener /var/ossec/logs/ossec.log`` shows no ``ERROR`` line.                                                                |
-+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The interactive shell opened          | ``docker exec -it`` needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``,                                       |
-|                                       | which raises only the ``Command executed inside Docker container - nginx_container`` finding.                                                      |
-+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| Docker events reach Wazuh             | In **Explore** > **Discover**, search for ``wazuh.integration.name: docker``.                                                                      |
-+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The ``docker`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.                                   |
-+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
++---------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Check                                 | How                                                                                                                                                                                                                       |
++=======================================+===========================================================================================================================================================================================================================+
+| The Docker module runs                | The ``sudo grep -i docker-listener /var/ossec/logs/ossec.log`` command shows no ``ERROR`` line.                                                                                                                           |
++---------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The interactive shell opened          | The ``docker exec -it`` command needs a terminal. Without one, run ``sudo docker exec nginx_container /bin/bash -c id``, which generates only the ``Command executed inside Docker container - nginx_container`` finding. |
++---------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Docker events reach Wazuh             | In **Explore** > **Discover**, search for ``wazuh.integration.name: docker``.                                                                                                                                             |
++---------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``docker`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.                                                                                                          |
++---------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------

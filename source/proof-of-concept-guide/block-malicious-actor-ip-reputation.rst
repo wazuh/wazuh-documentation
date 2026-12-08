@@ -11,6 +11,8 @@ In this use case, you block a malicious IP address from accessing web servers mo
 How it works
 ------------
 
+Wazuh checks each web request against a list of known malicious IP addresses and blocks a matching address on the web server.
+
 #. The Wazuh agents on the Ubuntu and Windows Server endpoints forward Apache access logs to the Wazuh manager.
 
 #. A custom decoder parses each request and checks whether its source IP address exists in the ``malicious_IPs`` KVDB.
@@ -24,10 +26,12 @@ How it works
 Endpoints
 ---------
 
+This use case needs two monitored web servers and one attacker endpoint.
+
 +---------------------+--------------------------------------------------------------------------------+
 | Endpoint            | Role                                                                           |
 +=====================+================================================================================+
-| RHEL 9.0            | Attacker. Its IP address is in the malicious IP KVDB.                          |
+| RHEL 9.0            | Attacker. Its IP address is in the ``malicious_IPs`` KVDB.                     |
 +---------------------+--------------------------------------------------------------------------------+
 | Ubuntu 24.04        | Victim running an Apache web server. Active Response blocks the attacker here. |
 +---------------------+--------------------------------------------------------------------------------+
@@ -47,7 +51,7 @@ Ubuntu endpoint
       $ sudo apt update
       $ sudo apt install -y apache2
 
-#. If the firewall is enabled, allow access to the web ports. Skip this step if the firewall is disabled:
+#. If the firewall is enabled, allow access to the web ports:
 
    .. code-block:: console
 
@@ -101,7 +105,7 @@ Windows Server endpoint
 
    The first time you run Apache, Windows Defender Firewall shows a notification.
 
-#. Click **Allow Access**. This creates an inbound firewall rule that allows incoming traffic on port 80.
+#. Click **Allow Access**. Windows then creates an inbound firewall rule that allows incoming traffic on port 80.
 
 #. Open ``http://<WINDOWS_SERVER_IP>`` in a browser to check that the Apache landing page loads. Also check that the RHEL endpoint can reach this URL.
 
@@ -116,7 +120,7 @@ Windows Server endpoint
         </localfile>
       </ossec_config>
 
-#. Open a second PowerShell terminal with administrator privileges, because Apache keeps the first one busy, and restart the Wazuh agent:
+#. Apache keeps the first terminal busy, so open a second PowerShell terminal with administrator privileges and restart the Wazuh agent:
 
    .. code-block:: ps1con
 
@@ -136,13 +140,17 @@ Create the decoders
 
 #. If you haven't created it before, click **Create integration** and create an integration titled ``custom_http``. Select **Network Activity** as the **Category** and enter your name as the **Author**.
 
+   .. note::
+
+      If the Draft space already has a ``decoder/core-wazuh-message/0`` decoder from another use case, skip the next step. A second decoder with this name makes the promotion fail with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``. Instead, edit the existing decoder and add ``|access[.]log$|access_log$|active-responses[.]log$`` to the regular expression of its ``check``. For example, with this use case and the SUID backdoors use case, the check is ``regex_match($wazuh.protocol.location, '^suid-sgid-scan$|access[.]log$|access_log$|active-responses[.]log$')``.
+
    .. thumbnail:: /images/poc/block-malicious-actor-create-integration.png
       :title: Create the custom_http integration
       :alt: Wazuh dashboard Create integration panel with the custom_http title and the Network Activity category
       :align: center
       :width: 80%
 
-#. Switch to the YAML editor, select the ``custom_http`` integration, enter the following decoder, and click **Create decoder**. The decoder is a copy of the Wazuh message root decoder, ``decoder/core-wazuh-message/0``. Each space needs its own root decoder, and you set this one as the ``root`` decoder of the **Draft** space in a later step. It adds a check so that only events from the Apache access log and the Active Response log enter the ``custom_http`` integration. Without it, the Custom space indexes every other agent event a second time.
+#. Switch to the YAML editor, select the ``custom_http`` integration, enter the following decoder, and click **Create decoder**. The decoder is a copy of the Wazuh message root decoder, ``decoder/core-wazuh-message/0``. Each space needs its own root decoder, and you set this one as the ``root`` decoder of the **Draft** space in a later step. It adds a check so that only events from the Apache access log and the Active Response log enter the ``custom_http`` integration. Without this check, the Custom space indexes every other agent event a second time.
 
    .. code-block:: yaml
 
@@ -170,7 +178,7 @@ Create the decoders
       :align: center
       :width: 80%
 
-#. Select **Actions** > **Create** again. Switch to the YAML editor, select the ``custom_http`` integration, enter the following decoder for Apache access logs, and click **Create decoder**. Its ``threat.indicator.description`` mapping looks up the source IP address in the ``malicious_IPs`` KVDB. It covers the Apache combined and common log formats.
+#. Select **Actions** > **Create** again. Switch to the YAML editor, select the ``custom_http`` integration, enter the following decoder for Apache access logs, and click **Create decoder**. Its ``threat.indicator.description`` mapping looks up the source IP address in the ``malicious_IPs`` KVDB. The decoder covers the Apache combined and common log formats.
 
    .. code-block:: yaml
 
@@ -381,7 +389,7 @@ Set the root decoder and promote the content
       :align: center
       :width: 80%
 
-#. Go to **Ruleset management** > **Overview** and select **Space actions** > **Promote**. The Promote page lists the changes to promote. Click **Promote**, type ``promote`` in the confirmation dialog, and click **Promote**. This moves the assets from the **Draft** space to the **Test** space.
+#. Go to **Ruleset management** > **Overview** and select **Space actions** > **Promote**. The Promote page lists the changes to promote. Click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote**. The promotion moves the assets from the **Draft** space to the **Test** space.
 
    .. thumbnail:: /images/poc/block-malicious-actor-promote-page.png
       :title: Promote page of the Draft space
@@ -414,9 +422,9 @@ Create the detector
 
 #. Go to **Ruleset management** > **Detectors** and click **Create detector**.
 
-#. Enter ``http_detector`` as the **Name** and select ``wazuh-events-v5-network-activity`` in the **Select indexes/aliases** drop-down, in the **Data source** section.
+#. Enter ``http_detector`` as the **Name** and select ``wazuh-events-v5-network-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
 
-#. In the **Rules** section, change the space to **Custom** and select ``custom_http`` in the **Integration** drop-down.
+#. In the **Rules** section, change the space to **Custom** and select ``custom_http`` from the **Integration** drop-down list.
 
 #. Click **Create detector**.
 
@@ -549,13 +557,15 @@ The monitor needs at least one ``custom_http`` finding, because its **Field** li
 Attack emulation
 ----------------
 
+You send web requests from the RHEL endpoint, whose IP address is in the ``malicious_IPs`` KVDB, and check that the web server blocks it.
+
 #. From the RHEL endpoint, send a request to one of the web servers:
 
    .. code-block:: console
 
       $ curl http://<WEBSERVER_IP>
 
-   The first requests succeed. Within about two minutes, the Active Response monitor runs. Wazuh then blocks further connections from the RHEL endpoint to the web server.
+   The first request succeeds. Within about two minutes, the Active Response monitor runs. Wazuh then blocks further connections from the RHEL endpoint to the web server.
 
 #. Wait about one minute, then send the request again:
 
@@ -575,14 +585,14 @@ Attack emulation
    | Windows  | ``netsh advfirewall firewall show rule name="WAZUH ACTIVE RESPONSE BLOCKED IP"`` | The firewall rule that blocks the RHEL IP address. |
    +----------+----------------------------------------------------------------------------------+----------------------------------------------------+
 
-When the block expires, the Wazuh agent removes the rule and requests succeed again. The block lasts 60 seconds, the Active Response stateful timeout, after the last Active Response command. Each new finding for the same IP address sends the command again and restarts the timer. The block lasts longer while the RHEL endpoint keeps sending requests.
+When the block expires, the Wazuh agent removes the rule and requests succeed again. The block lasts 60 seconds after the last Active Response command, which is the stateful timeout of the Active Response. Each new finding for the same IP address sends the command again and restarts the timer. The block lasts longer while the RHEL endpoint keeps sending requests.
 
 View the findings
 -----------------
 
 You see the finding ``Apache: Successful HTTP connection from malicious IP`` for requests from the RHEL endpoint, and ``Active response blocked IP - <RHEL_IP>`` when Active Response blocks it.
 
-In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, select **Findings**, and enter ``wazuh.integration.name: custom_http`` in the search bar.
+In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, select the **Findings** tab, and enter ``wazuh.integration.name: custom_http`` in the search bar.
 
 -  Ubuntu endpoint
 
@@ -602,6 +612,8 @@ In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, sele
 
 Troubleshooting
 ---------------
+
+Run these checks when the expected findings don't appear or the block doesn't happen.
 
 +------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
 | Check                              | How                                                                                                                          |

@@ -61,7 +61,7 @@ We recommend that you restrict network access to the Wazuh indexer with network 
 Limit API exposure
 ^^^^^^^^^^^^^^^^^^
 
-To reduce what an attacker can reach, list the endpoints and HTTP methods that users can call in ``/etc/wazuh-indexer/opensearch-security/allowlist.yml``. The syntax is the following:
+To reduce what an attacker can reach, list the endpoints and HTTP methods that users can call in ``/etc/wazuh-indexer/wazuh-indexer-security/allowlist.yml``. The syntax is the following:
 
 .. code-block:: yaml
    :emphasize-lines: 4,5,6,8,9,10
@@ -95,13 +95,13 @@ Keep the ``_meta`` section at the top of the file. After you make a change, run 
 
 .. code-block:: console
 
-   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/opensearch-security/allowlist.yml -icl -nhnv"
+   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/wazuh-indexer-security/allowlist.yml -icl -nhnv"
 
 .. warning::
 
    The allowlist works with an explicit deny approach. When you enable it, only the endpoints in the allowlist are accessible, for every user. Requests authenticated with the admin certificate, ``/etc/wazuh-indexer/certs/admin.pem``, bypass the allowlist for most endpoints, but not for ``GET /_plugins/_security/whoami``. If the allowlist doesn't include that endpoint, the ``securityadmin.sh`` script, which ``indexer-security-init.sh`` runs, fails with ``403 Forbidden`` and you can't use it to change the allowlist. The Wazuh dashboard and the Wazuh manager connect to the Wazuh indexer with the ``kibanaserver`` and ``wazuh-manager`` users, so they stop working unless the allowlist includes every endpoint they use.
 
-To turn the allowlist off, set ``enabled: false`` in the ``/etc/wazuh-indexer/opensearch-security/allowlist.yml`` file and load it again with the same command.
+To turn the allowlist off, set ``enabled: false`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/allowlist.yml`` file and load it again with the same command.
 
 If the command fails with ``403 Forbidden`` on ``/_plugins/_security/whoami``, turn the allowlist off with the admin certificate and the Wazuh indexer API instead:
 
@@ -121,7 +121,7 @@ Then set ``enabled: false`` in the ``allowlist.yml`` file too, so the file match
 Enforce rate limiting
 ^^^^^^^^^^^^^^^^^^^^^
 
-API rate limiting restricts the number of client requests to a Wazuh indexer node within a time frame. You can set limits based on usernames or IP addresses. Add these settings under ``config.dynamic`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` configuration file.
+API rate limiting restricts the number of client requests to a Wazuh indexer node within a time frame. You can set limits based on usernames or IP addresses. Add these settings under ``config.dynamic`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` configuration file.
 
 The username rate limit sets the number of failed authentication attempts a user can make before the Wazuh indexer blocks the user. The following configuration is an example of username rate limiting:
 
@@ -167,4 +167,4 @@ After you make a change, run the ``indexer-security-init.sh`` script to load the
 
 .. code-block:: console
 
-   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/opensearch-security/config.yml -icl -nhnv"
+   # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -nhnv"

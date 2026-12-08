@@ -71,10 +71,12 @@ Highlights
     <div class="images-rn-420">
 
 .. thumbnail::  ../images/release-notes/4.2.0/ruleset-test.png 
+      :alt: Ruleset Test tool in the Wazuh Kibana plugin
       :align: center
       :title: New Ruleset test tool
 
 .. thumbnail::  ../images/release-notes/4.2.0/ruleset-test-window.png
+      :alt: Ruleset Test window in the Wazuh Kibana plugin
       :align: center
       :title: Ruleset test window 
 
@@ -87,6 +89,7 @@ Highlights
        The **Dev Tools** feature is renamed as **API Console** and it is now found, together with the new **Ruleset Test** feature, inside the new Tools section under the Wazuh Kibana plugin menu.
 
 .. thumbnail::  ../images/release-notes/4.2.0/new-menu.png
+      :alt: Tools section in the Wazuh Kibana plugin menu
       :align: center
       :title: New Tools section 
 
@@ -95,10 +98,12 @@ Highlights
       Wazuh adds a new Stats section that improves the visibility you have over agents’ statistics. You can access this feature by clicking **Stats** in the action ribbon on the Agent data overview page. This improvement allows you to visualize information fetched by the new API endpoint ``/agents/{agent_id}/stats/logcollector`` in the Wazuh user interface.
 
 .. thumbnail::  ../images/release-notes/4.2.0/new-stats-access.png
+      :alt: Stats button on the Agent data overview page
       :align: center
       :title: New Stats button on the Agent data overview page
 
 .. thumbnail::  ../images/release-notes/4.2.0/agent-stats-section.png
+      :alt: Agent Stats section in the Wazuh Kibana plugin
       :align: center
       :title: Agent's new Stats section
 
@@ -107,6 +112,7 @@ Highlights
       Wazuh now gives you enhanced insight into the CVE that are affecting an agent. The newly added **Inventory** tab in the Vulnerabilities module allows you to visualize information such as package name, package version, package architecture, and the CVE ID that affects the package, and more. You can also access the vulnerability data flyout to expand on the specifics of each vulnerability entry detailed in the Inventory.   
 
 .. thumbnail::  ../images/release-notes/4.2.0/vuln-inventory-detail.png
+      :alt: Vulnerabilities Inventory tab with the vulnerability details flyout
       :align: center
       :title: Agent new vulnerability inventory  
 

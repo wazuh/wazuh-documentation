@@ -18,8 +18,8 @@ The Wazuh manager and the Wazuh agent use different configuration files. The Waz
     .. toctree::
        :maxdepth: 1
 
-       wazuh-manager-conf/index
-       ossec-conf/index
+       Manager configuration (wazuh-manager.conf) <wazuh-manager-conf/index>
+       Agent configuration (ossec.conf) <ossec-conf/index>
        centralized-configuration
        internal-options
        daemons/index

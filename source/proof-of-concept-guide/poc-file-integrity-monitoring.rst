@@ -140,7 +140,7 @@ You see one finding for each change, for example ``Wazuh FIM - File created - <F
 
    .. note::
 
-      Findings appear a few minutes after each change. The Wazuh agents report real-time and who-data changes right away, and the ``wazuh-fim`` detector creates the findings on its next run, every minute in the default content.
+      Findings appear a few minutes after each change. The Wazuh agents report real-time and who-data changes right away. The ``wazuh-fim`` detector creates the findings on its next run, every minute in the default content.
 
 You see findings for the file creation, modification, and deletion on both endpoints.
 
@@ -171,21 +171,21 @@ Expand a finding to see the who-data information, such as the user and process t
 Troubleshooting
 ---------------
 
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                                    | How                                                                                                                                                 |
-+==========================================+=====================================================================================================================================================+
-| The first FIM scan ended                 | The ``(6009)`` message from :ref:`Test the configuration <poc_fim_test_configuration>` is in the agent log. Run the test again after it.            |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| Who-data started                         | Ubuntu: the ``(6048)`` message is in the log. If not, check that ``/sys/kernel/btf/vmlinux`` exists. Windows: the ``(6019)`` message is in the log. |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The path is monitored                    | The ``<directories>`` line names ``/root`` (Ubuntu) or the Desktop folder (Windows).                                                                |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| Extra findings for other files           | A text editor creates swap and backup files in the monitored directory. Use the commands in this guide instead.                                     |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The filter matches                       | Windows paths are lowercase in the finding. Filter on ``file.name``.                                                                                |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-| The ``wazuh-fim`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.                                    |
-+------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Check                                    | How                                                                                                                                                       |
++==========================================+===========================================================================================================================================================+
+| The first FIM scan ended                 | The ``(6009)`` message from :ref:`Test the configuration <poc_fim_test_configuration>` is in the agent log. Run the test again after the message appears. |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Who-data started                         | Ubuntu: the ``(6048)`` message is in the log. If not, check that ``/sys/kernel/btf/vmlinux`` exists. Windows: the ``(6019)`` message is in the log.       |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The path is monitored                    | The ``<directories>`` line names ``/root`` (Ubuntu) or the Desktop folder (Windows).                                                                      |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Extra findings for other files           | Text editors such as Vim create swap and backup files in the monitored directory. Use the commands in this guide instead.                                 |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The filter matches                       | Windows paths are lowercase in the finding. Filter on ``file.name``.                                                                                      |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``wazuh-fim`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.                                          |
++------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------

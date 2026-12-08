@@ -117,6 +117,74 @@ Steps to diagnose and fix the issue
 
       # cat /var/log/wazuh-indexer/<WAZUH_INDEXER_CLUSTER_NAME>.log | grep -E "ERROR|WARN|Caused"
 
+The vulnerability states index is reindexed on every restart
+------------------------------------------------------------
+
+After an upgrade to Wazuh 4.14.1 or later, the Wazuh manager can fail to migrate the ``wazuh-states-vulnerabilities-<NAME>`` index at startup, and try again on every restart. This happens until a fix is released, and only when both of the following are true:
+
+-  The name of the vulnerability index changed at some point, or several Wazuh managers with different names use the same Wazuh indexer. The name changes when you enable or disable the Wazuh server cluster, rename the cluster, or change the hostname of a Wazuh manager that doesn't use a cluster.
+-  The index template left under the old name was last written by a Wazuh manager 4.8.x to 4.11.x.
+
+Cause
+^^^^^
+
+The index is named ``wazuh-states-vulnerabilities-<CLUSTER_NAME>``, or ``wazuh-states-vulnerabilities-<HOSTNAME>`` when the cluster is disabled. Its index template is stored as ``<INDEX_NAME>_template``. All these templates use the same pattern, ``wazuh-states-vulnerabilities-*``, and the same priority, so the Wazuh indexer rejects the template for the new name while the old template exists. The Wazuh manager doesn't log this rejection.
+
+From 4.14.1, the Wazuh manager reindexes the index at startup when its mappings differ from the ones it ships. The Wazuh indexer then rebuilds the index from the old template, which lacks the newer fields.
+
+Symptoms
+^^^^^^^^
+
+-  If the old template comes from Wazuh 4.8.x or 4.9.x, ``/var/ossec/logs/ossec.log`` shows errors similar to the following at startup. The field can be ``under_evaluation``, ``condition``, ``reference``, or ``source``. The index is left empty, and its documents stay in ``<INDEX_NAME>-backup``. The next restart deletes that backup.
+
+   .. code-block:: none
+      :class: output
+
+      indexer-connector: ERROR: Client error, status code: 400, response body: {... "mapping set to strict, dynamic introduction of [under_evaluation] within [vulnerability] is not allowed" ...}
+      indexer-connector: WARNING: Failed to reindex for: wazuh-states-vulnerabilities-<NAME>. Client error. Updating mappings fallback mechanism.
+
+-  If the old template comes from Wazuh 4.10.x or 4.11.x and the name changed before the upgrade, there is no error. ``It tooks 'N' seconds to reindex the index`` appears on every restart, and new vulnerabilities aren't indexed.
+
+Checking whether your deployment is affected
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+#. In the Wazuh dashboard, go to **Indexer management** > **Dev Tools** and list the vulnerability index templates:
+
+   .. code-block:: none
+
+      GET _index_template/wazuh-states-vulnerabilities-*?filter_path=index_templates.name
+
+#. On the Wazuh manager, find the index that the Wazuh manager uses:
+
+   .. code-block:: console
+
+      # grep "initialized successfully for index: wazuh-states-vulnerabilities" /var/ossec/logs/ossec.log | tail -1
+
+Your deployment is affected if a template exists whose name isn't ``<INDEX_NAME>_template`` for the index from step 2.
+
+Fixing the issue
+^^^^^^^^^^^^^^^^
+
+#. Delete the leftover template. Replace ``<OLD_NAME>`` with the name part of the leftover template:
+
+   .. code-block:: none
+
+      DELETE _index_template/wazuh-states-vulnerabilities-<OLD_NAME>_template
+
+#. Restart the Wazuh manager. In a cluster, restart every Wazuh manager node.
+
+   .. code-block:: console
+
+      # systemctl restart wazuh-manager
+
+On this start, the Wazuh manager stores its own template and migrates the index once. Later restarts don't reindex the index.
+
+.. note::
+
+   -  If the index still holds its documents, the Wazuh manager keeps them.
+   -  If a previous failed start left the documents only in ``<INDEX_NAME>-backup``, this restart deletes the backup. The Wazuh agents send their vulnerabilities again on their next scan. To keep the documents, restore them before you restart: with the Wazuh manager stopped and the old template deleted, store the template in ``/var/ossec/templates/vd_states_template.json`` as ``<INDEX_NAME>_template``, delete and recreate the index, and reindex ``<INDEX_NAME>-backup`` into it with ``_reindex``.
+   -  If the leftover template belongs to another Wazuh manager that still runs on the same Wazuh indexer, that Wazuh manager keeps working after you delete the template.
+
 The 'vulnerability-detector' configuration is deprecated
 --------------------------------------------------------
 

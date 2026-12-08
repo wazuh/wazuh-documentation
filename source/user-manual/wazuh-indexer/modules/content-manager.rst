@@ -90,6 +90,7 @@ Content that fails validation cannot be promoted. The following validation error
 -  ``Missing root decoder``: the space still holds decoders or KVDBs, which always belong to an integration, but its policy has no root decoder. Delete them, or set a new root decoder, and promote the space again.
 -  ``Cannot reach the Wazuh Engine: its API socket is not available``: the Wazuh normalization engine that ships with the Wazuh indexer isn't running, so its socket, /usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock, doesn't exist. The Wazuh indexer doesn't restart the engine if it stops. Check ``/var/log/wazuh-indexer/wazuh-engine.log`` for the cause, then restart the Wazuh indexer.
 -  ``Failed to communicate with the Engine``: the socket exists, but the Wazuh indexer can't use it, for example because its permissions changed. The socket must belong to the ``wazuh-indexer`` user with mode ``660`` (``srw-rw----``).
+-  ``Field '<FIELD>' is not defined in WCS schema and is not a temporary field (root must start with '_')``: a check or detection expression in the resource uses a field that isn't in the Wazuh Common Schema (WCS). The engine accepts such a field only as a temporary field, which must start with an underscore (``_``). It removes temporary fields before it indexes the event. Add the prefix everywhere the resource uses the field, for example ``_tmp_json.event.action`` instead of ``tmp_json.event.action``. WCS fields such as ``event.action`` don't need the prefix.
 
 Log test
 ^^^^^^^^
