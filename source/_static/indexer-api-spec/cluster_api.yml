@@ -1411,50 +1411,50 @@ components:
               total: 1
               successful: 1
               failed: 0
-            cluster_name: "wazuh-cluster"
-            cluster_uuid: "WsfeldPUTGukOF2OYtQUQQ"
-            timestamp: 1742951639741
-            status: "green"
+            cluster_name: wazuh-cluster
+            cluster_uuid: ZTBn9wcERxm4CVZIkfyKRA
+            timestamp: 1792135587835
+            status: green
             indices:
-              count: 66
+              count: 110
               shards:
-                total: 146
-                primaries: 146
+                total: 110
+                primaries: 110
                 replication: 0.0
                 index:
                   shards:
                     min: 1
-                    max: 3
-                    avg: 2.212121212121212
+                    max: 1
+                    avg: 1.0
                   primaries:
                     min: 1
-                    max: 3
-                    avg: 2.212121212121212
+                    max: 1
+                    avg: 1.0
                   replication:
                     min: 0.0
                     max: 0.0
                     avg: 0.0
               docs:
-                count: 36182
-                deleted: 77
+                count: 1140475
+                deleted: 450681
               store:
-                size_in_bytes: 76027454
+                size_in_bytes: 762209329
                 reserved_in_bytes: 0
               fielddata:
-                memory_size_in_bytes: 0
+                memory_size_in_bytes: 22925556
                 evictions: 0
               query_cache:
-                memory_size_in_bytes: 0
-                total_count: 0
-                hit_count: 0
-                miss_count: 0
-                cache_size: 0
-                cache_count: 0
-                evictions: 0
+                memory_size_in_bytes: 488904
+                total_count: 26929
+                hit_count: 11349
+                miss_count: 15580
+                cache_size: 51
+                cache_count: 149
+                evictions: 98
               completion:
                 size_in_bytes: 0
               segments:
-                count: 678
+                count: 285
                 memory_in_bytes: 0
                 terms_memory_in_bytes: 0
                 stored_fields_memory_in_bytes: 0
@@ -1462,10 +1462,10 @@ components:
                 norms_memory_in_bytes: 0
                 points_memory_in_bytes: 0
                 doc_values_memory_in_bytes: 0
-                index_writer_memory_in_bytes: 0
-                version_map_memory_in_bytes: 0
-                fixed_bit_set_memory_in_bytes: 28920
-                max_unsafe_auto_id_timestamp: 1742919403510
+                index_writer_memory_in_bytes: 776224
+                version_map_memory_in_bytes: 567
+                fixed_bit_set_memory_in_bytes: 6688
+                max_unsafe_auto_id_timestamp: -1
                 remote_store:
                   upload:
                     total_upload_size:
@@ -1492,57 +1492,87 @@ components:
                 file_sizes: {}
               mappings:
                 field_types:
-                  - name: "boolean"
-                    count: 45
-                    index_count: 42
-                  - name: "date"
-                    count: 1258
-                    index_count: 63
-                  - name: "double"
-                    count: 200
-                    index_count: 40
-                  - name: "flat_object"
-                    count: 1
-                    index_count: 1
-                  - name: "float"
-                    count: 3
-                    index_count: 1
-                  - name: "geo_point"
-                    count: 80
-                    index_count: 40
-                  - name: "integer"
-                    count: 182
-                    index_count: 43
-                  - name: "ip"
-                    count: 320
-                    index_count: 40
-                  - name: "keyword"
-                    count: 22779
-                    index_count: 66
-                  - name: "long"
-                    count: 2884
-                    index_count: 59
-                  - name: "nested"
-                    count: 287
-                    index_count: 41
-                  - name: "object"
-                    count: 3520
-                    index_count: 62
-                  - name: "text"
-                    count: 831
-                    index_count: 62
+                - name: boolean
+                  count: 98
+                  index_count: 39
+                - name: byte
+                  count: 27
+                  index_count: 21
+                - name: date
+                  count: 377
+                  index_count: 101
+                - name: double
+                  count: 6
+                  index_count: 1
+                - name: flat_object
+                  count: 11
+                  index_count: 2
+                - name: float
+                  count: 21
+                  index_count: 13
+                - name: geo_point
+                  count: 17
+                  index_count: 15
+                - name: integer
+                  count: 125
+                  index_count: 47
+                - name: ip
+                  count: 66
+                  index_count: 33
+                - name: keyword
+                  count: 3692
+                  index_count: 108
+                - name: long
+                  count: 542
+                  index_count: 58
+                - name: match_only_text
+                  count: 1
+                  index_count: 1
+                - name: nested
+                  count: 73
+                  index_count: 24
+                - name: object
+                  count: 25967
+                  index_count: 102
+                - name: percolator_ext
+                  count: 25
+                  index_count: 25
+                - name: sa_vector
+                  count: 2
+                  index_count: 2
+                - name: scaled_float
+                  count: 4
+                  index_count: 4
+                - name: short
+                  count: 3
+                  index_count: 3
+                - name: text
+                  count: 528
+                  index_count: 59
+                - name: unsigned_long
+                  count: 9
+                  index_count: 9
               analysis:
-                char_filter_types: []
+                char_filter_types:
+                - name: pattern_replace
+                  count: 25
+                  index_count: 25
                 tokenizer_types: []
                 filter_types: []
-                analyzer_types: []
+                analyzer_types:
+                - name: custom
+                  count: 25
+                  index_count: 25
                 built_in_char_filters: []
-                built_in_tokenizers: []
+                built_in_tokenizers:
+                - name: keyword
+                  count: 25
+                  index_count: 25
                 built_in_filters: []
                 built_in_analyzers:
-                  - name: "whitespace"
-                    count: 1
-                    index_count: 1
+                - name: whitespace
+                  count: 1
+                  index_count: 1
             nodes:
               count:
                 total: 1
@@ -1553,72 +1583,208 @@ components:
                 master: 1
                 remote_cluster_client: 1
                 search: 0
+                warm: 0
               versions:
-                - "2.16.0"
+              - 3.6.0
               os:
-                available_processors: 2
-                allocated_processors: 2
+                available_processors: 3
+                allocated_processors: 3
                 names:
-                  - name: "Linux"
-                    count: 1
+                - name: Linux
+                  count: 1
                 pretty_names:
-                  - pretty_name: "Ubuntu 22.04.1 LTS"
-                    count: 1
+                - pretty_name: Ubuntu 24.04.3 LTS
+                  count: 1
                 mem:
-                  total_in_bytes: 4097409024
-                  free_in_bytes: 105721856
-                  used_in_bytes: 3991687168
-                  free_percent: 3
-                  used_percent: 97
+                  total_in_bytes: 8977518592
+                  free_in_bytes: 662249472
+                  used_in_bytes: 8315269120
+                  free_percent: 7
+                  used_percent: 93
               process:
                 cpu:
-                  percent: 4
+                  percent: 26
                 open_file_descriptors:
-                  min: 1577
-                  max: 1577
-                  avg: 1577
+                  min: 1002
+                  max: 1002
+                  avg: 1002
               jvm:
-                max_uptime_in_millis: 331659
+                max_uptime_in_millis: 54494483
                 versions:
-                  - version: "21.0.3"
-                    vm_name: "OpenJDK 64-Bit Server VM"
-                    vm_version: "21.0.3+9-LTS"
-                    vm_vendor: "Eclipse Adoptium"
-                    bundled_jdk: true
-                    using_bundled_jdk: true
-                    count: 1
+                - version: 25.0.2
+                  vm_name: OpenJDK 64-Bit Server VM
+                  vm_version: 25.0.2+10-LTS
+                  vm_vendor: Eclipse Adoptium
+                  bundled_jdk: true
+                  using_bundled_jdk: true
+                  count: 1
                 mem:
-                  heap_used_in_bytes: 418789984
-                  heap_max_in_bytes: 1073741824
-                threads: 87
+                  heap_used_in_bytes: 639517984
+                  heap_max_in_bytes: 2243952640
+                threads: 115
               fs:
                 total_in_bytes: 62692343808
-                free_in_bytes: 38146904064
-                available_in_bytes: 35365666816
+                free_in_bytes: 35740672000
+                available_in_bytes: 32959434752
                 cache_reserved_in_bytes: 0
               plugins:
-                - name: "opensearch-neural-search"
-                  version: "2.16.0.0"
-                  opensearch_version: "2.16.0"
-                  java_version: "11"
-                  description: "A plugin that adds dense neural retrieval into the OpenSearch ecosytem"
-                  classname: "org.opensearch.neuralsearch.plugin.NeuralSearch"
-                  custom_foldername: ""
-                  extended_plugins:
-                    - "opensearch-knn"
-                  has_native_controller: false
-                - name: "wazuh-indexer-security"
-                  version: "5.0.0.0"
-                  opensearch_version: "3.6.0"
-                  java_version: "21"
-                  description: "Provide access control related features for OpenSearch"
-                  classname: "org.opensearch.security.OpenSearchSecurityPlugin"
-                  custom_foldername: ""
-                  extended_plugins:
-                    - "rule-framework"
-                    - "workload-management"
-                    - "transport-grpc"
-                  has_native_controller: false
+              - name: wazuh-indexer-security
+                version: 5.0.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Provide access control related features for OpenSearch
+                classname: org.opensearch.security.OpenSearchSecurityPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - rule-framework
+                - workload-management
+                - transport-grpc
+                has_native_controller: false
+                optional_extended_plugins:
+                - workload-management
+                - transport-grpc
+              - name: opensearch-cross-cluster-replication
+                version: 3.6.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch Cross Cluster Replication Plugin
+                classname: org.opensearch.replication.ReplicationPlugin
+                custom_foldername: ''
+                extended_plugins: []
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-reports-scheduler
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Scheduler for Dashboards Reports Plugin
+                classname: org.opensearch.reportsscheduler.ReportsSchedulerPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - opensearch-job-scheduler
+                - wazuh-indexer-security
+                has_native_controller: false
+                optional_extended_plugins:
+                - wazuh-indexer-security
+              - name: opensearch-custom-codecs
+                version: 3.6.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch plugin that implements custom compression codecs
+                classname: org.opensearch.index.codec.customcodecs.CustomCodecPlugin
+                custom_foldername: ''
+                extended_plugins: []
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-content-manager
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Wazuh Indexer content manager plugin
+                classname: com.wazuh.contentmanager.ContentManagerPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - opensearch-job-scheduler
+                - wazuh-indexer-security-analytics
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-alerting
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Amazon OpenSearch alerting plugin
+                classname: org.opensearch.alerting.AlertingPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - lang-painless
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: opensearch-index-management
+                version: 3.6.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch Index Management Plugin
+                classname: org.opensearch.indexmanagement.IndexManagementPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - opensearch-job-scheduler
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-notifications
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Wazuh Indexer Notifications Plugin
+                classname: org.opensearch.notifications.NotificationPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - wazuh-indexer-notifications-core
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: opensearch-job-scheduler
+                version: 3.6.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch Job Scheduler plugin
+                classname: org.opensearch.jobscheduler.JobSchedulerPlugin
+                custom_foldername: ''
+                extended_plugins: []
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: opensearch-geospatial
+                version: 3.6.0.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch Geospatial plugin to host geospatial features
+                classname: org.opensearch.geospatial.plugin.GeospatialPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - opensearch-job-scheduler
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-notifications-core
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Wazuh Indexer Notifications Core Plugin
+                classname: org.opensearch.notifications.core.NotificationCorePlugin
+                custom_foldername: ''
+                extended_plugins: []
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: workload-management
+                version: 3.6.0
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: OpenSearch Workload Management Plugin.
+                classname: org.opensearch.plugin.wlm.WorkloadManagementPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - rule-framework
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-setup
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Wazuh Indexer setup plugin
+                classname: com.wazuh.setup.SetupPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - opensearch-index-management
+                has_native_controller: false
+                optional_extended_plugins: []
+              - name: wazuh-indexer-security-analytics
+                version: 5.0.0.1
+                opensearch_version: 3.6.0
+                java_version: '21'
+                description: Wazuh Indexer Security Analytics plugin
+                classname: org.opensearch.securityanalytics.SecurityAnalyticsPlugin
+                custom_foldername: ''
+                extended_plugins:
+                - wazuh-indexer-alerting
+                has_native_controller: false
+                optional_extended_plugins: []
               network_types:
                 transport_types:
                   org.opensearch.security.ssl.http.netty.SecuritySSLNettyTransport: 1
@@ -1627,41 +1793,11 @@ components:
               discovery_types:
                 zen: 1
               packaging_types:
-                - type: "deb"
-                  count: 1
+              - type: deb
+                count: 1
               ingest:
-                number_of_pipelines: 1
-                processor_stats:
-                  date:
-                    count: 374
-                    failed: 0
-                    current: 0
-                    time_in_millis: 17844
-                  date_index_name:
-                    count: 374
-                    failed: 0
-                    current: 0
-                    time_in_millis: 31450
-                  geoip:
-                    count: 2992
-                    failed: 0
-                    current: 0
-                    time_in_millis: 39656
-                  json:
-                    count: 374
-                    failed: 0
-                    current: 0
-                    time_in_millis: 6722
-                  remove:
-                    count: 5610
-                    failed: 0
-                    current: 0
-                    time_in_millis: 6650
-                  set:
-                    count: 748
-                    failed: 0
-                    current: 0
-                    time_in_millis: 16598
+                number_of_pipelines: 0
+                processor_stats: {}
 
     ClusterStatsBadRequest:
       description: Response to report a bad request
