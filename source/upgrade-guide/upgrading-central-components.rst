@@ -28,6 +28,14 @@ Preparing the upgrade
 
 Perform the steps below before upgrading any of the Wazuh components. In case Wazuh is installed in a multi-node cluster configuration, repeat the following steps for every node.
 
+.. warning::
+
+   Before upgrading, ensure that each Wazuh server node has sufficient free disk space on the volume containing ``/var/ossec``.
+
+   If the vulnerability detection database version changes, the Wazuh manager decompresses the new database archive while the existing database is still on disk.
+
+   Reserve free space for the uncompressed archive and the new package in addition to the current disk usage. If the new database is larger than the existing one, allow for the size difference as well. During testing of the upgrade from    Wazuh 4.14.9 to 4.14.10 RC 2, approximately 11.6 GiB of additional disk space was required. Actual requirements vary by release and database size.
+
 #. Ensure you have added the Wazuh repository to every Wazuh indexer, server, and dashboard node before proceeding to perform the upgrade actions.
 
    .. tabs::
