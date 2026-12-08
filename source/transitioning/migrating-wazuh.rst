@@ -414,6 +414,8 @@ A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <
 
    Then copy ``/home/wazuh-user/wazuh_files_backup.tgz`` to the separate computer. After you install Wazuh 5.0, run ``sudo systemctl disable updateIndexerHeap.service``. Otherwise, this service of the Wazuh 4.14 image doubles the Wazuh indexer memory at the next reboot. In step 6, the migration tool and the export file are still in ``/home/wazuh-user``. Run ``cd /home/wazuh-user`` instead of ``cd /root``, and skip copying the export file back.
 
+.. _transitioning_wazuh_ansible_deployments:
+
 Wazuh Ansible deployments
 -------------------------
 
