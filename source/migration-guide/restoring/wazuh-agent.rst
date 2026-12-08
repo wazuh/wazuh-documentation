@@ -224,4 +224,4 @@ Verifying data restoration
 
       # /var/ossec/bin/agent_control -l
 
-#. Using the Wazuh dashboard, navigate to **Active agents**. Select your Wazuh agent to see the data from the backup, such as **Security events**, **Vulnerabilities**, **Security configuration assessment**, and others.
+#. Using the Wazuh dashboard, navigate to **Active agents**. Select your Wazuh agent to see the data from the backup, such as **Threat Hunting**, **Vulnerability Detection**, **Configuration Assessment**, and others.
