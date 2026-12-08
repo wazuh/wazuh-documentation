@@ -238,7 +238,7 @@ The application requires a certificate and secret to use during the authenticati
 Enabling API permissions
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-The application requires specific API permissions to request Office 365 activity events. In this case, we are looking for permissions related to the https://manage.office.com resource.
+The application requires specific API permissions to request Office 365 activity events. In this case, we are looking for permissions related to the ``https://manage.office.com`` resource.
 
 Perform the following steps to configure the application permissions:
 
