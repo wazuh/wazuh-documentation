@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 
 - Added a note on the launchd resource limits that can make the Wazuh agent miss macOS ULS events under high CPU load, and how to remove them, to the *Log data collection* documentation. ([#10717](https://github.com/wazuh/wazuh-documentation/pull/10717))
 - Added the `rootcheck.max_pid` internal option, updated the `rootcheck.sleep` description, and added a note to the `check_pids` setting, in the *Reference* documentation. ([#10805](https://github.com/wazuh/wazuh-documentation/pull/10805))
+- **Post-release**: Added a section on the vulnerability states index being reindexed on every restart after an upgrade to the *Troubleshooting* page of the *Upgrade guide* documentation. ([#11204](https://github.com/wazuh/wazuh-documentation/pull/11204))
 
 ### Fixed
 
