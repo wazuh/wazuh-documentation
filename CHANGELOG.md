@@ -108,6 +108,7 @@ All notable changes to this project will be documented in this file.
 
 - Added a note on the launchd resource limits that can make the Wazuh agent miss macOS ULS events under high CPU load, and how to remove them, to the *Log data collection* documentation. ([#10717](https://github.com/wazuh/wazuh-documentation/pull/10717))
 - Added the `rootcheck.max_pid` internal option, updated the `rootcheck.sleep` description, and added a note to the `check_pids` setting, in the *Reference* documentation. ([#10805](https://github.com/wazuh/wazuh-documentation/pull/10805))
+- **Post-release**: Added a section on the vulnerability states index being reindexed on every restart after an upgrade to the *Troubleshooting* page of the *Upgrade guide* documentation. ([#11204](https://github.com/wazuh/wazuh-documentation/pull/11204))
 
 ### Fixed
 
@@ -116,6 +117,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the commands that failed when pasted after copying them with the copy button in the Google Cloud *Use cases* and *Authorization Context* documentation, and left-aligned the hardware table in the *Quickstart*. ([#10968](https://github.com/wazuh/wazuh-documentation/pull/10968))
 - **Post-release**: Fixed the Linux steps of the *Installing the Wazuh agent from sources* documentation, which changed into the source directory twice, so that the Pacman build runs in `src/` and `install.sh` runs from the source directory. ([#10857](https://github.com/wazuh/wazuh-documentation/pull/10857))
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
+- **Post-release**: Fixed broken links in the *localfile* reference, *Monitoring Office 365 audit logs*, *Sign up for a trial*, *Wazuh indexer API use cases* and *External API integration* documentation. ([#11203](https://github.com/wazuh/wazuh-documentation/pull/11203))
 
 ## [v4.14.10]
 
