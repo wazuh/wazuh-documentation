@@ -262,7 +262,7 @@ The application requires a client secret to authenticate.
 Enabling API permissions
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-The application requires specific API permissions to request Office 365 activity events. The required permissions relate to the `https://manage.office.com <https://manage.office.com>`__ resource.
+The application requires specific API permissions to request Office 365 activity events. The required permissions relate to the ``https://manage.office.com`` resource.
 
 Perform the following steps to configure the application permissions:
 
