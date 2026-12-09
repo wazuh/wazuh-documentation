@@ -373,7 +373,7 @@ CA rotation
 
 A CA rotation replaces the root CA that signs the agent listener certificates without disconnecting the Wazuh agents. The Wazuh agents learn the new CA before any node presents a certificate from it. Run these steps in this order with the ``wazuh-manager-certs`` tool.
 
-Before you start, create the new CA in a new directory that only root can read, for example ``/root/new-ca``. Run the certificates tool on the endpoint where you issue certificates:
+Before you start, create the new CA in a new directory that only root can read, for example ``/root/new-ca``. Run the certificates tool on the endpoint where you issue certificates. The tool reads ``/usr/share/wazuh-indexer/tools/config.yml`` and stops at the first placeholder address in it, even with ``-ca``. If the file still holds placeholders, such as ``<indexer-node-ip>``, first edit it as in step 1 of :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`. Then run these commands:
 
 .. code-block:: console
 
@@ -388,7 +388,7 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
       # /var/wazuh-manager/bin/wazuh-manager-certs add <NEW_CA_FILE>
 
-   The bundle then holds both CAs, and the old CA still signs every certificate the nodes present.
+   The bundle then holds both CAs, and the old CA still signs every certificate the nodes present. On a deployment that never published a bundle, ``wazuh-manager-certs check`` reports it as unpublished and exits with 1 until this step. That's expected.
 
 #. On each worker node, download the bundle from the master node:
 
@@ -452,4 +452,4 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
    To find ``<OLD_CA_IDENTITY>``, run ``/var/wazuh-manager/bin/wazuh-manager-certs inspect``. Then run step 2 again on each worker node. After that, on a Wazuh dashboard endpoint that doesn't run a Wazuh manager node, you can also replace ``/etc/wazuh-dashboard/certs/manager-ca.pem`` with ``/etc/wazuh-manager/export/ca.pem`` of the master node, which holds the new CA after step 4.
 
-An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
+An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 5, ``wazuh-agent-auth`` refuses an old token with a ``pin_mismatch`` error instead, and changes nothing on the Wazuh agent. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
