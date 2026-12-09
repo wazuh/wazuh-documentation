@@ -896,6 +896,11 @@ redirections.push(
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
     '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/migration-guide/index.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
   }
 );
 
