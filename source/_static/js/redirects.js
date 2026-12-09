@@ -289,6 +289,14 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
   '/cloud-security/azure/troubleshooting.html',
   '/deployment-options/virtual-machine/changing-the-vm-address.html',
+  '/migration-guide/index.html',
+  '/migration-guide/preparing-for-the-migration.html',
+  '/migration-guide/migrating-wazuh.html',
+  '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html',
+  '/migration-guide/post-migration-tasks.html',
+  '/migration-guide/troubleshooting.html',
+  '/migration-guide/migration-tool-reference.html',
+  '/migration-guide/docker-kubernetes-deployments.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -641,6 +649,11 @@ redirections.push(
   },
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/deployment-options/docker/upgrading-wazuh-docker.html',
+    '5.0': '/migration-guide/docker-kubernetes-deployments.html#docker-deployments',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/capabilities/file-integrity/how-to-configure-fim.html',
     '5.0': '/user-manual/capabilities/file-integrity/basic-settings.html',
   },
@@ -733,6 +746,11 @@ redirections.push(
     'target': ['4.14=>5.0'],
     '4.14': '/deployment-options/deploying-with-ansible/setup-remote-systems.html',
     '5.0': '/deployment-options/deploying-with-ansible/guide/requirements.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-kubernetes/kubernetes-upgrade.html',
+    '5.0': '/migration-guide/docker-kubernetes-deployments.html#kubernetes-deployments',
   },
   {
     'target': ['4.14=>5.0'],
@@ -878,6 +896,11 @@ redirections.push(
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
     '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/migration-guide/index.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
   }
 );
 
@@ -945,10 +968,13 @@ removedUrls['5.0'] = [
   '/development/wazuh-cluster.html',
   '/development/wazuh-logtest.html',
   '/integrations-guide/amazon-security-lake/index.html',
+  '/integrations-guide/elastic-stack/index.html',
+  '/integrations-guide/index.html',
+  '/integrations-guide/opensearch/index.html',
+  '/integrations-guide/splunk/index.html',
   '/migration-guide/creating/index.html',
   '/migration-guide/creating/wazuh-agent.html',
   '/migration-guide/creating/wazuh-central-components.html',
-  '/migration-guide/index.html',
   '/migration-guide/restoring/index.html',
   '/migration-guide/restoring/wazuh-agent.html',
   '/migration-guide/restoring/wazuh-central-components.html',

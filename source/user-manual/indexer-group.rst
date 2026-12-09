@@ -3,8 +3,8 @@
 .. meta::
    :description: Find the Wazuh indexer documentation in the Wazuh User manual, including the Wazuh indexer cluster and the Wazuh indexer API.
 
-Wazuh indexer, cluster, and API
-===============================
+Wazuh indexer
+=============
 
 .. toctree::
    :titlesonly:
