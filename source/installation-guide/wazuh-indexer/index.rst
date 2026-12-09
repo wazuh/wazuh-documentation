@@ -72,7 +72,7 @@ Requirements
 
 Check the recommended operating systems and hardware requirements for the Wazuh indexer installation. Make sure that your system environment meets all requirements and that you have root user privileges.
 
-The Wazuh indexer package opens no firewall port: open the ports in :ref:`Required ports <wazuh_indexer_required_ports>` yourself. You can't install the Wazuh indexer 5.0 over a Wazuh indexer 4.x.
+The Wazuh indexer package opens no firewall port: open the ports in :ref:`Required ports <wazuh_indexer_required_ports>` yourself. You can't install the Wazuh indexer 5.0 over a Wazuh indexer 4.x. To move from 4.x, see the :doc:`migration guide </migration-guide/index>`.
 
 Recommended operating systems
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

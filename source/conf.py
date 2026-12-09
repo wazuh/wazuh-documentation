@@ -137,11 +137,10 @@ exclude_patterns = [
     'proof-of-concept-guide/detect-remove-malware-virustotal.rst',
     'proof-of-concept-guide/detect-web-attack-shellshock.rst',
     'upgrade-guide/**',
-    'integrations-guide/amazon-security-lake/**',
-    'migration-guide/**',
+    'integrations-guide/**',
+    'backup-guide/**',
     'cloud-service/**',
     'development/**',
-    'transitioning/**',
 ]
 
 # The reST default role (used for this markup: `text`) to use for all

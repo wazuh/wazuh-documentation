@@ -249,4 +249,4 @@ Unable to read CA certificate file
 Upgrade Wazuh 4.x agents
 ------------------------
 
-Upgrade Wazuh 4.x agents as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. A Wazuh agent earlier than 5.0 receives the task every 15 minutes by default. Its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.
+Upgrade Wazuh 4.x agents as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. If you migrated the deployment with the Wazuh migration tool, see :doc:`Connecting and upgrading the Wazuh agents </migration-guide/connecting-and-upgrading-the-wazuh-agents>` in the Migration guide instead. A Wazuh agent earlier than 5.0 receives the task every 15 minutes by default. Its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.
