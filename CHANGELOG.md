@@ -100,7 +100,6 @@ All notable changes to this project will be documented in this file.
 - Removed deprecated configuration variables in the *Deployment with Puppet* documentation. ([#9378](https://github.com/wazuh/wazuh-documentation/pull/9378))
 - Removed Osquery references as this capability is now deprecated. ([#8958](https://github.com/wazuh/wazuh-documentation/pull/8958))
 - Removed the *Migrating a Wazuh Docker deployment from Wazuh 4.x to 5.x* page from the *Deployment on Docker* documentation. Its URL now redirects to the *Docker deployments* section of the *Migration guide* documentation. ([#10839](https://github.com/wazuh/wazuh-documentation/pull/10839))
-- Removed the *Integrations guide* from the Wazuh 5.0 documentation. ([#10983](https://github.com/wazuh/wazuh-documentation/pull/10983)) ([#11052](https://github.com/wazuh/wazuh-documentation/pull/11052)) ([#11227](https://github.com/wazuh/wazuh-documentation/pull/11227))
 
 ## [v4.14.11]
 
