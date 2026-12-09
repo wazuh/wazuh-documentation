@@ -49,20 +49,20 @@ Perform the following steps:
 
    .. code-block:: console
 
-      # curl -sO https://packages.wazuh.com/production/5.0/installation-assistant/wazuh-migrate-5.0.0-1.sh
-      # curl -sO https://packages.wazuh.com/production/5.0/installation-assistant/wazuh-migrate-5.0.0-1.sh.sha512
+      # curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-migrate-5.0.0.sh
+      # curl -sO https://packages.wazuh.com/production/5.x/checksums/wazuh/5.0.0/wazuh-migrate-5.0.0.sh.sha512
 
-#. Check the migration tool against its checksum file before you run it in any way, including with ``--version``. If the output isn't ``wazuh-migrate-5.0.0-1.sh: OK``, don't run the file, and download both files again. A ``no properly formatted`` message means that the download saved an error page instead of the file:
+#. Check the migration tool against its checksum file before you run it in any way, including with ``--version``. If the output isn't ``wazuh-migrate-5.0.0.sh: OK``, don't run the file, and download both files again. A ``no properly formatted`` message means that the download saved an error page instead of the file:
 
    .. code-block:: console
 
-      # echo "$(cut -d' ' -f1 wazuh-migrate-5.0.0-1.sh.sha512)  wazuh-migrate-5.0.0-1.sh" | sha512sum -c -
+      # echo "$(cut -d' ' -f1 wazuh-migrate-5.0.0.sh.sha512)  wazuh-migrate-5.0.0.sh" | sha512sum -c -
 
 #. Rename the migration tool on the Wazuh 4.14 and 5.0 hosts, restrict it to the ``root`` user, and check that the file isn't damaged:
 
    .. code-block:: console
 
-      # mv wazuh-migrate-5.0.0-1.sh wazuh-migrate.sh
+      # mv wazuh-migrate-5.0.0.sh wazuh-migrate.sh
       # chmod 700 wazuh-migrate.sh
       # ./wazuh-migrate.sh --self-test
 
