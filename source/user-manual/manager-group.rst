@@ -3,8 +3,8 @@
 .. meta::
    :description: Find the Wazuh manager documentation in the Wazuh User manual, including the Wazuh manager cluster and the Wazuh manager API.
 
-Wazuh manager, cluster, and API
-===============================
+Wazuh manager
+=============
 
 .. toctree::
    :titlesonly:

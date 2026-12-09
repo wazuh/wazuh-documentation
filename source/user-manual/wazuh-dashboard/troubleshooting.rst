@@ -3,8 +3,8 @@
 .. meta::
    :description: This section highlights common installation and usage issues on the Wazuh dashboard, and some basic steps to solve them.
 
-Troubleshooting
-===============
+Troubleshooting the Wazuh dashboard
+===================================
 
 This section highlights common installation or usage issues on the Wazuh dashboard and some basic steps to solve them.
 
