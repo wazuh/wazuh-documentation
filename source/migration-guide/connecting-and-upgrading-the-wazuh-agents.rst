@@ -8,29 +8,29 @@ Connecting and upgrading the Wazuh agents
 
 After the import, point the Wazuh agents to Wazuh 5.0 and upgrade them with the migration tool. The following sections also cover Wazuh agents whose address you changed, adding an address to the Wazuh manager certificate, and manual Wazuh agent upgrades.
 
-.. _transitioning_pointing_the_wazuh_agents_to_wazuh_5_0:
+.. _migration_guide_pointing_the_wazuh_agents_to_wazuh_5_0:
 
 Pointing the Wazuh agents to Wazuh 5.0
 --------------------------------------
 
 Point the Wazuh agents to Wazuh 5.0 as soon as the import output says that your Wazuh agents are registered. On a cluster, ``/root/wazuh-migrate/import/report.md`` lists the Wazuh 5.0 manager node for each Wazuh agent. Use one of the following methods:
 
--  **Redirect Wazuh agent connections to Wazuh 5.0 (recommended):** If the Wazuh agents connect to a DNS name or a hosts file entry, update it to resolve to the Wazuh 5.0 host. If they already connect to an IP address, reassign that IP address to the Wazuh 5.0 host. The Wazuh agents reconnect without a restart. To upgrade them, see :ref:`After redirecting Wazuh agent connections <transitioning_after_redirecting_wazuh_agent_connections>`.
--  **Update the Wazuh agent configuration:** Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` on each Wazuh agent, and restart the Wazuh agent. The restart drops the events that the Wazuh agent buffered during the downtime. Note the IDs of these Wazuh agents. You need them for the upgrade. To upgrade them, see :ref:`After updating the Wazuh agent configuration <transitioning_after_updating_the_wazuh_agent_configuration>`.
+-  **Redirect Wazuh agent connections to Wazuh 5.0 (recommended):** If the Wazuh agents connect to a DNS name or a hosts file entry, update it to resolve to the Wazuh 5.0 host. If they already connect to an IP address, reassign that IP address to the Wazuh 5.0 host. The Wazuh agents reconnect without a restart. To upgrade them, see :ref:`After redirecting Wazuh agent connections <migration_guide_after_redirecting_wazuh_agent_connections>`.
+-  **Update the Wazuh agent configuration:** Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` on each Wazuh agent, and restart the Wazuh agent. The restart drops the events that the Wazuh agent buffered during the downtime. Note the IDs of these Wazuh agents. You need them for the upgrade. To upgrade them, see :ref:`After updating the Wazuh agent configuration <migration_guide_after_updating_the_wazuh_agent_configuration>`.
 
 Don't delete the ``client.keys`` file on the Wazuh agents. The Wazuh agents connect with their existing keys, without enrolling again.
 
 Check that the Wazuh agents show as active in **Agents management** > **Summary** on the Wazuh dashboard.
 
-.. _transitioning_upgrading_the_wazuh_4_14_agents_to_5_0:
+.. _migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0:
 
 Upgrading the Wazuh 4.14 agents to 5.0
 --------------------------------------
 
 Upgrade the Wazuh agents to Wazuh 5.0 with the migration tool after you verify the migration. Follow the section that matches how you redirected the Wazuh agents to Wazuh 5.0:
 
--  You changed the address that the Wazuh agents resolve, or you migrated on the existing hosts: See :ref:`After redirecting Wazuh agent connections <transitioning_after_redirecting_wazuh_agent_connections>`.
--  You changed the ``<address>`` value in ``ossec.conf``: See :ref:`After updating the Wazuh agent configuration <transitioning_after_updating_the_wazuh_agent_configuration>`.
+-  You changed the address that the Wazuh agents resolve, or you migrated on the existing hosts: See :ref:`After redirecting Wazuh agent connections <migration_guide_after_redirecting_wazuh_agent_connections>`.
+-  You changed the ``<address>`` value in ``ossec.conf``: See :ref:`After updating the Wazuh agent configuration <migration_guide_after_updating_the_wazuh_agent_configuration>`.
 
 If you used both methods, follow both sections, in that order.
 
@@ -38,7 +38,7 @@ If you used both methods, follow both sections, in that order.
 
    A Wazuh agent upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. Upgrade the Wazuh agents only after you verify the migration and no longer need to roll back. Wazuh 5.0 analyzes Windows event logs only after you upgrade the Windows Wazuh agents. Keep this period short.
 
-.. _transitioning_after_redirecting_wazuh_agent_connections:
+.. _migration_guide_after_redirecting_wazuh_agent_connections:
 
 After redirecting Wazuh agent connections
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -73,7 +73,7 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
    b. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
 
-   c. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <transitioning_adding_an_address_to_the_wazuh_manager_certificate>`.
+   c. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
       .. note::
 
@@ -81,7 +81,7 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
          -  Wazuh agents on other systems, such as Solaris, AIX, HP-UX, or BSD, keep running Wazuh 4.14.
          -  After the upgrade, each Wazuh agent reloads its group configuration once and can lose the events of those few seconds.
 
-.. _transitioning_after_updating_the_wazuh_agent_configuration:
+.. _migration_guide_after_updating_the_wazuh_agent_configuration:
 
 After updating the Wazuh agent configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -118,7 +118,7 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
    The command waits until the Wazuh agents check in, every 15 minutes by default, and can take about 20 minutes. The output shows how many Wazuh agents upgraded, and ``/root/wazuh-migrate/import/report.md`` shows the result for each Wazuh agent.
 
-.. _transitioning_adding_an_address_to_the_wazuh_manager_certificate:
+.. _migration_guide_adding_an_address_to_the_wazuh_manager_certificate:
 
 Adding an address to the Wazuh manager certificate
 --------------------------------------------------
@@ -215,12 +215,12 @@ Perform the following steps on the Wazuh 5.0 manager. On a cluster, perform them
 
       # rm -rf /root/wazuh-manager-certs.before-san
 
-.. _transitioning_upgrading_a_wazuh_agent_manually:
+.. _migration_guide_upgrading_a_wazuh_agent_manually:
 
 Upgrading a Wazuh agent manually
 --------------------------------
 
-Use these steps to upgrade a Linux, macOS, or Windows Wazuh agent without the migration tool. For example, use them after :doc:`Migrating Docker and Kubernetes deployments </transitioning/docker-kubernetes-deployments>`. Run the Windows commands in PowerShell as Administrator.
+Use these steps to upgrade a Linux, macOS, or Windows Wazuh agent without the migration tool. For example, use them after :doc:`Migrating Docker and Kubernetes deployments </migration-guide/docker-kubernetes-deployments>`. Run the Windows commands in PowerShell as Administrator.
 
 The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier Wazuh agent to 4.14 first with the Wazuh 4.14 agent package. On Debian and Ubuntu, install it without prompts to keep the existing ``ossec.conf`` file and agent key. Replace ``<VERSION>`` with the version of your package:
 

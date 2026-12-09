@@ -63,7 +63,7 @@ The migration tool accepts the following options:
 | ``-h, --help``                      | None                        | Shows the help.                                                                                                                                                                                               |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-.. _transitioning_environment_variables:
+.. _migration_guide_environment_variables:
 
 Environment variables
 ---------------------

@@ -6,18 +6,18 @@
 Migrating Wazuh
 ===============
 
-Each deployment type, all-in-one or distributed, supports two migration paths: migrating to new hosts or migrating on existing hosts. See :ref:`Choosing a migration path <transitioning_choosing_a_migration_path>` to determine which option is right for your deployment.
+Each deployment type, all-in-one or distributed, supports two migration paths: migrating to new hosts or migrating on existing hosts. See :ref:`Choosing a migration path <migration_guide_choosing_a_migration_path>` to determine which option is right for your deployment.
 
-Before you start the migration, complete the steps in :doc:`Preparing for the migration </transitioning/preparing-for-the-migration>`.
+Before you start the migration, complete the steps in :doc:`Preparing for the migration </migration-guide/preparing-for-the-migration>`.
 
-.. _transitioning_all_in_one_deployment:
+.. _migration_guide_all_in_one_deployment:
 
 All-in-one deployment
 ---------------------
 
 An all-in-one deployment runs the Wazuh indexer, Wazuh manager, and Wazuh dashboard on a single host. Follow the procedure for the migration path you choose.
 
-.. _transitioning_migrating_to_a_new_host:
+.. _migration_guide_migrating_to_a_new_host:
 
 Migrating to a new host
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -36,7 +36,7 @@ Perform the following steps:
 
       Don't connect any Wazuh agent to the new host until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs.
 
-#. Run the export on the Wazuh 4.14 host. When prompted, enter the passphrase that you chose in :ref:`Preparing the hosts <transitioning_preparing_the_hosts>` twice. The export stops the Wazuh 4.14 manager and Filebeat before it copies your data.
+#. Run the export on the Wazuh 4.14 host. When prompted, enter the passphrase that you chose in :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>` twice. The export stops the Wazuh 4.14 manager and Filebeat before it copies your data.
 
    .. code-block:: console
 
@@ -126,7 +126,7 @@ Perform the following steps:
 
       If the import stops, the data already loaded stays in Wazuh 5.0. Run the command that the output shows to resume the import. The import doesn't load the same data twice. If the output shows ``Import finished, except dashboards``, the other data is loaded and you can connect the Wazuh agents. Load the dashboards with ``./wazuh-migrate.sh import <EXPORT_FILE> --only dashboards``.
 
-#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </transitioning/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </transitioning/post-migration-tasks>`.
+#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </migration-guide/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
 Rolling back to Wazuh 4.14
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -145,13 +145,13 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 
       # systemctl enable --now wazuh-manager filebeat
 
-#. Point the Wazuh agents back to the Wazuh 4.14 host. Undo the change that you made in :ref:`Pointing the Wazuh agents to Wazuh 5.0 <transitioning_pointing_the_wazuh_agents_to_wazuh_5_0>`.
+#. Point the Wazuh agents back to the Wazuh 4.14 host. Undo the change that you made in :ref:`Pointing the Wazuh agents to Wazuh 5.0 <migration_guide_pointing_the_wazuh_agents_to_wazuh_5_0>`.
 
    .. note::
 
       Events that Wazuh 5.0 received after the import stay in Wazuh 5.0. Wazuh 4.14 doesn't receive them.
 
-.. _transitioning_migrating_on_the_existing_host:
+.. _migration_guide_migrating_on_the_existing_host:
 
 Migrating on the existing host
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -195,7 +195,7 @@ Perform the following steps:
    a. The export file: Contains the exported Wazuh 4.14 data. On the separate computer, copy the file with ``scp <USER>@<WAZUH_HOST>:<EXPORT_FILE_PATH> <LOCAL_FOLDER>``. Replace the placeholders with your user on the Wazuh 4.14 host, its address, the path that the export output shows, and a local folder. Store the passphrase separately from the export file.
    b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back.
    c. The ``<localfile>`` blocks containing ``<command>`` settings in ``/var/ossec/etc/ossec.conf``: Copy these blocks only if the Wazuh manager uses them to monitor its own host. The removal of Wazuh 4.14 deletes this configuration file. The Wazuh 5.0 manager doesn't monitor its own host. After you install a Wazuh agent on the host, add these blocks to its configuration.
-   d. The backup from :ref:`Preparing the hosts <transitioning_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
+   d. The backup from :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
 
 #. Download the Wazuh 4.14 installation assistant if the Wazuh installation script ``wazuh-install.sh`` isn't on the host.
 
@@ -252,7 +252,7 @@ Perform the following steps:
 
 #. Check that the Wazuh agents show as active in **Agents management** > **Summary** on the Wazuh dashboard. They reconnect through the same address, with no change on the Wazuh agents.
 
-#. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <transitioning_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on the host. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </transitioning/post-migration-tasks>`.
+#. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on the host. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
 Distributed deployment
 ----------------------
@@ -268,7 +268,7 @@ A distributed deployment follows the all-in-one steps, with the following differ
 
    When the SSH user isn't ``root``, each command runs through ``sudo``, and Wazuh 4.14 raises a "successful sudo to ROOT" alert for each one. These alerts are expected during the export.
 
-.. _transitioning_migrating_to_new_hosts:
+.. _migration_guide_migrating_to_new_hosts:
 
 Migrating to new hosts
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -302,7 +302,7 @@ Perform the following steps:
 
       # ./wazuh-migrate.sh import <EXPORT_FILE>
 
-#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </transitioning/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </transitioning/post-migration-tasks>`.
+#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </migration-guide/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
 Rolling Back to Wazuh 4.14
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -321,7 +321,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 
       # systemctl enable --now wazuh-manager filebeat
 
-#. Point the Wazuh agents back to the Wazuh 4.14 manager nodes. Undo the change that you made in :ref:`Pointing the Wazuh agents to Wazuh 5.0 <transitioning_pointing_the_wazuh_agents_to_wazuh_5_0>`.
+#. Point the Wazuh agents back to the Wazuh 4.14 manager nodes. Undo the change that you made in :ref:`Pointing the Wazuh agents to Wazuh 5.0 <migration_guide_pointing_the_wazuh_agents_to_wazuh_5_0>`.
 
    .. note::
 
@@ -353,7 +353,7 @@ Perform the following steps:
    a. The export file: Contains the exported Wazuh 4.14 data. On the separate computer, copy the file with ``scp <USER>@<WAZUH_HOST>:<EXPORT_FILE_PATH> <LOCAL_FOLDER>``. Replace the placeholders with your user on the Wazuh 4.14 host, its address, the path that the export output shows, and a local folder. Store the passphrase separately from the export file.
    b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back.
    c. The ``<localfile>`` blocks containing ``<command>`` settings in ``/var/ossec/etc/ossec.conf``: Copy these blocks only if the Wazuh manager uses them to monitor its own host. The removal of Wazuh 4.14 deletes this configuration file. The Wazuh 5.0 manager doesn't monitor its own host. After you install a Wazuh agent on the host, add these blocks to its configuration.
-   d. The backup from :ref:`Preparing the hosts <transitioning_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
+   d. The backup from :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
 
 #. Download the Wazuh 4.14 installation assistant to every node if ``wazuh-install.sh`` isn't there:
 
@@ -367,7 +367,7 @@ Perform the following steps:
 
       # bash wazuh-install.sh -u
 
-#. Install Wazuh 5.0 with a new ``config.yml`` file, as described in the :doc:`assisted installation method </installation-guide/wazuh-indexer/installation-assistant>` of the :doc:`Wazuh installation guide </installation-guide/index>`. Start with the Wazuh indexer cluster installation. Run the Wazuh 5.0 installation assistant in a new folder on each node, for example ``/opt/wazuh-5``. The Wazuh 4.14 ``wazuh-install-files.tar`` file stays in ``/root`` for a rollback. When you generate the configuration files with ``-g``, add the address that your Wazuh agents use with the ``-as`` option. You can skip it if that address is an IP address of a Wazuh manager node. A Wazuh agent that uses an address missing from the certificate stays on Wazuh 4.14. To add an address later, see :ref:`Adding an address to the Wazuh manager certificate <transitioning_adding_an_address_to_the_wazuh_manager_certificate>`.
+#. Install Wazuh 5.0 with a new ``config.yml`` file, as described in the :doc:`assisted installation method </installation-guide/wazuh-indexer/installation-assistant>` of the :doc:`Wazuh installation guide </installation-guide/index>`. Start with the Wazuh indexer cluster installation. Run the Wazuh 5.0 installation assistant in a new folder on each node, for example ``/opt/wazuh-5``. The Wazuh 4.14 ``wazuh-install-files.tar`` file stays in ``/root`` for a rollback. When you generate the configuration files with ``-g``, add the address that your Wazuh agents use with the ``-as`` option. You can skip it if that address is an IP address of a Wazuh manager node. A Wazuh agent that uses an address missing from the certificate stays on Wazuh 4.14. To add an address later, see :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
    .. note::
 
@@ -381,14 +381,14 @@ Perform the following steps:
 
 #. Check that the Wazuh agents show as active in **Agents management** > **Summary** on the Wazuh dashboard. They reconnect through the same address, with no change on the Wazuh agents.
 
-#. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <transitioning_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on every Wazuh manager node. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </transitioning/post-migration-tasks>`.
+#. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on every Wazuh manager node. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
-.. _transitioning_wazuh_ami_and_ova_deployments:
+.. _migration_guide_wazuh_ami_and_ova_deployments:
 
 Wazuh AMI and OVA deployments
 -----------------------------
 
-A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <transitioning_all_in_one_deployment>` procedure, with the following differences:
+A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <migration_guide_all_in_one_deployment>` procedure, with the following differences:
 
 -  **Passwords:** The Wazuh AMI and OVA don't include the ``wazuh-install-files.tar`` file. The export prompts for the Wazuh 4.14 passwords of the Wazuh indexer ``admin`` user and the Wazuh server API ``wazuh`` user. Unless you changed them, both passwords on the AMI are the EC2 instance ID with its first letter in uppercase, for example ``I-0123456789abcdef0``. On the OVA, they're ``admin`` and ``wazuh``, and the export detects the default password of the API ``wazuh`` user. It then prompts only for the Wazuh indexer ``admin`` password.
 
@@ -396,7 +396,7 @@ A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <
 
 -  **Wazuh agent address:** Launch the Wazuh 5.0 AMI or OVA on an address that the Wazuh agents don't use. After the import, move the Elastic IP, IP address, or DNS name of the Wazuh 4.14 instance to the new instance. The Wazuh agents reconnect with their existing keys.
 
--  **Wazuh manager certificate:** The certificate of the Wazuh 5.0 AMI or OVA includes only the addresses of the instance. Add the address that the Wazuh agents use before you upgrade the Wazuh agents. See :ref:`Adding an address to the Wazuh manager certificate <transitioning_adding_an_address_to_the_wazuh_manager_certificate>`.
+-  **Wazuh manager certificate:** The certificate of the Wazuh 5.0 AMI or OVA includes only the addresses of the instance. Add the address that the Wazuh agents use before you upgrade the Wazuh agents. See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
 -  **Local Wazuh agent:** The Wazuh 5.0 OVA already monitors its own host with a Wazuh agent. Skip Monitoring the Wazuh manager host, and skip the ``To do later`` item about installing a Wazuh agent on this machine. When a migrated Wazuh agent takes ID 001, the import enrolls this local Wazuh agent again with the next free ID, named ``wazuh``. The ``To do later`` list names it among the Wazuh agents to remove. Keep it. Don't install another Wazuh agent on the host, because the enrollment fails while the host already has a key.
 
@@ -406,7 +406,7 @@ A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <
 
 -  **FIPS mode:** The Wazuh 4.14 OVA runs in FIPS mode. The migration tool uses only hashes that FIPS mode allows.
 
--  **Migrating on the existing host:** The OVA has no ``wazuh-install-files.tar`` file. Skip that item of step 2 of :ref:`Migrating on the existing host <transitioning_migrating_on_the_existing_host>`. Before you copy the backup in step 2, create an archive in the ``wazuh-user`` home folder with command below:
+-  **Migrating on the existing host:** The OVA has no ``wazuh-install-files.tar`` file. Skip that item of step 2 of :ref:`Migrating on the existing host <migration_guide_migrating_on_the_existing_host>`. Before you copy the backup in step 2, create an archive in the ``wazuh-user`` home folder with command below:
 
    .. code-block:: console
 
@@ -414,12 +414,12 @@ A Wazuh 4.14 deployment from the Wazuh AMI or OVA follows the :ref:`all-in-one <
 
    Then copy ``/home/wazuh-user/wazuh_files_backup.tgz`` to the separate computer. After you install Wazuh 5.0, run ``sudo systemctl disable updateIndexerHeap.service``. Otherwise, this service of the Wazuh 4.14 image doubles the Wazuh indexer memory at the next reboot. In step 6, the migration tool and the export file are still in ``/home/wazuh-user``. Run ``cd /home/wazuh-user`` instead of ``cd /root``, and skip copying the export file back.
 
-.. _transitioning_wazuh_ansible_deployments:
+.. _migration_guide_wazuh_ansible_deployments:
 
 Wazuh Ansible deployments
 -------------------------
 
-A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distributed <transitioning_migrating_to_new_hosts>` or :ref:`all-in-one <transitioning_migrating_to_a_new_host>` procedure on new hosts. Perform the following steps:
+A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distributed <migration_guide_migrating_to_new_hosts>` or :ref:`all-in-one <migration_guide_migrating_to_a_new_host>` procedure on new hosts. Perform the following steps:
 
 #. Deploy Wazuh 5.0 on the new hosts with the ``wazuh-ansible`` 5.0.0 playbooks, from a new clone and a new inventory, as described in :doc:`Deployment with Ansible </deployment-options/deploying-with-ansible/index>`. Clone the repository into a new folder, for example ``/etc/ansible/roles/wazuh-ansible-5.0``, instead of the folder of the Wazuh 4.14 clone. Write the Wazuh 5.0 hosts to ``inventory.ini`` in that folder instead of ``/etc/ansible/hosts``, starting from ``inventory/cluster.ini.example`` or ``inventory/aio.ini.example``. Run the playbooks from that folder, and keep the Wazuh 4.14 clone and ``/etc/ansible/hosts`` for the next step. Before the first run, set ``agent_san`` for each Wazuh manager host of the inventory to the address that your Wazuh agents use to reach Wazuh 5.0. For example, a DNS name, a load balancer address, or the Wazuh 4.14 IP address that you plan to move to the new hosts:
 
@@ -464,7 +464,7 @@ A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distr
 
       # ./wazuh-migrate.sh import <EXPORT_FILE>
 
-#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </transitioning/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </transitioning/post-migration-tasks>`.
+#. Connect and upgrade the Wazuh agents, as described in :doc:`Connecting and upgrading the Wazuh agents </migration-guide/connecting-and-upgrading-the-wazuh-agents>`. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
 Keep the following in mind:
 
@@ -476,7 +476,7 @@ Keep the following in mind:
 Migrating to a different deployment layout
 ------------------------------------------
 
-The Wazuh 5.0 deployment can use a different layout, such as another cluster name, other addresses, or a different number of worker nodes. You can also migrate an all-in-one deployment to a cluster, or the reverse. To migrate an all-in-one deployment to a cluster, follow :ref:`Migrating to new hosts <transitioning_migrating_to_new_hosts>` under Distributed deployment. The export doesn't use SSH, so record only the host keys of the Wazuh 5.0 nodes. The migration tool applies the Wazuh 4.14 configuration as follows:
+The Wazuh 5.0 deployment can use a different layout, such as another cluster name, other addresses, or a different number of worker nodes. You can also migrate an all-in-one deployment to a cluster, or the reverse. To migrate an all-in-one deployment to a cluster, follow :ref:`Migrating to new hosts <migration_guide_migrating_to_new_hosts>` under Distributed deployment. The export doesn't use SSH, so record only the host keys of the Wazuh 5.0 nodes. The migration tool applies the Wazuh 4.14 configuration as follows:
 
 -  Each Wazuh 5.0 node keeps its own ``<cluster>`` section.
 -  The Wazuh 5.0 manager master node receives the configuration of the Wazuh 4.14 manager master node. The worker nodes receive the configuration of the Wazuh 4.14 worker nodes, in order. When the number of worker nodes differs, the migration tool applies the Wazuh 4.14 worker configuration if all worker nodes share it. Otherwise, it asks which configuration to apply to each Wazuh 5.0 worker node.
