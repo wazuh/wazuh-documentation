@@ -137,7 +137,7 @@ exclude_patterns = [
     'proof-of-concept-guide/detect-remove-malware-virustotal.rst',
     'proof-of-concept-guide/detect-web-attack-shellshock.rst',
     'upgrade-guide/**',
-    'integrations-guide/amazon-security-lake/**',
+    'integrations-guide/**',
     'backup-guide/**',
     'cloud-service/**',
     'development/**',
