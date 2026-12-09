@@ -306,6 +306,13 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/wazuh-indexer-secu
                    - kibanaserver
                    - wazuh-manager
 
+   The example also sets four connection options:
+
+   -  ``enable_start_tls`` upgrades a plain LDAP connection on port 389 with StartTLS.
+   -  ``enable_ssl_client_auth`` sends a client certificate to the LDAP server.
+   -  ``verify_hostnames`` checks that the LDAP server certificate matches the host name.
+   -  ``resolve_nested_roles`` also reads the groups that the user's groups belong to.
+
    Change the following parameters to their corresponding value:
 
    -  ``pemtrustedcas_filepath``
