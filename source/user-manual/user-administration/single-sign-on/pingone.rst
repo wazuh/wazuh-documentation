@@ -67,7 +67,7 @@ PingOne configuration
 
          # openssl req -x509 -newkey rsa:2048 -keyout private.key -out certificate.pem -days 365 -nodes
 
-      Upload the ``certificate.pem`` file as the **VERIFICATION CERTIFICATE** in PingOne. The full path of the ``private.key`` will be used later in the Wazuh indexer configuration file ``/etc/wazuh-indexer/opensearch-security/config.yml`` as the ``sp.signature_private_key_filepath`` parameter. This is necessary as all the logout requests must be signed.
+      Upload the ``certificate.pem`` file as the **VERIFICATION CERTIFICATE** in PingOne. The full path of the ``private.key`` will be used later in the Wazuh indexer configuration file ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` as the ``sp.signature_private_key_filepath`` parameter. This is necessary as all the logout requests must be signed.
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
@@ -145,8 +145,8 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -154,16 +154,16 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the private key file within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands. Replace ``<PRIVATE_KEY>`` with your private key:
+#. Place the private key file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands. Replace ``<PRIVATE_KEY>`` with your private key:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
@@ -196,7 +196,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
                     entity_id: ISSUER ID
                   sp:
                     entity_id: wazuh-saml
-                    signature_private_key_filepath: /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
+                    signature_private_key_filepath: /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
                     forceAuthn: true
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
@@ -218,7 +218,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -238,12 +238,12 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml`` file and change the following values:
 
    Map the Group (wazuh-admins) that is in PingOne to the ``all_access`` role in the Wazuh indexer:
 
@@ -265,7 +265,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The command output must be similar to the following:
 
@@ -283,7 +283,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/rolesmapping' with /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
+      Will update '/rolesmapping' with /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml
          SUCC: Configuration for 'rolesmapping' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["rolesmapping"],"updated_config_size":1,"message":null} is 1 (["rolesmapping"]) due to: null
       Done with success
@@ -404,7 +404,7 @@ PingOne configuration
 
          # openssl req -x509 -newkey rsa:2048 -keyout private.key -out certificate.pem -days 365 -nodes
 
-      Upload the ``certificate.pem`` file as the **VERIFICATION CERTIFICATE** in PingOne. The full path of the ``private.key`` will be used later in the Wazuh indexer configuration file ``/etc/wazuh-indexer/opensearch-security/config.yml`` as the ``sp.signature_private_key_filepath`` parameter. This is necessary as all the logout requests must be signed.
+      Upload the ``certificate.pem`` file as the **VERIFICATION CERTIFICATE** in PingOne. The full path of the ``private.key`` will be used later in the Wazuh indexer configuration file ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` as the ``sp.signature_private_key_filepath`` parameter. This is necessary as all the logout requests must be signed.
 
       .. thumbnail:: /images/single-sign-on/pingone/03-on-the-configuration-tab.png
          :title: On the Configuration tab
@@ -482,8 +482,8 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -491,16 +491,16 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the private key file within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands. Replace ``<PRIVATE_KEY>`` with your private key:
+#. Place the private key file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands. Replace ``<PRIVATE_KEY>`` with your private key:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
@@ -533,7 +533,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
                     entity_id: ISSUER ID
                   sp:
                     entity_id: wazuh-saml
-                    signature_private_key_filepath: /etc/wazuh-indexer/opensearch-security/<PRIVATE_KEY>
+                    signature_private_key_filepath: /etc/wazuh-indexer/wazuh-indexer-security/<PRIVATE_KEY>
                     forceAuthn: true
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
@@ -555,7 +555,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -575,7 +575,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success

@@ -256,7 +256,7 @@ Before you start, `install NGINX <https://nginx.org/en/linux_packages.html>`__ f
 
       # nginx -t
 
-#. Reload NGINX to apply the configuration:
+#. Reload NGINX to apply the configuration. If NGINX isn't running yet, such as right after you install it, start it with ``systemctl start nginx`` instead:
 
    .. code-block:: console
 
@@ -434,7 +434,7 @@ A cluster that still serves Wazuh 4.x agents needs ports ``1514`` and ``1515`` b
 
    Replace ``<MASTER_NODE_IP>`` and ``<WORKER_NODE_IP>`` with the addresses of your nodes, and add one ``server`` line per worker.
 
-#. Restart the Wazuh manager on every node, then apply the load balancer configuration with ``nginx -s reload`` for NGINX or ``systemctl restart haproxy`` for HAProxy:
+#. Restart the Wazuh manager on every node, then apply the load balancer configuration with ``nginx -s reload`` for NGINX or ``systemctl restart haproxy`` for HAProxy. If NGINX isn't running yet, start it with ``systemctl start nginx`` instead of reloading it:
 
    .. code-block:: console
 
@@ -521,7 +521,7 @@ Mint a token for the agent-facing address, and run these commands on the agent. 
    # rm -f <TOKEN_FILE_PATH>
    # systemctl start wazuh-agent
 
-The ``--certs-only`` option keeps the agent ID and key, and it doesn't use up the token. It sets ``<endpoint>`` to the token address and replaces the trust anchor only when the CA differs. Don't use ``--force-enroll`` for this, because it registers the agent again with a new ID.
+The ``--certs-only`` option keeps the agent ID and key, and it doesn't use up the token. It sets ``<endpoint>`` to the token address and replaces the trust anchor only when the CA differs. On a Wazuh agent upgraded from 4.x that still has a ``<client><server>`` block, it doesn't write ``<endpoint>``. Replace that block with the ``<endpoint>`` line that the agent logs. Don't use ``--force-enroll`` for this, because it registers the agent again with a new ID.
 
 .. _wazuh_manager_cluster_configure_a_wazuh_agent_by_hand:
 
