@@ -36,7 +36,7 @@ Open the following ports on the Wazuh 5.0 manager nodes after the import. A load
 | ``1517`` | TCP          | Connection and enrollment of Wazuh 5.0 agents. |
 +----------+--------------+------------------------------------------------+
 
-.. _transitioning_preparing_the_hosts:
+.. _migration_guide_preparing_the_hosts:
 
 Preparing the hosts
 -------------------
@@ -45,7 +45,7 @@ Perform the following steps:
 
 #. Back up your Wazuh 4.14 deployment as described in the `Wazuh 4.14 backup guide <https://documentation.wazuh.com/4.14/migration-guide/creating/wazuh-central-components.html>`__.
 
-#. Download the ``wazuh-migrate.sh`` tool and its checksum file to ``/root`` on the Wazuh 4.14 and Wazuh 5.0 hosts. On new hosts, do this on the Wazuh 5.0 host after you install Wazuh 5.0 in step 1 of the migration procedure. On a distributed deployment, download them to the Wazuh manager master node of each version. On the existing hosts, the Wazuh 4.14 host and the Wazuh 5.0 host are the same. On the Wazuh AMI or OVA, use ``/home/wazuh-user`` instead. See :ref:`Wazuh AMI and OVA deployments <transitioning_wazuh_ami_and_ova_deployments>`.
+#. Download the ``wazuh-migrate.sh`` tool and its checksum file to ``/root`` on the Wazuh 4.14 and Wazuh 5.0 hosts. On new hosts, do this on the Wazuh 5.0 host after you install Wazuh 5.0 in step 1 of the migration procedure. On a distributed deployment, download them to the Wazuh manager master node of each version. On the existing hosts, the Wazuh 4.14 host and the Wazuh 5.0 host are the same. On the Wazuh AMI or OVA, use ``/home/wazuh-user`` instead. See :ref:`Wazuh AMI and OVA deployments <migration_guide_wazuh_ami_and_ova_deployments>`.
 
    .. code-block:: console
 

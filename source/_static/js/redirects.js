@@ -289,14 +289,14 @@ newUrls['5.0'] = [
   '/user-manual/capabilities/malware-detection/use-cases/macos-launch-agent-persistence.html',
   '/cloud-security/azure/troubleshooting.html',
   '/deployment-options/virtual-machine/changing-the-vm-address.html',
-  '/transitioning/index.html',
-  '/transitioning/preparing-for-the-migration.html',
-  '/transitioning/migrating-wazuh.html',
-  '/transitioning/connecting-and-upgrading-the-wazuh-agents.html',
-  '/transitioning/post-migration-tasks.html',
-  '/transitioning/troubleshooting.html',
-  '/transitioning/migration-tool-reference.html',
-  '/transitioning/docker-kubernetes-deployments.html',
+  '/migration-guide/index.html',
+  '/migration-guide/preparing-for-the-migration.html',
+  '/migration-guide/migrating-wazuh.html',
+  '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html',
+  '/migration-guide/post-migration-tasks.html',
+  '/migration-guide/troubleshooting.html',
+  '/migration-guide/migration-tool-reference.html',
+  '/migration-guide/docker-kubernetes-deployments.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -650,7 +650,7 @@ redirections.push(
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/deployment-options/docker/upgrading-wazuh-docker.html',
-    '5.0': '/transitioning/docker-kubernetes-deployments.html#docker-deployments',
+    '5.0': '/migration-guide/docker-kubernetes-deployments.html#docker-deployments',
   },
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
@@ -750,7 +750,7 @@ redirections.push(
   {
     'target': ['4.14=>5.0'],
     '4.14': '/deployment-options/deploying-with-kubernetes/kubernetes-upgrade.html',
-    '5.0': '/transitioning/docker-kubernetes-deployments.html#kubernetes-deployments',
+    '5.0': '/migration-guide/docker-kubernetes-deployments.html#kubernetes-deployments',
   },
   {
     'target': ['4.14=>5.0'],
@@ -896,6 +896,11 @@ redirections.push(
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/wazuh-server-cluster/types-of-nodes.html',
     '5.0': '/user-manual/wazuh-server-cluster/architecture-overview.html#types-of-nodes',
+  },
+  {
+    'target': ['4.14=>5.0', '5.0=>4.14'],
+    '4.14': '/migration-guide/index.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
   }
 );
 
@@ -966,7 +971,6 @@ removedUrls['5.0'] = [
   '/migration-guide/creating/index.html',
   '/migration-guide/creating/wazuh-agent.html',
   '/migration-guide/creating/wazuh-central-components.html',
-  '/migration-guide/index.html',
   '/migration-guide/restoring/index.html',
   '/migration-guide/restoring/wazuh-agent.html',
   '/migration-guide/restoring/wazuh-central-components.html',

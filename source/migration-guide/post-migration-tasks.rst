@@ -9,13 +9,13 @@ Post-migration tasks
 Complete the following tasks after the migration:
 
 -  **Complete the** ``To do later`` **list:** The import report, ``/root/wazuh-migrate/import/report.md``, details each item. The items about pointing and upgrading the Wazuh agents, and about Windows event logs, stay in the list after the upgrade. Check the Wazuh agent versions in **Agents management** > **Summary** instead. On the Wazuh 5.0 OVA, keep the local Wazuh agent that the list counts among the agents the export file doesn't carry.
--  **Monitor the Wazuh manager host:** Wazuh 4.14 monitored the Wazuh manager host as agent ``000``. To keep monitoring it on Wazuh 5.0, install a Wazuh agent on it, as described in :ref:`Monitoring the Wazuh manager host <transitioning_monitoring_the_wazuh_manager_host>`. On the existing hosts, install it only after you no longer need to roll back, because the Wazuh 4.14 reinstall fails while it's installed. Skip this task on the Wazuh 5.0 OVA, which already monitors its own host.
+-  **Monitor the Wazuh manager host:** Wazuh 4.14 monitored the Wazuh manager host as agent ``000``. To keep monitoring it on Wazuh 5.0, install a Wazuh agent on it, as described in :ref:`Monitoring the Wazuh manager host <migration_guide_monitoring_the_wazuh_manager_host>`. On the existing hosts, install it only after you no longer need to roll back, because the Wazuh 4.14 reinstall fails while it's installed. Skip this task on the Wazuh 5.0 OVA, which already monitors its own host.
 -  **Delete the copies of the export file:** After you verify the migration, delete the export file on the Wazuh 4.14 and Wazuh 5.0 hosts. It contains your Wazuh agent keys.
 -  **Delete the copy of the Wazuh 4.14 group files:** After you upgrade the Wazuh agents, delete the ``/root/wazuh-migrate/import/groups4/`` folder. The group files can contain secrets, and the migration tool doesn't delete them.
 -  **Close the legacy ports:** Once all Wazuh agents run Wazuh 5.0, close ports ``1514`` and ``1515``.
 -  **Enroll new Wazuh agents with a token:** Wazuh 5.0 agents enroll with an enrollment token. See the :doc:`Wazuh agent installation guide </installation-guide/wazuh-agent/index>`.
 
-.. _transitioning_monitoring_the_wazuh_manager_host:
+.. _migration_guide_monitoring_the_wazuh_manager_host:
 
 Monitoring the Wazuh manager host
 ---------------------------------
@@ -57,7 +57,7 @@ The Wazuh agent appears on the Wazuh dashboard with a new agent ID. The Wazuh 4.
 Differences in rule behavior
 ----------------------------
 
-The migration tool converts your rules to keep their Wazuh 4.14 results: one finding per event, and none below the Wazuh 4.14 alert level. A few differences remain on Wazuh 5.0. If the import output shows your rules as not switched on, switch them on first, as described in :ref:`Common issues <transitioning_common_issues>`. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, lists the affected rules and fields:
+The migration tool converts your rules to keep their Wazuh 4.14 results: one finding per event, and none below the Wazuh 4.14 alert level. A few differences remain on Wazuh 5.0. If the import output shows your rules as not switched on, switch them on first, as described in :ref:`Common issues <migration_guide_common_issues>`. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, lists the affected rules and fields:
 
 -  **Rules that generate a finding together:** Your migrated rules keep the Wazuh 4.14 behavior, where an event generates one finding from the deepest matching rule. An event also generates a finding from another matching rule when that rule is a Wazuh 5.0 rule, or when its conditions can't be excluded. Search these events in the ``wazuh-findings-v5-other*`` index pattern with ``wazuh.rule.tags:"wazuh4.rule.<RULE_ID>"``. Replace ``<RULE_ID>`` with the ID of the rule that alerted on Wazuh 4.14.
 -  **Decoder fields without a Wazuh 5.0 field:** Your rules still check these fields, but Wazuh 5.0 doesn't store their values. To keep a field, set ``"action"`` to ``"map"`` and ``"wcs"`` to a Wazuh 5.0 field in the ``"ruleset"`` > ``"fields"`` section of ``/root/wazuh-migrate/import/decisions.json``. The following note describes how to apply the change.
@@ -67,7 +67,7 @@ The migration tool converts your rules to keep their Wazuh 4.14 results: one fin
 
    After you edit ``/root/wazuh-migrate/import/decisions.json``, apply the change by running the import again for the ruleset only, with ``./wazuh-migrate.sh import <EXPORT_FILE> --only ruleset``. The ``/root/wazuh-migrate/import/reports/wazuh-5.0.0-fields.csv`` file lists the Wazuh 5.0 fields.
 
-.. _transitioning_viewing_the_wazuh_4_14_alerts_and_archives:
+.. _migration_guide_viewing_the_wazuh_4_14_alerts_and_archives:
 
 Viewing the Wazuh 4.14 alerts and archives
 ------------------------------------------

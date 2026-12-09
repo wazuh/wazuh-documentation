@@ -51,9 +51,9 @@ Replace the following placeholders in the commands of this section:
 
    Run ``wazuh-migrate-identity.py`` with the Python that the Wazuh manager image bundles, as the following steps do. The downloaded script isn't executable, and the Wazuh 5.0 manager image has no ``python3`` on its ``PATH``. The image doesn't include ``sqlite3`` or ``ssh`` either.
 
-To keep the Wazuh 4.14 alerts, take the snapshot in steps 1 and 2 of :ref:`Copying the Wazuh 4.14 alerts <transitioning_copying_the_wazuh_4_14_alerts>`. On a multi-node deployment, replace step 1 with the multi-node instructions at the end of that section. Complete these steps before you stop the Wazuh 4.14 deployment.
+To keep the Wazuh 4.14 alerts, take the snapshot in steps 1 and 2 of :ref:`Copying the Wazuh 4.14 alerts <migration_guide_copying_the_wazuh_4_14_alerts>`. On a multi-node deployment, replace step 1 with the multi-node instructions at the end of that section. Complete these steps before you stop the Wazuh 4.14 deployment.
 
-.. _transitioning_exporting_the_wazuh_agent_registrations_from_wazuh_4_14:
+.. _migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14:
 
 Exporting the Wazuh agent registrations from Wazuh 4.14
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -91,7 +91,7 @@ Stop the Wazuh 4.14 deployment and export the Wazuh agent registrations from its
         -v <WAZUH_4X_DIRECTORY>/wazuh-docker/single-node/wazuh-4x-bundle:/bundle \
         wazuh/wazuh-manager:<WAZUH_4X_TAG> /wazuh-migrate-identity.py export /bundle/identity --with-rbac --dry-run
 
-   The ``--with-rbac`` option exports the Wazuh server API users, roles, and policies. Add ``--with-password`` to also export the enrollment password, which Wazuh 4.14 agents use only if they still need to enroll. The output ends with a ``Review before going on`` list. It names the group files that the tool doesn't migrate and the Wazuh 4.14 manager settings to recreate in Wazuh 5.0. Note each item, and act on it after you deploy Wazuh 5.0, as described in :ref:`Recreating the configuration <transitioning_recreating_the_configuration>`. For example, the list can name files to copy from ``/var/ossec/etc/shared/default/`` on Wazuh 4.14 to ``/etc/wazuh-manager/shared/default/`` on Wazuh 5.0. The Wazuh 4.14 agents use these files for rootkit checks until you upgrade them.
+   The ``--with-rbac`` option exports the Wazuh server API users, roles, and policies. Add ``--with-password`` to also export the enrollment password, which Wazuh 4.14 agents use only if they still need to enroll. The output ends with a ``Review before going on`` list. It names the group files that the tool doesn't migrate and the Wazuh 4.14 manager settings to recreate in Wazuh 5.0. Note each item, and act on it after you deploy Wazuh 5.0, as described in :ref:`Recreating the configuration <migration_guide_recreating_the_configuration>`. For example, the list can name files to copy from ``/var/ossec/etc/shared/default/`` on Wazuh 4.14 to ``/etc/wazuh-manager/shared/default/`` on Wazuh 5.0. The Wazuh 4.14 agents use these files for rootkit checks until you upgrade them.
 
 #. Run the same command without ``--dry-run`` to export the Wazuh agent registrations. The output is similar to the following:
 
@@ -166,7 +166,7 @@ Run the following commands from ``<WAZUH_5X_DIRECTORY>/wazuh-docker/single-node/
         docker compose exec -T wazuh.manager /var/wazuh-manager/framework/python/bin/python3 \
         /tmp/wazuh-migrate-identity.py import /tmp/identity --with-rbac --api-password-file - --dry-run
 
-   Use the same options as in the export. With ``--with-rbac``, the output starts with a warning that the ``wazuh`` and ``wazuh-internal-client`` users get their Wazuh 4.14 passwords. You set them back in :ref:`Connecting the Wazuh agents to Wazuh 5.0 <transitioning_connecting_the_wazuh_agents_to_wazuh_5_0>`.
+   Use the same options as in the export. With ``--with-rbac``, the output starts with a warning that the ``wazuh`` and ``wazuh-internal-client`` users get their Wazuh 4.14 passwords. You set them back in :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0>`.
 
 #. Run the same command without ``--dry-run`` to import the Wazuh agent registrations. The output is similar to the following:
 
@@ -175,7 +175,7 @@ Run the following commands from ``<WAZUH_5X_DIRECTORY>/wazuh-docker/single-node/
       Inserted 1 of 1 agent(s), 1 group membership(s).
       Next: open the manager to the fleet, then run this tool's 'check'.
 
-.. _transitioning_connecting_the_wazuh_agents_to_wazuh_5_0:
+.. _migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0:
 
 Connecting the Wazuh agents to Wazuh 5.0
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -220,7 +220,7 @@ Check that the Wazuh 5.0 manager has the exported registrations and that the Waz
         /tmp/wazuh-migrate-identity.py check /tmp/identity --api-password-file -
       # docker compose exec -T wazuh.manager rm -rf /tmp/identity /tmp/wazuh-migrate-identity.py
 
-   The output ends with ``The target matches the bundle.`` If it reports ``agent <ID> is not in <GROUP>``, the Wazuh manager didn't stop cleanly in step 1 of :ref:`Connecting the Wazuh agents to Wazuh 5.0 <transitioning_connecting_the_wazuh_agents_to_wazuh_5_0>`, or the import refused that membership. Assign the group with the Wazuh manager API endpoint ``PUT /agents/<ID>/group/<GROUP>``. To remove a group that the bundle didn't carry, run ``docker compose exec -T wazuh.manager /var/wazuh-manager/bin/agent_groups -r -i <ID> -g <GROUP> -q``.
+   The output ends with ``The target matches the bundle.`` If it reports ``agent <ID> is not in <GROUP>``, the Wazuh manager didn't stop cleanly in step 1 of :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0>`, or the import refused that membership. Assign the group with the Wazuh manager API endpoint ``PUT /agents/<ID>/group/<GROUP>``. To remove a group that the bundle didn't carry, run ``docker compose exec -T wazuh.manager /var/wazuh-manager/bin/agent_groups -r -i <ID> -g <GROUP> -q``.
 
 #. Check that the Wazuh manager loaded the imported Wazuh agent keys. The last line shows ``Loaded <N> agent key(s)``, where ``<N>`` is the number of exported Wazuh agents. Earlier lines with ``0`` are from before the import:
 
@@ -237,14 +237,14 @@ Check that the Wazuh 5.0 manager has the exported registrations and that the Waz
       # rm -rf <WAZUH_4X_DIRECTORY>/wazuh-docker/single-node/wazuh-4x-bundle <WAZUH_4X_DIRECTORY>/wazuh-docker/single-node/wazuh-migrate-identity.py
       # rm <WAZUH_5X_DIRECTORY>/wazuh-docker/single-node/docker-compose.migration.yml
 
-The Wazuh 5.0 deployment uses the ``wazuh-5`` project name in its volume names and project labels, for example ``wazuh-5_wazuh_etc`` and ``wazuh-5_wazuh-indexer-data``. Where the :doc:`Wazuh Docker deployment </deployment-options/docker/wazuh-container>` documentation uses ``single-node`` in a volume name or a project label, use ``wazuh-5`` instead. Container names keep the names in ``docker-compose.yml``, for example ``single-node-wazuh.manager``. To upgrade the Wazuh 4.14 agents, see :ref:`Upgrading a Wazuh agent manually <transitioning_upgrading_a_wazuh_agent_manually>`.
+The Wazuh 5.0 deployment uses the ``wazuh-5`` project name in its volume names and project labels, for example ``wazuh-5_wazuh_etc`` and ``wazuh-5_wazuh-indexer-data``. Where the :doc:`Wazuh Docker deployment </deployment-options/docker/wazuh-container>` documentation uses ``single-node`` in a volume name or a project label, use ``wazuh-5`` instead. Container names keep the names in ``docker-compose.yml``, for example ``single-node-wazuh.manager``. To upgrade the Wazuh 4.14 agents, see :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
 
-.. _transitioning_recreating_the_configuration:
+.. _migration_guide_recreating_the_configuration:
 
 Recreating the configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Recreate the Wazuh 4.14 settings that you need in the Wazuh 5.0 files. Read the running configuration from the ``wazuh_etc`` volume, because the mounted ``config/wazuh_cluster/`` file isn't always the one Wazuh 4.14 applied. While Wazuh 4.14 is stopped, read the volumes with a one-off container, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <transitioning_exporting_the_wazuh_agent_registrations_from_wazuh_4_14>`. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
+Recreate the Wazuh 4.14 settings that you need in the Wazuh 5.0 files. Read the running configuration from the ``wazuh_etc`` volume, because the mounted ``config/wazuh_cluster/`` file isn't always the one Wazuh 4.14 applied. While Wazuh 4.14 is stopped, read the volumes with a one-off container, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14>`. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
 
 -  ``ossec.conf`` and ``local_internal_options.conf`` (``wazuh_etc`` volume): recreate them as ``wazuh-manager.conf`` and ``wazuh-manager-internal-options.conf``, and mount ``wazuh-manager.conf`` at ``/wazuh-config-mount/etc/wazuh-manager.conf``.
 -  Rules, decoders, and CDB lists (``wazuh_etc`` volume): recreate them as detection rules, decoders, and KVDBs.
@@ -273,7 +273,7 @@ The Wazuh 4.14 dashboard checked only the certificate chain of the Wazuh indexer
 
 On a multi-node deployment, check ``config/wazuh1_indexer/certs/wazuh1.indexer.pem`` to ``config/wazuh3_indexer/certs/wazuh3.indexer.pem`` the same way.
 
-.. _transitioning_copying_the_wazuh_4_14_alerts:
+.. _migration_guide_copying_the_wazuh_4_14_alerts:
 
 Copying the Wazuh 4.14 alerts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -345,19 +345,19 @@ When you no longer need the Wazuh 4.14 data, remove the Wazuh 4.14 volumes and i
    # docker compose down -v
    # docker image rm wazuh/wazuh-manager:<WAZUH_4X_TAG> wazuh/wazuh-indexer:<WAZUH_4X_TAG> wazuh/wazuh-dashboard:<WAZUH_4X_TAG>
 
-.. _transitioning_kubernetes_deployments:
+.. _migration_guide_kubernetes_deployments:
 
 Kubernetes deployments
 ----------------------
 
 Use the following procedure to move the Wazuh agent registrations of a Wazuh 4.14 Kubernetes deployment to a new Wazuh 5.0 deployment. The new deployment runs in another namespace of the same cluster. The cluster needs enough resources for both deployments at once. On ``local-env``, the Wazuh 5.0 deployment and the Wazuh 4.14 indexer and dashboard request about 4 CPUs and 8 GiB of memory. Wazuh 5.0 needs a new deployment, because its manifest differs from Wazuh 4.14 in credentials, storage paths, and StatefulSet settings.
 
-The Wazuh 5.0 manifests use the ``wazuh`` namespace and the same workload names as Wazuh 4.14. Deploy Wazuh 5.0 in a different namespace from your running Wazuh 4.14 deployment. In the same namespace, the Wazuh 4.14 deployment stops, and the Wazuh 5.0 components don't start. The following steps deploy Wazuh 5.0 in the ``wazuh-5`` namespace. To keep the ``wazuh`` namespace, see :ref:`Reusing the wazuh namespace <transitioning_reusing_the_wazuh_namespace>`.
+The Wazuh 5.0 manifests use the ``wazuh`` namespace and the same workload names as Wazuh 4.14. Deploy Wazuh 5.0 in a different namespace from your running Wazuh 4.14 deployment. In the same namespace, the Wazuh 4.14 deployment stops, and the Wazuh 5.0 components don't start. The following steps deploy Wazuh 5.0 in the ``wazuh-5`` namespace. To keep the ``wazuh`` namespace, see :ref:`Reusing the wazuh namespace <migration_guide_reusing_the_wazuh_namespace>`.
 
 Prerequisites
 ^^^^^^^^^^^^^
 
-Run the commands of this section from a host with ``kubectl`` access to the cluster and ``python3`` installed. Run the export, import, and verification commands from one folder, which holds the export files. Run the commands of :ref:`Deploying Wazuh 5.0 for the migration <transitioning_deploying_wazuh_5_0_for_the_migration>` and :ref:`Copying the Wazuh 4.14 alerts <transitioning_copying_the_wazuh_4_14_alerts_2>` from the root of your Wazuh 5.0 checkout.
+Run the commands of this section from a host with ``kubectl`` access to the cluster and ``python3`` installed. Run the export, import, and verification commands from one folder, which holds the export files. Run the commands of :ref:`Deploying Wazuh 5.0 for the migration <migration_guide_deploying_wazuh_5_0_for_the_migration>` and :ref:`Copying the Wazuh 4.14 alerts <migration_guide_copying_the_wazuh_4_14_alerts_2>` from the root of your Wazuh 5.0 checkout.
 
 Replace the following placeholders in the commands of this section:
 
@@ -368,7 +368,7 @@ Replace the following placeholders in the commands of this section:
 
    The Wazuh 5.0 manager image doesn't include ``tar`` or a ``python3`` on its ``PATH``. The following steps run the ``wazuh-migrate-identity.py`` script with the Python that the Wazuh manager bundles. They copy files with ``kubectl exec -i``, because ``kubectl cp`` needs ``tar`` in the container.
 
-.. _transitioning_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2:
+.. _migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2:
 
 Exporting the Wazuh agent registrations from Wazuh 4.14
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -429,7 +429,7 @@ Stop the Wazuh 4.14 managers and export the Wazuh agent registrations from the m
       $ kubectl -n wazuh exec wazuh-4x-export -- /var/ossec/framework/python/bin/python3 \
         /opt/migration/wazuh-migrate-identity.py export /tmp/identity --with-rbac --dry-run
 
-   The ``--with-rbac`` option exports the Wazuh server API users, roles, and policies. Add ``--with-password`` to also export the enrollment password, which Wazuh 4.14 agents use only if they still need to enroll. The output ends with a ``Review before going on`` list. It names the group files that the tool doesn't migrate and the Wazuh 4.14 manager settings to recreate in Wazuh 5.0. Note each item, and act on it after you deploy Wazuh 5.0, as described in :ref:`Recreating the configuration <transitioning_recreating_the_configuration_2>`.
+   The ``--with-rbac`` option exports the Wazuh server API users, roles, and policies. Add ``--with-password`` to also export the enrollment password, which Wazuh 4.14 agents use only if they still need to enroll. The output ends with a ``Review before going on`` list. It names the group files that the tool doesn't migrate and the Wazuh 4.14 manager settings to recreate in Wazuh 5.0. Note each item, and act on it after you deploy Wazuh 5.0, as described in :ref:`Recreating the configuration <migration_guide_recreating_the_configuration_2>`.
 
 #. Export the Wazuh agent registrations, copy the export to this host as ``wazuh-4x-identity.tar``, then delete the pod and the ConfigMap:
 
@@ -444,7 +444,7 @@ Stop the Wazuh 4.14 managers and export the Wazuh agent registrations from the m
 
    The ``wazuh-4x-identity.tar`` file contains Wazuh agent keys and password hashes, and only your user can read it. Handle it as a credential. You delete it at the end of this procedure.
 
-.. _transitioning_deploying_wazuh_5_0_for_the_migration:
+.. _migration_guide_deploying_wazuh_5_0_for_the_migration:
 
 Deploying Wazuh 5.0 for the migration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -473,7 +473,7 @@ Wazuh 5.0 creates its claims through its own StorageClass, ``wazuh-volumes``. Th
 
 Don't change the address that the Wazuh 4.14 agents use yet. Until you do, they keep trying the Wazuh 4.14 load balancers, which have no endpoints. On ``eks``, no Wazuh agent reaches the Wazuh 5.0 manager before the import. On ``local-env``, the ``kubectl port-forward`` commands expose Wazuh 5.0 on the address that the agents use. Until the import, the Wazuh agents log ``Invalid password``, which is expected.
 
-.. _transitioning_importing_the_wazuh_agent_registrations:
+.. _migration_guide_importing_the_wazuh_agent_registrations:
 
 Importing the Wazuh agent registrations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -499,9 +499,9 @@ Import the Wazuh agent registrations into the Wazuh 5.0 manager master node. Per
         "sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /run/secrets/wazuh-credentials | \
          $PY /tmp/wazuh-migrate-identity.py import /tmp/identity --with-rbac --api-password-file - --dry-run"
 
-   Use the same options as in the export. With ``--with-rbac``, the output starts with a warning that the ``wazuh`` and ``wazuh-internal-client`` users get their Wazuh 4.14 passwords. You set them back in :ref:`Connecting the Wazuh agents to Wazuh 5.0 <transitioning_connecting_the_wazuh_agents_to_wazuh_5_0_2>`.
+   Use the same options as in the export. With ``--with-rbac``, the output starts with a warning that the ``wazuh`` and ``wazuh-internal-client`` users get their Wazuh 4.14 passwords. You set them back in :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0_2>`.
 
-#. Run the same command without ``--dry-run`` to import the Wazuh agent registrations. The output includes ``Inserted N of N agent(s)``, where ``N`` is the number of exported Wazuh agents. It ends with a reminder to run the ``check`` command, which you run in :ref:`Verifying the migration <transitioning_verifying_the_migration>`.
+#. Run the same command without ``--dry-run`` to import the Wazuh agent registrations. The output includes ``Inserted N of N agent(s)``, where ``N`` is the number of exported Wazuh agents. It ends with a reminder to run the ``check`` command, which you run in :ref:`Verifying the migration <migration_guide_verifying_the_migration>`.
 
    .. code-block:: console
 
@@ -509,7 +509,7 @@ Import the Wazuh agent registrations into the Wazuh 5.0 manager master node. Per
         "sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /run/secrets/wazuh-credentials | \
          $PY /tmp/wazuh-migrate-identity.py import /tmp/identity --with-rbac --api-password-file - "
 
-.. _transitioning_connecting_the_wazuh_agents_to_wazuh_5_0_2:
+.. _migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0_2:
 
 Connecting the Wazuh agents to Wazuh 5.0
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -542,7 +542,7 @@ Make the Wazuh 5.0 deployment available to the Wazuh agents. The Wazuh agents re
 
 #. Point the Wazuh 4.14 agents to that address. Change the DNS record that the Wazuh agents resolve, or the ``<address>`` setting in their configuration. The Wazuh agents connect with their existing keys, without enrolling again.
 
-.. _transitioning_verifying_the_migration:
+.. _migration_guide_verifying_the_migration:
 
 Verifying the migration
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -580,14 +580,14 @@ Check that the Wazuh 5.0 manager has the exported registrations and that the Waz
       $ kubectl -n wazuh-5 exec wazuh-manager-master-0 -c wazuh-manager -- rm -rf /tmp/identity /tmp/wazuh-migrate-identity.py
       $ rm -f wazuh-4x-identity.tar wazuh-4x-export.yaml wazuh-migrate-identity.py
 
-Keep the ``wazuh`` namespace and its claims until the migration is complete. To keep the Wazuh 4.14 alerts, copy them as described in :ref:`Copying the Wazuh 4.14 alerts <transitioning_copying_the_wazuh_4_14_alerts_2>` before you remove the namespace. To upgrade the Wazuh 4.14 agents, see :ref:`Upgrading a Wazuh agent manually <transitioning_upgrading_a_wazuh_agent_manually>`.
+Keep the ``wazuh`` namespace and its claims until the migration is complete. To keep the Wazuh 4.14 alerts, copy them as described in :ref:`Copying the Wazuh 4.14 alerts <migration_guide_copying_the_wazuh_4_14_alerts_2>` before you remove the namespace. To upgrade the Wazuh 4.14 agents, see :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
 
-.. _transitioning_recreating_the_configuration_2:
+.. _migration_guide_recreating_the_configuration_2:
 
 Recreating the configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh 5.0 doesn't read the Wazuh 4.14 configuration files. Recreate the settings you need. Read the Wazuh 4.14 files from your Wazuh 4.14 checkout, or from the master claim. To read the claim, use a one-off pod, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <transitioning_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2>`. Leave out the ``tool`` volume and its mount, because step 5 of that section deleted the ``wazuh-migrate-identity`` ConfigMap. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
+Wazuh 5.0 doesn't read the Wazuh 4.14 configuration files. Recreate the settings you need. Read the Wazuh 4.14 files from your Wazuh 4.14 checkout, or from the master claim. To read the claim, use a one-off pod, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2>`. Leave out the ``tool`` volume and its mount, because step 5 of that section deleted the ``wazuh-migrate-identity`` ConfigMap. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
 
 -  ``master.conf`` and ``worker.conf`` (ConfigMap ``wazuh-conf-<HASH>``): the Wazuh 4.14 ``ossec.conf`` of the master and worker nodes. Recreate them as ``/etc/wazuh-manager/wazuh-manager.conf`` on the claim of each Wazuh manager. Replace ``<HASH>`` with the suffix that ``kubectl -n wazuh get configmap`` shows for each ConfigMap.
 -  Rules, decoders, and CDB lists (master claim): recreate them as detection rules, decoders, and KVDBs.
@@ -607,7 +607,7 @@ Validate the Wazuh manager configuration before you restart the Wazuh manager:
 
 If the configuration is valid, the output is ``/etc/wazuh-manager/wazuh-manager.conf: configuration is valid.``
 
-.. _transitioning_copying_the_wazuh_4_14_alerts_2:
+.. _migration_guide_copying_the_wazuh_4_14_alerts_2:
 
 Copying the Wazuh 4.14 alerts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -727,14 +727,14 @@ The Wazuh 5.0 indexer doesn't read the Wazuh 4.14 indices. Copy the Wazuh 4.14 a
 
    Replace ``<SECRET_NAME>`` with the name from the output of the fourth command ``kubectl -n wazuh-5 get secret -o name | grep indexer-4x-ca``.
 
-.. _transitioning_reusing_the_wazuh_namespace:
+.. _migration_guide_reusing_the_wazuh_namespace:
 
 Reusing the wazuh namespace
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Use this path on Amazon EKS to keep the ``wazuh`` namespace for Wazuh 5.0. On ``local-env``, migrate into the ``wazuh-5`` namespace instead. There, the Minikube volume provisioner names each volume folder after the namespace and claim. In the ``wazuh`` namespace, Wazuh 5.0 then opens and upgrades the Wazuh 4.14 data. On this path, you remove Wazuh 4.14 first, so Wazuh 4.14 is down until Wazuh 5.0 is ready, and you can't roll back. You copy the Wazuh 4.14 alerts from the volumes that Wazuh 4.14 leaves behind. To shorten the downtime, prepare Traefik, the certificates, and the credentials of :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>` before you remove Wazuh 4.14.
 
-#. Stop the Wazuh 4.14 managers and export the Wazuh agent registrations, as described in :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <transitioning_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2>`.
+#. Stop the Wazuh 4.14 managers and export the Wazuh agent registrations, as described in :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14_2>`.
 
 #. Check that the Wazuh 4.14 volumes outlive their claims. The reclaim policy must be ``Retain``:
 
@@ -768,7 +768,7 @@ Use this path on Amazon EKS to keep the ``wazuh`` namespace for Wazuh 5.0. On ``
 
    The command removes the namespace, its load balancers, and the ``wazuh-storage`` StorageClass. The Wazuh 4.14 volumes stay as ``Released``, and no new claim binds them.
 
-#. Deploy Wazuh 5.0 in the ``wazuh`` namespace, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. On Amazon EKS, Wazuh 5.0 creates new volumes. Then follow :ref:`Importing the Wazuh agent registrations <transitioning_importing_the_wazuh_agent_registrations>`, :ref:`Connecting the Wazuh agents to Wazuh 5.0 <transitioning_connecting_the_wazuh_agents_to_wazuh_5_0_2>`, and :ref:`Verifying the migration <transitioning_verifying_the_migration>` with ``-n wazuh`` instead of ``-n wazuh-5``. Then recreate the configuration as described in Recreating the configuration. Read the Wazuh 4.14 files from ``wazuh-4x-config.tar`` and ``wazuh-4x-conf.yaml`` instead of the master claim.
+#. Deploy Wazuh 5.0 in the ``wazuh`` namespace, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. On Amazon EKS, Wazuh 5.0 creates new volumes. Then follow :ref:`Importing the Wazuh agent registrations <migration_guide_importing_the_wazuh_agent_registrations>`, :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0_2>`, and :ref:`Verifying the migration <migration_guide_verifying_the_migration>` with ``-n wazuh`` instead of ``-n wazuh-5``. Then recreate the configuration as described in Recreating the configuration. Read the Wazuh 4.14 files from ``wazuh-4x-config.tar`` and ``wazuh-4x-conf.yaml`` instead of the master claim.
 
 #. Start the Wazuh 4.14 indexer again in the ``wazuh-4x`` namespace on its own volumes, to copy the Wazuh 4.14 alerts. Point each Wazuh 4.14 indexer volume to a claim in ``wazuh-4x``. The loop takes one value per Wazuh indexer node, counting from 0:
 
@@ -805,7 +805,7 @@ Use this path on Amazon EKS to keep the ``wazuh`` namespace for Wazuh 5.0. On ``
 
    The cluster health is ``red`` until every Wazuh indexer node joins, then ``green`` with the Wazuh 4.14 indices.
 
-#. Follow :ref:`Copying the Wazuh 4.14 alerts <transitioning_copying_the_wazuh_4_14_alerts_2>` with the following differences:
+#. Follow :ref:`Copying the Wazuh 4.14 alerts <migration_guide_copying_the_wazuh_4_14_alerts_2>` with the following differences:
 
    The reindex overlay lists ``../<OVERLAY>`` as its resource and sets ``namespace: wazuh``. The metadata of ``indexer-reindex.yaml`` sets the same namespace.
 
