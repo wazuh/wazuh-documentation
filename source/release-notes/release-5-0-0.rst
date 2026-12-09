@@ -10,7 +10,7 @@ This section lists the changes in version 5.0.0. Every update of the Wazuh solut
 
 Wazuh 5.0.0 is a major release that changes the architecture of the Wazuh platform. It adopts the Wazuh Common Schema (WCS) across the platform, replaces ``analysisd`` with a new normalization engine, moves detection to the Wazuh indexer, and delivers threat intelligence and security content independently of platform upgrades. The Wazuh manager now sends data straight to the Wazuh indexer, and the Wazuh indexer and Wazuh dashboard move to OpenSearch 3.
 
-If you are moving from Wazuh 4.x, read `Breaking changes`_ before you start.
+If you are moving from Wazuh 4.x, read `Breaking changes`_ before you start, then follow the :doc:`Migration guide </migration-guide/index>`.
 
 Highlights
 ----------
@@ -33,7 +33,7 @@ Highlights
 Breaking changes
 ----------------
 
-Review these changes before moving a Wazuh 4.x deployment to 5.0.
+Review these changes before moving a Wazuh 4.x deployment to 5.0. To move the deployment, see the :doc:`Migration guide </migration-guide/index>`.
 
 -  **New installation paths**: The Wazuh manager is installed in ``/var/wazuh-manager`` instead of ``/var/ossec``, and its configuration is in ``/etc/wazuh-manager``. Update any scripts, integrations, or tools that use the old paths.
 -  **No agent 000**: The Wazuh manager no longer monitors its own host as agent ``000``. To keep monitoring that host, install a Wazuh agent on it.
