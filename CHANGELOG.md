@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the Linux steps of the *Installing the Wazuh agent from sources* documentation, which changed into the source directory twice, so that the Pacman build runs in `src/` and `install.sh` runs from the source directory. ([#10857](https://github.com/wazuh/wazuh-documentation/pull/10857))
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
 - **Post-release**: Fixed broken links in the *localfile* reference, *Monitoring Office 365 audit logs*, *Sign up for a trial*, *Wazuh indexer API use cases* and *External API integration* documentation. ([#11203](https://github.com/wazuh/wazuh-documentation/pull/11203))
+- **Post-release**: Fixed the AWS dependency installation instructions for Amazon Linux 2 and Python 3.8. ([#11213](https://github.com/wazuh/wazuh-documentation/pull/11213))
 
 ## [v4.14.10]
 
