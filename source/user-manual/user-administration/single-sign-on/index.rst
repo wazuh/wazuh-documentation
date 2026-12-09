@@ -13,7 +13,7 @@ You need a running Wazuh installation and an account with administrator privileg
 Required parameters
 -------------------
 
-The following parameters are required in the ``saml_auth_domain`` section of the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file on the Wazuh indexer:
+The following parameters are required in the ``saml_auth_domain`` section of the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file on the Wazuh indexer:
 
 -  ``idp.metadata_url``: URL of the IdP metadata XML for your SAML app. Use it or ``idp.metadata_file``.
 -  ``idp.metadata_file``: Path to the IdP metadata XML file, when the IdP gives you a file instead of a URL. Use it or ``idp.metadata_url``.
@@ -28,9 +28,9 @@ The following parameters are required in the ``saml_auth_domain`` section of the
    -  You can use your own group and role names.
    -  The values in the IdP and in the SAML configuration of the Wazuh indexer are case-sensitive and must match exactly.
    -  Clear the browser cache and cookies before you start.
-   -  On a Wazuh Kubernetes deployment, run the commands in a Wazuh indexer pod, for example with ``kubectl exec``. In the pod, the certificates are in ``/usr/share/wazuh-indexer/config/certs/`` and the security configuration files are in ``/usr/share/wazuh-indexer/config/opensearch-security/``. Use these paths in the ``securityadmin`` commands.
+   -  On a Wazuh Kubernetes deployment, run the commands in a Wazuh indexer pod, for example with ``kubectl exec``. In the pod, the certificates are in ``/usr/share/wazuh-indexer/config/certs/`` and the security configuration files are in ``/usr/share/wazuh-indexer/config/wazuh-indexer-security/``. Use these paths in the ``securityadmin`` commands.
    -  Each IdP group maps to one backend role. To add another role, such as read-only, create another group for it.
-   -  Each domain in the ``authc`` section of ``/etc/wazuh-indexer/opensearch-security/config.yml`` needs its own ``order`` value. The Wazuh indexer keeps one domain for each ``order`` value and ignores the others. If you already set up LDAP authentication with ``order: 1``, use ``order: 2`` in ``saml_auth_domain``.
+   -  Each domain in the ``authc`` section of ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` needs its own ``order`` value. The Wazuh indexer keeps one domain for each ``order`` value and ignores the others. If you already set up LDAP authentication with ``order: 1``, use ``order: 2`` in ``saml_auth_domain``.
 
 Identity Providers
 ------------------
