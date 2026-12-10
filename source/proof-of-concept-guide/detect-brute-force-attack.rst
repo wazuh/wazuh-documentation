@@ -29,10 +29,14 @@ This use case needs one monitored Ubuntu endpoint, one monitored Windows Server 
 | Windows Server 2022 | Victim of the RDP brute-force attack.     |
 +---------------------+-------------------------------------------+
 
+.. _poc_brute_force_attack_configuration:
+
 Configuration
 -------------
 
 Prepare the attacker and the two victims, then create the monitor that counts the failed logins.
+
+.. _poc_brute_force_attack_rhel_endpoint:
 
 RHEL endpoint
 ^^^^^^^^^^^^^
@@ -77,6 +81,8 @@ Hydra isn't in the Extra Packages for Enterprise Linux (EPEL) 9 repository, so y
 
       $ printf "wrong%s\n" 1 2 3 4 5 6 7 8 9 10 > ~/poc-passwords.txt
 
+.. _poc_brute_force_attack_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -98,6 +104,8 @@ The SSH server must accept password authentication, so that each Hydra attempt i
 The file name must sort before the other files in ``/etc/ssh/sshd_config.d/``, because the SSH server uses the first value it reads.
 
 You don't change the Wazuh agent configuration. The Wazuh agent reads the SSH authentication messages from the systemd journal by default.
+
+.. _poc_brute_force_attack_windows_server_endpoint:
 
 Windows Server endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -287,21 +295,35 @@ You see one or more ``low``-severity findings for each failed login a few minute
 
 #. Enter ``event.action: authentication-failure`` in the search bar and click **Update**.
 
-#. Expand a finding and check ``source.ip``, which holds the IP address of the RHEL endpoint, and ``user.name``, which holds ``poc-attacker``.
-
    .. thumbnail:: /images/poc/brute-force-findings.png
       :title: Authentication failure findings
       :alt: Findings tab listing the authentication failure findings for the Ubuntu and Windows Server endpoints
       :align: center
       :width: 80%
 
+#. Expand a finding and check ``source.ip``, which holds the IP address of the RHEL endpoint, and ``user.name``, which holds ``poc-attacker``.
+
+   .. thumbnail:: /images/poc/brute-force-finding-details.png
+      :title: Details of an authentication failure finding
+      :alt: Document details of an authentication failure finding with the source.ip and user.name fields highlighted
+      :align: center
+      :width: 80%
+
 #. Go to **Explore** > **Alerting** and select the **Alerts** tab.
 
-You see an alert of the **Repeated authentication failures** monitor for each victim endpoint. The alert doesn't show the agent name or the source address. To see them, check the findings from step 3.
+You see one row of the **Repeated authentication failures** monitor. It shows 2 alerts, one for each victim endpoint.
 
 .. thumbnail:: /images/poc/brute-force-alerts.png
    :title: Alerts of the monitor
-   :alt: Alerts of the Repeated authentication failures monitor with the trigger details and two active alerts
+   :alt: Alerts tab with one row of the Repeated authentication failures monitor showing 2 alerts
+   :align: center
+   :width: 80%
+
+Click **2 alerts** to see the alerts. The alerts don't show the agent name or the source address. To see them, check the findings from step 3.
+
+.. thumbnail:: /images/poc/brute-force-alert-details.png
+   :title: Alert details of the monitor
+   :alt: Alerts by 8 or more failures from one address in 5 minutes, with the two active alerts of the Repeated authentication failures monitor
    :align: center
    :width: 80%
 
@@ -312,21 +334,23 @@ Troubleshooting
 
 Run these checks when the expected findings or monitor alerts don't appear.
 
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                                     | How                                                                                                                                                                                                                    |
-+===========================================+========================================================================================================================================================================================================================+
-| The SSH server accepts passwords          | On the Ubuntu endpoint, ``sudo sshd -T | grep -i passwordauthentication`` prints ``passwordauthentication yes``. If not, Hydra tries public key authentication only, and the Ubuntu endpoint logs no failed passwords. |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Hydra reaches the Windows Server endpoint | Hydra prints ``account on <IP> might be valid but account not active for remote desktop`` for every password. This message means a wrong IP address or a closed port 3389, not a valid account.                        |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Windows audits failed login attempts      | In **Event Viewer** > **Windows Logs** > **Security**, Event ID 4625 is listed for ``poc-attacker``.                                                                                                                   |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The integrations are enabled              | **Ruleset management** > **Overview** shows ``system-auth`` and ``windows`` enabled.                                                                                                                                   |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The monitor runs                          | **Repeated authentication failures** is enabled in **Explore** > **Alerting** > **Monitors**.                                                                                                                          |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The threshold is reached                  | Run the attack again. The monitor counts only findings of the last 5 minutes.                                                                                                                                          |
-+-------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                             | How to check it                                                                                                                                                                                                                                   | If it fails                                                                                                                                                                                                                                                                    |
++===========================================+===================================================================================================================================================================================================================================================+================================================================================================================================================================================================================================================================================+
+| Hydra supports SSH and RDP                | On the RHEL endpoint, run ``hydra -h | grep "Supported services"``. The list of services includes ``rdp`` and ``ssh``.                                                                                                                            | If ``rdp`` is missing, the FreeRDP development package wasn't found when you ran ``./configure``. Enable the repository as in step 1 of :ref:`RHEL endpoint <poc_brute_force_attack_rhel_endpoint>`, install the packages from step 2, and build Hydra again.                  |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The SSH server accepts passwords          | On the Ubuntu endpoint, run ``sudo sshd -T | grep -i passwordauthentication``. The output is ``passwordauthentication yes``.                                                                                                                      | Without it, Hydra prints ``does not support password authentication`` and stops, and the Ubuntu endpoint logs no failed passwords. Run the two commands of step 2 of :ref:`Ubuntu endpoint <poc_brute_force_attack_ubuntu_endpoint>` and run the attack again.                 |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Hydra reaches the Windows Server endpoint | On the RHEL endpoint, run ``hydra -l poc-attacker -P ~/poc-passwords.txt -t 1 rdp://<WINDOWS_SERVER_IP>``. The output ends with ``1 of 1 target completed, 0 valid password found``.                                                              | If Hydra prints ``[ERROR] could not connect to rdp://<IP>:3389``, the IP address is wrong or port 3389 is closed. Check the IP address and run the commands of step 1 of :ref:`Windows Server endpoint <poc_brute_force_attack_windows_server_endpoint>`.                      |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Windows audits failed login attempts      | On the Windows Server endpoint, open **Event Viewer** > **Windows Logs** > **Security**. Event ID 4625 is listed for ``poc-attacker``.                                                                                                            | Run ``auditpol /get /subcategory:"Logon"``. If it shows ``Success`` only, run ``auditpol /set /subcategory:"Logon" /failure:enable`` and run the attack again.                                                                                                                 |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The integrations are enabled              | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``system-auth`` and ``windows`` show as enabled.                                                                                           | Enable the missing integration and run the attack again. While it's off, Wazuh drops the events without any message.                                                                                                                                                           |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The monitor runs                          | In the Wazuh dashboard, go to **Explore** > **Alerting** > **Monitors**. **Repeated authentication failures** shows as enabled.                                                                                                                   | If it's disabled, select it, click **Actions**, and select **Enable**. If it's missing, create it as in the Wazuh dashboard part of :ref:`Configuration <poc_brute_force_attack_configuration>`, and paste the extraction query and trigger condition rather than typing them. |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The threshold is reached                  | In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, click the **Findings** tab, and search for ``event.action: authentication-failure``. At least 8 findings from one endpoint and ``source.ip`` appear within 5 minutes. | On the RHEL endpoint, run the attack again. The monitor counts only findings of the last 5 minutes.                                                                                                                                                                            |
++-------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------

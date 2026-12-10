@@ -33,6 +33,8 @@ This use case needs one monitored Ubuntu endpoint with the Wazuh agent installed
 Configuration
 -------------
 
+.. _poc_listening_port_changes_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -71,6 +73,8 @@ The custom integration groups your decoders, KVDB, and rules and gives the detec
 #. Enter ``port_monitoring`` as the **Title**, select **System Activity** as the **Category**, and enter your name as the **Author**.
 
 #. Click **Create integration**.
+
+.. _poc_listening_port_changes_create_the_decoders:
 
 Create the decoders
 ~~~~~~~~~~~~~~~~~~~
@@ -265,6 +269,8 @@ Create the rules
         supports:
           - ''
 
+.. _poc_listening_port_changes_set_the_root_decoder_and_promote_the_content:
+
 Set the root decoder and promote the content
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -273,6 +279,8 @@ Set the root decoder and promote the content
 #. Select **Space actions** > **Promote**. The **Promote** page lists the changes to promote. Click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote**. The promotion moves the assets from the Draft space to the Test space.
 
 #. Select the **Test** space, select **Space actions** > **Promote**, and confirm the promotion to move the assets to the Custom space. Wait a few minutes for the changes to apply.
+
+.. _poc_listening_port_changes_create_the_detector:
 
 Create the detector
 ~~~~~~~~~~~~~~~~~~~
@@ -315,7 +323,7 @@ Run these steps on the Ubuntu endpoint.
 
    The output shows ``0.0.0.0:4444`` and the ``nc`` process.
 
-#. Wait about two minutes for the inventory scan and the next synchronization to report the port. In the Wazuh dashboard, go to **Security operations** > **IT Hygiene** > **Network** > **Listeners**. Turn on **Advanced filters**, enter ``source.port: 4444`` in the search bar, and press **Enter**. You see the ``nc`` process listening on port ``4444`` of the Ubuntu endpoint.
+#. Wait up to six minutes for the inventory scan and the next synchronization to report the port. In the Wazuh dashboard, go to **Security operations** > **IT Hygiene** > **Network** > **Listeners**. Turn on **Advanced filters**, enter ``source.port: 4444`` in the search bar, and press **Enter**. You see the ``nc`` process listening on port ``4444`` of the Ubuntu endpoint.
 
    .. thumbnail:: /images/poc/listening-ports-inventory.png
       :title: Listening port in the IT Hygiene inventory
@@ -351,21 +359,23 @@ Troubleshooting
 
 Run these checks when the expected findings don't appear.
 
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| Check                               | How                                                                                                                |
-+=====================================+====================================================================================================================+
-| The inventory scans run             | The ``Evaluation finished.`` lines from Verify data ingestion are one minute apart.                                |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| The port reached the inventory      | Port ``4444`` is in **Security operations** > **IT Hygiene** > **Network** > **Listeners** before you stop netcat. |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| The assets are in the Custom space  | **Ruleset management** > **Decoders**, **KVDBs**, and **Rules** list them in the **Custom** space.                 |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| The root decoder lets the events in | The check of ``decoder/core-wazuh-message/0`` in the **Custom** space includes the ``syscollector`` condition.     |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| The detector is active              | **Ruleset management** > **Detectors** shows ``port_monitoring_detector`` as active.                               |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
-| The port isn't approved             | The ``approved_ports`` KVDB has no ``4444`` key.                                                                   |
-+-------------------------------------+--------------------------------------------------------------------------------------------------------------------+
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                       | How to check it                                                                                                                                                                                                                                                                     | If it fails                                                                                                                                                                                                                                                                                                                                                                                                                    |
++=====================================+=====================================================================================================================================================================================================================================================================================+================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| Netcat listens on the port          | On the Ubuntu endpoint, run ``ss -ltnp | grep 4444``. The output shows ``0.0.0.0:4444`` and the ``nc`` process.                                                                                                                                                                     | Run ``nohup nc -lk 4444 >/dev/null 2>&1 &`` again.                                                                                                                                                                                                                                                                                                                                                                             |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The inventory scans run             | On the Ubuntu endpoint, run ``sudo grep syscollector /var/ossec/logs/ossec.log | tail -4``. The output shows ``Starting evaluation.`` and ``Evaluation finished.`` lines one minute apart.                                                                                          | Set the ``<interval>`` option of the ``syscollector`` block to ``1m`` as shown in step 1 of :ref:`Ubuntu endpoint <poc_listening_port_changes_ubuntu_endpoint>`, then run ``sudo systemctl restart wazuh-agent``.                                                                                                                                                                                                              |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The port reached the inventory      | In the Wazuh dashboard, go to **Security operations** > **IT Hygiene** > **Network** > **Listeners**, turn on **Advanced filters**, and search for ``source.port: 4444`` before you stop netcat. The ``nc`` process on the Ubuntu endpoint appears.                                 | Wait up to six minutes: the scan runs every minute, and the Wazuh agent synchronizes the inventory every five minutes. If you already stopped netcat, start it again with ``nohup nc -lk 4444 >/dev/null 2>&1 &``.                                                                                                                                                                                                             |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The assets are in the Custom space  | In the Wazuh dashboard, go to **Ruleset management** > **Decoders**, **Ruleset management** > **KVDBs**, and **Ruleset management** > **Rules**, and select the **Custom** space. The two decoders, the ``approved_ports`` KVDB, and the two ``port_monitoring`` rules appear.      | Redo the steps in :ref:`Set the root decoder and promote the content <poc_listening_port_changes_set_the_root_decoder_and_promote_the_content>`, then wait a few minutes. If the promotion fails with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``, edit the existing decoder as the note in :ref:`Create the decoders <poc_listening_port_changes_create_the_decoders>` describes. |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The root decoder lets the events in | In the Wazuh dashboard, go to **Ruleset management** > **Decoders**, select the **Custom** space, and select **View** in the actions menu of ``decoder/core-wazuh-message/0``. In the **YAML** tab, its check includes ``regex_match($wazuh.protocol.location, '^syscollector$')``. | In the **Draft** space, add the check from step 2 of :ref:`Create the decoders <poc_listening_port_changes_create_the_decoders>` to the decoder, select it as **Root Decoder** in **Space actions** > **Edit**, and promote the content again.                                                                                                                                                                                 |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The port isn't approved             | In the Wazuh dashboard, go to **Ruleset management** > **KVDBs** and open ``approved_ports``. It has no ``4444`` key.                                                                                                                                                               | In the **Draft** space, edit ``approved_ports``, click the trash icon next to the ``4444`` entry, and save. Then promote the content again.                                                                                                                                                                                                                                                                                    |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active              | In the Wazuh dashboard, go to **Ruleset management** > **Detectors**. ``port_monitoring_detector`` shows as active.                                                                                                                                                                 | If it isn't active, select it, click **Actions**, and select **Start detector**. If it's missing, redo the steps in :ref:`Create the detector <poc_listening_port_changes_create_the_detector>`, with ``wazuh-events-v5-system-activity`` as the data source and the ``port_monitoring`` integration of the **Custom** space as the rules.                                                                                     |
++-------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------
@@ -378,7 +388,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. Go to **Ruleset management**, select the **Draft** space, and delete the two ``port_monitoring`` rules, the ``approved_ports`` KVDB, and the ``decoder/listening-port-change/0`` decoder.
 
-#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, click **Save anyway** in the **Space still has normalization resources** dialog box, and then delete the decoder.
 
    The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its check and remove only the ``OR`` and the port condition in parentheses.
 
