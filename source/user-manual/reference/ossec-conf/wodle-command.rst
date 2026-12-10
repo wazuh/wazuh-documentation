@@ -99,6 +99,10 @@ Path and arguments of the command to be executed.
 |                    | - Path to a script    |
 +--------------------+-----------------------+
 
+.. note::
+
+   On Windows, PowerShell doesn't run ``.ps1`` scripts if the execution policy blocks them, and the command fails with ``running scripts is disabled on this system``. Call PowerShell with the ``-ExecutionPolicy Bypass`` option, for example ``<command>powershell.exe -ExecutionPolicy Bypass -File C:\tmp\test.ps1</command>``, or change the execution policy of the endpoint.
+
 ignore_output
 ^^^^^^^^^^^^^
 

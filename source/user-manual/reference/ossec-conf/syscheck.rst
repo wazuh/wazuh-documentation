@@ -153,7 +153,7 @@ This is to be set on the system to be monitored (or in the ``agent.conf``, if ap
 
 There is a limit of 64 directories, comma-separated, that can be written in one line .
 
-Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern.
+Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern. ``?`` matches any single character and ``*`` matches any string, including an empty one. On Linux and macOS, you can also use bracket expressions such as ``[abc]`` or ``[0-9]`` to match one character from a set. Windows supports only ``?`` and ``*``.
 These wildcards will be reloaded every time a scheduled scan is run.
 
 +--------------------+------------------------------------+

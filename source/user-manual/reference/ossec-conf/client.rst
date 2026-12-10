@@ -360,7 +360,7 @@ The index by which the agent must send enrollment requests to the server when se
 agent_name
 ^^^^^^^^^^
 
-Agent name that will be used for enrollment. Only alphanumeric characters, "-", "_" or "." are allowed, and the minimum length is two characters.
+Agent name that will be used for enrollment. Only alphanumeric characters, "-", "_" or "." are allowed. The name must be between 2 and 128 characters long and can't start with ".". If you don't set it, the agent uses the hostname and removes any characters that aren't allowed.
 
 +--------------------+---------------------------------------------+
 | **Default value**  | Hostname of the machine.                    |
