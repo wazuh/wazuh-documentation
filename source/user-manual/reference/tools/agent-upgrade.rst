@@ -53,9 +53,10 @@ Options
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -v <version>, --version <version>                                    | Specifies the Wazuh version to install. The default is the Wazuh manager version.          |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
-| -x <file>, --execute <file>                                          | Specifies the executable contained in a custom WPK package. The default is ``upgrade.sh``. |
-|                                                                      | When ``-f`` or ``-x`` is used, the tool runs a custom WPK upgrade and ignores the ``-r``,  |
-|                                                                      | ``-v``, ``-F``, ``--http``, and ``--package_type`` options.                                |
+| -x <file>, --execute <file>                                          | Specifies the executable contained in a custom WPK package. The default is ``upgrade.bat`` |
+|                                                                      | for Windows agents and ``upgrade.sh`` for other agents. When ``-f`` or ``-x`` is used, the |
+|                                                                      | tool runs a custom WPK upgrade and ignores the ``-r``, ``-v``, ``-F``, ``--http``, and     |
+|                                                                      | ``--package_type`` options.                                                                |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 
 Examples

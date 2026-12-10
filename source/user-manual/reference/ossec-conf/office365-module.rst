@@ -76,7 +76,7 @@ Specifies the maximum size allowed for the Office365 API response.
 | **Default value**    | 1M                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a size unit, such as b/B |
-|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes).                              |
+|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes). Minimum value of 1K.         |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 api_auth

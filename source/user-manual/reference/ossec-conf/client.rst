@@ -310,7 +310,8 @@ groups
 Groups name to which the agent belongs.
 
 +----------------------+----------------------------------------------+
-| **Default value**    | NULL                                         |
+| **Default value**    | Not set. The Wazuh manager assigns the agent |
+|                      | to the default group.                        |
 +----------------------+----------------------------------------------+
 | **Allowed values**   | string - Name of one or many valid groups.   |
 +----------------------+----------------------------------------------+
