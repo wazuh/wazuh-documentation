@@ -16,7 +16,8 @@ The ``agent-auth`` program is the client application used along with :ref:`wazuh
   By default there is no authentication or authorization involved in this transaction, so it is recommended that this daemon only be run when a new agent is being added.
 
 +----------------------------+------------------------------------------------------------------------------------------------------+
-| **-A <agent_name>**        | Agent name to be used.                                                                               |
+| **-A <agent_name>**        | Agent name to be used. Only alphanumeric characters, "-", "_" and "." are allowed. The name must     |
+|                            | be 2 to 128 characters long and can't start with ".".                                                |
 +                            +-------------------+----------------------------------------------------------------------------------+
 |                            | Default value     | hostname                                                                         |
 +----------------------------+-------------------+----------------------------------------------------------------------------------+
