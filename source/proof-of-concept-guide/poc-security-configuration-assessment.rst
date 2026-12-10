@@ -194,7 +194,7 @@ The policy runs only on endpoints where the ``nginx`` or ``apache2`` package is 
 | 10015    | Apache adds version and OS details to auto-generated error pages and directory listings. |
 +----------+------------------------------------------------------------------------------------------+
 
-In this test, only NGINX is installed, so the Apache checks (10013 to 10015) don't evaluate an Apache configuration.
+In this test, only NGINX is installed, so the Apache checks (10013 to 10015) show the result **Not applicable**.
 
 Verify data ingestion
 ---------------------
@@ -237,11 +237,9 @@ Test the configuration
 View the findings
 -----------------
 
-You see a ``Wazuh SCA check failed - <CHECK_TITLE>`` finding for checks 10010, 10011, and 10012. After you fix the settings in :ref:`Clean up <poc_sca_clean_up>`, you see a ``Wazuh SCA check passed - <CHECK_TITLE>`` finding for each one. Here, ``<CHECK_TITLE>`` is the ``name`` value of the check in the policy file.
+Wait about 5 minutes after the Wazuh agent restart. The **Findings** tab shows the new findings within seconds. The **Dashboard** and **Inventory** tabs update at the next SCA synchronization, every 5 minutes by default.
 
-#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment**.
-
-#. Select the Ubuntu agent. The list shows the default ``CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0.`` policy and the ``Custom Web Server Hardening`` policy.
+#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment** and select the Ubuntu agent. The **Dashboard** tab lists the default ``CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0.`` policy and the ``Custom Web Server Hardening`` policy.
 
    .. thumbnail:: /images/poc/sca-checks-overview.png
       :title: SCA checks overview
@@ -249,35 +247,37 @@ You see a ``Wazuh SCA check failed - <CHECK_TITLE>`` finding for checks 10010, 1
       :align: center
       :width: 80%
 
-#. Click **+ Add filter** and filter by ``policy.name``. Set **Operator** to ``is`` and **Value** to ``CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0.`` (the final period is part of the policy name). Review the **Dashboard** and **Inventory** tabs.
+#. Click **+ Add filter** and filter by ``policy.name``. Set **Operator** to ``is`` and **Value** to ``Custom Web Server Hardening``. The **Dashboard** tab shows three failed checks and three not applicable checks.
 
-   .. thumbnail:: /images/poc/sca-cis-ubuntu-dashboard.png
-      :title: CIS Ubuntu Linux 24.04 LTS Benchmark dashboard
-      :alt: Wazuh dashboard Configuration Assessment dashboard filtered by the CIS Ubuntu Linux 24.04 LTS Benchmark policy
-      :align: center
-      :width: 80%
-
-#. Change the filter value to ``Custom Web Server Hardening`` and review the **Dashboard** and **Inventory** tabs.
-
-   .. thumbnail:: /images/poc/sca-custom-policy-dashboard.png
+   .. thumbnail:: /images/poc/sca-custom-policy-dashboard.jpg
       :title: Custom Web Server Hardening dashboard
-      :alt: Wazuh dashboard Configuration Assessment dashboard filtered by the Custom Web Server Hardening policy, with three failed checks
+      :alt: Wazuh dashboard Configuration Assessment dashboard filtered by the Custom Web Server Hardening policy, with three failed checks and three not applicable checks
       :align: center
       :width: 80%
 
-   .. thumbnail:: /images/poc/sca-custom-policy-inventory.png
+#. Select the **Inventory** tab. The filter stays applied. Checks 10010, 10011, and 10012 show **Failed**. The Apache checks 10013 to 10015 show **Not applicable**, because Apache isn't installed.
+
+   .. thumbnail:: /images/poc/sca-custom-policy-inventory.jpg
       :title: Custom Web Server Hardening inventory
       :alt: Wazuh dashboard Configuration Assessment inventory listing the six checks of the Custom Web Server Hardening policy and their results
       :align: center
       :width: 80%
 
-Each failed check shows why it failed and how to fix it. Expand a failed check to see the remediation steps in the ``check.remediation`` field.
+#. Click the inspect icon in the row of a failed check. The ``check.reason`` field shows why the check failed, and the ``check.remediation`` field shows how to fix it.
 
-.. thumbnail:: /images/poc/sca-custom-policy-details.png
-   :title: Custom Web Server Hardening check details
-   :alt: Details panel of a failed Custom Web Server Hardening check showing the remediation steps in the check.remediation field
-   :align: center
-   :width: 80%
+   .. thumbnail:: /images/poc/sca-custom-policy-details.jpg
+      :title: Custom Web Server Hardening check details
+      :alt: Details panel of a failed Custom Web Server Hardening check showing the check.reason and check.remediation fields
+      :align: center
+      :width: 80%
+
+#. Select the **Findings** tab and search for ``check.result: "Failed"``. You see a finding for checks 10010, 10011, and 10012. You also see a finding for check 35578 of the CIS policy, "Ensure web server services are not in use.", because NGINX is now installed.
+
+   .. thumbnail:: /images/poc/sca-custom-policy-findings-failed.jpg
+      :title: SCA findings for the failed checks
+      :alt: Wazuh dashboard Configuration Assessment Findings tab listing the failed checks 10010, 10011, 10012, and 35578
+      :align: center
+      :width: 80%
 
 Troubleshooting
 ---------------
@@ -291,7 +291,7 @@ Troubleshooting
 +------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | The scan ran after the change            | On the Ubuntu endpoint, run ``sudo grep "sca: INFO: Scan ended" /var/ossec/logs/ossec.log``. The last line is newer than the Wazuh agent restart.                                                                                                                             | Run ``sudo systemctl restart wazuh-agent`` to start a new scan. A scan generates findings only when a check result changes. To see the findings again, restore the secure settings as in :ref:`Clean up <poc_sca_clean_up>`, restart the Wazuh agent, then apply the insecure settings and restart it again. |
 +------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The ``wazuh-sca`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``wazuh-sca`` shows as enabled.                                                                                                                                        | Enable it and run the test again. While it's off, Wazuh drops the events without any message.                                                                                                                                                                                                                |
+| The ``wazuh-sca`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``wazuh-sca`` shows as enabled.                                                                                                                                        | Enable it and run the test again. While the integration is disabled, Wazuh drops the events without any message.                                                                                                                                                                                             |
 +------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 .. _poc_sca_clean_up:
@@ -299,7 +299,7 @@ Troubleshooting
 Clean up
 --------
 
-Fix the insecure settings and check that the SCA results change:
+Restore the secure NGINX settings and check that the failed checks of the custom policy pass again.
 
 #. Restore secure NGINX settings:
 
@@ -316,10 +316,18 @@ Fix the insecure settings and check that the SCA results change:
 
       $ sudo systemctl restart wazuh-agent
 
-#. In the Wazuh dashboard, go to **Endpoint security** > **Configuration Assessment**, select the Ubuntu agent, and filter by the ``Custom Web Server Hardening`` policy. Checks 10010, 10011, and 10012 now pass.
+#. Wait about 5 minutes. Then, in **Endpoint security** > **Configuration Assessment**, select the Ubuntu agent, filter by the ``Custom Web Server Hardening`` policy, and select the **Inventory** tab. Checks 10010, 10011, and 10012 show **Passed**.
 
-   .. thumbnail:: /images/poc/sca-custom-policy-resolved.png
+   .. thumbnail:: /images/poc/sca-custom-policy-resolved.jpg
       :title: Custom Web Server Hardening resolved checks
-      :alt: Wazuh dashboard Configuration Assessment inventory where the NGINX checks of the Custom Web Server Hardening policy pass
+      :alt: Wazuh dashboard Configuration Assessment inventory where the NGINX checks of the Custom Web Server Hardening policy show Passed
+      :align: center
+      :width: 80%
+
+#. Select the **Findings** tab and search for ``check.result: "Passed"``. You see a finding for checks 10010, 10011, and 10012. Check 35578 of the CIS policy still fails, because NGINX stays installed.
+
+   .. thumbnail:: /images/poc/sca-custom-policy-findings-passed.jpg
+      :title: SCA findings for the passed checks
+      :alt: Wazuh dashboard Configuration Assessment Findings tab listing the passed checks 10010, 10011, and 10012
       :align: center
       :width: 80%
