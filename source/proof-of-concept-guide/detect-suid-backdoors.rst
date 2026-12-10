@@ -37,6 +37,8 @@ Configuration
 
 Configure the command on the Ubuntu endpoint. Then create the detection content in the Wazuh dashboard.
 
+.. _poc_suid_backdoors_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -91,6 +93,8 @@ The custom integration groups your decoders and rule and gives the detector a na
 #. Enter ``suid_monitoring`` as the **Title**, select **System Activity** as the **Category**, and enter your name as the **Author**.
 
 #. Click **Create integration**.
+
+.. _poc_suid_backdoors_create_the_decoders:
 
 Create the decoders
 ~~~~~~~~~~~~~~~~~~~
@@ -207,6 +211,8 @@ The rule generates a finding for each SUID or SGID file that the command reports
         supports:
           - ''
 
+.. _poc_suid_backdoors_set_the_root_decoder_and_promote_the_content:
+
 Set the root decoder and promote the content
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -222,6 +228,8 @@ Detectors run your rules only from the Custom space, so you promote the content 
 
 #. Wait a few minutes for the changes to apply to events.
 
+.. _poc_suid_backdoors_create_the_detector:
+
 Create the detector
 ~~~~~~~~~~~~~~~~~~~
 
@@ -234,6 +242,8 @@ The detector runs your rule on the command events and creates the findings.
 #. In the **Rules** section, change the space to Custom and select ``suid_monitoring`` from the **Integration** drop-down list.
 
 #. Click **Create detector**.
+
+.. _poc_suid_backdoors_attack_emulation:
 
 Attack emulation
 ----------------
@@ -283,17 +293,17 @@ Troubleshooting
 
 Run these checks when the expected finding doesn't appear.
 
-+------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                              | How                                                                                                                                      |
-+====================================+==========================================================================================================================================+
-| The command finds the file         | The ``find`` command from the Configuration section prints ``4755 root /tmp/.poc-bash``.                                                 |
-+------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh                 | In **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern and search for ``wazuh.protocol.location: suid-sgid-scan``. |
-+------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
-| The assets are in the Custom space | **Ruleset management** > **Decoders** and **Rules** list them in the Custom space.                                                       |
-+------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
-| The detector is active             | The ``suid_monitoring_detector`` detector is active in **Ruleset management** > **Detectors**.                                           |
-+------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
++------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                      | How to check it                                                                                                                                                                                                                                      | If it fails                                                                                                                                                                                                                                                                                                                              |
++====================================+======================================================================================================================================================================================================================================================+==========================================================================================================================================================================================================================================================================================================================================+
+| The command finds the file         | On the Ubuntu endpoint, run ``sudo find /tmp /var/tmp /dev/shm /home -type f -perm /6000 -printf '%m %u %p\n'``. The output includes ``4755 root /tmp/.poc-bash``.                                                                                   | Run the two commands of step 1 of :ref:`Attack emulation <poc_suid_backdoors_attack_emulation>` again. Then run ``ls -l /tmp/.poc-bash`` and check that the permissions start with ``-rwsr-xr-x``.                                                                                                                                       |
++------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                 | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``wazuh.protocol.location: suid-sgid-scan``. Events from the Ubuntu endpoint appear.                                         | Check that ``/var/ossec/etc/ossec.conf`` on the Ubuntu endpoint has the ``<localfile>`` block from step 2 of :ref:`Ubuntu endpoint <poc_suid_backdoors_ubuntu_endpoint>`, then run ``sudo systemctl restart wazuh-agent``. The command runs every 60 seconds.                                                                            |
++------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The assets are in the Custom space | In the Wazuh dashboard, go to **Ruleset management** > **Decoders** and **Ruleset management** > **Rules** and select the **Custom** space. ``decoder/suid-sgid-scan/0`` and the ``SUID or SGID file in a user-writable directory`` rule are listed. | Redo :ref:`Set the root decoder and promote the content <poc_suid_backdoors_set_the_root_decoder_and_promote_the_content>`. If the promotion fails with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``, follow the note in :ref:`Create the decoders <poc_suid_backdoors_create_the_decoders>`. |
++------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active             | In the Wazuh dashboard, go to **Ruleset management** > **Detectors**. ``suid_monitoring_detector`` shows as active.                                                                                                                                  | If it isn't active, select it, click **Actions**, and select **Start detector**. If it's missing, create it as in :ref:`Create the detector <poc_suid_backdoors_create_the_detector>`.                                                                                                                                                   |
++------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------
