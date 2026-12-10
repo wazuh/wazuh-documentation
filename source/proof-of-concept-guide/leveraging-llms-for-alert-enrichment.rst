@@ -158,7 +158,7 @@ You need an API key for an OpenAI-compatible chat completions API. The script us
       if __name__ == "__main__":
           main()
 
-   Replace ``<OPENAI_MODEL>`` with a chat model that your API key can use. To use another OpenAI-compatible provider, change ``API_URL``. For example, to use Google Gemini, set ``API_URL`` to ``https://generativelanguage.googleapis.com/v1beta/openai/chat/completions``, store an API key from Google AI Studio, and set ``<OPENAI_MODEL>`` to a Gemini model such as ``gemini-3.5-flash-lite``.
+   Replace ``<OPENAI_MODEL>`` with a chat model that your API key can use. To use another OpenAI-compatible provider, change ``API_URL``. For example, to use Google Gemini, set ``API_URL`` to ``https://generativelanguage.googleapis.com/v1beta/openai/chat/completions``, store an API key from Google AI Studio, and replace ``<OPENAI_MODEL>`` to a Gemini model such as ``gemini-3.5-flash-lite``.
 
 #. Set the owner and permissions of the script:
 
