@@ -59,12 +59,11 @@ The Wazuh indexer stores generated findings in a dedicated data stream. Security
    :align: center
    :width: 80%
 
-For example, the rule below is triggered when shell history is cleared on a Linux endpoint. Additionally, rules enrich events with technique identifiers from the MITRE ATT&CK framework and map them to regulatory compliance controls.
+For example, the rule below is triggered when shell history is cleared on a Linux endpoint where the :doc:`Linux Audit system </user-manual/capabilities/system-calls-monitoring/audit-configuration>` watches the shell history file. Additionally, rules enrich events with technique identifiers from the MITRE ATT&CK framework and map them to regulatory compliance controls. The standard ruleset comes from Wazuh CTI, so the rules in your environment can differ from this example.
 
 .. code-block:: json
 
    {
-     "id": "77a9994e-d0db-535f-876c-fefdf7913d38",
      "level": "high",
      "detection": {
        "condition": "selection and not filter_windows_eventlog",
@@ -160,7 +159,7 @@ Wazuh uses multiple :ref:`stateful indices <wazuh_indexer_indices_stateful_indic
       :align: center
       :width: 80%
 
--  **Raw events**: Stores the raw events that the Wazuh manager receives, including events that don't generate findings. Wazuh uses this data for long-term log retention and analysis. Raw event indexing is disabled by default because storing every collected event requires significant storage capacity. To learn how to enable it, see :ref:`Wazuh indexer indices <wazuh_indexer_indices_event_data_streams>`.
+-  **Raw events**: Stores the raw events that the Wazuh manager receives, including events that don't generate findings. Use this data to review events in their original form, before normalization. Wazuh keeps raw events :ref:`only for a short time <wazuh_indexer_indices_data_stream_lifecycle>`. Raw event indexing is disabled by default because storing all collected events requires significant storage capacity. To learn how to enable it, see :ref:`Wazuh indexer indices <wazuh_indexer_indices_event_data_streams>`.
 
    .. thumbnail:: /images/getting-started/use-cases/log-data-analysis/raw-events.png
       :title: Discover section showing raw events from the wazuh-events-raw-v5* data stream
@@ -176,7 +175,7 @@ Wazuh uses multiple :ref:`stateful indices <wazuh_indexer_indices_stateful_indic
       :align: center
       :width: 80%
 
--  **Communication metrics**: Stores Wazuh agent communication metrics, such as received events, sent and received bytes, queue usage, and TCP sessions.
+-  **Communication metrics**: Stores Wazuh agent communication metrics, such as received events, sent and received bytes, queue usage, and TCP sessions, for Wazuh agents earlier than 5.0.0.
 -  **Findings**: Stores findings generated when normalized events match detection rules.
 
 Querying and viewing security telemetry
