@@ -220,7 +220,7 @@ Detectors run your rules only from the Custom space, so you promote the content 
 
 #. Go to **Ruleset management** > **Overview**, select the Draft space, and select **Space actions** > **Edit**.
 
-#. Check that **Status** is on, select ``decoder/core-wazuh-message/0`` in the **Root Decoder** field, and click **Save**.
+#. Check that **Status** is **Enabled**, select ``decoder/core-wazuh-message/0`` in the **Root decoder** field, and click **Save**.
 
 #. Select **Space actions** > **Promote**, click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the Test space.
 
@@ -322,7 +322,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. In the Draft space, delete the ``suid_monitoring`` rule from **Ruleset management** > **Rules** and ``decoder/suid-sgid-scan/0`` from **Ruleset management** > **Decoders**.
 
-#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, and then delete the decoder.
 
    The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``^suid-sgid-scan$`` alternative and its ``|`` separator. In a combined check, remove the ``regex_match`` condition for ``suid-sgid-scan`` and its OR operator.
 
