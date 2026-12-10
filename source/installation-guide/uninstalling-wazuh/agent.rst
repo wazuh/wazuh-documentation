@@ -132,15 +132,25 @@ Uninstalling an AIX Wazuh agent
 
 Follow the steps below to uninstall the Wazuh agent from the AIX endpoint.
 
-#. Run the following commands to uninstall an AIX agent:
+#. Stop the Wazuh agent service.
+
+   .. code-block:: console
+
+      # /var/ossec/bin/wazuh-control stop
+
+#. Run the following command to uninstall the Wazuh agent:
 
    .. code-block:: console
 
       # rpm -e wazuh-agent
 
-Some files are not removed from the filesystem by the package manager. Delete the ``/var/ossec/`` folder if you want to remove all files completely.
+#. Remove Wazuh files. The package manager doesn't remove them, and leftover files can cause wrong file permissions in a later agent installation.
 
-The Wazuh agent is now completely removed from your AIX system
+   .. code-block:: console
+
+      # rm -rf /var/ossec
+
+The Wazuh agent is now completely removed from your AIX endpoint.
 
 .. _uninstalling_hpux_agent:
 

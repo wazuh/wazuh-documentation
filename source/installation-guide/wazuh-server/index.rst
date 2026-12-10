@@ -29,8 +29,9 @@ Check the requirements below and choose an installation method to start installi
         <p class="link-boxes-label">Install the Wazuh indexer</p>
 
 .. image:: ../../images/installation/Indexer-Circle.png
-     :align: center
-     :height: 61px
+   :align: center
+   :height: 61px
+   :alt: Wazuh indexer icon
 
 .. raw:: html
 
@@ -42,8 +43,9 @@ Check the requirements below and choose an installation method to start installi
         <p class="link-boxes-label">Install the Wazuh server</p>
 
 .. image:: ../../images/installation/Server-Circle.png
-     :align: center
-     :height: 61px
+   :align: center
+   :height: 61px
+   :alt: Wazuh server icon
 
 .. raw:: html
 
@@ -55,8 +57,9 @@ Check the requirements below and choose an installation method to start installi
         <p class="link-boxes-label">Install the Wazuh dashboard</p>
 
 .. image:: ../../images/installation/Dashboard-noBG.png
-     :align: center
-     :height: 61px
+   :align: center
+   :height: 61px
+   :alt: Wazuh dashboard icon
      
 .. raw:: html
 
