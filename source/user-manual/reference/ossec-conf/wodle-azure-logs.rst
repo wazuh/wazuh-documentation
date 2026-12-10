@@ -135,38 +135,14 @@ log_analytics
 
 This block configures the integration with Azure Log Analytics REST API.
 
-- `log_analytics\\application_id`_
-- `log_analytics\\application_key`_
 - `log_analytics\\auth_path`_
 - `log_analytics\\tenantdomain`_
 - `log_analytics\\request`_
 
-log_analytics\\application_id
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-ID of the application that authenticates to the Azure Log Analytics API. Use it together with ``application_key``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
-log_analytics\\application_key
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Key of the application that authenticates to the Azure Log Analytics API. Use it together with ``application_id``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
 log_analytics\\auth_path
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Path of the file that contains the application identifier and the application key for authentication in order to use the Azure Log Analytics API. Incompatible with ``application_id`` and ``application_key`` options.
+Path of the file that contains the application identifier and the application key for authentication in order to use the Azure Log Analytics API.
 
 +----------------------+-------------+
 | **Default value**    | N/A         |
@@ -195,7 +171,7 @@ Domain of the Microsoft Entra ID tenant, for example ``wazuh.onmicrosoft.com``. 
 log_analytics\\request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Holds the options of one query. You can add more than one request block.
+Holds the options of one query. You can add more than one request block. The module skips a request block without ``query`` or ``workspace``.
 
 Request options
 
@@ -208,7 +184,7 @@ Request options
 log_analytics\\request\\tag
 """"""""""""""""""""""""""""""""
 
-Optional tag added to the collected events, so you can search for them.
+Optional tag added to the collected events, so you can search for them. Without it, the module sets a random tag, ``request_<NUMBER>``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -297,38 +273,14 @@ graph
 
 This block configures the integration with the Microsoft Graph API.
 
-- `graph\\application_id`_
-- `graph\\application_key`_
 - `graph\\auth_path`_
 - `graph\\tenantdomain`_
 - `graph\\request`_
 
-graph\\application_id
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-ID of the application that authenticates to the Microsoft Graph API. Use it together with ``application_key``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
-graph\\application_key
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Key of the application that authenticates to the Microsoft Graph API. Use it together with ``application_id``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
 graph\\auth_path
 ~~~~~~~~~~~~~~~~~~~~
 
-Path of the file that contains the application identifier and the application key for authentication in order to use the Microsoft Graph API. Incompatible with the ``application_id`` and ``application_key`` options.
+Path of the file that contains the application identifier and the application key for authentication in order to use the Microsoft Graph API.
 
 +----------------------+-------------+
 | **Default value**    | N/A         |
@@ -350,7 +302,7 @@ Domain of the Microsoft Entra ID tenant, for example ``wazuh.onmicrosoft.com``. 
 graph\\request
 ~~~~~~~~~~~~~~~~~~
 
-Holds the options of one query. You can add more than one request block.
+Holds the options of one query. You can add more than one request block. The module skips a request block without ``query``.
 
 Request options
 
@@ -370,7 +322,7 @@ Request options
 graph\\request\\tag
 """"""""""""""""""""""""
 
-Optional tag added to the collected events, so you can search for them.
+Optional tag added to the collected events, so you can search for them. Without it, the module sets a random tag, ``request_<NUMBER>``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -440,38 +392,14 @@ storage
 
 This block configures the integration with Azure Storage.
 
-- `storage\\account_name`_
-- `storage\\account_key`_
 - `storage\\auth_path`_
 - `storage\\tag`_
 - `storage\\container`_
 
-storage\\account_name
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Name of the Azure Storage account to authenticate with. Use it together with ``account_key``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
-storage\\account_key
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-Access key of the Azure Storage account. Use it together with ``account_name``, and not with ``auth_path``.
-
-+----------------------+--------------+
-| **Default value**    | N/A          |
-+----------------------+--------------+
-| **Allowed values**   | Any string   |
-+----------------------+--------------+
-
 storage\\auth_path
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Path of the file that contains the account name and the account key for authentication. Incompatible with ``account_name`` and ``account_key`` options.
+Path of the file that contains the account name and the account key for authentication.
 
 +----------------------+-------------+
 | **Default value**    | N/A         |
@@ -482,7 +410,7 @@ Path of the file that contains the account name and the account key for authenti
 storage\\tag
 ~~~~~~~~~~~~~~~
 
-Optional tag added to the collected events, so you can search for them.
+Optional tag added to the collected events, so you can search for them. Without it, the module sets a random tag, ``storage_<NUMBER>``.
 
 +----------------------+--------------+
 | **Default value**    | N/A          |
@@ -537,7 +465,7 @@ This parameter indicates the format of the blobs' content. The available values 
 The format of logs stored in Azure accounts is **inline JSON**.
 
 +----------------------+------------------------------+
-| **Default value**    | json_inline                  |
+| **Default value**    | text                         |
 +----------------------+------------------------------+
 | **Allowed values**   | text/json_file/json_inline   |
 +----------------------+------------------------------+
@@ -574,6 +502,28 @@ Defines, for the container, a path to search for logs. If it isn't present, the 
 | **Default value**    | N/A          |
 +----------------------+--------------+
 | **Allowed values**   | Valid path   |
++----------------------+--------------+
+
+storage\\container\\path_lookback
+""""""""""""""""""""""""""""""""""""""
+
+Defines how late a blob can reach its date folder and still be collected. It applies only to a ``path`` with date fields.
+
++----------------------+--------------------------------------------------------------------------------------------+
+| **Default value**    | 1d                                                                                         |
++----------------------+--------------------------------------------------------------------------------------------+
+| **Allowed values**   | A positive number with the suffix m (minutes), h (hours), or d (days), up to 3650d         |
++----------------------+--------------------------------------------------------------------------------------------+
+
+storage\\container\\path_max_folders
+""""""""""""""""""""""""""""""""""""""""""
+
+Defines how many of the most recent date folders the module lists on each run. It applies only to a ``path`` with date fields.
+
++----------------------+--------------+
+| **Default value**    | 1000         |
++----------------------+--------------+
+| **Allowed values**   | 1 to 100000  |
 +----------------------+--------------+
 
 Example of storage configuration

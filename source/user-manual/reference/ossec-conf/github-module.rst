@@ -67,7 +67,7 @@ Specifies the interval between module executions.
 | **Default value**    | 1m                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days)                                                  |
+|                      | (seconds), m (minutes), h (hours), d (days), w (weeks)                                       |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 time_delay
@@ -82,7 +82,7 @@ Specifies how far behind the current time the module stops collecting events.
 | **Default value**    | 30s                                                                                          |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a time unit, such as, s  |
-|                      | (seconds), m (minutes), h (hours), d (days)                                                  |
+|                      | (seconds), m (minutes), h (hours), d (days), w (weeks)                                       |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 curl_max_size
@@ -94,7 +94,7 @@ Specifies the maximum allowed size of a GitHub API response.
 | **Default value**    | 1M                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a size unit, such as b/B |
-|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes).                              |
+|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes). Minimum value of 1K.         |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 api_auth

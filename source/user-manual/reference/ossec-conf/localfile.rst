@@ -60,6 +60,9 @@ The ``location`` field specifies where the log data comes from. It includes the 
 .. note::
    To collect logs from the macOS ULS, you must set both ``location`` and ``log_format`` to ``macos``. To collect logs from the journald system, you must set both ``location`` and ``log_format`` to ``journald``.
 
+.. note::
+   With ``log_format`` set to ``journald``, the Wazuh agent ignores ``age``, ``reconnect_time``, ``ignore``, ``restrict``, ``multiline_regex``, ``frequency``, ``alias``, ``label``, ``ignore_binaries``, and ``exclude``. It logs warning 8004 for each one it finds. With ``log_format`` set to ``macos``, it ignores the same options except ``ignore`` and ``restrict``.
+
 For log file names, you can use ``strftime`` format strings. For example, you can reference a log file named ``file.log-2024-04-26`` by ``file.log-%Y-%m-%d``.
 
 Wildcards can be used on Linux and Windows systems, if the log file doesn't exist at ``wazuh-logcollector`` start time, such log will be re-scanned after ``logcollector.vcheck_files`` seconds.

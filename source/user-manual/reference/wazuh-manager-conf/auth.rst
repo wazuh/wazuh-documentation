@@ -86,7 +86,7 @@ purge
 Controls whether the Wazuh manager keeps a record of a removed agent in ``client.keys``. An agent is removed when you delete it or when a re-enrollment replaces it. With ``no``, the Wazuh manager keeps a placeholder line that starts with ``!``, so the old ID, name, and IP address aren't reused. With ``yes``, it removes the entry completely.
 
 +----------------------+-------------------------------------+
-| **Default value**    | yes                                 |
+| **Default value**    | no                                  |
 +----------------------+-------------------------------------+
 | **Allowed values**   | yes, no                             |
 +----------------------+-------------------------------------+
@@ -176,7 +176,7 @@ Colon-separated list of TLS 1.3 cipher suites. ``wazuh-manager-authd`` requires 
 ssl_agent_ca
 ^^^^^^^^^^^^^
 
-Path to the CA certificate used to verify agent client certificates during mutual TLS.
+Path to the CA certificate that the enrollment service on port 1515 uses to verify agent client certificates. HTTPS enrollment on port 1517 uses the ``<remote><https>`` settings instead.
 
 +----------------------+--------------------------------------------------------------------------------------+
 | **Default value**    | none (agent certificate verification disabled)                                       |
@@ -187,7 +187,7 @@ Path to the CA certificate used to verify agent client certificates during mutua
 ssl_verify_host
 ^^^^^^^^^^^^^^^^
 
-Verify that the CN of the agent certificate matches the Wazuh agent's IP address. Requires ``ssl_agent_ca`` to be set.
+Verify that the CN of the agent certificate matches the Wazuh agent's IP address. Requires ``ssl_agent_ca`` to be set. It applies only to the enrollment service on port 1515.
 
 +----------------------+-----------+
 | **Default value**    | no        |
@@ -198,7 +198,7 @@ Verify that the CN of the agent certificate matches the Wazuh agent's IP address
 ssl_manager_cert
 ^^^^^^^^^^^^^^^^^
 
-Path to the Wazuh manager's TLS certificate presented to agents during enrollment. The file must exist directly in ``/etc/wazuh-manager/certs``, even when ``<disabled>`` is ``yes``. The Wazuh manager checks the certificate content only while ``wazuh-manager-authd`` is enabled.
+Path to the Wazuh manager's TLS certificate presented to agents during enrollment. Set it together with ``ssl_manager_key``. The file must exist directly in ``/etc/wazuh-manager/certs``, even when ``<disabled>`` is ``yes``. The Wazuh manager checks the certificate content only while ``wazuh-manager-authd`` is enabled.
 
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Default value**    | /etc/wazuh-manager/certs/remoted.pem                                                         |
