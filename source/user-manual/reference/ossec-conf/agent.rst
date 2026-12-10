@@ -219,9 +219,14 @@ Sub options
 +=============================+==============================================================+====================+==========================================+
 | **enabled**                 | Enable automatic agent enrollment.                           | yes                | yes, no                                  |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
-| **agent_name**              | Custom agent name for enrollment.                            | System hostname    | Any string                               |
+| **agent_name**              | Custom agent name for enrollment.                            | System hostname    | 2 to 128 letters, digits, dots (.),      |
+|                             |                                                              |                    | dashes (-), or underscores (_), not      |
+|                             |                                                              |                    | starting with a dot                      |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
-| **groups**                  | Comma-separated list of groups to assign during enrollment.  | default            | Comma-separated group names              |
+| **groups**                  | Comma-separated list of groups to assign during enrollment.  | Not set. The Wazuh | Comma-separated group names              |
+|                             |                                                              | manager assigns    |                                          |
+|                             |                                                              | the agent to the   |                                          |
+|                             |                                                              | default group.     |                                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 | **authorization_pass_path** | Path to file containing enrollment authorization password.   | ``etc/authd.pass`` | Valid file path                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+

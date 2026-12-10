@@ -14,7 +14,7 @@ Pass the variables to the package manager command. Replace ``<TOKEN>`` with the 
 
       # WAZUH_ENROLLMENT_TOKEN='<TOKEN>' WAZUH_AGENT_NAME='web-server-01' dpkg -i wazuh-agent_*.deb
 
--  RPM-based endpoints, such as Red Hat Enterprise Linux, Amazon Linux, and SUSE Linux Enterprise Server. The first command imports the Wazuh GPG key, so that ``rpm`` doesn't warn that the key is missing (NOKEY):
+-  RPM-based endpoints, such as Red Hat Enterprise Linux, Amazon Linux, and SUSE Linux Enterprise Server. The first command imports the Wazuh GPG key. Where ``rpm`` enforces signatures, it refuses a package without the key, and later remote upgrades need the key too:
 
    .. code-block:: console
 

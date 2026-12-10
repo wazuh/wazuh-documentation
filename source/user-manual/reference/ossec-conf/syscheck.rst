@@ -285,11 +285,12 @@ An sregex is a simple pattern in the OS_Match syntax: plain text where ``^`` mat
 
 ``tags``: Add tags to alerts for monitored directories.
 
-+------------------+---------------------------------+
-| Default value    | N/A                             |
-+------------------+---------------------------------+
-| Allowed values   | Tags list separated by commas   |
-+------------------+---------------------------------+
++------------------+------------------------------------------------------------------------+
+| Default value    | N/A                                                                    |
++------------------+------------------------------------------------------------------------+
+| Allowed values   | Tags list separated by commas. The Wazuh agent removes spaces and the  |
+|                  | ``!`` and ``:`` characters from each tag.                              |
++------------------+------------------------------------------------------------------------+
 
 ``recursion_level``: Limits the maximum level of recursion allowed.
 
@@ -706,8 +707,8 @@ Specifies a limit on the number of files that FIM monitors. It ignores files add
 +----------------------+--------------------------------------------+
 | **Default value**    | 100000                                     |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Integer from 0 to 2147483647. A value of 0 |
-|                      | sets no limit.                             |
+| **Allowed values**   | Integer from 0 to 2147483647. To remove    |
+|                      | the limit, set ``enabled`` to ``no``.      |
 +----------------------+--------------------------------------------+
 
 registry_limit
@@ -739,8 +740,8 @@ Specifies a limit on the number of registry entries that FIM monitors. It ignore
 +----------------------+--------------------------------------------+
 | **Default value**    | 100000                                     |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Integer from 0 to 2147483647. A value of 0 |
-|                      | sets no limit.                             |
+| **Allowed values**   | Integer from 0 to 2147483647. To remove    |
+|                      | the limit, set ``enabled`` to ``no``.      |
 +----------------------+--------------------------------------------+
 
 synchronization
@@ -767,23 +768,23 @@ The database synchronization settings are configured inside this tag.
 
 ``interval``: Specifies the initial time interval between every inventory synchronization.
 
-+--------------------+--------------------------------------------------------------------------+
-| **Default value**  | 5m                                                                       |
-+--------------------+--------------------------------------------------------------------------+
-| **Allowed values** | Positive time value with optional suffix s, m, h or d. 0 is not allowed. |
-+--------------------+--------------------------------------------------------------------------+
++--------------------+------------------------------------------------------------------------------+
+| **Default value**  | 5m                                                                           |
++--------------------+------------------------------------------------------------------------------+
+| **Allowed values** | Positive time value with optional suffix s, m, h, d, or w. 0 is not allowed. |
++--------------------+------------------------------------------------------------------------------+
 
 ``integrity_interval``: Defines how often the agent performs a periodic integrity validation for FIM databases. When the interval elapses, the agent calculates checksums and compares them with the manager. On mismatch, the agent triggers a recovery mechanism to resolve synchronization inconsistencies.
 
-+--------------------+--------------------------------------------------------------------------+
-| **Default value**  | 86400 (24 hours)                                                         |
-+--------------------+--------------------------------------------------------------------------+
-| **Allowed values** | Positive time value with optional suffix s, m, h or d. 0 is not allowed. |
-+--------------------+--------------------------------------------------------------------------+
++--------------------+------------------------------------------------------------------------------+
+| **Default value**  | 86400 (24 hours)                                                             |
++--------------------+------------------------------------------------------------------------------+
+| **Allowed values** | Positive time value with optional suffix s, m, h, d, or w. 0 is not allowed. |
++--------------------+------------------------------------------------------------------------------+
 
 .. deprecated:: 5.0.0
 
-   The ``max_eps``, ``max_interval``, ``response_timeout``, ``queue_size``, ``registry_enabled`` and ``thread_pool`` synchronization options have no effect in Wazuh 5.0. They are still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs a deprecation warning when it finds one.
+   The ``max_eps``, ``max_interval``, ``response_timeout``, ``queue_size``, ``registry_enabled`` and ``thread_pool`` synchronization options have no effect in Wazuh 5.0. They are still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs each one it finds: ``max_eps`` and ``max_interval`` at the INFO level, the other four as a warning.
 
 .. _reference_ossec_syscheck_diff:
 
@@ -1239,17 +1240,10 @@ Wazuh agent - Windows
      <frequency>43200</frequency>
      <!-- Default files to be monitored. -->
      <directories recursion_level="0" restrict="regedit.exe$|system.ini$|win.ini$">%WINDIR%</directories>
-     <directories recursion_level="0" restrict="at.exe$|attrib.exe$|cacls.exe$|cmd.exe$|eventcreate.exe$|ftp.exe$|lsass.exe$|net.exe$|net1.exe$|netsh.exe$|reg.exe$|regedt32.exe|regsvr32.exe|runas.exe|sc.exe|schtasks.exe|sethc.exe|subst.exe$">%WINDIR%\SysNative</directories>
-     <directories recursion_level="0">%WINDIR%\SysNative\drivers\etc</directories>
-     <directories recursion_level="0" restrict="WMIC.exe$">%WINDIR%\SysNative\wbem</directories>
-     <directories recursion_level="0" restrict="powershell.exe$">%WINDIR%\SysNative\WindowsPowerShell\v1.0</directories>
-     <directories recursion_level="0" restrict="winrm.vbs$">%WINDIR%\SysNative</directories>
-     <!-- 32-bit programs. -->
-     <directories recursion_level="0" restrict="at.exe$|attrib.exe$|cacls.exe$|cmd.exe$|eventcreate.exe$|ftp.exe$|lsass.exe$|net.exe$|net1.exe$|netsh.exe$|reg.exe$|regedit.exe$|regedt32.exe$|regsvr32.exe$|runas.exe$|sc.exe$|schtasks.exe$|sethc.exe$|subst.exe$">%WINDIR%\System32</directories>
+     <directories recursion_level="0" restrict="at.exe$|attrib.exe$|cacls.exe$|cmd.exe$|eventcreate.exe$|ftp.exe$|lsass.exe$|net.exe$|net1.exe$|netsh.exe$|reg.exe$|regedit.exe$|regedt32.exe$|regsvr32.exe$|runas.exe$|sc.exe$|schtasks.exe$|sethc.exe$|subst.exe$|winrm.vbs$">%WINDIR%\System32</directories>
      <directories recursion_level="0">%WINDIR%\System32\drivers\etc</directories>
      <directories recursion_level="0" restrict="WMIC.exe$">%WINDIR%\System32\wbem</directories>
      <directories recursion_level="0" restrict="powershell.exe$">%WINDIR%\System32\WindowsPowerShell\v1.0</directories>
-     <directories recursion_level="0" restrict="winrm.vbs$">%WINDIR%\System32</directories>
      <directories realtime="yes">%PROGRAMDATA%\Microsoft\Windows\Start Menu\Programs\Startup</directories>
      <ignore>%PROGRAMDATA%\Microsoft\Windows\Start Menu\Programs\Startup\desktop.ini</ignore>
      <ignore type="sregex">.log$|.htm$|.jpg$|.png$|.chm$|.pnf$|.evtx$</ignore>
@@ -1281,6 +1275,7 @@ Wazuh agent - Windows
      <registry_ignore>HKEY_LOCAL_MACHINE\Security\Policy\Secrets</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\Security\SAM\Domains\Account\Users</registry_ignore>
      <registry_ignore type="sregex">\Enum$</registry_ignore>
+     <registry_ignore type="sregex">\Performance$</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\MpsSvc\Parameters\AppCs</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\MpsSvc\Parameters\PortKeywords\DHCP</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\MpsSvc\Parameters\PortKeywords\IPTLSIn</registry_ignore>
@@ -1290,6 +1285,12 @@ Wazuh agent - Windows
      <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\PolicyAgent\Parameters\Cache</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\RunOnceEx</registry_ignore>
      <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\ADOVMPPackage\Final</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\bam\State</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\dam\State</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Tcpip\Parameters\Interfaces</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Tcpip6\Parameters\Interfaces</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\W32Time\SecureTimeLimits</registry_ignore>
+     <registry_ignore>HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\SharedAccess\Epoch</registry_ignore>
      <!-- Frequency for ACL checking (seconds) -->
      <windows_audit_interval>60</windows_audit_interval>
      <!-- Nice value for Syscheck module -->
@@ -1300,6 +1301,7 @@ Wazuh agent - Windows
      <synchronization>
        <enabled>yes</enabled>
        <interval>5m</interval>
+       <integrity_interval>24h</integrity_interval>
      </synchronization>
    </syscheck>
 
@@ -1344,5 +1346,6 @@ Wazuh agent - macOS
      <synchronization>
        <enabled>yes</enabled>
        <interval>5m</interval>
+       <integrity_interval>24h</integrity_interval>
      </synchronization>
    </syscheck>

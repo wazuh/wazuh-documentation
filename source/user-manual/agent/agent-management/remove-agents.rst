@@ -125,4 +125,4 @@ The Wazuh manager can remove Wazuh agents that stay disconnected longer than a r
 
    wazuh_modules.manager_task_delete_old_agents=<MINUTES>
 
-Restart the Wazuh manager to apply the change. The Wazuh manager checks the retention period every ``agents_disconnection_time`` interval. Removal can happen up to one interval after the retention period ends.
+Restart the Wazuh manager to apply the change. The Wazuh manager removes a Wazuh agent after ``agents_disconnection_time`` plus the retention period without contact. It checks every quarter of the retention period, between 60 seconds and one hour.

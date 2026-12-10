@@ -70,8 +70,8 @@ ca: CA certificate file path. The path must exist on disk at startup time.
 | **Default value**    | None (The installer sets this automatically to /etc/wazuh-manager/certs/indexer-ca.pem, the |
 |                      | CA of the Wazuh indexer)                                                                    |
 +----------------------+---------------------------------------------------------------------------------------------+
-| **Allowed values**   | Absolute path to a PEM-encoded CA certificate directly in /etc/wazuh-manager/certs          |
-|                      | (existence checked at startup)                                                              |
+| **Allowed values**   | Absolute path, or a path relative to /var/wazuh-manager, to a PEM-encoded CA certificate    |
+|                      | directly in /etc/wazuh-manager/certs (existence checked at startup)                         |
 +----------------------+---------------------------------------------------------------------------------------------+
 
 certificate
@@ -82,8 +82,8 @@ Optional. Path to a client certificate that the Wazuh manager presents to the Wa
 +--------------------+----------------------------------------------------------------------------------------+
 | **Default value**  | None                                                                                   |
 +--------------------+----------------------------------------------------------------------------------------+
-| **Allowed values** | Absolute path to a PEM-encoded certificate directly in /etc/wazuh-manager/certs        |
-|                    | (existence checked at startup)                                                         |
+| **Allowed values** | Absolute path, or a path relative to /var/wazuh-manager, to a PEM-encoded certificate  |
+|                    | directly in /etc/wazuh-manager/certs (existence checked at startup)                    |
 +--------------------+----------------------------------------------------------------------------------------+
 
 key
@@ -94,8 +94,8 @@ Optional. Path to the private key of ``certificate``. Set both or neither. If se
 +----------------------+------------------------------------------------------------------------------------------+
 | **Default value**    | None                                                                                     |
 +----------------------+------------------------------------------------------------------------------------------+
-| **Allowed values**   | Absolute path to a PEM-encoded private key directly in /etc/wazuh-manager/certs          |
-|                      | (existence checked at startup)                                                           |
+| **Allowed values**   | Absolute path, or a path relative to /var/wazuh-manager, to a PEM-encoded private key    |
+|                      | directly in /etc/wazuh-manager/certs (existence checked at startup)                      |
 +----------------------+------------------------------------------------------------------------------------------+
 
 Sample configuration
