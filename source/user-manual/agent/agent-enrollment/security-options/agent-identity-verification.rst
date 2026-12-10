@@ -115,7 +115,7 @@ Wazuh manager configuration
 
    .. note::
 
-      With ``<verification_mode>`` set to ``certificate`` or ``full``, the Wazuh manager rejects remote upgrades to Wazuh 5.0.0 or later unless the upgrade request sets ``force_upgrade``. Upgrades with a custom WPK can't be forced.
+      With ``<verification_mode>`` set to ``certificate`` or ``full``, the Wazuh manager rejects remote upgrades to Wazuh 5.0.0 or later unless the upgrade request sets ``force``: the ``force`` parameter of the Wazuh manager API, or ``-F`` (``--force``) in ``agent_upgrade``. Upgrades with a custom WPK can't be forced.
 
 #. Restart the Wazuh manager service to apply the changes:
 

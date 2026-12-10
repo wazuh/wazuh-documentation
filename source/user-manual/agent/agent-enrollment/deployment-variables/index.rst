@@ -44,7 +44,8 @@ The Wazuh agent packages for Linux, macOS, and Windows read the same variables. 
 |                               | (``<notify_time>``).                                                                  |                                      |
 +-------------------------------+---------------------------------------------------------------------------------------+--------------------------------------+
 | ``ENROLLMENT_DELAY``          | Sets the time, in seconds, the Wazuh agent waits after enrolling before connecting    | ``20``                               |
-|                               | (``<delay_after_enrollment>``). The minimum value is ``1``.                           |                                      |
+|                               | (``<delay_after_enrollment>``). After enrollment with a token, the Wazuh agent        |                                      |
+|                               | connects at once. The minimum value is ``1``.                                         |                                      |
 +-------------------------------+---------------------------------------------------------------------------------------+--------------------------------------+
 
 .. note::
