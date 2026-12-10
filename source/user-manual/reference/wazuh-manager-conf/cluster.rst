@@ -130,11 +130,11 @@ bind_addr
 
 Specifies the IP address on which the master node listens for connections from worker nodes. Worker nodes ignore this option. In a multi-node cluster, set it on the master node to an address that the worker nodes can reach.
 
-+----------------------+------------------------+
-| **Default value**    | 127.0.0.1              |
-+----------------------+------------------------+
-| **Allowed values**   | Any valid IP address   |
-+----------------------+------------------------+
++----------------------+-----------------------------------------------------------+
+| **Default value**    | 127.0.0.1                                                 |
++----------------------+-----------------------------------------------------------+
+| **Allowed values**   | Any valid IP address or host name, up to 253 characters   |
++----------------------+-----------------------------------------------------------+
 
 .. _reference_wazuh_manager_conf_cluster_nodes:
 
@@ -143,11 +143,13 @@ nodes
 
 Address of the master node, set in a ``<node>`` element.
 
-+----------------------+---------------------------------------------------+
-| **Default value**    | 127.0.0.1                                         |
-+----------------------+---------------------------------------------------+
-| **Allowed values**   | Any valid address (IP or DNS) of a cluster node   |
-+----------------------+---------------------------------------------------+
++----------------------+-----------------------------------------------------------------------------------------------+
+| **Default value**    | 127.0.0.1                                                                                     |
++----------------------+-----------------------------------------------------------------------------------------------+
+| **Allowed values**   | Any valid address (IP or DNS) of a cluster node, other than ``localhost``, ``0.0.0.0``, and   |
+|                      | ``127.0.1.1``. With one of these, ``wazuh-manager-conf validate`` passes, but the Wazuh       |
+|                      | manager doesn't start and logs error 3004.                                                    |
++----------------------+-----------------------------------------------------------------------------------------------+
 
 Set one ``<node>`` element, the address of the master node. If you list more, the Wazuh manager uses the first one and ignores the rest.
 

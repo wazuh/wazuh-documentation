@@ -118,7 +118,7 @@ skip_nfs
 
 .. deprecated:: 5.0.0
 
-   This option has no effect in Wazuh 5.0. The SCA module still accepts it so configurations from Wazuh 4.x agents don't fail, and logs a deprecation warning when it finds it.
+   This option has no effect in Wazuh 5.0. The SCA module still accepts it so configurations from Wazuh 4.x agents don't fail, and logs an INFO message when it finds it.
 
 scan_on_start
 ^^^^^^^^^^^^^^
