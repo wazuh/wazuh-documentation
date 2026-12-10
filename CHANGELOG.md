@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
 - **Post-release**: Fixed broken links in the *localfile* reference, *Monitoring Office 365 audit logs*, *Sign up for a trial*, *Wazuh indexer API use cases* and *External API integration* documentation. ([#11203](https://github.com/wazuh/wazuh-documentation/pull/11203))
 - **Post-release**: Fixed the descriptions of the agent name rules in the *client* reference and the *agent-auth* tool, the PowerShell execution policy in the *Command module* reference, the wildcard characters in the *syscheck* reference, and the `path` prefix and examples in the *AWS S3 module* reference. ([#11253](https://github.com/wazuh/wazuh-documentation/pull/11253))
+- **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, added the stop step and made removing `/var/ossec` a numbered step in the AIX section of *Uninstalling the Wazuh agent*, and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254))
 
 ## [v4.14.10]
 

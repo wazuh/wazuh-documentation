@@ -994,14 +994,16 @@ The Whodata options will be configured inside this tag.
 
 .. code-block:: xml
 
-    <!-- Whodata options -->
-    <whodata>
-        <provider>audit</provider>
-        <restart_audit>yes</restart_audit>
-        <audit_key>auditkey1,auditkey2</audit_key>
-        <startup_healthcheck>yes</startup_healthcheck>
-        <queue_size>100000</queue_size>
-    </whodata>
+   <directories whodata="yes">/etc</directories>
+   <directories whodata="yes">/home/user/documents</directories>
+   <!-- Whodata options -->
+   <whodata>
+       <provider>audit</provider>
+       <restart_audit>yes</restart_audit>
+       <audit_key>auditkey1,auditkey2</audit_key>
+       <startup_healthcheck>yes</startup_healthcheck>
+       <queue_size>100000</queue_size>
+   </whodata>
 
 .. _syscheck_whodata_provider:
 
