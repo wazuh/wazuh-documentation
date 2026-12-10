@@ -10,6 +10,8 @@ Upgrade agents
 
 You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command line, the Wazuh manager API, or a Wazuh signed package (WPK) file you download.
 
+On RPM-based endpoints, the remote upgrade installs the Wazuh agent package with ``rpm``. If ``rpm`` on the endpoint enforces signatures, as on Fedora 45 by default, the upgrade needs the Wazuh GPG key in its RPM keyring. Without the key, the upgrade fails and the Wazuh agent restarts on its previous version. Agents installed from the Wazuh repository already have the key. For an agent installed from a downloaded package file, run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint before you upgrade.
+
 .. contents::
    :local:
    :depth: 1
@@ -174,7 +176,7 @@ Using the Wazuh manager API
 
       # curl -k -X PUT "https://<WAZUH_MANAGER_ADDRESS>:55000/agents/upgrade_custom?agents_list=<AGENT_ID>&file_path=/var/wazuh-manager/var/upgrade/<WPK_FILE>&pretty=true" -H "Authorization: Bearer $TOKEN"
 
-   With only the file name, the Wazuh agent is listed in ``failed_items`` with error 1824 (``The WPK file does not exist``).
+   You can also set ``file_path`` to the file name only. The Wazuh manager then reads the file from ``/var/wazuh-manager/var/upgrade/``.
 
    The ``PUT /agents/upgrade`` and ``PUT /agents/upgrade_custom`` requests list each Wazuh agent that the Wazuh manager refuses in ``failed_items``, with its error code. The other Wazuh agents in the request still upgrade.
 
@@ -309,6 +311,8 @@ Follow these steps to upgrade a Wazuh agent using a WPK file:
       Note: Agents will execute upgrades autonomously. Use agent logs to track progress.
 
    The Wazuh manager does not wait for the result. To follow the upgrade, check the ``/var/ossec/logs/upgrade.log`` file on the Wazuh agent. To use the Wazuh manager API instead, see ``PUT /agents/upgrade_custom`` in :ref:`Using the Wazuh manager API <upgrade_agents_using_manager_api>`.
+
+   If the Wazuh manager reports ``Upgrade procedure exited with error code`` and ``/var/ossec/logs/upgrade.log`` shows ``NOKEY``, the endpoint doesn't have the Wazuh GPG key. Run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint, then run the upgrade again.
 
 #. Verify the Wazuh agent version from the Wazuh dashboard. Navigate to **Agents management** > **Summary** and check the **Version** column of the Wazuh agent.
 

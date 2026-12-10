@@ -34,7 +34,7 @@ Before a Wazuh agent can be enrolled in the Wazuh manager using the password aut
 
    -  **Recommended** - Set your password. This is done by creating the ``/etc/wazuh-manager/authd.pass`` file on the Wazuh manager with your password.
 
-      #. Replace ``<CUSTOM_PASSWORD>`` with your chosen Wazuh agent enrollment password and run the following command:
+      #. Replace ``<CUSTOM_PASSWORD>`` with your chosen Wazuh agent enrollment password and run the following command. The password must be 16 to 4095 bytes long, or the Wazuh manager doesn't start:
 
          .. code-block:: console
 
