@@ -74,10 +74,13 @@ Installing Wazuh
       INFO: --- Summary ---
       INFO: You can access the web interface https://<WAZUH_ADDRESS>:443
       INFO:     User: admin (Wazuh dashboard login and Wazuh indexer administrator)
-      INFO:     Password: to read it from /etc/wazuh-indexer/export/credentials.env, run:
+      INFO:     Password: <ADMIN_PASSWORD>
+      INFO:     To read the password again, run:
       INFO:         sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
 
-#. Open ``https://<WAZUH_ADDRESS>`` in a browser and log in as ``admin`` using the password retrieved with the command shown in the installation summary.
+   The password is shown only on an interactive terminal. If you redirect the output, for example to a file, the summary shows only the command that reads it.
+
+#. Open ``https://<WAZUH_ADDRESS>`` in a browser and log in as ``admin`` with the password from the installation summary.
 
    .. note::
 
