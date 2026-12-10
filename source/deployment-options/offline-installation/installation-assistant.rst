@@ -44,7 +44,7 @@ Install the packages for an all-in-one host listed in :ref:`Prerequisites <offli
       INFO:     Password: <ADMIN_PASSWORD>
       INFO:     To read the password again, run:
       INFO:         sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
-      INFO: The passwords of the other users are in /etc/wazuh-indexer/export/credentials.env.
+      INFO: The passwords of the other users are in /etc/wazuh-indexer/export/credentials.env and /etc/wazuh-manager/export/credentials.env.
       INFO: --- Next steps ---
       INFO: To enroll agents, copy the Wazuh agent package to the endpoint, with GPG-KEY-WAZUH of wazuh-offline.tar.gz for an RPM package, and install it with an enrollment token. Create one on this server:
       INFO:     sudo /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS> 2>/dev/null
