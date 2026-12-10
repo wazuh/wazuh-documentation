@@ -460,6 +460,8 @@ Example:
 .. note::
    This option is ignored when defined at ``agent.conf`` if ``allow_remote_prefilter_cmd`` is set to no at ``ossec.conf``.
 
+.. _ossec_conf_syscheck_notify_first_scan:
+
 notify_first_scan
 ^^^^^^^^^^^^^^^^^^
 

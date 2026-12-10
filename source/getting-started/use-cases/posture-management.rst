@@ -21,7 +21,7 @@ Wazuh connects with GCP through the Google Cloud publisher and subscriber servic
    :align: center
    :width: 80%
 
-The GCP module of the Wazuh agent pulls logs from a Pub/Sub subscription. To use it, :doc:`enable the GCP integration </cloud-security/gcp/prerequisites/enabling-integration>` on the Wazuh dashboard and configure the module. The **Google Cloud** dashboard, under **Cloud security**, then shows the findings from your GCP services. See :doc:`Monitoring Google Cloud </cloud-security/gcp/index>` for the configuration.
+The GCP module of the Wazuh agent pulls logs from a Pub/Sub subscription. To use it, install the :doc:`module dependencies </cloud-security/gcp/prerequisites/dependencies>` on the Wazuh agent endpoint, :doc:`enable the GCP integration </cloud-security/gcp/prerequisites/enabling-integration>` on the Wazuh dashboard, and configure the module. The **Google Cloud** dashboard, under **Cloud security**, then shows the findings from your GCP services. See :doc:`Monitoring Google Cloud </cloud-security/gcp/index>` for the configuration.
 
 The image below shows a finding from monitored GCP Cloud Storage audit logs on the Wazuh dashboard.
 
@@ -44,7 +44,7 @@ You can use the **Amazon Web Services** dashboard, under **Cloud security**, to 
    :align: center
    :width: 80%
 
-The AWS integration is disabled by default. Follow the :doc:`AWS prerequisite </cloud-security/amazon/services/prerequisites/index>` documentation to enable the AWS integration on the Wazuh dashboard and set up your Wazuh instance for AWS log collection. The documentation shows a list of the :doc:`supported AWS services </cloud-security/amazon/services/supported-services/index>` that Wazuh monitors. The images below show an :doc:`AWS Security Hub CSPM </cloud-security/amazon/services/supported-services/security-hub>` finding on the **Findings** tab and its details. The Wazuh module for AWS collects this finding through an Amazon Simple Queue Service (Amazon SQS) queue.
+The AWS integration is disabled by default. Follow the :doc:`AWS prerequisite </cloud-security/amazon/services/prerequisites/index>` documentation to install the module dependencies, enable the AWS integration on the Wazuh dashboard and set up your Wazuh instance for AWS log collection. The documentation shows a list of the :doc:`supported AWS services </cloud-security/amazon/services/supported-services/index>` that Wazuh monitors. The images below show an :doc:`AWS Security Hub CSPM </cloud-security/amazon/services/supported-services/security-hub>` finding on the **Findings** tab and its details. The Wazuh module for AWS collects this finding through an Amazon Simple Queue Service (Amazon SQS) queue.
 
 .. thumbnail:: /images/getting-started/use-cases/posture-management/amazon-security-hub-log.png
    :title: AWS Security Hub finding collected by the Wazuh AWS module
@@ -71,7 +71,7 @@ Wazuh integrates with Azure through a Log Analytics workspace. An Azure Log Anal
    :align: center
    :width: 80%
 
-You can find detailed guidelines on configuring Wazuh to receive Azure cloud logs from a Log Analytics workspace in the :doc:`Azure Log Analytics </cloud-security/azure/platform-and-services/log-analytics>` documentation. The Azure integration is disabled by default, so :ref:`enable it on the Wazuh dashboard <azure_platform_and_services_enable_the_microsoft_azure_integration>` before Wazuh analyzes Azure logs. After you configure the module, you can retrieve *Recommendations*, *Security alerts*, and *Regulatory compliance* logs for your Azure cloud infrastructure.
+You can find detailed guidelines on configuring Wazuh to receive Azure cloud logs from a Log Analytics workspace in the :doc:`Azure Log Analytics </cloud-security/azure/platform-and-services/log-analytics>` documentation. The Azure module needs :doc:`Python libraries </cloud-security/azure/platform-and-services>` that the Wazuh agent package doesn't include. The Azure integration is disabled by default, so :ref:`enable it on the Wazuh dashboard <azure_platform_and_services_enable_the_microsoft_azure_integration>` before Wazuh analyzes Azure logs. After you configure the module, you can retrieve *Recommendations*, *Security alerts*, and *Regulatory compliance* logs for your Azure cloud infrastructure.
 
 The image below shows findings from Azure security posture management logs in the **Threat Hunting** dashboard.
 
