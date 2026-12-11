@@ -8,7 +8,7 @@ Deployment variables
 
 Deployment variables configure the Wazuh agent while its package is installed. The enrollment token (``WAZUH_ENROLLMENT_TOKEN``) is the only variable that registers the Wazuh agent with the Wazuh manager. The other variables set Wazuh agent options in the ``ossec.conf`` file.
 
-The Wazuh agent packages for Linux, macOS, and Windows read the same variables. They are applied only during installation. Select your operating system to see how to pass them:
+The Wazuh agent packages for Linux, macOS, and Windows read the same variables. They are applied when the package is installed. An upgrade keeps the existing configuration: the Linux packages read only ``WAZUH_ENROLLMENT_TOKEN``, and only on a Wazuh agent that doesn't have the Wazuh manager CA yet. There, the token installs the CA, so the Wazuh agent verifies the Wazuh manager again. Select your operating system to see how to pass them:
 
 .. toctree::
    :maxdepth: 1
