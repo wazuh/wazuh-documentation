@@ -15,8 +15,7 @@ Operating system Wazuh agent log file
 ================ =================================================
 Linux/Unix       ``/var/ossec/logs/ossec.log``
 macOS            ``/Library/Ossec/logs/ossec.log``
-Windows 64-bit   ``C:\Program Files (x86)\ossec-agent\ossec.log``
-Windows 32-bit   ``C:\Program Files\ossec-agent\ossec.log``
+Windows          ``C:\Program Files (x86)\ossec-agent\ossec.log``
 ================ =================================================
 
 In the list below, you can access the different cases included in this troubleshooting section:
@@ -211,7 +210,7 @@ The Wazuh agent doesn't connect if the CA it trusts didn't sign the Wazuh manage
 
    wazuh-agentd:https-client: WARNING: Could not verify the manager's certificate at 'https://<WAZUH_MANAGER_ADDRESS>:1517/wazuh-manager/control': (60) SSL peer certificate or SSH remote key was not OK: SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
 
-**Resolution**: Set ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``) to the CA that signs the Wazuh manager certificate. Or add that CA to the Wazuh manager CA bundle with ``wazuh-manager-certs add`` so that it's published to the Wazuh agents.
+**Resolution**: Set ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``) to the CA that signs the Wazuh manager certificate. Or add that CA to the Wazuh manager CA bundle with ``wazuh-manager-certs add`` so that it's published to the Wazuh agents. The CA bundle never replaces a CA file that ``<certificate_authorities>`` points to, so replace that file by hand when the CA changes.
 
 Unable to read the client certificate or key
 --------------------------------------------
@@ -256,7 +255,7 @@ If you enable :doc:`password authentication <security-options/using-password-aut
 
 #. Make sure the Wazuh manager and the Wazuh agent use the same password.
 #. Ensure that the ``authd.pass`` password file is in the ``/etc/wazuh-manager/`` directory of the Wazuh manager and that the ``wazuh-manager`` group can read it: ``640`` with ``root:wazuh-manager`` if you created it, or ``660`` with ``wazuh-manager:wazuh-manager`` if the Wazuh manager generated it.
-#. If password authentication is not needed, set ``<use_password>no</use_password>`` in the ``<auth>`` section of the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, and restart the Wazuh manager.
+#. If password authentication is not needed, set ``<use_password>no</use_password>`` in the ``<auth>`` section of the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, and restart the Wazuh manager. Without the password, any host that reaches the Wazuh manager on port 1515 can enroll a Wazuh agent. Enrollment with a token doesn't use this setting.
 
 .. _agent_no_manager_configured:
 
