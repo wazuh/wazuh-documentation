@@ -504,6 +504,8 @@ The Security plugin stores the audit configuration in the security index. You ca
         -cert /etc/wazuh-indexer/certs/admin.pem -key /etc/wazuh-indexer/certs/admin-key.pem \
         -h 127.0.0.1
 
+The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep localhost. On a distributed deployment, replace ``127.0.0.1`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
+
 Loading ``audit.yml`` replaces the whole audit configuration, including changes made on the **Audit logs** page.
 
 To record successful logins, remove the ``AUTHENTICATED`` category from the ``disabled_rest_categories`` and ``disabled_transport_categories`` lists. This category records every successful request.
