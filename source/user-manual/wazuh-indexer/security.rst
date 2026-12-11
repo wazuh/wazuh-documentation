@@ -380,7 +380,7 @@ Content Manager module permissions
 Security Analytics module permissions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
--  ``cluster:admin/wazuh/securityanalytics/detector/write``, ``detector/delete``, and ``detector/set_enabled``
+-  ``cluster:admin/wazuh/securityanalytics/detector/write``, ``detector/delete``, ``detector/set_enabled``, and ``detector/add_rule``
 -  ``cluster:admin/wazuh/securityanalytics/logtype/write`` and ``logtype/delete``
 -  ``cluster:admin/wazuh/securityanalytics/rule/write``, ``rule/delete``, ``rule/custom/write``, and ``rule/custom/delete``
 -  ``cluster:admin/wazuh/securityanalytics/rules/evaluate`` and ``space/delete``

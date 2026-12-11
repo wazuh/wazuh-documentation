@@ -8,7 +8,7 @@ Setup module
 
 The Setup module prepares and maintains the storage resources required by the Wazuh indexer.
 
-During startup, the module creates or updates the index templates, data streams, ISM policies, and internal indices that Wazuh requires.
+During startup, the module on the elected cluster manager node creates or updates the index templates, data streams, ISM policies, and internal indices that Wazuh requires.
 
 The Setup module is installed by default with the Wazuh indexer packages as ``wazuh-indexer-setup``. You can verify that the module is installed by running the following command:
 
@@ -26,7 +26,7 @@ The Setup module is installed by default with the Wazuh indexer packages as ``wa
 Initialization process
 ----------------------
 
-When the Wazuh indexer starts, the Setup module verifies that all required Wazuh storage resources are available. It creates any missing resources and updates Wazuh-managed index templates to match the version included with the installed Wazuh release.
+When the Wazuh indexer starts, the Setup module on the elected cluster manager node verifies that all required Wazuh storage resources are available. It creates any missing resources and updates Wazuh-managed index templates to match the version included with the installed Wazuh release.
 
 .. note::
 
@@ -115,7 +115,7 @@ The Setup module exposes REST API endpoints under ``/_plugins/_setup/``.
 Update settings
 ^^^^^^^^^^^^^^^
 
-The Wazuh indexer stores the values set with this API in the ``.wazuh-settings`` index. Currently, the Wazuh indexer API supports the ``engine.index_raw_events`` setting, which controls whether raw events are indexed into the ``wazuh-events-raw-v5`` data stream. The default value is ``false``, so Wazuh does not index raw events until you enable the setting. Indexed raw events are deleted as described in :doc:`Event template retention </user-manual/wazuh-indexer/index-templates-reference>`. To read the current value, query the ``.wazuh-settings`` index:
+The Wazuh indexer stores the values set with this API in the ``.wazuh-settings`` index. Currently, the Wazuh indexer API supports the ``engine.index_raw_events`` setting, which controls whether raw events are indexed into the ``wazuh-events-raw-v5`` data stream. The default value is ``false``, so Wazuh does not index raw events until you enable the setting. The Wazuh manager applies a new value at its next synchronization of remote settings, up to 2 minutes later by default. Raw event indexing starts with the events received after that synchronization. Indexed raw events are deleted as described in :doc:`Event template retention </user-manual/wazuh-indexer/index-templates-reference>`. To read the current value, query the ``.wazuh-settings`` index:
 
 **Request**
 
