@@ -829,9 +829,9 @@ Limits the total size of the compressed copies that the Wazuh agent keeps to com
 | **Default value**    | 1GB                                        |
 +----------------------+--------------------------------------------+
 | **Allowed values**   | A positive number followed by ``KB``,      |
-|                      | ``MB``, ``GB`` or ``TB`` (case-            |
-|                      | insensitive). A number without a unit is   |
-|                      | in KB. ``B`` alone isn't accepted          |
+|                      | ``MB``, ``GB`` or ``TB``                   |
+|                      | (case-insensitive). A number without a     |
+|                      | unit is in KB. ``B`` alone isn't accepted  |
 +----------------------+--------------------------------------------+
 
 If this limit is smaller than the ``file_size`` limit, the Wazuh agent uses the ``file_size`` limit instead.
@@ -855,9 +855,9 @@ Limits the size of a file that reports diff information with ``report_changes``.
 | **Default value**    | 50MB                                       |
 +----------------------+--------------------------------------------+
 | **Allowed values**   | A positive number followed by ``KB``,      |
-|                      | ``MB``, ``GB`` or ``TB`` (case-            |
-|                      | insensitive). A number without a unit is   |
-|                      | in KB. ``B`` alone isn't accepted          |
+|                      | ``MB``, ``GB`` or ``TB``                   |
+|                      | (case-insensitive). A number without a     |
+|                      | unit is in KB. ``B`` alone isn't accepted  |
 +----------------------+--------------------------------------------+
 
 .. _reference_ossec_syscheck_nodiff:
