@@ -677,6 +677,101 @@ Plugins
 -  `#8956 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8956>`__ Removed the usage of the deprecated agent ``node_name`` property (the ``Cluster node`` column of the agents table, the ``Cluster node`` field of the agent details, the ``node_name`` search bar suggestion and CSV column, and the ``node_name`` field requested to the ``/agents`` endpoint) and the deprecated ``GET /agents/{agent_id}/daemons/stats`` endpoint from the API reference and the security actions metadata.
 -  `#9115 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9115>`__ Removed the unused dashboard and visualization definition files, and the panel builders they replaced, left over after the dashboards moved to saved objects (see #7815). The dashboards are unaffected: they are built from the ``.ndjson`` definitions.
 
+
+Security analytics
+~~~~~~~~~~~~~~~~~~
+
+-  `#23 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/23>`__ Added KVDBs management feature with detailed views.
+-  `#21 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/21>`__ Added Decoders management feature.
+-  `#32 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/32>`__ Added Integrations management feature.
+-  `#42 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/42>`__ `#480 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/480>`__ `#1694 <https://github.com/wazuh/wazuh-indexer-plugins/issues/1694>`__ Added Log test feature.
+-  `#55 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/55>`__ Added space persistence when navigate.
+-  `#8164 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8164>`__ Added Filters management feature.
+-  `#184 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/184>`__ Added clear space action to the Overview actions button.
+-  `#257 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/257>`__ Added modifiers in the dropdown inside the rule creation and edition form.
+-  `#307 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/307>`__ Added URL-based rule navigation from Log Test detection results.
+-  `#342 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/342>`__ Added ``opensearch_security_analytics.disabledSettings`` configuration to hide specific settings in the UI about Index discarded/unclassified events.
+-  `#356 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/356>`__ Added date formatter that respects the dateFormat advanced setting.
+-  `#382 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/382>`__ Added a callout to promote pending changes between spaces.
+-  `#430 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/430>`__ Unify search, Status/Integration filters and URL-persisted list state across Rules, Decoders, KVDBs, Integrations, Filters and Detectors; add a clickable Integration column CTA to jump to related Decoders/Rules/KVDBs and Detectors.
+-  `#459 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/459>`__ Added a documentation link and a brief explanation of each Trace level option to the Log test page.
+-  `#473 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/473>`__ Added a Cascade view to an integration's decoders that draws the parent hierarchy as a diagram, with a legend for each decoder state, path tracing on hover and warnings for parent cycles, external parents and truncated hierarchies.
+-  `#482 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/482>`__ Added a Visual Editor to the decoder form as an alternative to the YAML editor; anything it cannot represent is kept as it is.
+-  `#530 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/530>`__ Added a warning when the root decoder is cleared while the space still has decoders, KVDBs or filters, listing them and offering to clear the normalization resources.
+-  `#555 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/555>`__ Added the total results and an enabled/disabled bar under the search bar of every ruleset management table; the bar counts the whole table regardless of the search and filters, and selecting a status filters the table by it.
+-  `#9438 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9438>`__ Added a "First step: collect the log" section, with a documentation link, to the "How ruleset management works" panel.
+-  `#9441 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9441>`__ Added a help icon next to a disabled integration's status that says what disabled means and how to enable it, and an empty search now names the space it searched and offers to search the standard space.
+-  `#10 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/10>`__ Renamed Log types to Integrations.
+-  `#10 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/10>`__ Restructured the Ruleset management main menu navigation.
+-  `#25 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/25>`__ Hide the Alerts, Correlations and Correlation rules apps from the Ruleset management navigation.
+-  `#51 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/51>`__ Changed the management of rules.
+-  `#51 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/51>`__ Renamed Detection rules to rules.
+-  `#110 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/110>`__ Updated Detectors management feature.
+-  `#162 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/162>`__ Rules table and details now display the real integration title.
+-  `#354 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/354>`__ Removed the getLogTypeLabel usage across Ruleset management.
+-  `#447 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/447>`__ `#540 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/540>`__ `#544 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/544>`__ `#526 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/526>`__ `#543 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/543>`__ Improved the Ruleset management UX: unified the user-facing terminology and documented it in ``TERMINOLOGY.md``, said what each entity and space is for, added a "How ruleset management works" flyout, told the user what to do next on empty lists, replaced the log test status code with a plain-language verdict, gave the remaining dead ends a cause, paired asset identifiers with their name so the root decoder reads as a name instead of ``decoder/core-wazuh-message/0``, labelled each compliance framework's values with its own unit, and made the space policy panel legible: consistent booleans, enrichments as badges, and a hint on every setting saying what it affects, named the Overview space menu Space actions, explained the policy switches in the edit form, named both spaces and when the change applies in the promotion toast, showed the rule level in log test as in the rule form, closed the in-progress toast of detector creation when the result arrives, and filled the detector data source with the data stream of the chosen integration's category, named decoders, KVDBs and filters by name instead of id in their success toasts, and named the target space and the space settings on the promote page, and said in log test that rules only run with an integration selected.
+-  `#471 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/471>`__ Renamed the user-facing "Security Analytics" references to "Ruleset management", including the navigation group label, the app title, the root breadcrumb and the "How ruleset management works" flyout.
+-  `#518 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/518>`__ Detectors, KVDBs, Decoders and Rules lists now show 50 rows per page by default and offer 10, 25, 50 and 100 rows per page.
+-  `#532 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/532>`__ The success toast shown after promoting a space or enabling an integration now says that the changes can take a few minutes to apply and to wait before testing them, and stays on screen longer.
+-  `#556 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/556>`__ Gave the Rule, Decoder, KVDB and Filter details flyouts one layout. The asset title is the heading. Enabled and Space, plus Rule level and Rule status for rules or Type for filters, sit next to the view switch. An overview shows the description at full width, hides empty fields and prints date-only values without a time. Detection, Check, MITRE ATT&CK, Compliance, Tags, False positive cases, Content and References are collapsible sections with counts. Long reference URLs are truncated, and IDs and hashes can be copied.
+-  `#9461 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9461>`__ Changed the **How ruleset management works** panel and the standard space description to say their content is synced from the CTI feed, which the indexer checks every hour by default, and link to **CTI feed**.
+-  `#550 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/550>`__ The disabled Edit, Delete, Create and Rearrange tooltips on Rules, Decoders, KVDBs, Filters and Integrations now explain that test and custom change only through promotion and that content is changed, removed or created in draft and promoted; the row Edit and Delete actions stay in the row actions menu, disabled, in those spaces, also on Filters and Integrations; the Integrations row gets an Edit action in draft that opens the integration in edit mode, and View stays inline in every space; the details page Edit and Delete tooltips say the same; the Custom space tooltips mention promoting through test; the Overview Space actions Edit and Clear space tooltips explain the same.
+-  `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the Node.js version used for development and CI from ``22.22.0`` to ``22.23.4``.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned dependency versions with 4.x.
+-  `#10 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/10>`__ Removed Threat Intelligence section entirely.
+-  `#127 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/127>`__ Removed the Findings app from the Ruleset management plugin.
+
+
+Notifications
+~~~~~~~~~~~~~
+
+-  `#6 <https://github.com/wazuh/wazuh-dashboard-notifications/issues/6>`__ Added Active responses app.
+-  `#9436 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9436>`__ Added "Send findings to this channel" to the channel details page and to the channel created message.
+-  `#9450 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9450>`__ Added a line to the Channels page that says what a channel is for and links to Create monitor, a tooltip on "Muted", and a link to the Notifications docs in the Help menu.
+-  `#3 <https://github.com/wazuh/wazuh-dashboard-notifications/issues/3>`__ Changed category in the side menu to ``Explore``.
+-  `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the Node.js version used for development and CI from ``22.22.0`` to ``22.23.4``.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned dependency versions with 4.x.
+
+
+Alerting
+~~~~~~~~
+
+-  `#13 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/13>`__ Added debounce to Document Level Query text inputs.
+-  `#31 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/31>`__ Added the "Active Response" monitor type.
+-  `#9436 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9436>`__ Added a Create monitor preset, opened from a notification channel, that sends new high and critical findings to that channel.
+-  `#3 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/3>`__ Changed category in the side menu to ``Explore``.
+-  `#20 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/20>`__ Support ``date`` and ``ip`` type fields in document level queries.
+-  `#17 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/17>`__ Hide "Add active response" button for all monitor types except "Per document monitor" / Do not auto-load notification form when adding a trigger.
+-  `#83 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/83>`__ Hide the monitors owned by the Ruleset management plugin (``security_analytics``) in the monitors table.
+-  `#87 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/87>`__ Hide ``Destinations`` tab.
+-  `#86 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/86>`__ Hide ``Document findings`` tab in Active Response and Per document monitor details.
+-  `#186 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/186>`__ Allow selecting multiple indices in Active Response and Per document monitors, and watch every findings category in the findings preset.
+-  `#9451 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9451>`__ Include the finding title, severity, endpoint, user, source and a link to the finding in the default message of Per document and Active response monitors over findings, and offer these and the other fields of the monitor indices as variables in the message editor.
+-  `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the Node.js version used for development and CI from ``22.22.0`` to ``22.23.4``.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned dependency versions with 4.x.
+
+
+Reporting
+~~~~~~~~~
+
+-  `#288 <https://github.com/wazuh/wazuh-dashboard/issues/288>`__ Added notifications plugin in report definition.
+-  `#47 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/47>`__ Added missing notification channels in the UI.
+-  `#46 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/46>`__ Added HTML template for e-mail notifications.
+-  `#51 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/51>`__ Added conditional support for observability dashboards.
+-  `#7895 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/7895>`__ Export generate pdf report method.
+-  `#110 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/110>`__ Added a setting to configure the base URL for the report generated in the notification.
+-  `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the Node.js version used for development and CI from ``22.22.0`` to ``22.23.4``.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned dependency versions with 4.x.
+-  `#54 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/54>`__ Removed OpenSearch references.
+
+
+Security
+~~~~~~~~
+
+-  `#9433 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9433>`__ Rename the Security app to Users and data access, and explain how dashboard access works on its Get started page.
+-  `#1779 <https://github.com/wazuh/wazuh-dashboard/issues/1779>`__ Changed the Node.js version used for development and CI from ``22.22.0`` to ``22.23.4``.
+-  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned dependency versions with the ``4.x`` line.
+
 Resolved issues
 ---------------
 
@@ -963,6 +1058,76 @@ Plugins
 -  `#9786 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9786>`__ Fixed the MITRE ATT&CK views showing deprecated and revoked objects as current: they are hidden by default with a switch to show them, marked in the tables and flyouts, and a revoked object links the one that replaces it.
 -  `#9787 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9787>`__ Fixed the sample and mock data to use MITRE ATT&CK v20.1 names and ids: **Defense Evasion** (TA0005) is now **Stealth**, the new **Defense Impairment** tactic holds **T1685**, revoked technique ids are replaced by their successors, and each technique is listed with its own tactics.
 
+
+Security analytics
+~~~~~~~~~~~~~~~~~~
+
+-  `#7 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/7>`__ Fixed YAML Editor when creating or editing detection rules.
+-  `#39 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/39>`__ Fixed detection rule editor causing blank screen.
+-  `#487 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/487>`__ Fixed the rule YAML editor asking for a rule name, a field that no longer exists, instead of naming the title under metadata.
+-  `#314 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/314>`__ Fixed rule JSON viewer showing the detection field as a YAML string instead of a structured object.
+-  `#112 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/112>`__ Fixed data source didn't include data stream aliases for detector creation.
+-  `#188 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/188>`__ Fixed decoders form not handling request errors properly.
+-  `#195 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/195>`__ Fixed float numbers ending in .0 in the Decoders yaml editor being transformed into integers.
+-  `#246 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/246>`__ Fixed detector details failing to load right after detector creation.
+-  `#321 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/321>`__ Fixed integration documentation field being truncated in the details view.
+-  `#462 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/462>`__ Fixed policy update errors failing silently instead of showing an error toast.
+-  `#398 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/398>`__ Fixed duplicate submissions by adding a loading state to create, edit and delete buttons.
+-  `#497 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/497>`__ Fixed the side navigation not updating the displayed page after navigating away via the Ruleset management breadcrumb.
+-  `#401 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/401>`__ Fixed inconsistent error handling in operations with integrations, filters, decoders, kvdbs, detectors, rules and promotion to show the server error message.
+-  `#458 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/458>`__ Fixed the Create rule action in the Integration details Actions menu redirecting to a nonexistent app.
+-  `#463 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/463>`__ Fixed promote and policy retrieval/clear errors failing silently instead of showing an error toast.
+-  `#490 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/490>`__ Fixed write failures in Ruleset management printing the raw backend authorization exception — the username and its role bindings — in the error toast, and the integration form reporting a failed creation as a failed update.
+-  `#502 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/502>`__ Fixed the search box not matching partial text on KVDBs and decoder titles, and unified search, filtering and URL sync across Rules, Decoders and KVDBs.
+-  `#521 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/521>`__ Fixed the KVDB form silently dropping a content entry that has a value but no key; the entry now shows Key is required and blocks saving.
+-  `#525 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/525>`__ Fixed the create decoder, rule and KVDB forms giving no feedback when no integration is selected; the Integration field now asks to select one when it is left empty, and the YAML editor no longer lists validation errors before the first edit.
+-  `#542 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/542>`__ Fixed a decoder the engine rejects for a parser expression printing the engine's whole parser trace in the error toast; the toast now names the field and expression, marks the failing position, and keeps the trace behind Show details.
+-  `#539 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/539>`__ Fixed the create integration form marking Category and Author as errors while the title is being typed; a field is now marked only after the user leaves it or tries to submit.
+-  `#559 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/559>`__ Fixed the decoder editor's Definitions example, which used the ``get_key_in`` helper that 5.0.0 engines no longer load; it now uses ``lookup``.
+
+
+Notifications
+~~~~~~~~~~~~~
+
+-  `#169 <https://github.com/wazuh/wazuh-dashboard-notifications/issues/169>`__ Fixed the error of a failed test message, which showed the raw response instead of the reason, and explained how to allow a host blocked by the deny list.
+-  `#177 <https://github.com/wazuh/wazuh-dashboard-notifications/issues/177>`__ Fixed the help of the Extra arguments field of an active response, which said the value is passed to the executable, and explained that the script reads it from ``wazuh.active_response.extra_arguments`` of the JSON message on STDIN.
+
+
+Alerting
+~~~~~~~~
+
+-  `#21 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/21>`__ Fixed request execution in Extraction Query Editor.
+-  `#71 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/71>`__ Fixed duplicated button in Monitors list.
+-  `#136 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/136>`__ Fixed misleading index pattern hint in the Create Monitor index field for document level monitors.
+-  `#189 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/189>`__ Fixed the empty History chart and the trigger bar errors in the monitor details, and hid the Document column of the alerts when alerting findings are not stored.
+-  `#188 <https://github.com/wazuh/wazuh-dashboard-alerting/issues/188>`__ Fixed the Per document and Active Response monitor preview, which listed no document findings.
+-  `#9465 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9465>`__ Fixed the "Add trigger" button and other buttons of the monitor form ignoring the first click while a document level query field has focus.
+
+
+Reporting
+~~~~~~~~~
+
+-  `#50 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/50>`__ Fixed invalid date error in report details.
+-  `#158 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/158>`__ Fixed request error when generating report for save search on discover.
+-  `#104 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/104>`__ Fixed the validation of the notification plugin.
+-  `#133 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/133>`__ Fixed custom filter buttons not being rendered in pdf reports.
+-  `#226 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/226>`__ Fixed the configured report footer missing from the generated report.
+-  `#9445 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9445>`__ Fixed the report success toast closing after 6 seconds, before its Reports link could be clicked.
+-  `#9698 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9698>`__ Fixed reports generated with the AI Assistant panel open leaving a blank area where the panel was.
+-  `#263 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/263>`__ Fixed on-demand reports from definitions with a relative time range covering the time window of the definition's creation instead of the generation time.
+-  `#262 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/262>`__ Fixed CSV reports escaping the dots of the column names.
+-  `#264 <https://github.com/wazuh/wazuh-dashboard-reporting/issues/264>`__ Fixed lowercase report trigger labels, the button name in the notification text and the file format not being selected for saved search report definitions.
+-  `#9763 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9763>`__ Fixed reports generated with a bottom bar left out of reports, such as the CTI registration bar, ending with a blank band where the bar was.
+
+
+Security
+~~~~~~~~
+
+-  `#1520 <https://github.com/wazuh/wazuh-dashboard/issues/1520>`__ Derive the session cookie ``Secure`` flag from the server protocol.
+-  `#787 <https://github.com/wazuh/wazuh-security-dashboards-plugin/issues/787>`__ Use the visible labels as accessible names in the login form.
+-  `#9435 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9435>`__ Explain how to change the password of reserved users in the Reset password dialog.
+-  `#9449 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9449>`__ Show a sign-in error page when single sign-on fails.
+
 Changelogs
 ----------
 
@@ -982,6 +1147,11 @@ Product repositories
 -  `wazuh/wazuh-indexer-security <https://github.com/wazuh/wazuh-indexer-security/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-dashboard <https://github.com/wazuh/wazuh-dashboard/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-dashboard-plugins <https://github.com/wazuh/wazuh-dashboard-plugins/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-dashboard-security-analytics <https://github.com/wazuh/wazuh-dashboard-security-analytics/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-dashboard-notifications <https://github.com/wazuh/wazuh-dashboard-notifications/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-dashboard-alerting <https://github.com/wazuh/wazuh-dashboard-alerting/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-dashboard-reporting <https://github.com/wazuh/wazuh-dashboard-reporting/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-security-dashboards-plugin <https://github.com/wazuh/wazuh-security-dashboards-plugin/blob/v5.0.0/CHANGELOG.md>`__
 
 Auxiliary repositories
 ^^^^^^^^^^^^^^^^^^^^^^^
