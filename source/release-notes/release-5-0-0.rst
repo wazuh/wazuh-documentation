@@ -633,6 +633,7 @@ Plugins
 -  `#9700 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9700>`__ Changed the AI Assistant to disclose that the user is interacting with an AI: a notice in the welcome state of the full page and the header panel, and a reworded disclaimer under the composer.
 -  `#9680 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9680>`__ Changed the agent upgrade errors to stay until dismissed, and the upgrade dialogs to show the target version and that 4.x agents start the upgrade on the manager's next delivery cycle.
 -  `#1816 <https://github.com/wazuh/wazuh-dashboard/issues/1816>`__ Aligned the ``dompurify`` version with the platform.
+-  `#9803 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9803>`__ Changed the confirmation of the Case tab Clean button to state that the comments are removed too and that the Deleted status keeps the case for history.
 -  `#8523 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8523>`__ `#9170 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9170>`__ Removed the Comms tab from ``Server Management`` > ``Statistics``.
 
    .. Corrected from the upstream changelog: #9170 removed the Comms tab, so #8523's rename of the Listener Engine tab to Comms is listed here instead of as a change of its own.
@@ -891,6 +892,7 @@ Wazuh agent
 -  `#41692 <https://github.com/wazuh/wazuh/issues/41692>`__ Fixed the agent uninstall check misreading a configuration with more than one ``<package_uninstallation>`` value; the last one is used, as the agent does.
 -  `#41671 <https://github.com/wazuh/wazuh/issues/41671>`__ Fixed the Linux services inventory listing only the systemd units loaded in memory. Installed unit files that systemd has not loaded are now reported as stopped services, so loading or unloading a unit no longer reports it as installed or deleted, and starting or stopping it is reported as started or stopped.
 -  `#41684 <https://github.com/wazuh/wazuh/issues/41684>`__ Fixed the macOS users inventory reporting every account as modified when a user is created. ``user.groups`` and ``group.users`` no longer list local groups reached only through nesting.
+-  `#42312 <https://github.com/wazuh/wazuh/pull/42312>`__ Fixed the "Ensure Security Auditing Retention Is Enabled" check of the macOS 13, 14, 15 and 26 SCA policies reporting compliant hosts as Failed or Not applicable. The rules now read the ``expire-after`` value of ``/etc/security/audit_control`` in the ``audit_control(5)`` format: one or two values joined by ``AND`` or ``OR``, with case-sensitive suffixes.
 
 .. Dropped from the upstream changelog: https://github.com/wazuh/wazuh/issues/36061 made sync_end_delay interruptible, but #38394 removed the wait and #39858 the option before 5.0.0-rc1, and 4.x never had either.
 
@@ -899,6 +901,7 @@ Wazuh indexer
 
 -  `#1532 <https://github.com/wazuh/wazuh-indexer/issues/1532>`__ Fix the ownership and permissions of ``/etc/default/wazuh-indexer`` in DEB packages.
 -  `#1951 <https://github.com/wazuh/wazuh-indexer/issues/1951>`__ Fix the ``wazuh-indexer`` user and group left behind when the package is purged, and hand the files it keeps over to root.
+-  `#2210 <https://github.com/wazuh/wazuh-indexer/pull/2210>`__ Fix the order of the RPM package changelog so the 5.0.0 entry comes before 4.14.12.
 
 
 Plugins
@@ -1057,6 +1060,9 @@ Plugins
 -  `#9763 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9763>`__ Fixed PDF reports including the CTI registration bar, or the new release bar, at the bottom of the page.
 -  `#9786 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9786>`__ Fixed the MITRE ATT&CK views showing deprecated and revoked objects as current: they are hidden by default with a switch to show them, marked in the tables and flyouts, and a revoked object links the one that replaces it.
 -  `#9787 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9787>`__ Fixed the sample and mock data to use MITRE ATT&CK v20.1 names and ids: **Defense Evasion** (TA0005) is now **Stealth**, the new **Defense Impairment** tactic holds **T1685**, revoked technique ids are replaced by their successors, and each technique is listed with its own tactics.
+-  `#9809 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9809>`__ Fixed **Deploy new agent** showing, to users without the ``enrollment_token:create`` permission, an install command with ``WAZUH_MANAGER_ENDPOINT`` and ``WAZUH_REGISTRATION_PASSWORD`` that a 5.0 agent ignores: the commands are shown only once a token is generated or pasted.
+-  `#9811 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9811>`__ Fixed a failed AI Assistant conversation retention change still changing the retention policy: the previous policy is now restored when the existing conversations cannot be moved to the new one.
+-  `#1840 <https://github.com/wazuh/wazuh-dashboard/issues/1840>`__ Fixed ``Agents management`` > ``Groups`` showing **Deleted successfully** after a failed group delete, and added a **Retry** button to the "The server API is not available" prompt so views recover once the server API is back.
 
 
 Security analytics
@@ -1084,6 +1090,8 @@ Security analytics
 -  `#542 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/542>`__ Fixed a decoder the engine rejects for a parser expression printing the engine's whole parser trace in the error toast; the toast now names the field and expression, marks the failing position, and keeps the trace behind Show details.
 -  `#539 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/539>`__ Fixed the create integration form marking Category and Author as errors while the title is being typed; a field is now marked only after the user leaves it or tries to submit.
 -  `#559 <https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/559>`__ Fixed the decoder editor's Definitions example, which used the ``get_key_in`` helper that 5.0.0 engines no longer load; it now uses ``lookup``.
+-  `#9802 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9802>`__ Fixed numbers in the decoder YAML editor: a number such as ``source.port: 30`` no longer gets a schema warning, opening a decoder shows it as ``30`` instead of an ``isLosslessNumber`` object, and editing the YAML no longer saves it as ``["object Object"]``.
+-  `#9805 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9805>`__ Fixed the integrations and filters searches in Overview filtering only on Enter; they now filter while typing, like the other ruleset management lists.
 
 
 Notifications
