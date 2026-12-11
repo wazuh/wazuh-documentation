@@ -91,7 +91,7 @@ Wazuh dashboard installation
 Securing your Wazuh installation
 --------------------------------
 
-After the installation, each component keeps the passwords it needs in its own keystore or database. The files with the passwords aren't needed anymore: deleting them doesn't affect running or restarted components. Follow these steps to save the passwords and remove the copies you don't need.
+After the installation, each component keeps the passwords it needs in its own keystore or database. The copies of the passwords in ``wazuh-install-files.tar`` aren't needed anymore: deleting them doesn't affect running or restarted components. Follow these steps to save the passwords and remove those copies. Keep the files that the components use, as the steps below explain.
 
 #. Log in to the Wazuh dashboard. A successful login shows that the Wazuh dashboard reaches the Wazuh indexer. Then open the menu and go to **Dashboard management** > **Server API**. In the **API connection** card, the **Host** is the address of the Wazuh manager master node, and the **Status** is **Online**. This shows that the Wazuh dashboard reaches the Wazuh manager.
 
