@@ -10,6 +10,8 @@ Upgrade agents
 
 You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command line, the Wazuh manager API, or a Wazuh signed package (WPK) file you download. To upgrade a Wazuh agent by hand on the endpoint, see :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>` in the Migration guide.
 
+A remote upgrade installs the Wazuh manager CA on the Wazuh agent. A local package upgrade without an enrollment token doesn't: the Wazuh agent keeps its key and connects, but doesn't verify the Wazuh manager certificate, and the package prints a notice about the missing trust anchor. To install the CA, upgrade with ``WAZUH_ENROLLMENT_TOKEN`` set, or stop the Wazuh agent, run ``/var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE> --certs-only``, and start the Wazuh agent again. After the restart, ``grep 'TLS verification is DISABLED' /var/ossec/logs/ossec.log`` prints nothing.
+
 On RPM-based endpoints, the remote upgrade installs the Wazuh agent package with ``rpm``. If ``rpm`` on the endpoint enforces signatures, as on Fedora 45 by default, the upgrade needs the Wazuh GPG key in its RPM keyring. Without the key, the upgrade fails and the Wazuh agent restarts on its previous version. Agents installed from the Wazuh repository already have the key. For an agent installed from a downloaded package file, run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint before you upgrade.
 
 .. contents::
