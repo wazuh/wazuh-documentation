@@ -303,7 +303,7 @@ A valid number of seconds that defines the duration of the session assumed when 
 path
 ^^^^
 
-If defined, the path or prefix for the bucket.
+If defined, the path or prefix for the bucket, for example ``dev1/``. Don't start it with ``/``. Wazuh adds the trailing ``/`` if it's missing.
 
 +--------------------+---------------+
 | **Default value**  | N/A           |
@@ -973,7 +973,7 @@ Example of configuration
           <aws_profile>default</aws_profile>
           <only_logs_after>2018-JUN-01</only_logs_after>
           <regions>us-east-1,us-west-1,eu-central-1</regions>
-          <path>/dev1/</path>
+          <path>dev1/</path>
           <aws_account_id>123456789012</aws_account_id>
           <aws_account_alias>dev1-account</aws_account_alias>
           <discard_regex field="userIdentity.userName">john.doe</discard_regex>
@@ -984,7 +984,7 @@ Example of configuration
           <aws_profile>default</aws_profile>
           <only_logs_after>2018-JUN-01</only_logs_after>
           <regions>us-east-1,us-west-1,eu-central-1</regions>
-          <path>/dev2/</path>
+          <path>dev2/</path>
           <aws_account_id>112233445566</aws_account_id>
           <aws_account_alias>dev2-account</aws_account_alias>
           <discard_regex field="userIdentity.userName">john.smith</discard_regex>

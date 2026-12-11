@@ -314,7 +314,9 @@ Use the Wazuh server API endpoint :api-ref:`GET /agents <operation/api.controlle
 Precedence
 ----------
 
-It's important to understand which configuration file takes precedence between ``ossec.conf`` and ``agent.conf`` when the central configuration is used. When this configuration is utilized, the local and the shared configuration are merged, however, the ``ossec.conf`` file is read before the shared ``agent.conf`` and the last configuration of any setting will overwrite the previous. Also, if a file path for a particular setting is set in both of the configuration files, both paths will be included in the final configuration.
+The Wazuh agent combines the centralized configuration received from the Wazuh manager with its local ``ossec.conf`` configuration. When the same setting is defined in both places, ``agent.conf`` (centralized configuration from the Wazuh manager) takes precedence over ``ossec.conf`` (local configuration on the agent).
+
+When both files set the same option, a single-value option such as ``<frequency>`` takes the ``agent.conf`` value, and a repeatable option such as ``<directories>`` or an SCA ``<policy>`` adds the ``agent.conf`` entries to the local ones.
 
 For example:
 
@@ -348,7 +350,7 @@ and this configuration in the ``agent.conf`` file.
   </sca>
 
 The final configuration will enable the Security Configuration Assessment module. In addition, it will add the `cis_debian_linux_rcl.yml` to the list of scanned policies.
-In other words, the configuration located at ``agent.conf`` will overwrite the one of the ``ossec.conf``.
+In other words, the single-value ``<enabled>`` option takes the ``agent.conf`` value, and the ``<policy>`` entries in ``agent.conf`` are added to those in ``ossec.conf``.
 
 How to ignore shared configuration
 ----------------------------------
