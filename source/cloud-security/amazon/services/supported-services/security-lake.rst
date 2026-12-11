@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure the Amazon Security Lake service to integrate with Wazuh.
+   :description: Use the Wazuh module for AWS as an Amazon Security Lake subscriber to bring OCSF events from your data lake into Wazuh.
 
 Amazon Security Lake
 ====================

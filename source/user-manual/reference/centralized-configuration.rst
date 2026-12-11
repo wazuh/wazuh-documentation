@@ -73,7 +73,7 @@ You can define multiple ``<agent_config>`` blocks in the same file to apply diff
    </agent_config>
 
 .. note::
-   In ``agent.conf``, the ``<agent>`` section only accepts ``<batch>``. The ``agent-upgrade`` and ``labels`` sections are ignored with a warning. Wazuh manager sections, such as ``remote``, are also ignored, with a warning such as ``remote configuration is only set in the manager``. The Wazuh agent reads the ``<active-response>`` section only from its local ``ossec.conf`` file: it accepts an ``<active-response>`` block in ``agent.conf`` without a warning, but ignores it.
+   In ``agent.conf``, the ``<agent>`` section only accepts ``<batch>``. The ``labels`` section is ignored with a warning, and the ``agent-upgrade`` section is ignored without one. Wazuh manager sections, such as ``remote``, are also ignored, with a warning such as ``remote configuration is only set in the manager``. The Wazuh agent reads the ``<active-response>`` section only from its local ``ossec.conf`` file: it accepts an ``<active-response>`` block in ``agent.conf`` without a warning, but ignores it.
 
 Options
 ^^^^^^^^

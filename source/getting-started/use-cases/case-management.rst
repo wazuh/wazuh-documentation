@@ -70,7 +70,7 @@ Severity and priority help security teams decide which cases to handle first. Se
    :align: center
    :width: 80%
 
-The **Cases** tab of the **Case Management** dashboard lists the cases across your environment. Analysts filter the list by status, severity, priority, and user to focus on the cases that need attention.
+The **Cases** tab of the **Case Management** dashboard lists the cases across your environment. Analysts filter the list by status, severity, priority, and user to focus on the cases that need attention. The **Cases** and **Dashboard** tabs show the cases of findings in the selected time range, the last 24 hours by default. To see a case opened on an older finding, widen the time range.
 
 .. thumbnail:: /images/getting-started/use-cases/case-management/cases-tab.png
    :title: Cases tab of the Case Management dashboard listing the cases across the environment

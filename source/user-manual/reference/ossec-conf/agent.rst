@@ -219,9 +219,14 @@ Sub options
 +=============================+==============================================================+====================+==========================================+
 | **enabled**                 | Enable automatic agent enrollment.                           | yes                | yes, no                                  |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
-| **agent_name**              | Custom agent name for enrollment.                            | System hostname    | Any string                               |
+| **agent_name**              | Custom agent name for enrollment.                            | System hostname    | 2 to 128 letters, digits, dots (.),      |
+|                             |                                                              |                    | dashes (-), or underscores (_), not      |
+|                             |                                                              |                    | starting with a dot                      |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
-| **groups**                  | Comma-separated list of groups to assign during enrollment.  | default            | Comma-separated group names              |
+| **groups**                  | Comma-separated list of groups to assign during enrollment.  | Not set. The Wazuh | Comma-separated group names              |
+|                             |                                                              | manager assigns    |                                          |
+|                             |                                                              | the agent to the   |                                          |
+|                             |                                                              | default group.     |                                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
 | **authorization_pass_path** | Path to file containing enrollment authorization password.   | ``etc/authd.pass`` | Valid file path                          |
 +-----------------------------+--------------------------------------------------------------+--------------------+------------------------------------------+
@@ -251,7 +256,7 @@ Deprecated and removed options
 
 The Wazuh agent ignores these options and logs an INFO message for each one: ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, ``agent_key_path``, and ``auto_method``. Set the Wazuh manager address in ``<manager><endpoint>``, including the zone ID of a link-local IPv6 address, such as ``[fe80::1%eth0]:1517``. Set the TLS files in ``<ssl>``.
 
-The ``time-reconnect``, ``ip_update_interval``, ``force_reconnect_interval``, and ``crypto_method`` options have no effect in Wazuh 5.0. The Wazuh agent accepts them so that Wazuh 4.x configurations don't fail, and logs a message for each one.
+The ``time-reconnect``, ``ip_update_interval``, ``force_reconnect_interval``, and ``crypto_method`` options have no effect in Wazuh 5.0. The Wazuh agent accepts them so that Wazuh 4.x configurations don't fail, and logs a message for each one. The Wazuh agent also accepts these Wazuh 4.x options in ``<agent>``: ``<local_ip>`` has no effect and logs a warning. ``<server-ip>`` and ``<server-hostname>`` are deprecated: they log a warning and still add the Wazuh manager address, so use ``<manager><endpoint>`` instead. A top-level ``<client_buffer>`` section is ignored, with an INFO message. Use ``<agent><batch>`` instead.
 
 Sample configuration
 ---------------------

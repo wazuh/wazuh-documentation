@@ -126,8 +126,8 @@ On an endpoint without the Wazuh indexer, download the certificates tool and its
 .. code-block:: console
 
    # mkdir -p ~/certs-tool
-   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
-   # curl -fsSo ~/certs-tool/config.yml https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|.yml
+   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
+   # curl -fsSo ~/certs-tool/config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_INSTALLER_VERSION|.yml
 
 The downloaded ``config.yml`` has the same placeholder entries as the packaged file. In the following steps, use ``~/certs-tool/config.yml``, ``~/certs-tool/wazuh-certs-tool.sh``, and ``~/certs-tool/wazuh-certificates/`` in place of the ``/usr/share/wazuh-indexer/tools/`` paths.
 

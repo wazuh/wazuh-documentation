@@ -241,7 +241,7 @@ You need the following AWS IAM policy that grants read-only access to all the lo
 Create the CloudFormation stack
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Download the ECR Image Scan findings logger `template <https://github.com/aws-samples/ecr-image-scan-findings-logger/blob/main/Template-ECR-SFL.yml>`__ from the official `aws-samples <https://github.com/aws-samples/>`__ GitHub repository.
+#. Download the ECR Image Scan findings logger `template <https://github.com/aws-samples/ecr-image-scan-findings-logger/blob/main/Template-ECR-SFL.yml>`__ from the official `aws-samples <https://github.com/aws-samples/>`__ GitHub repository. The template sets the runtime of its Lambda function to ``python3.8``, which AWS has deprecated.
 #. Go to `CloudFormation <https://console.aws.amazon.com/cloudformation/home>`__ and click **Create stack** > **With new resources (standard)**.
 
    .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/01-create-stack.png
@@ -251,7 +251,7 @@ Create the CloudFormation stack
       :width: 80%
 
 #. Select **Upload a template file** and choose the template you downloaded in step 1.
-#. Choose a name for the stack and finish the creation process without changing any other settings.
+#. Choose a name for the stack. On the last page, select **I acknowledge that AWS CloudFormation might create IAM resources**, then finish the creation process without changing any other settings.
 
    .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/02-choose-stack-name.png
       :title: Choose a name for the stack
@@ -322,7 +322,7 @@ Monitoring container image vulnerabilities
 When Amazon ECR completes a basic scan, the Lambda function writes each finding to the log group as a separate event. The Wazuh dashboard shows one finding per vulnerability:
 
 -  AWS ECR critical or high image vulnerability, for each critical or high vulnerability
--  AWS ECR image vulnerability, for each medium or low vulnerability
+-  AWS ECR image vulnerability, for each medium, low, informational, or undefined vulnerability
 
 To see only Amazon ECR findings, go to **Amazon Web Services** > **Findings** and filter by ``vulnerability.scanner.vendor:"Amazon ECR"``. To see only the critical and high findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(CRITICAL or HIGH)``:
 
@@ -332,7 +332,9 @@ To see only Amazon ECR findings, go to **Amazon Web Services** > **Findings** an
    :align: center
    :width: 80%
 
-To see only the medium and low findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(MEDIUM or LOW)``:
+To see the other findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(MEDIUM or LOW or INFORMATIONAL or UNDEFINED)``:
+
+The images show the ``wazuh.rule.title``, ``wazuh.rule.level``, ``vulnerability.severity``, and ``package.name`` columns. Add these fields to the findings table to see the same view.
 
 .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/2-medium-and-low-findings.png
    :title: Amazon ECR medium and low vulnerability findings

@@ -12,6 +12,8 @@ The ``agent_groups`` tool manages Wazuh agent groups and group membership.
 
 Use this tool to create and remove groups, assign or remove agents from groups, list groups and their configuration files, and display the groups assigned to an agent.
 
+Run ``agent_groups`` without options to list the existing groups. The ``-g`` and ``-i`` options only name what an action works on: without ``-a``, ``-c``, ``-l``, ``-r``, or ``-s``, the tool exits with the error ``Missing action``.
+
 Options
 -------
 
@@ -33,6 +35,8 @@ Options
 | -i <agent_id>, --agent-id <agent_id>   | Specifies the agent ID.                                        |
 +----------------------------------------+----------------------------------------------------------------+
 | -l, --list                             | Lists the existing groups or the agents assigned to a group.   |
+|                                        | Without ``-g``, it prints ``Groups (<N>):`` with each group    |
+|                                        | and its number of agents, then ``Unassigned agents: <N>.``     |
 +----------------------------------------+----------------------------------------------------------------+
 | -q, --quiet                            | Runs in silent mode without prompting for confirmation.        |
 +----------------------------------------+----------------------------------------------------------------+

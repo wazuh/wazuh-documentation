@@ -100,7 +100,7 @@ You can install the Wazuh manager as a single-node or multi-node cluster.
 
 -  Disk space requirements
 
-   The Wazuh indexer stores the events and findings of monitored endpoints. The Vulnerability Scanner feed needs at least 15 GB of storage, so give a Wazuh manager at least 20 GB of disk space.
+   The Wazuh indexer stores the events and findings of monitored endpoints. The Vulnerability Scanner feed needs at least 15 GB of storage, so give a Wazuh manager at least 20 GB of disk space. After the installation, the Wazuh manager loads the vulnerability feed. The first load takes from a few minutes to about 2 hours, depending on the host. Until ``/var/wazuh-manager/logs/wazuh-manager.log`` shows ``CVE feed fully loaded``, the **Vulnerability Detection** tabs stay empty, and the package and operating system inventory of the Wazuh agents doesn't appear.
 
 .. _wazuh_manager_required_ports:
 
@@ -125,9 +125,9 @@ The Wazuh manager uses the following ports.
 | 9200/TCP, outbound | This Wazuh manager                                                                | Connection to the Wazuh indexer                                   |
 +--------------------+-----------------------------------------------------------------------------------+-------------------------------------------------------------------+
 
-If no Wazuh 4.x agents connect to this Wazuh manager, you can keep 1514 and 1515 closed. You can also disable them in ``/etc/wazuh-manager/wazuh-manager.conf`` with ``<remote><legacy><enabled>`` and ``<auth><disabled>``.
+If no Wazuh 4.x agents connect to this Wazuh manager, you can keep 1514 and 1515 closed. You can also close them in ``/etc/wazuh-manager/wazuh-manager.conf``: ``<remote><legacy><enabled>no</enabled>`` closes both ports. To close only 1515, set ``<auth><legacy_enrollment>no</legacy_enrollment>``. Don't use ``<auth><disabled>``: it also turns off enrollment for Wazuh 5.x agents.
 
-The Wazuh manager API listens on 55000/TCP of the master node. After the assisted and step-by-step installations of this guide, it listens on all network interfaces. To restrict it, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` and restart the Wazuh manager.
+The Wazuh manager API listens on 55000/TCP of the master node. After the assisted and step-by-step installations of this guide, it listens on all network interfaces. After the :doc:`Quickstart </quickstart>`, which runs the installation assistant with ``-a``, it listens only on ``127.0.0.1`` and ``::1``, unless you add ``-ap``. To restrict it, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` and restart the Wazuh manager.
 
 .. _wazuh_manager_agent_connection_address:
 

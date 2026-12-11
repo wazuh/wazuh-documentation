@@ -34,7 +34,7 @@ Before a Wazuh agent can be enrolled in the Wazuh manager using the password aut
 
    -  **Recommended** - Set your password. This is done by creating the ``/etc/wazuh-manager/authd.pass`` file on the Wazuh manager with your password.
 
-      #. Replace ``<CUSTOM_PASSWORD>`` with your chosen Wazuh agent enrollment password and run the following command:
+      #. Replace ``<CUSTOM_PASSWORD>`` with your chosen Wazuh agent enrollment password and run the following command. The password must be 16 to 4095 bytes long, or the Wazuh manager doesn't start:
 
          .. code-block:: console
 
@@ -152,17 +152,9 @@ Windows
 
 Follow these steps to enroll a Windows endpoint with password authentication:
 
-On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
-
 #. Launch PowerShell as an administrator.
 
 #. Create a file called ``authd.pass`` and save the password. Replace ``<CUSTOM_PASSWORD>`` with the Wazuh agent enrollment password created on the Wazuh manager.
-
-   For 32-bit systems
-
-   .. code-block:: pwsh-session
-
-      > Set-Content -Path "C:\Program Files\ossec-agent\authd.pass" -Value "<CUSTOM_PASSWORD>" -Encoding ascii
 
    For 64-bit systems
 

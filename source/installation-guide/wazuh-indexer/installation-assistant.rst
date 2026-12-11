@@ -95,7 +95,8 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: yaml
 
-      manager:
+      nodes:
+        manager:
           - name: manager
             ip:
               - "10.0.0.21"
@@ -109,11 +110,7 @@ Run these steps as root on one host of your deployment, for example, your first 
 
    .. code-block:: yaml
 
-      # Optional. Only for a proxy that TERMINATES the agents' TLS session: it issues the
-      # certificate that proxy serves, from the same root-ca the agents pin. A layer 4
-      # passthrough load balancer terminates nothing and needs --agent-san with its
-      # address instead, so that address reaches the listener certificate of every
-      # manager node.
+      # Optional: only for a proxy that terminates the agents' TLS session. A passthrough load balancer needs --agent-san instead.
       #load_balancer:
       #  - name: lb
       #    dns:
@@ -125,16 +122,13 @@ Run these steps as root on one host of your deployment, for example, your first 
 
       </details>
 
-#. Run the Wazuh installation assistant with the ``--generate-config-files`` option to generate the Wazuh cluster key, certificates, and passwords required for the installation. The generated files are packaged in ``./wazuh-install-files.tar``, and the assistant copies ``config.yml`` into this archive. The installation uses that copy, not the one in your working directory.
+#. Run the Wazuh installation assistant with the ``--generate-config-files`` option to generate the Wazuh cluster key (the shared key of the Wazuh manager cluster nodes), certificates, and passwords required for the installation. The generated files are packaged in ``./wazuh-install-files.tar``, and the assistant copies ``config.yml`` into this archive. The installation uses that copy, not the one in your working directory.
 
-   .. raw:: html
-
-      <details>
-      <summary><b>Agents or API clients reach the Wazuh manager through another address</b></summary>
+   **Agents or API clients reach the Wazuh manager through another address**
 
    Before you run it, check whether you need one of these options. Adding an address later means issuing the certificates again.
 
-   -  ``-as|--agent-san <ALTERNATE_ADDRESS>``: agents reach a Wazuh manager through an address that isn't in ``config.yml``. Examples are a public IP, a NAT address, a load balancer, or the address of each Wazuh manager worker node that agents will use. Agent enrollment tokens can only be created for an address that is in the listener certificate of the Wazuh manager.
+   -  ``-as|--agent-san <ALTERNATE_ADDRESS>``: agents reach a Wazuh manager through an address that isn't in ``config.yml``. Examples are a public IP, a NAT address, a load balancer, or the address of each Wazuh manager worker node that agents will use. Agent enrollment tokens can only be created for an address that is in the listener certificate of the Wazuh manager. ``-as`` adds the address to the listener certificate of every Wazuh manager node, the master node included, so you can create tokens for a worker node's address.
 
    -  ``-ap|--api-san <MANAGER_API_ADDRESS>``: scripts or other tools call the Wazuh manager API through an address that isn't in ``config.yml``, such as a DNS name or a load balancer in front of the API. The assistant adds it to the Wazuh manager API certificate, so those clients can verify the connection.
 
@@ -144,11 +138,7 @@ Run these steps as root on one host of your deployment, for example, your first 
 
       # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh --generate-config-files -id -as <ALTERNATE_ADDRESS> -ap <MANAGER_API_ADDRESS>
 
-   .. raw:: html
-
-      </details>
-
-   Run the assistant:
+   If you don't need these options, run the assistant:
 
    .. code-block:: console
 
@@ -191,7 +181,7 @@ Follow these steps to install and configure a single-node or multi-node Wazuh in
 
       -  ``-d pre-release`` downloads the release candidate packages. Remove ``-d pre-release`` for the final release.
 
-Repeat this stage of the installation process for every Wazuh indexer node in your cluster. The command installs, configures, and starts the Wazuh indexer on the host. Then proceed with initializing your single-node or multi-node cluster in the next stage.
+Repeat this stage of the installation process for every Wazuh indexer node in your cluster. The command installs, configures, and starts the Wazuh indexer on the host. Then proceed with initializing your single-node or multi-node cluster in the next stage. Keep ``wazuh-install-files.tar`` on the node only until the installation is finished: it holds the private keys of every node and all the passwords. :ref:`Securing your Wazuh installation <wazuh_dashboard_assisted_securing_installation>`, at the end of the Wazuh dashboard installation, removes it from every node.
 
 .. note::
 
@@ -235,7 +225,7 @@ Run the following command on a Wazuh indexer node to print the Wazuh indexer adm
 
       # curl --cacert /etc/wazuh-indexer/export/ca.pem -u admin https://<WAZUH_INDEXER_ADDRESS>:9200/_cat/nodes?v
 
-   The output has one line for each Wazuh indexer node:
+   The output has one line for each Wazuh indexer node. This sample is from a single-node cluster. An asterisk (``*``) in the ``cluster_manager`` column marks the node that manages the cluster:
 
    .. code-block:: none
       :class: output

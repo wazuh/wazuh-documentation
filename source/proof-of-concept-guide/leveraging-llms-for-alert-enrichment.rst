@@ -47,6 +47,8 @@ Configuration
 
 Configure FIM, the script, and log collection on the Ubuntu endpoint. Then create the detection content and the response in the Wazuh dashboard.
 
+.. _poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -156,7 +158,7 @@ You need an API key for an OpenAI-compatible chat completions API. The script us
       if __name__ == "__main__":
           main()
 
-   Replace ``<OPENAI_MODEL>`` with a chat model that your API key can use. To use another OpenAI-compatible provider, change ``API_URL``.
+   Replace ``<OPENAI_MODEL>`` with a chat model that your API key can use. To use another OpenAI-compatible provider, change ``API_URL``. For example, to use Google Gemini, set ``API_URL`` to ``https://generativelanguage.googleapis.com/v1beta/openai/chat/completions``, store an API key from Google AI Studio, and replace ``<OPENAI_MODEL>`` to a Gemini model such as ``gemini-3.5-flash-lite``.
 
 #. Set the owner and permissions of the script:
 
@@ -202,9 +204,23 @@ The custom integration groups your decoders and rule and gives the detector a na
 
 #. In the integrations table, click **Actions** and select **Create**.
 
+   .. thumbnail:: /images/poc/llm-enrichment-integration-actions.png
+      :title: Create integration action
+      :alt: Overview page of the Draft space with the Actions menu open and the Create option highlighted
+      :align: center
+      :width: 80%
+
 #. Enter ``llm_enrichment`` as the **Title**, select **System Activity** as the **Category**, and enter your name as the **Author**.
 
+   .. thumbnail:: /images/poc/llm-enrichment-create-integration.png
+      :title: Create integration form
+      :alt: Create integration form with the llm_enrichment title, the System Activity category, and the author filled in
+      :align: center
+      :width: 80%
+
 #. Click **Create integration**.
+
+.. _poc_leveraging_llms_for_alert_enrichment_create_the_decoders:
 
 Create the decoders
 ~~~~~~~~~~~~~~~~~~~
@@ -238,6 +254,12 @@ The first decoder is a copy of the Wazuh message root decoder, ``decoder/core-wa
       - map:
         - _tmp_json: "parse_json($event.original)"
       enabled: true
+
+   .. thumbnail:: /images/poc/llm-enrichment-root-decoder-yaml.png
+      :title: Root decoder in the YAML editor
+      :alt: Create decoder page with the decoder/core-wazuh-message/0 decoder in the YAML editor
+      :align: center
+      :width: 80%
 
 #. Select **Actions** > **Create** again, and create the following decoder the same way, in the ``llm_enrichment`` integration:
 
@@ -278,6 +300,12 @@ The first decoder is a copy of the Wazuh message root decoder, ``decoder/core-wa
         - event.outcome: "failure"
       enabled: true
 
+   .. thumbnail:: /images/poc/llm-enrichment-decoder-yaml.png
+      :title: LLM enrichment decoder in the YAML editor
+      :alt: Create decoder page with the decoder/llm-enrichment/0 decoder in the YAML editor
+      :align: center
+      :width: 80%
+
 Create the rule
 ~~~~~~~~~~~~~~~
 
@@ -315,6 +343,14 @@ The rule generates a finding for each enrichment line. The finding title names t
 
 The ``logsource.product`` value must equal the integration title, ``llm_enrichment``.
 
+.. thumbnail:: /images/poc/llm-enrichment-rule-yaml.png
+   :title: Rule in the YAML editor
+   :alt: Create rule page with the llm_enrichment rule in the YAML editor
+   :align: center
+   :width: 80%
+
+.. _poc_leveraging_llms_for_alert_enrichment_set_the_root_decoder_and_promote_the_content:
+
 Set the root decoder and promote the content
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -322,13 +358,63 @@ Detectors run your rules only from the Custom space, so you promote the content 
 
 #. Go to **Ruleset management** > **Overview**, select the Draft space, and select **Space actions** > **Edit**.
 
-#. Check that **Status** is on, select ``decoder/core-wazuh-message/0`` in the **Root Decoder** field, and click **Save**.
+   .. thumbnail:: /images/poc/llm-enrichment-space-actions-edit.png
+      :title: Space actions menu
+      :alt: Overview page of the Draft space with the Space actions menu open and the Edit option highlighted
+      :align: center
+      :width: 80%
+
+#. Check that **Status** is **Enabled**, select ``decoder/core-wazuh-message/0`` in the **Root decoder** field, and click **Save**.
+
+   .. thumbnail:: /images/poc/llm-enrichment-edit-draft-space.png
+      :title: Root decoder of the Draft space
+      :alt: Edit Draft panel with the Wazuh message decoder selected in the Root decoder field
+      :align: center
+      :width: 80%
 
 #. Select **Space actions** > **Promote**, click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the Test space.
 
+   .. thumbnail:: /images/poc/llm-enrichment-promote-menu.png
+      :title: Promote option of the Draft space
+      :alt: Overview page of the Draft space with the Promote option of the Space actions menu highlighted
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/llm-enrichment-promote-page.png
+      :title: Promote page of the Draft space
+      :alt: Promote page listing the integration, decoders, and rule to move from the Draft space to the Test space
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/llm-enrichment-promote-dialog.png
+      :title: Promotion to the Test space
+      :alt: Promote to test space dialog box with promote typed in the confirmation field
+      :align: center
+      :width: 80%
+
 #. Select the Test space, select **Space actions** > **Promote**, and confirm the promotion to move the content to the Custom space.
 
+   .. thumbnail:: /images/poc/llm-enrichment-promote-test-menu.png
+      :title: Promote option of the Test space
+      :alt: Overview page of the Test space with the Promote option of the Space actions menu highlighted
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/llm-enrichment-promote-test-page.png
+      :title: Promote page of the Test space
+      :alt: Promote page listing the integration, decoders, and rule to move from the Test space to the Custom space
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/llm-enrichment-promote-test-dialog.png
+      :title: Promotion to the Custom space
+      :alt: Promote to custom space dialog box with promote typed in the confirmation field
+      :align: center
+      :width: 80%
+
 #. Wait a few minutes for the changes to apply to events.
+
+.. _poc_leveraging_llms_for_alert_enrichment_create_the_detector:
 
 Create the detector
 ~~~~~~~~~~~~~~~~~~~
@@ -340,6 +426,12 @@ The detector runs your rule on the enrichment events and creates the findings.
 #. Enter ``llm_enrichment_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
 
 #. In the **Rules** section, change the space to Custom and select ``llm_enrichment`` from the **Integration** drop-down list.
+
+   .. thumbnail:: /images/poc/llm-enrichment-detector-config.png
+      :title: Detector configuration
+      :alt: Create detector page with the llm_enrichment_detector name, the data source, and the Custom space and llm_enrichment integration selected
+      :align: center
+      :width: 80%
 
 #. Click **Create detector**.
 
@@ -366,6 +458,12 @@ The Active Response tells the Wazuh agent which script to run.
    | Location    | Local                                                      |
    +-------------+------------------------------------------------------------+
 
+   .. thumbnail:: /images/poc/llm-enrichment-active-response-form.png
+      :title: Active Response form
+      :alt: Create active response page with the llm_enrichment name, the llm-enrich executable, the Stateless type, and the Local location
+      :align: center
+      :width: 80%
+
 #. Click **Create**.
 
 Create the Active Response monitor
@@ -383,7 +481,19 @@ The monitor matches the ``Malicious hash detected`` findings by their rule ID. Y
 
 #. Wait a few minutes, then go to **Threat intelligence** > **Threat Hunting**, select the **Findings** tab, and add the filter ``file.hash.sha256: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"``.
 
+   .. thumbnail:: /images/poc/llm-enrichment-ioc-findings.png
+      :title: Findings of the EICAR test file
+      :alt: Findings tab filtered by the SHA-256 hash of the EICAR file, with a Malicious hash detected finding highlighted
+      :align: center
+      :width: 80%
+
 #. Expand the ``Malicious hash detected`` finding and copy the value of ``wazuh.rule.id``.
+
+   .. thumbnail:: /images/poc/llm-enrichment-ioc-finding-details.png
+      :title: Details of the Malicious hash detected finding
+      :alt: Document details of the Malicious hash detected finding with the wazuh.rule.id and wazuh.rule.title fields highlighted
+      :align: center
+      :width: 80%
 
    The finding also carries ``file.path`` and ``file.hash.sha256``, which the script reads.
 
@@ -423,6 +533,18 @@ The monitor matches the ``Malicious hash detected`` findings by their rule ID. Y
 
    Replace ``<IOC_RULE_ID>`` with the ``wazuh.rule.id`` value you copied. Match the rule ID, not ``wazuh.integration.name``. The finding carries the integration of the FIM event, ``wazuh-fim``, not ``wazuh-ioc``.
 
+   .. thumbnail:: /images/poc/llm-enrichment-monitor-form.png
+      :title: Monitor details
+      :alt: Create monitor page with the monitor name, the Active Response monitor type, the visual editor, the schedule, and the index filled in
+      :align: center
+      :width: 80%
+
+   .. thumbnail:: /images/poc/llm-enrichment-monitor-query-trigger.png
+      :title: Query and trigger of the monitor
+      :alt: Query and Triggers sections of the monitor with the query name, the wazuh.rule.id field, and the trigger name filled in
+      :align: center
+      :width: 80%
+
 #. In the **Triggers** section, click **Add trigger** and fill in the following fields.
 
    +-------------------------+--------------------------------+
@@ -436,6 +558,12 @@ The monitor matches the ``Malicious hash detected`` findings by their rule ID. Y
    +-------------------------+--------------------------------+
 
 #. In the **Actions** subsection, click **Add active response**, enter ``malicious_file_llm_action`` as the **Action name**, and select ``llm_enrichment`` as the **Active response**.
+
+   .. thumbnail:: /images/poc/llm-enrichment-monitor-action.png
+      :title: Active response of the monitor
+      :alt: Actions section of the trigger with the malicious_file_llm_action action and the llm_enrichment active response selected
+      :align: center
+      :width: 80%
 
 #. Click **Create**.
 
@@ -482,11 +610,23 @@ You see these findings for the test file:
 -  ``Wazuh FIM - File deleted - /root/eicar.com``, after the script removes the file
 -  ``LLM analysis of removed malicious file - /root/eicar.com``
 
+.. thumbnail:: /images/poc/llm-enrichment-findings-list.png
+   :title: Findings for the test file
+   :alt: Findings tab listing the findings of the EICAR test file, including the LLM analysis finding
+   :align: center
+   :width: 80%
+
 The monitor also responds to the deletion finding, but the script finds no file and exits without calling the API.
 
 #. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab.
 
 #. Enter ``event.dataset: llm-enrichment`` in the search bar and click **Update**.
+
+   .. thumbnail:: /images/poc/llm-enrichment-findings-filter.png
+      :title: LLM enrichment finding
+      :alt: Findings tab filtered by event.dataset llm-enrichment, showing the LLM analysis finding
+      :align: center
+      :width: 80%
 
 #. Expand the ``LLM analysis of removed malicious file - /root/eicar.com`` finding and read the LLM explanation in the ``message`` field.
 
@@ -503,23 +643,25 @@ Troubleshooting
 
 Run these checks when the expected findings don't appear.
 
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                              | How                                                                                                                                                                                                                                  |
-+====================================+======================================================================================================================================================================================================================================+
-| The IoC finding exists             | The ``Malicious hash detected`` finding for ``/root/eicar.com`` is in the findings list. If not, check the troubleshooting table of the :doc:`Detecting and removing a known malicious file <detect-known-malicious-file>` use case. |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The monitor sent the response      | In **Explore** > **Discover**, select the ``wazuh-active-responses*`` index pattern. A document with ``wazuh.active_response.name: llm_enrichment`` is listed.                                                                       |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The Wazuh agent ran the script     | On the Ubuntu endpoint, ``sudo grep llm-enrich /var/ossec/logs/ossec.log`` shows no ``(1311): Invalid command name`` error. That error means that the script is missing or has the wrong permissions.                                |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The script exited correctly        | The Wazuh agent log has no ``Active response command 'active-response/bin/llm-enrich' reported failure`` warning.                                                                                                                    |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The API call worked                | The last line of ``/var/ossec/logs/llm-enrichment.log`` has ``"llm_status": "success"``. Otherwise, ``llm_summary`` holds the error, such as an invalid key or model.                                                                |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The assets are in the Custom space | **Ruleset management** > **Decoders** and **Rules** list them in the Custom space.                                                                                                                                                   |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The detector is active             | The ``llm_enrichment_detector`` detector is active in **Ruleset management** > **Detectors**.                                                                                                                                        |
-+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                               | How to check it                                                                                                                                                                                                                                                                                | If it fails                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
++=============================================+================================================================================================================================================================================================================================================================================================+======================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| The IoC finding exists                      | In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting**, select the **Findings** tab, and add the filter ``file.hash.sha256: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"``. The ``Malicious hash detected`` finding for ``/root/eicar.com`` appears. | Check that FIM monitors ``/root`` with who-data, as in step 1 of :ref:`Ubuntu endpoint <poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint>`. Then check the troubleshooting table of the :doc:`Detecting and removing a known malicious file <detect-known-malicious-file>` use case. On a new deployment, the IoC data can take about 15 minutes to load. Wait, then create the EICAR test file again.                                                                                       |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The monitor sent the response               | In the Wazuh dashboard, go to **Explore** > **Discover** and select the ``wazuh-active-responses*`` index pattern. A document with ``wazuh.active_response.name: llm_enrichment`` is listed.                                                                                                   | In **Explore** > **Alerting** > **Monitors**, check that ``malicious_file_llm_monitor`` is enabled and that its **Field** is ``wazuh.rule.id`` with the rule ID you copied from the ``Malicious hash detected`` finding, not ``wazuh.integration.name``. In **Explore** > **Active Responses**, check that ``llm_enrichment`` has ``llm-enrich`` as **Executable**.                                                                                                                                  |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent ran the script              | On the Ubuntu endpoint, run ``sudo grep llm-enrich /var/ossec/logs/ossec.log``. The output has no ``(1311): Invalid command name`` error.                                                                                                                                                      | The error means that the script is missing or has the wrong permissions. Create ``/var/ossec/active-response/bin/llm-enrich`` as in step 3 of :ref:`Ubuntu endpoint <poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint>`, run the ``chown`` and ``chmod`` commands of step 4, and create the EICAR test file again.                                                                                                                                                                           |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The script exited correctly                 | On the Ubuntu endpoint, run ``sudo grep llm-enrich /var/ossec/logs/ossec.log``. The output has no ``Active response command 'active-response/bin/llm-enrich' reported failure`` warning.                                                                                                       | Check that the script matches step 3 of :ref:`Ubuntu endpoint <poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint>`, with ``<OPENAI_MODEL>`` replaced, and that ``/var/ossec/logs/llm-enrichment.log`` exists, as in step 5. Then create the EICAR test file again.                                                                                                                                                                                                                            |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The API call worked                         | On the Ubuntu endpoint, run ``sudo tail -n 1 /var/ossec/logs/llm-enrichment.log``. The line has ``"llm_status": "success"`` and the LLM answer in ``llm_summary``.                                                                                                                             | If ``llm_status`` is ``error``, ``llm_summary`` holds the error, such as an invalid key or model. Store the key again as in step 2 of :ref:`Ubuntu endpoint <poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint>`, or fix ``MODEL`` or ``API_URL`` in the script, then create the EICAR test file again. The finding still appears with ``event.outcome: failure``.                                                                                                                            |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent forwards the enrichment log | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``wazuh.protocol.location: "/var/ossec/logs/llm-enrichment.log"``. Events from the Ubuntu endpoint appear.                                                             | Add the ``<localfile>`` block from step 6 of :ref:`Ubuntu endpoint <poc_leveraging_llms_for_alert_enrichment_ubuntu_endpoint>` to ``/var/ossec/etc/ossec.conf``, run ``sudo systemctl restart wazuh-agent``, and create the EICAR test file again.                                                                                                                                                                                                                                                   |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The assets are in the Custom space          | In the Wazuh dashboard, go to **Ruleset management** > **Decoders** and **Ruleset management** > **Rules** and select the **Custom** space. The ``decoder/core-wazuh-message/0`` and ``decoder/llm-enrichment/0`` decoders and the ``llm_enrichment`` rule are listed.                         | Set ``decoder/core-wazuh-message/0`` as the **Root decoder** of the Draft space and promote the content twice, as in :ref:`Set the root decoder and promote the content <poc_leveraging_llms_for_alert_enrichment_set_the_root_decoder_and_promote_the_content>`. If the promotion fails with ``Resource with name 'decoder/core-wazuh-message/0' and type 'decoder' already exists``, follow the note in :ref:`Create the decoders <poc_leveraging_llms_for_alert_enrichment_create_the_decoders>`. |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active                      | In the Wazuh dashboard, go to **Ruleset management** > **Detectors**. ``llm_enrichment_detector`` shows as active.                                                                                                                                                                             | Create the detector as in :ref:`Create the detector <poc_leveraging_llms_for_alert_enrichment_create_the_detector>`, with the ``wazuh-events-v5-system-activity`` index and the ``llm_enrichment`` integration from the **Custom** space.                                                                                                                                                                                                                                                            |
++---------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------
@@ -544,7 +686,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. Go to **Ruleset management**, select the Draft space, and delete the ``llm_enrichment`` rule and the ``decoder/llm-enrichment/0`` decoder.
 
-#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root Decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, and then delete the decoder.
 
    The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``llm-enrichment[.]log$`` alternative and its ``|`` separator.
 

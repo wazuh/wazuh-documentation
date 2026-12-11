@@ -312,7 +312,7 @@ Starting the Wazuh dashboard service
 
       # grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
 
-#. Access the Wazuh web interface with your ``admin`` user credentials. This is the default administrator account for the Wazuh indexer, and it allows you to access the Wazuh dashboard.
+#. Access the Wazuh web interface with your ``admin`` user credentials. This is the default administrator account for the Wazuh indexer, and it allows you to access the Wazuh dashboard. The login page can take about 20 seconds to answer after the service shows ``active (running)``. If the browser can't connect, wait and reload the page.
 
    -  **URL:** ``https://<WAZUH_DASHBOARD_ADDRESS>``
    -  **Username:** ``admin``

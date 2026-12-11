@@ -26,11 +26,11 @@ A new node joins the cluster only when it matches the master node on these point
 +-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------+
 | The same ``<name>`` in the ``<cluster>`` block.                               | The master refuses a worker from another cluster (error ``3030``).                                                            |
 +-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------+
-| A unique ``<node_name>`` made of letters, digits, ``_``, and ``-.``           | The master refuses a duplicate name, its own name, or a name with other characters (errors ``3028``, ``3029``, and ``3060``). |
+| A unique ``<node_name>`` made of letters, digits, ``_``, and ``-``.           | The master refuses a duplicate name, its own name, or a name with other characters (errors ``3028``, ``3029``, and ``3060``). |
 +-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------+
 | Certificates issued by the root certificate authority (CA) of the deployment. | Agents trust one CA. A node issued from another CA fails TLS for every agent that reaches it.                                 |
 +-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------+
-| Network access to the master node on TCP port ``1516.``                       | Every worker opens its cluster connection to the master on this port.                                                         |
+| Network access to the master node on TCP port ``1516``.                       | Every worker opens its cluster connection to the master on this port.                                                         |
 +-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------+
 
 The cluster doesn't synchronize ``/etc/wazuh-manager/wazuh-manager.conf`` or the certificates in ``/etc/wazuh-manager/certs/``. You configure and provision each node on its own.

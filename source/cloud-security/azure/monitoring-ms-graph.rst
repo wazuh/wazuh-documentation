@@ -237,7 +237,7 @@ Enable Microsoft Defender for Office 365, then send a malicious email to an addr
 
 #. Click on **Manage protection settings** and follow the prompt to set up the policies.
 
-The Wazuh module for Microsoft Graph collects the alert through the ``alerts_v2`` relationship, and Wazuh generates a finding. To see it, go to **Cloud security > Microsoft Graph API** and click the **Findings** tab:
+The Wazuh module for Microsoft Graph collects the alert through the ``alerts_v2`` relationship, and Wazuh generates a finding. To see it, go to **Cloud security > Microsoft Graph API** and click the **Findings** tab. The finding also appears in **Threat intelligence > Threat Hunting**, as the images below show:
 
 .. thumbnail:: /images/cloud-security/ms-graph/ms-graph-finding-malicious-email.png
    :alt: Threat Hunting Findings tab in the Wazuh dashboard, showing the Microsoft Graph malicious email detection findings

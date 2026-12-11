@@ -14,7 +14,7 @@ The Wazuh indexer API configuration is in the ``/etc/wazuh-indexer/opensearch.ym
 For more information on each available setting, see :ref:`Wazuh indexer API configuration options <configuration_options>`. The following are the default settings of the ``/etc/wazuh-indexer/opensearch.yml`` file in an all-in-one deployment. The installation fills in the ``network.host``, ``node.name``, and distinguished name (DN) values for each node. ``<NODE_CERTIFICATE_CN>`` is the common name (CN) of the node certificate, ``/etc/wazuh-indexer/certs/indexer.pem``.
 
 .. code-block:: yaml
-   :emphasize-lines: 1,57
+   :emphasize-lines: 1,58
 
    network.host: '<NODE_ADDRESS>'
    node.name: "indexer"
@@ -27,6 +27,7 @@ For more information on each available setting, see :ref:`Wazuh indexer API conf
    node.max_local_storage_nodes: "3"
    path.data: /var/lib/wazuh-indexer
    path.logs: /var/log/wazuh-indexer
+   path.repo: ["/var/lib/wazuh-indexer/backup"]
 
    plugins.security.ssl.http.pemcert_filepath: /etc/wazuh-indexer/certs/indexer.pem
    plugins.security.ssl.http.pemkey_filepath: /etc/wazuh-indexer/certs/indexer-key.pem
@@ -76,6 +77,8 @@ For more information on each available setting, see :ref:`Wazuh indexer API conf
    plugins.security.restapi.roles_enabled:
    - "all_access"
    - "security_rest_api_access"
+   plugins.security.audit.type: internal_opensearch_data_stream
+   plugins.security.audit.config.data_stream.name: security-auditlogs
 
    plugins.security.system_indices.enabled: true
    plugins.security.system_indices.indices: [".opendistro-alerting-config", ".opendistro-alerting-alert*", ".opendistro-reports-*", ".opensearch-notifications-*", ".replication-metadata-store", ".wazuh-internal-state"]
@@ -95,6 +98,16 @@ For more information on each available setting, see :ref:`Wazuh indexer API conf
 
    # Default max scroll context keep alive
    search.max_keep_alive: "4h"
+
+   plugins.alerting.monitor.doc_level_monitor_shard_fetch_size: 5000
+   plugins.alerting.monitor.percolate_query_max_num_docs_in_memory: 5000
+
+   logger.org.opensearch.index.MergeSchedulerConfig: WARN
+   logger.org.opensearch.plugins.PluginsService: WARN
+   logger.org.opensearch.alerting.alerts.AlertIndices: WARN
+   logger.org.opensearch.alerting.transport.TransportDocLevelMonitorFanOutAction: WARN
+   logger.org.opensearch.alerting.transport.TransportExecuteWorkflowAction: WARN
+   logger.org.opensearch.alerting.util.destinationmigration.DestinationMigrationCoordinator: WARN
 
 The following table describes the main settings of this file.
 
