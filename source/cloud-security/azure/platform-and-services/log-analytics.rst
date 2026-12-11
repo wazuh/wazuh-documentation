@@ -156,8 +156,8 @@ Azure Log Analytics streams the selected categories to your workspace.
 
 Next, create a client secret for the application and the credentials file on the Wazuh agent. Follow the :ref:`authentication <configure_azure_credentials>` section.
 
-Configure the Wazuh agent
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Configure the Wazuh agent for Azure Log Analytics
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Apply the following configuration to the local configuration file ``/var/ossec/etc/ossec.conf`` of the Wazuh agent, inside an ``<ossec_config>`` block.
 
@@ -208,8 +208,8 @@ This use case shows how Wazuh reports a new user created in Microsoft Entra ID.
 
 .. _log_analytics_use_case_creating_user:
 
-Monitor a new user creation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Monitor a new user creation with Azure Log Analytics
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Follow the steps outlined below to create a user on Microsoft Entra ID:
 
