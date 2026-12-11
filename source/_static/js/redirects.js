@@ -188,6 +188,7 @@ newUrls['5.0'] = [
   '/proof-of-concept-guide/detect-local-account-manipulation.html',
   '/proof-of-concept-guide/detect-microsoft-defender-tampering.html',
   '/proof-of-concept-guide/detect-suspicious-powershell-activity.html',
+  '/proof-of-concept-guide/investigating-security-data-ai-assistant.html',
   '/wazuh-cti/index.html',
   '/wazuh-cti/how-it-works.html',
   '/wazuh-cti/managing-wazuh-cti.html',

@@ -2,11 +2,11 @@
 
 .. meta::
    :description: Learn how to keep a backup of key files of your Wazuh agent installation.
-  
+
 Wazuh agent
 ===========
 
-To create a backup of your Wazuh agent installation follow these steps.
+Follow these steps to create a backup of your Wazuh agent installation.
 
 .. note::
 
@@ -15,7 +15,7 @@ To create a backup of your Wazuh agent installation follow these steps.
 Preparing the backup
 --------------------
 
-#. On the agent machine you're doing the back up for, run the following commands to create the destination folder where to store the files. These commands use date and time references for the folder name to keep files separated from old backups you might have.
+#. On the agent endpoint, run the following commands to create the destination folder for the files. The folder name includes the date and time, which keeps each backup separate from older ones.
 
    .. tabs::
 
@@ -23,10 +23,14 @@ Preparing the backup
 
          .. code-block:: console
 
-            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H:%M)
+            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H-%M-%S)
             # mkdir -p $bkp_folder && echo $bkp_folder
 
-      .. group-tab:: Windows (Powershell Admin)
+      .. group-tab:: Windows
+
+         .. note::
+
+            Run the Windows commands in PowerShell as an administrator.
 
          .. code-block:: ps1con
 
@@ -38,7 +42,7 @@ Preparing the backup
 
          .. code-block:: console
 
-            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H:%M)
+            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H-%M-%S)
             # mkdir -p $bkp_folder && echo $bkp_folder
 
 Backing up a Wazuh agent
@@ -61,20 +65,17 @@ Backing up a Wazuh agent
             /var/ossec/logs/ \
             /var/ossec/queue/rids/ $bkp_folder
 
-      .. group-tab:: Windows (Powershell Admin)
+      .. group-tab:: Windows
 
          .. code-block:: ps1con
 
-            > New-Item -Path $bkp_folder -ItemType Directory -Force | Out-Null
-            > Write-Output $bkp_folder
             > Copy-Item "C:\Program Files (x86)\ossec-agent\client.keys" $bkp_folder -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\ossec.conf" $bkp_folder -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\internal_options.conf" $bkp_folder -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\local_internal_options.conf" $bkp_folder -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\*.pem" $bkp_folder -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\ossec.log" $bkp_folder -Recurse -Force
-            > New-Item -Path "$bkp_folder\logs" -ItemType Directory -Force | Out-Null
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\logs\*"  "$bkp_folder\logs\" -Recurse -Force
+            > Copy-Item "C:\Program Files (x86)\ossec-agent\logs" "$bkp_folder\logs" -Recurse -Force
             > Copy-Item "C:\Program Files (x86)\ossec-agent\rids" "$bkp_folder\rids" -Recurse -Force
 
       .. group-tab:: macOS
@@ -90,7 +91,10 @@ Backing up a Wazuh agent
             /Library/Ossec/logs/ \
             /Library/Ossec/queue/rids/ $bkp_folder
 
-#. Back up your custom files such as local SCA policies, active response scripts, and wodles.
+#. Back up your custom files, such as local SCA policies, active response scripts, and wodles. Replace:
+
+   -  ``<SCA_DIRECTORY>`` with the folder that holds your local SCA policy and ``<CUSTOM_SCA_FILE>`` with its file name.
+   -  ``<CUSTOM_ACTIVE_RESPONSE_SCRIPT>`` and ``<CUSTOM_WODLE_SCRIPT>`` with your script names.
 
    .. tabs::
 
@@ -102,37 +106,27 @@ Backing up a Wazuh agent
             # rsync -aREz /var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> $bkp_folder
             # rsync -aREz /var/ossec/wodles/<CUSTOM_WODLE_SCRIPT> $bkp_folder
 
-      .. group-tab:: Windows (Powershell Admin)
-
-         .. code-block:: powershell
-
-            # Example variables - replace with your actual file names and folders
-
-            $SCA_DIRECTORY = "sca"
-            $CUSTOM_SCA_FILE = "custom_sca.yml"
-            $CUSTOM_ACTIVE_RESPONSE_SCRIPT = "my_response.ps1"
-            $CUSTOM_WODLE_SCRIPT = "custom_wodle.py"
+      .. group-tab:: Windows
 
          .. code-block:: ps1con
 
-            > New-Item -Path "$bkp_folder\$SCA_DIRECTORY", "$bkp_folder\active-response\bin", "$bkp_folder\wodles" -ItemType Directory -Force | Out-Null
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\$SCA_DIRECTORY\$CUSTOM_SCA_FILE" "$bkp_folder\$SCA_DIRECTORY" -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\active-response\bin\$CUSTOM_ACTIVE_RESPONSE_SCRIPT" "$bkp_folder\active-response\bin" -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\wodles\$CUSTOM_WODLE_SCRIPT" "$bkp_folder\wodles" -Force
+            > New-Item -Path "$bkp_folder\<SCA_DIRECTORY>", "$bkp_folder\active-response\bin", "$bkp_folder\wodles" -ItemType Directory -Force | Out-Null
+            > Copy-Item "C:\Program Files (x86)\ossec-agent\<SCA_DIRECTORY>\<CUSTOM_SCA_FILE>" "$bkp_folder\<SCA_DIRECTORY>" -Force
+            > Copy-Item "C:\Program Files (x86)\ossec-agent\active-response\bin\<CUSTOM_ACTIVE_RESPONSE_SCRIPT>" "$bkp_folder\active-response\bin" -Force
+            > Copy-Item "C:\Program Files (x86)\ossec-agent\wodles\<CUSTOM_WODLE_SCRIPT>" "$bkp_folder\wodles" -Force
 
       .. group-tab:: macOS
 
          .. code-block:: console
 
-            # rsync -aREz /Library/Ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> $bkp_folder 
+            # rsync -aREz /Library/Ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> $bkp_folder
             # rsync -aREz /Library/Ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> $bkp_folder
             # rsync -aREz /Library/Ossec/wodles/<CUSTOM_WODLE_SCRIPT> $bkp_folder
 
 Checking the backup
 -------------------
 
-#. Check everything is in place and working
-
+#. Check that the list includes every file you backed up, including your custom files.
 
    .. tabs::
 
@@ -142,7 +136,7 @@ Checking the backup
 
             # find $bkp_folder -type f | sed "s|$bkp_folder/||" | less
 
-      .. group-tab:: Windows (Powershell Admin)
+      .. group-tab:: Windows
 
          .. code-block:: ps1con
 

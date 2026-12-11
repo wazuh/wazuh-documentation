@@ -118,7 +118,7 @@ Troubleshooting Wazuh agent installation and startup
 If the Wazuh agent didn't enroll, check ``/Library/Ossec/logs/ossec.log``. The installer doesn't show the enrollment messages, but the Wazuh agent also writes them to this file. The cause is one of these:
 
 -  ``No manager configured [INFO_NO_MANAGER]``: the token didn't reach the installer.
--  ``Deployment variables refused [ERR_BAD_TOKEN]``: the token changed when you copied it.
+-  ``Deployment variables refused [ERR_BAD_TOKEN]``: the token changed when you copied it. The recovery then enrolls the agent under the endpoint's host name and without a group.
 -  ``Enrollment-token bootstrap failed``: the Wazuh manager refused the enrollment. For example, the token was revoked, expired, or used up.
 -  ``Duplicate name``: another agent already uses the name. The Wazuh agent keeps running and retries. Remove the other agent from the Wazuh manager, or edit ``<agent_name>`` inside ``<enrollment>`` in ``/Library/Ossec/etc/ossec.conf``, before the steps below.
 
@@ -132,3 +132,5 @@ In each case, stop the Wazuh agent, save a valid token to a file, enroll the age
    # /Library/Ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE_PATH>
    # rm -f <TOKEN_FILE_PATH>
    # launchctl bootstrap system /Library/LaunchDaemons/com.wazuh.agent.plist
+
+If you haven't started the Wazuh agent yet, for example because you installed it without the deployment variables, the first command prints ``Boot-out failed: 5: Input/output error``. You can ignore it.

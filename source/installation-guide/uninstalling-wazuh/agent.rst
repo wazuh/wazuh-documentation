@@ -172,7 +172,7 @@ Follow these steps in an elevated session to uninstall the Wazuh agent from your
 
    The exit code is 0, or 3010 when a restart is pending, on success. Exit code ``1605`` means that the installer doesn't match the installed agent. Use the installer that installed or last upgraded it, or uninstall from Settings.
 
-#. Remove the Wazuh agent installation folder. After the removal, the folder still holds the agent key in ``client.keys.save``.
+#. Remove the Wazuh agent installation folder. The uninstall already removed the agent key. It keeps only ``installer.log.save`` and the ``backup`` and ``upgrade`` folders, when they exist.
 
    -  Using CMD:
 
@@ -199,7 +199,7 @@ Uninstalling a macOS Wazuh agent
 
 Follow these steps to uninstall the Wazuh agent from your macOS endpoint.
 
-#. Stop the Wazuh agent service:
+#. Stop the Wazuh agent service. If the agent isn't running, for example because it was never enrolled, the command prints ``Boot-out failed``. You can ignore it:
 
    .. code-block:: console
 

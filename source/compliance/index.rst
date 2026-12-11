@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh helps provide regulatory compliance support. Learn more about compliance with Wazuh in this section.
+  :description: Learn how Wazuh helps you meet PCI DSS, GDPR, HIPAA, NIST 800-53, NIST 800-171, TSC, NIS2, FedRAMP, ISO 27001, and CMMC compliance requirements.
 
 Regulatory compliance
 =====================

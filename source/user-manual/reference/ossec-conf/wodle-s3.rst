@@ -8,7 +8,7 @@
 wodle name="aws-s3"
 ======================
 
-Prerequisite: the Wazuh module for AWS runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Install dependencies </cloud-security/amazon/services/prerequisites/dependencies>`.
+Prerequisite: the Wazuh module for AWS runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Install dependencies </cloud-security/amazon/services/prerequisites/dependencies>`. The module isn't available on Windows: a Windows agent ignores the section with a warning. The deprecated name ``aws-cloudtrail`` is still accepted and logs a deprecation warning.
 
 .. topic:: XML section name
 

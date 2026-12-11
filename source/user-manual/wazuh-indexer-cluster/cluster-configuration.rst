@@ -54,7 +54,7 @@ In a step-by-step installation, the Wazuh indexer package of the first node crea
 
 Create and deploy the certificates as the :doc:`Wazuh indexer step-by-step installation </installation-guide/wazuh-indexer/step-by-step>` describes. Run the certificates tool, ``/usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh``, on the first Wazuh indexer node with ``WAZUH_CA_DIR=/etc/wazuh-indexer/ca``. On every other node, place the passwords, the root CA certificate and its private key, and the certificates of the node before you install the Wazuh indexer package. Otherwise, the package creates its own root CA, certificates, and passwords.
 
-Copy ``root-ca.key`` from ``/etc/wazuh-indexer/ca`` on the first node to the same directory on every other Wazuh indexer node before you install the package there. Copy it over a secure channel, and to Wazuh indexer nodes only. The package uses it to issue the client certificates of the Wazuh manager and the Wazuh dashboard. Back up that directory. You need it to add nodes or renew certificates.
+Copy ``root-ca.key`` from ``/etc/wazuh-indexer/ca`` on the first node to the same directory on every other Wazuh indexer node before you install the package there. Copy it over a secure channel, and to Wazuh indexer nodes only. The package uses it to issue the node certificate, ``indexer.pem``, and the admin certificate, ``admin.pem``. Back up that directory. You need it to add nodes or renew certificates.
 
 .. _wazuh_indexer_cluster_tuning:
 

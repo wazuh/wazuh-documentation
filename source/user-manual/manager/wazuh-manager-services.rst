@@ -117,7 +117,7 @@ For ``<port>`` and ``<ciphers>``, see :ref:`Wazuh 4.x agents <manager_services_w
 
 .. note::
 
-   The Wazuh manager does not generate TLS certificates at startup. The :doc:`credential resolver </user-manual/manager/credentials>` issues the certificate pair during installation. The Wazuh manager doesn't start if the files that ``<ssl_manager_cert>`` and ``<ssl_manager_key>`` name are missing, even when ``<disabled>`` is set to ``yes``.
+   The Wazuh manager does not generate TLS certificates at startup. The :doc:`credential resolver </user-manual/manager/credentials>` issues the certificate pair during installation. The Wazuh manager doesn't start if the files that ``<ssl_manager_cert>`` and ``<ssl_manager_key>`` name are missing and port ``1515`` is open. With the default values, these are the same files that the ``<https>`` block in ``<remote>`` uses, so the Wazuh manager always needs them.
 
 .. _agent_connection_service:
 
@@ -260,7 +260,7 @@ Where:
 -  ``<node_name>`` specifies the name of the current Wazuh manager node. Each node must have a unique name.
 -  ``<key>`` specifies a unique 32-character key used to encrypt the communication between the Wazuh manager nodes. It must be the same on the master node and worker nodes. The installer writes a random key. To set your own, run ``openssl rand -hex 16`` and replace ``<CLUSTER_ENCRYPTION_KEY>`` with the output. Copy the master node key to every worker node.
 -  ``<node_type>`` specifies the role of the Wazuh manager node. It can be either ``master`` or ``worker``. Set it to ``worker`` on worker nodes.
--  ``<port>`` specifies the port to use for the Wazuh manager cluster communications. The master node listens on it, and each worker node connects to the master node on its own ``<port>`` value, so set the same port on every node. The default value is ``1516``.
+-  ``<port>`` specifies the port to use for the Wazuh manager cluster communications. The master node listens on it, and each worker node connects to the master node on its own ``<port>`` value, so set the same port on every node. The default value is ``1516``. The allowed value is any port number between ``1025`` and ``65534``.
 -  ``<bind_addr>`` specifies the IP address the master node listens on for worker node connections (0.0.0.0 or a specific IP address). Worker nodes ignore this option. The default value is ``127.0.0.1``. Worker nodes can't connect to a master node that listens on ``127.0.0.1``. On the master node of a multi-node cluster, set it to an address that the worker nodes can reach, such as its address on the management network, or to ``0.0.0.0``. Avoid ``0.0.0.0`` on an endpoint whose other interfaces face Wazuh agents or users.
 -  ``<node>`` specifies the address of the master node within the ``<nodes>`` block. Specify this value in all Wazuh manager nodes, including the master node itself. Replace ``<MASTER_NODE_IP>`` with the IP address or a DNS name of the master node. The installer sets it to ``127.0.0.1``.
 -  ``<hidden>`` has no effect in Wazuh 5.0. The Wazuh manager accepts the option only for configuration compatibility. Allowed values are ``yes`` and ``no``. The default value is ``no``.
@@ -288,7 +288,11 @@ Wazuh 4.x agents enroll on port ``1515`` with the :doc:`shared enrollment passwo
 |               | ``TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256``. |
 +---------------+---------------------------------------------------------------------------------+
 
-Wazuh 4.x agents connect on port ``1514`` while the ``<legacy>`` block of ``<remote>`` is enabled. The installer enables it. With the block off, the Wazuh manager also closes enrollment port ``1515`` by default, so only Wazuh 5.x agents enroll and connect. The following table lists the ``<legacy>`` options.
+Wazuh 4.x agents connect on port ``1514`` while the ``<legacy>`` block under ``<remote>`` is enabled. The installer enables this block by default. When you disable it, the Wazuh manager also closes enrollment port ``1515``. Only Wazuh 5.x agents can then enroll and connect.
+
+The ``<legacy_enrollment>`` option under ``<auth>`` controls port ``1515``. If unset, it follows the ``<legacy>`` block. An explicitly configured value overrides the ``<legacy>`` block.
+
+The following table lists the ``<legacy>`` options.
 
 +------------------+--------------------------------------------------------------+
 | **Option**       | **Description**                                              |

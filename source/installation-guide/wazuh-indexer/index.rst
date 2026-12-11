@@ -95,7 +95,7 @@ You can install the Wazuh indexer as a single-node or multi-node cluster.
    +-------------------------+----------+--------------+--------------+----------------+
    | Component               |  RAM (GB)|  CPU (cores) |  RAM (GB)    |   CPU (cores)  |
    +=========================+==========+==============+==============+================+
-   | Wazuh indexer           |     8    |     4        |     32       |       8        |
+   | Wazuh indexer           |     8    |     4        |     16       |       8        |
    +-------------------------+----------+--------------+--------------+----------------+
 
    An all-in-one host runs the Wazuh indexer, Wazuh manager, and Wazuh dashboard together. For up to 25 agents, it needs 4 CPU cores and 8 GB of RAM, as in the :doc:`Quickstart </quickstart>`. Two or more Wazuh central components on one host need at least 8 GB of RAM and 4 CPU cores.

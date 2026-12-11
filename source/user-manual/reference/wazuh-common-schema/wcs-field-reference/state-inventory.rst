@@ -72,7 +72,7 @@ Example: Detect a vulnerable package, then find every endpoint that has it insta
 
 ``package.name`` is also in the vulnerability events of the Wazuh manager. A rule flags a new vulnerability in a package, then a query on the ``wazuh-states-inventory-packages`` index finds every endpoint where that package is installed, with its version.
 
-Create the rule in **Ruleset management** > **Detection** > **Rules**. The rule's ``logsource.product`` must match the title of the integration you create it in. The events come from the built-in ``wazuh-vd`` integration, so create the rule in a custom integration titled ``wazuh-vd``. Then promote it to the custom space and add it to a custom detector in **Ruleset management** > **Detection** > **Detectors**. In the query, replace ``<WAZUH_INDEXER_IP_ADDRESS>``, ``<USERNAME>``, and ``<PASSWORD>`` with your values. The highlighted lines show where ``package.name`` is used and where it appears in the output.
+Create the rule in **Ruleset management** > **Rules**. The rule's ``logsource.product`` must match the title of the integration you create it in. The events come from the built-in ``wazuh-vd`` integration, so create the rule in a custom integration titled ``wazuh-vd``. Then promote it to the custom space and add it to a custom detector in **Ruleset management** > **Detectors**. In the query, replace ``<WAZUH_INDEXER_IP_ADDRESS>``, ``<USERNAME>``, and ``<PASSWORD>`` with your values. The highlighted lines show where ``package.name`` is used and where it appears in the output.
 
 **1. Rule on vulnerability events**
 

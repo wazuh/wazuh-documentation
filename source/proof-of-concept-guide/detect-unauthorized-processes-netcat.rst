@@ -30,6 +30,8 @@ This use case needs one monitored Ubuntu endpoint with the Wazuh agent installed
 | Ubuntu 24.04 | The Wazuh agent lists the running processes. You start the netcat listener on this endpoint. |
 +--------------+----------------------------------------------------------------------------------------------+
 
+.. _poc_unauthorized_processes_netcat_configuration:
+
 Configuration
 -------------
 
@@ -71,17 +73,19 @@ In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-eve
 Attack emulation
 ----------------
 
-On the Ubuntu endpoint, install netcat:
+Perform the following steps on the Ubuntu endpoint:
 
-.. code-block:: console
+#. Install netcat:
 
-   $ sudo apt install netcat-openbsd -y
+   .. code-block:: console
 
-Then start a netcat listener on port 8000 that stops after 60 seconds:
+      $ sudo apt install netcat-openbsd -y
 
-.. code-block:: console
+#. Start a netcat listener on port 8000 that stops after 60 seconds:
 
-   $ timeout 60 nc -l 8000
+   .. code-block:: console
+
+      $ timeout 60 nc -l 8000
 
 The command module lists the listener at its next run, within 30 seconds.
 
@@ -115,17 +119,17 @@ Troubleshooting
 
 Run these checks when the expected finding doesn't appear.
 
-+-----------------------------------------------------+-------------------------------------------------------------------------------+
-| Check                                               | How                                                                           |
-+=====================================================+===============================================================================+
-| The command module runs                             | The Wazuh agent log has ``Module command:process-list started``.              |
-+-----------------------------------------------------+-------------------------------------------------------------------------------+
-| The listener runs                                   | ``ps -e -o pid,uname,command`` lists the ``nc -l 8000`` process.              |
-+-----------------------------------------------------+-------------------------------------------------------------------------------+
-| Events reach Wazuh                                  | In **Explore** > **Discover**, search for ``tags: "process-list"``.           |
-+-----------------------------------------------------+-------------------------------------------------------------------------------+
-| The wazuh-command-monitoring integration is enabled | **Ruleset management** > **Overview** shows it enabled in the Standard space. |
-+-----------------------------------------------------+-------------------------------------------------------------------------------+
++---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                                           | How to check it                                                                                                                                                                                                                    | If it fails                                                                                                                                                                                                                                                                    |
++=========================================================+====================================================================================================================================================================================================================================+================================================================================================================================================================================================================================================================================+
+| The listener runs                                       | On the Ubuntu endpoint, while the listener runs, run ``ps -e -o pid,uname,command``. The output lists the ``nc -l 8000`` process.                                                                                                  | The listener stops after 60 seconds, so run ``timeout 60 nc -l 8000`` again. If the ``nc`` command isn't found, install netcat with ``sudo apt install netcat-openbsd -y``.                                                                                                    |
++---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The command module runs                                 | On the Ubuntu endpoint, run ``sudo grep "process-list" /var/ossec/logs/ossec.log | tail -n 3``. The output shows ``Starting command 'process-list'`` with a time from the last 30 seconds.                                         | Add the ``<wodle name="command">`` block from step 1 of :ref:`Configuration <poc_unauthorized_processes_netcat_configuration>` inside the ``<ossec_config>`` block of ``/var/ossec/etc/ossec.conf``, then restart the Wazuh agent with ``sudo systemctl restart wazuh-agent``. |
++---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                                      | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``tags: "process-list"``. An event appears every 30 seconds, with the process list in ``process.io.text``. | Check that ``<ignore_output>`` is ``no`` in the ``<wodle name="command">`` block and restart the Wazuh agent. If the module runs but no events appear, check the integration in the next row.                                                                                  |
++---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``wazuh-command-monitoring`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``wazuh-command-monitoring`` shows as enabled.                                                                              | Select it, click **Actions**, and select **Enable**. Then start the listener again. While it's off, Wazuh drops the events without any message.                                                                                                                                |
++---------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------

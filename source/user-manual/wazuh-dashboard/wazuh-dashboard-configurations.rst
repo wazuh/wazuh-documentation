@@ -910,6 +910,10 @@ Perform the following actions to configure the AI Assistant.
       :title: Save the AI Assistant provider
       :alt: Save the AI Assistant provider
 
+   In ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, ``wazuh_ai_assistant.enabled`` turns the AI Assistant on or off. The default is ``true``. When ``wazuh_ai_assistant.settingsReadOnly`` is ``true``, providers and settings are locked, and every change returns a ``403`` error. The default is ``false``.
+
+   The ``wazuh_ai_assistant.outOfCreditsMessage`` setting replaces the chat error shown when a provider reports that it is out of credits. It accepts a Markdown link. It is unset by default, which keeps the message of the provider.
+
 #. Configure the privacy settings to control how security data is handled before it is sent to the configured AI provider:
 
    -  **Enable privacy mode by default**: Enables privacy mode by default for AI Assistant conversations. When enabled, configured fields containing sensitive information are anonymized or excluded before data is sent to the AI provider. This option is off by default. With privacy mode off, the AI Assistant sends hostnames, IP addresses, user names, and finding text as they are, and drops only the fields set to **Never send**.
@@ -925,7 +929,7 @@ Perform the following actions to configure the AI Assistant.
 
 #. Click **Save changes** to save the privacy configuration.
 
-#. Configure the conversation history settings to control how long saved AI Assistant conversations are retained. Set the value to ``0`` to retain saved conversations indefinitely. Click **Save conversation history settings** to apply the configuration.
+#. Configure the conversation history settings to control how long saved AI Assistant conversations are retained. The value is in days, and the default is 7. Set the value to ``0`` to retain saved conversations indefinitely. Click **Save conversation history settings** to apply the configuration.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-conversation-history.png
       :align: center
@@ -940,6 +944,30 @@ In the **Chat** tab, analysts can ask questions about vulnerabilities, security 
    :width: 80%
    :title: AI Assistant chat
    :alt: AI Assistant chat
+
+.. _dashboard_configurations_ai_assistant_permissions:
+
+AI Assistant permissions
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+The AI Assistant runs every request with the permissions of the logged-in user. Every user has the ``wazuh_ai_assistant`` role, which gives access to their own conversations. To use the AI Assistant, a user also needs the permissions in the following table. The ``admin`` user has all of them. To grant them to another user, create a role with these permissions in **Indexer management** > **Users and data access** > **Roles** and map the user to it.
+
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| **Task**                    | **Cluster permissions**                                 | **Index permissions**                           |
++=============================+=========================================================+=================================================+
+| Chat                        | ``plugin:wazuh/ai_assistant/settings/read``,            | None                                            |
+|                             | ``cluster:admin/opendistro/ism/policy/get``             |                                                 |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| Manage providers and        | ``plugin:wazuh/ai_assistant/settings/read``,            | None                                            |
+| privacy settings            | ``plugin:wazuh/ai_assistant/settings/write``,           |                                                 |
+|                             | ``cluster:admin/opendistro/ism/policy/get``             |                                                 |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| Change the conversation     | The permissions to manage providers, plus               | ``indices:admin/opensearch/ism/managedindex``   |
+| history retention           | ``cluster:admin/opendistro/ism/policy/write`` and       | on ``wazuh-ai-assistant-sessions*`` and         |
+|                             | ``cluster:admin/opendistro/ism/managedindex/change``    | ``.ds-wazuh-ai-assistant-sessions-*``           |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+
+Error messages in the Wazuh dashboard name the ``cluster:admin/ai_assistant/settings/read`` action. The ``plugin:wazuh/ai_assistant/settings/read`` action group contains it, so you can use either one in a role.
 
 .. _dashboard_configurations_multitenancy:
 
@@ -1038,7 +1066,12 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
 
-The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages on other sites from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page on another site sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. If another site must load Wazuh dashboard images or call it through ``server.cors``, set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard.
+.. _dashboard_configurations_blocking_cross_site_loads:
+
+Blocking cross-site loads
+-------------------------
+
+The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages of other origins, sibling hosts on the same site included, from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page of another origin sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. If another site must load Wazuh dashboard images or call it through ``server.cors``, set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard.
 
 .. _dashboard_configurations_session_timeout:
 
