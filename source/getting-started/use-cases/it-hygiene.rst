@@ -44,9 +44,9 @@ The **Configuration Assessment** section in the Wazuh dashboard displays the res
    :align: center
    :width: 80%
 
-Security teams can review individual failed checks, view the rationale and remediation guidance, and generate a CSV report to support remediation activities. The report helps organizations identify configuration weaknesses, track remediation progress, and maintain secure endpoint configurations.
+Security teams can review individual failed checks with their rationale and remediation guidance in the check details. They can also generate a CSV report of the check results to support remediation activities. The report helps organizations identify configuration weaknesses, track remediation progress, and maintain secure endpoint configurations.
 
-The following SCA scan result shows a failed check for the Windows minimum password length. The CIS Benchmark policy applied to the endpoint requires at least 14 characters. You can implement the remediation suggested in the report to improve the security posture.
+The following SCA scan result shows a failed check for the Windows minimum password length. The CIS Benchmark policy applied to the endpoint requires at least 14 characters. You can implement the remediation suggested in the check details to improve the security posture.
 
 .. thumbnail:: /images/getting-started/use-cases/it-hygiene/failed-password-policy-check.png
    :title: Failed SCA check for a Windows password shorter than the 14-character CIS Benchmark minimum
@@ -65,7 +65,7 @@ The Wazuh :doc:`Vulnerability Scanner </user-manual/capabilities/vulnerability-d
    :align: center
    :width: 80%
 
-You can download a report that contains findings related to discovered and resolved vulnerabilities on a monitored endpoint from the Wazuh dashboard. This feature allows you to identify endpoints with unresolved vulnerabilities and keep track of remediation activities.
+You can download a report of the vulnerabilities detected on a monitored endpoint from the Wazuh dashboard. This feature allows you to identify endpoints with unresolved vulnerabilities and keep track of remediation activities.
 
 .. thumbnail:: /images/getting-started/use-cases/it-hygiene/vulnerability-report-download.png
    :title: Vulnerability report with discovered and resolved vulnerabilities on a monitored endpoint
@@ -90,7 +90,7 @@ The Wazuh agent collects information about running processes and services on mon
 
 Security teams can use this inventory to identify unauthorized applications and investigate services configured to start automatically. They can also detect software outside the approved software baseline of the organization. The process inventory provides details such as the process name, command line, process identifier (PID), parent PID, and start time. These details help analysts investigate suspicious processes and determine their potential impact on the endpoint.
 
-Wazuh detection rules match process and service activity that requires investigation, such as unauthorized services, malicious processes, or activity associated with persistence and privilege escalation.
+Wazuh generates findings when a service is installed, started, stopped, or deleted on a monitored endpoint. To detect malicious processes and persistence or privilege escalation activity, detection rules analyze system logs, Linux Audit events, and Sysmon events.
 
 The **Services** tab of the :doc:`IT Hygiene </user-manual/capabilities/system-inventory/viewing-system-inventory-data>` section displays the services installed on monitored endpoints, including their startup state and operational status.
 

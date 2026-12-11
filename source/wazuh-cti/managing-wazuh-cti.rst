@@ -474,11 +474,11 @@ The following table compares the two plans.
 | Released content updates | Instant access   | Instant access    |
 +--------------------------+------------------+-------------------+
 
-You can purchase and manage subscriptions in the `Wazuh Cloud Console <https://console.cloud.wazuh.com>`__. The Wazuh indexer API identifies the Open Feed as the Open plan.
+You can purchase and manage subscriptions in the `Wazuh Console <https://console.cloud.wazuh.com>`__. The Wazuh indexer API identifies the Open Feed as the Open plan.
 
 The Wazuh Content Manager uses a deployment's registration to authenticate requests to Wazuh CTI and retrieve the content available under its assigned plan. When you register a deployment, the Content Manager securely stores the registration in the Wazuh indexer for subsequent requests.
 
-To register a deployment, generate a one-time code in the Wazuh dashboard and enter it in the Wazuh Cloud Console. The dashboard then completes the registration with the Content Manager. For more information, see the :ref:`Registering a deployment <wazuh_cti_registering_deployment>` section.
+To register a deployment, generate a one-time code in the Wazuh dashboard and enter it in the Wazuh Console. The dashboard then completes the registration with the Content Manager. For more information, see the :ref:`Registering a deployment <wazuh_cti_registering_deployment>` section.
 
 You can check or remove a registration through the Wazuh indexer API. Until a deployment is registered and assigned a Professional Feed subscription, the Content Manager synchronizes Open Feed content on schedule or on demand.
 
@@ -487,9 +487,9 @@ You can check or remove a registration through the Wazuh indexer API. Until a de
 Buying a Professional Feed subscription
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You buy Professional Feed subscriptions in the Wazuh Cloud Console. Each subscription covers one deployment, and you can buy several at once and assign them later. You need the **Editor** role in your console organization to buy, assign, cancel, and resume subscriptions. On the Wazuh Cloud Console, click **Organization** > **Members** to view user roles.
+You buy Professional Feed subscriptions in the Wazuh Console. Each subscription covers one deployment, and you can buy several at once and assign them later. You need the **Editor** role in your console organization to buy, assign, cancel, and resume subscriptions. On the Wazuh Console, click **Organization** > **Members** to view user roles.
 
-#. In the `Wazuh Cloud Console <https://console.cloud.wazuh.com>`__, select **CTI** > **Feeds** and click **Buy Subscription** on the Professional Feed.
+#. In the `Wazuh Console <https://console.cloud.wazuh.com>`__, go to https://console.cloud.wazuh.com/cti/feeds and click **Buy Subscription** on the Professional Feed.
 
    .. thumbnail:: /images/wazuh-cti/buy-professional-feed-subscription.png
       :title: Buy Subscription on the Professional Feed
@@ -509,25 +509,25 @@ You buy Professional Feed subscriptions in the Wazuh Cloud Console. Each subscri
 
 #. Select a card under **Saved methods**, or add one under **New card**, and click **Confirm purchase**.
 
-#. Select the deployments to upgrade and click **Assign**. Alternatively, click **Do this later**, then click **Assign subscription** on a deployment in **CTI** > **Deployments**.
+#. Select the deployments to upgrade and click **Assign**. Alternatively, click **Do this later**, then click **Assign subscription** on a deployment at https://console.cloud.wazuh.com/cti/deployments.
 
 If your organization has paid subscriptions that no deployment uses, the **Deployments** page shows how many are unassigned. It also lists the deployments without a subscription.
 
-Subscriptions renew automatically. To cancel one, select **Billing** > **Subscriptions** in the Wazuh Cloud Console and open the options menu of the subscription. Click **Unsubscribe**, then click **Unsubscribe** again to confirm. The subscription stays active until the end of the current billing period. To call off the cancellation while the subscription is Canceling, open its options menu, click **Resume subscription**, and confirm.
+Subscriptions renew automatically. To cancel one, select **Billing** > **Subscriptions** in the Wazuh Console and open the options menu of the subscription. Click **Unsubscribe**, then click **Unsubscribe** again to confirm. The subscription stays active until the end of the current billing period. To call off the cancellation while the subscription is Canceling, open its options menu, click **Resume subscription**, and confirm.
 
 .. _wazuh_cti_registering_deployment:
 
 Registering a deployment
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Registration connects your Wazuh deployment to your Wazuh Cloud Console organization. The Wazuh dashboard requests a one-time code from the console, and you confirm the code in the console. You need the Editor role in your Wazuh Cloud Console organization.
+Registration connects your Wazuh deployment to your Wazuh Console organization. The Wazuh dashboard requests a one-time code from the console, and you confirm the code in the console. You need the Editor role in your Wazuh Console organization.
 
 Follow these steps to register a deployment from the Wazuh dashboard:
 
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-#. Navigate to **Threat intelligence** > **CTI feed** and click **Register** in the **Subscription** panel. The Wazuh Cloud Console opens on the **Register Deployment** dialog with the code already filled in.
+#. Navigate to **Threat intelligence** > **CTI feed** and click **Register** in the **Subscription** panel. Confirm the registration in the **Wazuh XDR registration** dialog. The Wazuh Console opens on the **Register Deployment** dialog with the code already filled in.
 
    .. thumbnail:: /images/wazuh-cti/cti-feed-register-deployment.png
       :title: Register in the Subscription panel of the CTI feed page
@@ -535,15 +535,15 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Check that the **One time use code** matches the code shown on your Wazuh dashboard.
+#. Check that the **Code shown in your Wazuh XDR** matches the code shown on your Wazuh dashboard.
 
    .. thumbnail:: /images/wazuh-cti/one-time-use-code.png
-      :title: One time use code in the Register Deployment dialog
-      :alt: One time use code in the Register Deployment dialog
+      :title: User code in the Wazuh dashboard registration dialog
+      :alt: User code in the Wazuh dashboard registration dialog
       :align: center
       :width: 80%
 
-#. Enter a name for the deployment in **Environment name** (you can change it later) and click **Register Deployment**. After registration, the **CTI** icon changes to a **Wazuh Cloud** icon that shows your subscription plan.
+#. Enter a name for the deployment in **Deployment name**. You can change it later. Click **Register deployment**. Keep the **Threat intelligence** > **CTI feed** page open in the Wazuh dashboard until its **Subscription** panel shows **Registered**. The dashboard applies the registration while this page is open.
 
    .. thumbnail:: /images/wazuh-cti/registering-deployment-wazuh-dashboard.gif
       :title: Registering a deployment from the Wazuh dashboard
@@ -551,14 +551,14 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-Wazuh Cloud Console
-~~~~~~~~~~~~~~~~~~~
+Wazuh Console
+~~~~~~~~~~~~~
 
-If the Wazuh Cloud Console doesn't open from the Wazuh dashboard, select **CTI** > **Deployments** > **Register deployment** in the Wazuh Cloud Console. Enter a deployment name and the one-time code shown on your Wazuh dashboard.
+You can also open the registration page directly at https://console.cloud.wazuh.com/cti/deployments/register. Enter a deployment name and the user code shown on your Wazuh dashboard, and click **Register deployment**. Keep the **Threat intelligence** > **CTI feed** page open until it shows **Registered**.
 
 .. thumbnail:: /images/wazuh-cti/register-deployment-wazuh-cloud-console.png
-   :title: Register Deployment dialog in the Wazuh Cloud Console
-   :alt: Register Deployment dialog in the Wazuh Cloud Console
+   :title: Register Deployment dialog in the Wazuh Console
+   :alt: Register Deployment dialog in the Wazuh Console
    :align: center
    :width: 80%
 
@@ -566,15 +566,15 @@ If the Wazuh Cloud Console doesn't open from the Wazuh dashboard, select **CTI**
 
    Only confirm a code that you started from your own Wazuh dashboard. Confirming a code that someone else sent you connects their deployment to your organization.
 
-To check that the deployment is connected, find it in **CTI** > **Deployments** in the Wazuh Cloud Console. **Last seen at** shows the last time the deployment reported in, or **Not seen** if it hasn't reported yet.
+To check that the deployment is connected, find it at https://console.cloud.wazuh.com/cti/deployments in the Wazuh Console. **Last seen at** shows the last time the deployment reported in, or **Not seen** if it hasn't reported yet.
 
 .. thumbnail:: /images/wazuh-cti/registered-deployment-wazuh-cloud-console.png
-   :title: Registered deployment in the Wazuh Cloud Console
-   :alt: Registered deployment in the Wazuh Cloud Console
+   :title: Registered deployment in the Wazuh Console
+   :alt: Registered deployment in the Wazuh Console
    :align: center
    :width: 80%
 
-If the registration fails, the **One time use code** field in the Wazuh Cloud Console shows one of the following messages:
+If the registration fails, the **Code shown in your Wazuh XDR** field in the Wazuh Console shows one of the following messages:
 
 -  **not found**: the code is wrong. Start the registration again from the Wazuh dashboard to get a new code.
 -  **already granted** or **already denied**: the code was already used or rejected. Start the registration again from the Wazuh dashboard to get a new code.
@@ -583,12 +583,12 @@ If the registration fails, the **One time use code** field in the Wazuh Cloud Co
 Assigning a subscription plan
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh Cloud Console
-~~~~~~~~~~~~~~~~~~~
+Wazuh Console
+~~~~~~~~~~~~~
 
 Follow these steps to assign or change the subscription of a deployment.
 
-#. In the Wazuh Cloud Console, select **CTI** > **Deployments**.
+#. In the Wazuh Console, go to https://console.cloud.wazuh.com/cti/deployments.
 
 #. On the deployment, click **Assign subscription**, or **Change subscription** if it already has one.
 
@@ -606,7 +606,7 @@ You can check a deployment's registration status and plan on the Wazuh dashboard
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-On the Wazuh dashboard, click **Wazuh Cloud** in the top bar to confirm the registration and the subscription plan.
+On the Wazuh dashboard, navigate to **Threat intelligence** > **CTI feed**. The **Subscription** panel shows **Registered**, the subscription plan, the environment ID, and **Manage in Wazuh Console**.
 
 .. thumbnail:: /images/wazuh-cti/wazuh-cloud-registration-status.png
    :title: Registration status on the Wazuh dashboard
@@ -665,7 +665,34 @@ Unregistering a deployment
 
 When you unregister a deployment, the Content Manager removes its registration and then synchronizes only Open Feed content.
 
-The Wazuh Cloud Console keeps its records unchanged:
+The Wazuh Console keeps its records unchanged:
 
--  The deployment stays listed in **CTI** > **Deployments**. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
+-  The deployment stays listed at https://console.cloud.wazuh.com/cti/deployments. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
 -  If the deployment has a Professional Feed subscription, the subscription stays active, and you're still billed for it. To stop billing, cancel the subscription as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
+
+To connect the deployment again later, delete it in the Wazuh Console first, and then register it again from the Wazuh dashboard. Until you delete it, the Wazuh Console reports that the environment already exists.
+
+Wazuh dashboard
+~~~~~~~~~~~~~~~
+
+Navigate to **Threat intelligence** > **CTI feed**. In the **Subscription** panel, open the options menu and click **Clear local registration**. Click **Clear local registration** again to confirm.
+
+Terminal
+~~~~~~~~
+
+Run the following request on the Wazuh indexer to unregister the deployment:
+
+.. code-block:: console
+
+   $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
+     -X DELETE "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
+
+The command output looks similar to this:
+
+.. code-block:: json
+   :class: output
+
+   {
+     "message": "Credentials removed",
+     "status": 200
+   }

@@ -53,7 +53,7 @@ Specifies how often the Wazuh manager creates a backup.
 | **Default value**    | 1d (86400 seconds)                                      |
 +----------------------+---------------------------------------------------------+
 | **Allowed values**   | Positive time value with optional suffix - s, m, h, d,  |
-|                      | w. Minimum: 1s.                                         |
+|                      | w. Minimum: 1s. Maximum: 999999999 seconds.             |
 +----------------------+---------------------------------------------------------+
 
 backup/max_files
@@ -61,11 +61,11 @@ backup/max_files
 
 Specifies the maximum number of backup files to retain. When this limit is reached, the oldest backup files are removed automatically.
 
-+----------------------+--------------------+
-| **Default value**    | 3                  |
-+----------------------+--------------------+
-| **Allowed values**   | Positive integer   |
-+----------------------+--------------------+
++----------------------+--------------------------------+
+| **Default value**    | 3                              |
++----------------------+--------------------------------+
+| **Allowed values**   | Integer from 1 to 2147483647   |
++----------------------+--------------------------------+
 
 Sample configuration
 ---------------------

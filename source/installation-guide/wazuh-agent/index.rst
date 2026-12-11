@@ -32,7 +32,7 @@ Installing from the Wazuh dashboard
 
 #. Select the package for your endpoint. Under **Server address**, select an address that the Wazuh agents can reach. The list shows the addresses in the agent listener certificate of the Wazuh manager.
 
-#. Click **Generate token**. Optionally, set the agent name and groups.
+#. Click **Generate token**. Optionally, set the agent name and groups. The token is valid for 1 day by default.
 
 #. Run the commands that the wizard shows on the endpoint. When the Wazuh agent starts, **Agents management** > **Summary** lists it as **Active**.
 
@@ -231,7 +231,7 @@ To enroll the agent again, run these commands on the endpoint. Replace ``<ENROLL
 
 On Windows, you can also use **Manage** > **Enroll** in the agent GUI. It asks you to confirm that the agent gets a new ID.
 
-The agent gets a new ID, trusts the CA of the new Wazuh manager, and keeps its name.
+The agent gets a new ID and trusts the CA of the new Wazuh manager. It enrolls with the name in ``<agent_name>`` inside ``<enrollment>``, or with the host name when that isn't set. A name set only on the Wazuh manager, for example with ``POST /agents``, isn't kept.
 
 In the first minute after the start, the agent log can show ``credential rejected (401); re-enrolling.`` and ``Manager unreachable``. The agent can show as disconnected while the Wazuh manager loads the new key. The agent enrolls again by itself and connects. If it's still disconnected after a minute, check the agent log: ``/var/ossec/logs/ossec.log`` on Linux, ``/Library/Ossec/logs/ossec.log`` on macOS, or ``C:\Program Files (x86)\ossec-agent\ossec.log`` on Windows.
 

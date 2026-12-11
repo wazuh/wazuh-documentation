@@ -179,6 +179,9 @@ Each use case is independent. Restore your lab snapshot before you start a new o
 +-----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------+
 | |poc_leveraging_llms_for_alert_enrichment|    | Remove a known malicious file with Active Response and add a large language model (LLM) explanation as a finding.                                  | Ubuntu                |
 +-----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------+
+| |poc_investigating_ai_assistant|              | Connect the AI Assistant to Google Gemini, ask about agents, failed SSH logins, indicators, and                                                    | Ubuntu, RHEL          |
+|                                               | vulnerabilities in plain language, and open the results in Discover.                                                                               |                       |
++-----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------+
 | |poc_block_malicious_actor_ip_reputation|     | Flag an IP address as malicious and block it automatically with Active Response.                                                                   | Ubuntu, Windows, RHEL |
 +-----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------+
 | |poc_detect_vulnerable_driver_loading|        | Detect a known vulnerable driver load with Sysmon and a custom rule of driver hashes.                                                              | Windows               |
@@ -207,6 +210,7 @@ Each use case is independent. Restore your lab snapshot before you start a new o
 .. |poc_detect_known_malicious_file| replace:: :doc:`Detecting and removing a known malicious file <detect-known-malicious-file>`
 .. |poc_detect_malware_yara_integration| replace:: :doc:`Detecting malware with YARA <detect-malware-yara-integration>`
 .. |poc_leveraging_llms_for_alert_enrichment| replace:: :doc:`Enriching Wazuh findings with an LLM <leveraging-llms-for-alert-enrichment>`
+.. |poc_investigating_ai_assistant| replace:: :doc:`Investigating security data with the AI Assistant <investigating-security-data-ai-assistant>`
 .. |poc_block_malicious_actor_ip_reputation| replace:: :doc:`Blocking a known malicious actor <block-malicious-actor-ip-reputation>`
 .. |poc_detect_vulnerable_driver_loading| replace:: :doc:`Detecting vulnerable driver loading <detect-vulnerable-driver-loading>`
 .. |poc_detect_microsoft_defender_tampering| replace:: :doc:`Detecting tampering with Microsoft Defender <detect-microsoft-defender-tampering>`
@@ -235,6 +239,7 @@ Each use case is independent. Restore your lab snapshot before you start a new o
    Detecting and removing a malicious file <detect-known-malicious-file>
    detect-malware-yara-integration
    Enriching findings with an LLM <leveraging-llms-for-alert-enrichment>
+   Investigating security data with the AI Assistant <investigating-security-data-ai-assistant>
    block-malicious-actor-ip-reputation
    Detecting vulnerable drivers <detect-vulnerable-driver-loading>
    Detecting Defender tampering <detect-microsoft-defender-tampering>

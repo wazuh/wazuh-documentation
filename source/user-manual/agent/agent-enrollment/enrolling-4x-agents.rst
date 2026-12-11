@@ -8,7 +8,7 @@ Enrolling Wazuh 4.x agents
 
 The Wazuh manager accepts Wazuh 4.x agents for compatibility. They enroll on port ``1515`` and connect on port ``1514``.
 
-After enrollment, upgrade them to Wazuh 5.0 to get full support for FIM, SCA, system inventory, Active Response, and vulnerability detection. For more information, see :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
+A Wazuh 4.x agent connected to a Wazuh 5.0 manager sends only log events and findings, without system inventory, FIM, SCA, or vulnerability data. After enrollment, upgrade them to Wazuh 5.0 to get full support for FIM, SCA, system inventory, Active Response, and vulnerability detection. For more information, see :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
 .. _enroll_4x_agent_configuration:
 

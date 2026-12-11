@@ -28,6 +28,8 @@ Configuration
 
 You don't change any configuration. By default, the Wazuh agent on the Ubuntu endpoint reads the systemd journal, and the agent on the Windows Server endpoint reads the Security event channel.
 
+.. _poc_local_account_manipulation_verify_data_ingestion:
+
 Verify data ingestion
 ---------------------
 
@@ -81,7 +83,7 @@ Run these commands in PowerShell with administrator privileges.
 
       > net user poc-user '<PASSWORD>' /add
 
-   Replace ``<PASSWORD>`` with a password that meets the password policy of the endpoint.
+   Replace ``<PASSWORD>`` with a password of up to 14 characters that meets the password policy of the endpoint.
 
 #. Add the account to the ``Administrators`` group:
 
@@ -119,15 +121,17 @@ Troubleshooting
 
 Run these checks when the expected findings don't appear.
 
-+------------------------------+----------------------------------------------------------------------------------------------------------------+
-| Check                        | How                                                                                                            |
-+==============================+================================================================================================================+
-| The Windows events exist     | In **Event Viewer** > **Windows Logs** > **Security**, Event IDs 4720 and 4732 are listed for ``poc-user``.    |
-+------------------------------+----------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh           | In **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern and search for ``poc-user``.      |
-+------------------------------+----------------------------------------------------------------------------------------------------------------+
-| The integrations are enabled | **Ruleset management** > **Overview** shows ``system-auth``, ``windows``, and ``normalized-identity`` enabled. |
-+------------------------------+----------------------------------------------------------------------------------------------------------------+
++---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                               | How to check it                                                                                                                                                                        | If it fails                                                                                                                                                                                                                                                                                                                                       |
++=============================================+========================================================================================================================================================================================+===================================================================================================================================================================================================================================================================================================================================================+
+| The Ubuntu account is in the ``sudo`` group | On the Ubuntu endpoint, run ``id poc-user``. The output ends with ``27(sudo)``.                                                                                                        | If ``id poc-user`` prints ``no such user``, run ``sudo useradd -m -s /bin/bash poc-user``. Then run ``sudo usermod -aG sudo poc-user`` and check the group membership again.                                                                                                                                                                      |
++---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Windows events exist                    | On the Windows Server endpoint, open **Event Viewer** > **Windows Logs** > **Security**. Event IDs 4720 and 4732 are listed for ``poc-user``.                                          | Run ``auditpol /get /subcategory:"User Account Management","Security Group Management"``. If one shows ``No Auditing``, turn it on with the ``auditpol /set`` commands from :ref:`Verify data ingestion <poc_local_account_manipulation_verify_data_ingestion>`, delete the account with ``net user poc-user /delete``, and run the attack again. |
++---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                          | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``related.user: poc-user``. Events from both endpoints appear. | Check that both agents are **Active** in **Agents management** > **Summary**. Restart an inactive agent with ``sudo systemctl restart wazuh-agent`` on the Ubuntu endpoint or ``Restart-Service -Name WazuhSvc`` on the Windows Server endpoint.                                                                                                  |
++---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The integrations are enabled                | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``system-auth``, ``windows``, and ``normalized-identity`` show as enabled.      | Select the missing integration, click **Actions**, and select **Enable**. Then run the attack again. While it's off, Wazuh drops the events without any message.                                                                                                                                                                                  |
++---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------

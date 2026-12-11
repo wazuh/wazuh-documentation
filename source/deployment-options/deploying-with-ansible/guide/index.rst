@@ -69,8 +69,8 @@ Where:
 -  ``hosts:`` indicates the endpoints where the playbook runs.
 -  ``roles:`` indicates the roles that run on the hosts.
 
-Configure the inventory
-~~~~~~~~~~~~~~~~~~~~~~~
+Configure the all-in-one inventory
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``wazuh-aio.yml`` file allows you to deploy an all-in-one Wazuh environment. Add the public and private IP addresses of the endpoint where you install the Wazuh components to the ``inventory.ini`` file in the ``/etc/ansible/roles/wazuh-ansible`` directory. You can also copy ``inventory/aio.ini.example`` to ``inventory.ini`` and replace its placeholders.
 
@@ -100,8 +100,8 @@ Where:
 
    The Wazuh manager creates tokens only for addresses in the certificate it presents to agents. By default, the certificate of each Wazuh manager node holds its node name, for example manager, its host name, its ``private_ip`` value, and its ``ansible_host`` value. To use another address, such as an FQDN or a load balancer, add it before you deploy the central components. For an all-in-one deployment, use ``wazuh_manager_ips``.
 
-Run the playbook
-~~~~~~~~~~~~~~~~
+Run the all-in-one playbook
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #. Run the command below from the playbook directory on the Ansible control node:
 
@@ -151,8 +151,8 @@ Each clone of the Wazuh Ansible repository holds one deployment. If you already 
 
 You don't need to edit ``wazuh-distributed.yml``. It reads the nodes from the ``indexers``, ``managers``, and ``dashboards`` groups of the inventory. The first host of ``managers`` is the master node, and the other hosts of ``managers`` are worker nodes. The playbook checks the inventory first, then configures the Wazuh indexer nodes, the Wazuh manager master node, the worker nodes, and the Wazuh dashboard, and ends with a summary.
 
-Configure the inventory
-~~~~~~~~~~~~~~~~~~~~~~~
+Configure the distributed inventory
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``wazuh-distributed.yml`` file allows you to deploy a distributed Wazuh environment. For this guide, the architecture includes 2 Wazuh manager nodes, 3 Wazuh indexer nodes, and a Wazuh dashboard node. Add the public and private IP addresses of the endpoints where you install the components of the cluster to the ``inventory.ini`` file in the ``/etc/ansible/roles/wazuh-ansible`` directory. You can also copy ``inventory/cluster.ini.example`` to ``inventory.ini`` and replace its placeholders.
 
@@ -205,8 +205,8 @@ Keep the group names ``indexers``, ``managers``, and ``dashboards``. You choose 
 
    In a cluster, add ``extra_ips='["<ADDRESS>"]'`` to the line of the Wazuh manager node in the inventory, for an address unique to that node. For an address every node shares, add ``agent_san=["<ADDRESS>"]`` to a ``[managers:vars]`` section of the inventory. Also, set ``wazuh_enrollment_token_address`` to the ``agent_san`` address when you run the agent playbook or, if you use your own token, generate the tokens for it, because the master node creates tokens only for addresses in its own certificate. For any other address, the command fails with ``address not in certificate SAN``.
 
-Run the playbook
-~~~~~~~~~~~~~~~~
+Run the distributed playbook
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #. The ``-K`` option makes Ansible ask for the BECOME password, which is the sudo password of ``<USERNAME>`` on the targets. Press Enter if ``<USERNAME>`` can use sudo without a password. Run the command below from the playbook directory on the Ansible control node:
 
@@ -506,8 +506,8 @@ Where:
 
 .. _ansible_agent_run:
 
-Run the playbook
-^^^^^^^^^^^^^^^^
+Run the Wazuh agent playbook
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. The ``-K`` option makes Ansible ask for the BECOME password, which is the sudo password of ``<USERNAME>`` on the targets. Press Enter if ``<USERNAME>`` can use sudo without a password. Run the command below from the playbook directory on the Ansible control node:
 
