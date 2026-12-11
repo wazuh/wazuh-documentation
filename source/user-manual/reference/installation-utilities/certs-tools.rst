@@ -10,7 +10,7 @@ Wazuh certs tool
 
 The certs-tool is used by running the ``wazuh-certs-tool.sh`` script, as root, along with the ``config.yml`` configuration file. The certs tool generates the necessary certificates for the nodes specified in the configuration file.
 
-You can download the Wazuh certs tool here: `wazuh-certs-tool.sh <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh>`__. The downloaded file is named ``wazuh-certs-tool-|WAZUH_INSTALLER_VERSION_PLACEHOLDER|.sh``. Rename it to ``wazuh-certs-tool.sh`` before you run the commands on this page.
+You can download the Wazuh certs tool here: `wazuh-certs-tool.sh <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh>`__. The downloaded file is named ``wazuh-certs-tool-|WAZUH_INSTALLER_VERSION_PLACEHOLDER|.sh``. The commands on this page call it ``wazuh-certs-tool.sh``: rename the file, or use its downloaded name in the commands, as the installation guide does.
 
 Download the ``config.yml`` template to the same directory as the script:
 

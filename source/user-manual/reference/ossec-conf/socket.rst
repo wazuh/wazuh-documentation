@@ -67,7 +67,7 @@ UNIX socket communication protocol.
 prefix
 ^^^^^^
 
-The prefix is placed before the message.
+The prefix is placed before the message. The Wazuh agent removes each backslash and keeps the character after it. To include a literal backslash, write ``\\``.
 
 +----------------------+--------------+
 | **Default value**    | n/a          |

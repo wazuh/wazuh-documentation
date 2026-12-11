@@ -18,7 +18,7 @@ The following sections describe how Wazuh enhances security operations, protects
 Cloud log data analysis and retention
 -------------------------------------
 
-Cloud environments generate large amounts of log data, vital for identifying security incidents. Wazuh decoders normalize this log data, and detection rules analyze it to detect anomalous events. Wazuh collects and analyzes log data from multiple cloud platforms and services, such as AWS, Azure, Google Cloud, Office 365, and GitHub. A Wazuh agent runs the module that collects the logs from each service.
+Cloud environments generate large amounts of log data, vital for identifying security incidents. Wazuh decoders normalize this log data, and detection rules analyze it to detect anomalous events. Wazuh collects and analyzes log data from multiple cloud platforms and services, such as AWS, Azure, Google Cloud, Office 365, and GitHub. A Wazuh agent runs the module that collects the logs from each service. The :doc:`AWS </cloud-security/amazon/services/prerequisites/dependencies>`, :doc:`Azure </cloud-security/azure/platform-and-services>`, and :doc:`Google Cloud </cloud-security/gcp/prerequisites/dependencies>` modules also need Python dependencies on that Wazuh agent endpoint, as their documentation describes.
 
 The image below shows the trend of findings from the cloud infrastructure on the **Amazon Web Services** dashboard.
 
@@ -54,7 +54,7 @@ The module collects data from the following Azure services:
 
 -  :doc:`Log Analytics API </cloud-security/azure/platform-and-services/log-analytics>`: The Log Analytics API is a core component of Azure Monitor. It aggregates and analyzes log data from cloud applications, operating systems, and Azure resources. The Wazuh module for Azure queries this API to pull the logs that Azure Monitor collects.
 -  :doc:`Blob Storage API </cloud-security/azure/platform-and-services/storage>`: You can configure an Azure service to export its logs to a container in a dedicated Azure Blob Storage account. The Wazuh agent then downloads those logs through the Blob Storage API.
--  :doc:`Microsoft Graph API </cloud-security/azure/platform-and-services/graph>`: The Azure module reads Microsoft Graph resources, such as the Microsoft Entra ID audit and sign-in logs. Wazuh uses these logs to monitor identity events, such as new users, user property changes, and disabled accounts.
+-  :doc:`Microsoft Graph API </cloud-security/azure/platform-and-services/graph>`: The Azure module reads Microsoft Graph resources, such as the Microsoft Entra ID audit and sign-in logs. Wazuh uses these logs to monitor identity events, such as new users, user property changes, and disabled accounts. Wazuh also has a separate module for Microsoft Graph, whose findings appear in the **Microsoft Graph API** dashboard under **Cloud security**. See :doc:`Monitoring Microsoft Graph services </cloud-security/azure/monitoring-ms-graph>`.
 
 Google Cloud Platform
 ^^^^^^^^^^^^^^^^^^^^^

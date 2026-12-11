@@ -380,7 +380,7 @@ Content Manager module permissions
 Security Analytics module permissions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
--  ``cluster:admin/wazuh/securityanalytics/detector/write``, ``detector/delete``, and ``detector/set_enabled``
+-  ``cluster:admin/wazuh/securityanalytics/detector/write``, ``detector/delete``, ``detector/set_enabled``, and ``detector/add_rule``
 -  ``cluster:admin/wazuh/securityanalytics/logtype/write`` and ``logtype/delete``
 -  ``cluster:admin/wazuh/securityanalytics/rule/write``, ``rule/delete``, ``rule/custom/write``, and ``rule/custom/delete``
 -  ``cluster:admin/wazuh/securityanalytics/rules/evaluate`` and ``space/delete``
@@ -503,6 +503,8 @@ The Security plugin stores the audit configuration in the security index. You ca
         -cacert /etc/wazuh-indexer/certs/root-ca.pem \
         -cert /etc/wazuh-indexer/certs/admin.pem -key /etc/wazuh-indexer/certs/admin-key.pem \
         -h 127.0.0.1
+
+The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep localhost. On a distributed deployment, replace ``127.0.0.1`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
 Loading ``audit.yml`` replaces the whole audit configuration, including changes made on the **Audit logs** page.
 

@@ -40,7 +40,10 @@ Commands
 | status            | Displays the status of the Wazuh manager services.                                           |
 +-------------------+----------------------------------------------------------------------------------------------+
 | info [-v -r -t]   | Displays information about the Wazuh manager installation. Specify only one option to        |
-|                   | display the version (-v), revision (-r), or installation type (-t).                          |
+|                   | display the version (-v), revision (-r), or installation type (-t). Without an option, it    |
+|                   | prints the ``WAZUH_VERSION``, ``WAZUH_REVISION`` and ``WAZUH_TYPE`` values as                |
+|                   | ``KEY="value"`` lines, or as JSON with ``-j``. With any other option, it prints ``Invalid    |
+|                   | flag`` and the help, and exits with 1.                                                       |
 +-------------------+----------------------------------------------------------------------------------------------+
 | enable debug      | Run all Wazuh daemons in debug mode.                                                         |
 +-------------------+----------------------------------------------------------------------------------------------+

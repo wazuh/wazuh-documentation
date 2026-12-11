@@ -63,7 +63,8 @@ Wazuh dashboard installation
       INFO: The passwords of the other users are in wazuh-install-files/credentials.env of wazuh-install-files.tar.
       INFO: --- Next steps ---
       INFO: To enroll agents, use Deploy new agent in the Wazuh dashboard, or create an enrollment token on the Wazuh manager (the master node in a cluster):
-      INFO:     sudo /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS>
+      INFO:     sudo /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <WAZUH_MANAGER_ADDRESS> 2>/dev/null
+      INFO: It prints only the token. Without 2>/dev/null it also prints the token details, before or after the token. If it prints nothing, run it without 2>/dev/null to see the error.
       INFO: For more information, see https://documentation.wazuh.com/5.0/installation-guide/wazuh-agent/index.html
       INFO: Installation finished.
 
@@ -90,7 +91,7 @@ Wazuh dashboard installation
 Securing your Wazuh installation
 --------------------------------
 
-After the installation, each component keeps the passwords it needs in its own keystore or database. The files with the passwords aren't needed anymore: deleting them doesn't affect running or restarted components. Follow these steps to save the passwords and remove the copies you don't need.
+After the installation, each component keeps the passwords it needs in its own keystore or database. The copies of the passwords in ``wazuh-install-files.tar`` aren't needed anymore: deleting them doesn't affect running or restarted components. Follow these steps to save the passwords and remove those copies. Keep the files that the components use, as the steps below explain.
 
 #. Log in to the Wazuh dashboard. A successful login shows that the Wazuh dashboard reaches the Wazuh indexer. Then open the menu and go to **Dashboard management** > **Server API**. In the **API connection** card, the **Host** is the address of the Wazuh manager master node, and the **Status** is **Online**. This shows that the Wazuh dashboard reaches the Wazuh manager.
 

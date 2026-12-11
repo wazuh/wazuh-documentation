@@ -404,7 +404,7 @@ A typical investigation workflow consists of the following stages:
 #. The analyst adds investigation notes and tags to the case.
 #. The finding status is updated to ``completed`` when the investigation is finished.
 
-Case management operations are typically performed through the Wazuh dashboard, which automatically manages user attribution and timestamps. In the Wazuh dashboard, go to **Threat intelligence > Case Management** and open the **Cases** tab. You can also open a finding from the **Findings** tab of a module, select its **Case** tab, set **Status**, and click **Create case** or **Update case**.
+Case management operations are typically performed through the Wazuh dashboard, which automatically manages user attribution and timestamps. In the Wazuh dashboard, go to **Security operations > Case Management** and open the **Cases** tab. You can also open a finding from the **Findings** tab of a module, select its **Case** tab, set **Status**, and click **Create case** or **Update case**.
 
 Querying findings by status
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

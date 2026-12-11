@@ -36,6 +36,8 @@ Configuration
 
 Configure auditd and the Wazuh agent on the Ubuntu endpoint, then create the detection content in the Wazuh dashboard.
 
+.. _poc_audit_commands_run_by_user_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -157,6 +159,8 @@ The rule matches the commands that the ``audit-wazuh-c`` audit rule records when
 
 The ``logsource.product`` value must equal the integration title, ``audit_commands``. To watch more programs, add their names as more items of the ``process.name`` list.
 
+.. _poc_audit_commands_run_by_user_promote_the_content:
+
 Promote the content
 ~~~~~~~~~~~~~~~~~~~
 
@@ -206,6 +210,8 @@ Detectors run your rules only from the Custom space, so you promote the content 
 
 Wait about 2 minutes for the changes to apply to events.
 
+.. _poc_audit_commands_run_by_user_create_the_detector:
+
 Create the detector
 ~~~~~~~~~~~~~~~~~~~
 
@@ -233,6 +239,8 @@ Check that the audit records reach Wazuh before you run the test.
 #. On the Ubuntu endpoint, run any command as a regular user, for example ``ls``.
 
 #. In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``rule.name: "audit-wazuh-c"`` in the last 15 minutes. You see the events for the commands you ran, with ``wazuh.integration.name`` set to ``auditd``.
+
+.. _poc_audit_commands_run_by_user_attack_emulation:
 
 Attack emulation
 ----------------
@@ -274,21 +282,21 @@ Troubleshooting
 
 Run these checks when the expected findings don't appear.
 
-+-----------------------------------+----------------------------------------------------------------------------------+
-| Check                             | How                                                                              |
-+===================================+==================================================================================+
-| auditd records the commands       | ``sudo ausearch -k audit-wazuh-c -i``                                            |
-+-----------------------------------+----------------------------------------------------------------------------------+
-| The audit rules are loaded        | ``sudo auditctl -l`` lists the two ``audit-wazuh-c`` rules.                      |
-+-----------------------------------+----------------------------------------------------------------------------------+
-| Events reach Wazuh                | In **Explore** > **Discover**, search for ``rule.name: "audit-wazuh-c"``.        |
-+-----------------------------------+----------------------------------------------------------------------------------+
-| The rule is in the Custom space   | **Ruleset management** > **Rules** lists the rule in the Custom space.           |
-+-----------------------------------+----------------------------------------------------------------------------------+
-| The detector is active            | ``audit_commands_detector`` is active in **Ruleset management** > **Detectors**. |
-+-----------------------------------+----------------------------------------------------------------------------------+
-| The auditd integration is enabled | **Ruleset management** > **Overview** shows it enabled in the Standard space.    |
-+-----------------------------------+----------------------------------------------------------------------------------+
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                         | How to check it                                                                                                                                                                                                                            | If it fails                                                                                                                                                                                                                                                                                                                              |
++=======================================+============================================================================================================================================================================================================================================+==========================================================================================================================================================================================================================================================================================================================================+
+| The audit rules are loaded            | On the Ubuntu endpoint, run ``sudo auditctl -l | grep audit-wazuh-c``. The output shows the two ``audit-wazuh-c`` rules.                                                                                                                   | Check the content of ``/etc/audit/rules.d/wazuh-commands.rules`` from step 2 of :ref:`Ubuntu endpoint <poc_audit_commands_run_by_user_ubuntu_endpoint>`, then run ``sudo augenrules --load``.                                                                                                                                            |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| auditd records the commands           | On the Ubuntu endpoint, run ``sudo ausearch -k audit-wazuh-c -i``. The output lists the ``nc`` and ``tcpdump`` commands.                                                                                                                   | Run the :ref:`Attack emulation <poc_audit_commands_run_by_user_attack_emulation>` commands again as a regular user. The ``auid>=1000`` filter skips commands from system services.                                                                                                                                                       |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                    | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``rule.name: "audit-wazuh-c"``. Events for the commands appear, with ``wazuh.integration.name`` set to ``auditd``. | Add the ``<localfile>`` block for ``/var/log/audit/audit.log`` from step 4 of :ref:`Ubuntu endpoint <poc_audit_commands_run_by_user_ubuntu_endpoint>`, then restart the Wazuh agent with ``sudo systemctl restart wazuh-agent``.                                                                                                         |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``auditd`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``auditd`` shows as enabled.                                                                                                        | Select it, click **Actions**, and select **Enable**. Then run the attack again. While it's off, Wazuh drops the events without any message.                                                                                                                                                                                              |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The rule is in the Custom space       | In the Wazuh dashboard, go to **Ruleset management** > **Rules** and select the **Custom** space. The ``Suspicious program run by`` rule of the ``audit_commands`` integration is listed.                                                  | Redo :ref:`Promote the content <poc_audit_commands_run_by_user_promote_the_content>` to move the content from Draft to Test and then to Custom, and wait about 2 minutes. Check that ``logsource.product`` in the rule is ``audit_commands``.                                                                                            |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active                | In the Wazuh dashboard, go to **Ruleset management** > **Detectors**. ``audit_commands_detector`` shows as active.                                                                                                                         | If it isn't active, select it, click **Actions**, and select **Start detector**. If it's missing, redo :ref:`Create the detector <poc_audit_commands_run_by_user_create_the_detector>` with the ``wazuh-events-v5-system-activity`` data source and the ``audit_commands`` integration from the Custom space, then run the attack again. |
++---------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Clean up
 --------
@@ -305,3 +313,5 @@ Restore your lab snapshot, or complete these steps.
 #. Remove the ``<localfile>`` block you added to ``/var/ossec/etc/ossec.conf`` and restart the Wazuh agent.
 
 #. To stop the detection, delete ``audit_commands_detector`` in **Ruleset management** > **Detectors**.
+
+#. In **Ruleset management**, select the **Draft** space, delete the rule and the ``audit_commands`` integration you created, and promote the **Draft** space to the **Test** space and the **Test** space to the **Custom** space.

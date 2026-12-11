@@ -38,7 +38,7 @@ Grant these application permissions:
 -  ``DeviceManagementManagedDevices.Read.All``: Read ``managedDevices`` relationship data from your tenant.
 
 .. thumbnail:: /images/cloud-security/azure/ms-intune/configuring-api-permissions.png
-   :alt: Microsoft Graph API permissions on Azure Portal
+   :alt: API permissions page of an app registration in the Azure portal, with the DeviceManagementApps.Read.All and DeviceManagementManagedDevices.Read.All application permissions granted
    :align: center
    :width: 80%
 

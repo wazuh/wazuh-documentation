@@ -49,6 +49,9 @@ For more information about the Wazuh agent and its communication with the Wazuh 
 | --uninstall-auth-token <token>         | Used by the package uninstaller. Specifies the Wazuh manager API token used to validate the  |
 |                                        | uninstallation.                                                                              |
 +----------------------------------------+----------------------------------------------------------------------------------------------+
+| --uninstall-check                      | Prints ``yes`` when the anti-tampering uninstall validation is required, or ``no``, and      |
+|                                        | exits. It prints nothing when the configuration can't be read.                               |
++----------------------------------------+----------------------------------------------------------------------------------------------+
 | --uninstall-ssl-verify[=<value>]       | Used by the package uninstaller. Enables or disables TLS certificate verification for the    |
 |                                        | requests to the Wazuh manager API. Allowed values are true, false, 1, and 0. The default is  |
 |                                        | true.                                                                                        |

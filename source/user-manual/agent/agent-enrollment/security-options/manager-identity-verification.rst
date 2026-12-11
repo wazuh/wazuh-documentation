@@ -143,7 +143,7 @@ Generate an SSL certificate on the Wazuh manager signed by the certificate autho
       basicConstraints = CA:FALSE
       [alt_names]
       DNS.1 = wazuh
-      DNS.2 = wazuh.com
+      DNS.2 = wazuh.example.com
       IP.1 = <WAZUH_MANAGER_ADDRESS>
 
    Where:
@@ -151,7 +151,7 @@ Generate an SSL certificate on the Wazuh manager signed by the certificate autho
    -  ``C`` is the country where the organization making this request is domiciled.
    -  ``CN`` is the common name on the certificate. It's the IP address or FQDN of the Wazuh manager, and it's required.
    -  ``subjectAltName`` lists the names and addresses of the Wazuh manager. It's required: the Wazuh manager doesn't start with a certificate that has no subject alternative names. If you add an ``extendedKeyUsage`` line, include ``serverAuth``.
-   -  ``DNS.1`` and ``DNS.2`` are additional names that the certificate is valid for. In this case, the Wazuh manager DNS names are wazuh and wazuh.com.
+   -  ``DNS.1`` and ``DNS.2`` are additional names that the certificate is valid for. In this case, the Wazuh manager DNS names are wazuh and wazuh.example.com. Replace them with the DNS names of your Wazuh manager.
    -  ``IP.1`` is the IP address of the Wazuh manager. If ``<WAZUH_MANAGER_ADDRESS>`` is an FQDN, replace this line with ``DNS.3 = <WAZUH_MANAGER_ADDRESS>``.
 
 #. Create a certificate signing request (CSR) on the Wazuh manager with the following command:
@@ -192,6 +192,8 @@ Generate an SSL certificate on the Wazuh manager signed by the certificate autho
       # chown root:wazuh-manager /etc/wazuh-manager/certs/sslmanager.cert /etc/wazuh-manager/certs/sslmanager.key
       # chmod 640 /etc/wazuh-manager/certs/sslmanager.cert /etc/wazuh-manager/certs/sslmanager.key
       # /var/wazuh-manager/bin/wazuh-manager-certs add rootCA.pem
+
+   Before you continue, wait until every Wazuh agent has the new CA. A connected Wazuh agent gets it within about 40 seconds, and a large fleet takes longer. Each Wazuh agent then logs ``CA bundle: trust store replaced at publication`` in ``ossec.log``. A Wazuh agent that doesn't get the new CA before the restart in step 6, for example because it's offline, can't verify the Wazuh manager afterward. A Wazuh agent with its own CA file in ``<certificate_authorities>`` never gets it, so replace that file by hand. For the full procedure and how to recover a Wazuh agent that missed the new CA, see :ref:`CA rotation <wazuh_manager_cluster_ca_rotation>` in Certificates deployment.
 
 #. Configure the new certificate on the Wazuh manager. Edit the ``<auth>`` section of the ``/etc/wazuh-manager/wazuh-manager.conf`` file:
 
@@ -263,8 +265,6 @@ Windows
 ^^^^^^^
 
 Follow these steps to enroll a Windows endpoint by using certificates to verify the Wazuh manager identity:
-
-On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
 
 #. Copy the root certificate authority ``rootCA.pem`` file from the Wazuh manager to the endpoint. Store the enrollment password on the endpoint as :doc:`Enroll Wazuh agents with password authentication <using-password-authentication>` describes, because the Wazuh manager requires it by default.
 

@@ -44,16 +44,16 @@ Prerequisites
    |                              | util-linux                               |                                          |
    +------------------------------+------------------------------------------+------------------------------------------+
    | Wazuh manager node, assisted | coreutils, diffutils, findutils, gawk,   | curl, diffutils, gnupg, hostname,        |
-   | method                       | grep, hostname, iproute, openssl, sed,   | iproute2, openssl, util-linux            |
+   | method                       | grep, hostname, iproute, openssl, sed,   | iproute2, openssl, passwd, util-linux    |
    |                              | shadow-utils, util-linux                 |                                          |
    +------------------------------+------------------------------------------+------------------------------------------+
    | Wazuh manager node,          | coreutils, shadow-utils                  | libc6 (2.18 or later), passwd            |
    | step-by-step method          |                                          |                                          |
    +------------------------------+------------------------------------------+------------------------------------------+
    | Wazuh dashboard node,        | diffutils, libcap, openssl,              | curl, diffutils, libcap2-bin, openssl,   |
-   | assisted method              | shadow-utils, util-linux                 | tar                                      |
+   | assisted method              | shadow-utils, util-linux                 | passwd, tar                              |
    +------------------------------+------------------------------------------+------------------------------------------+
-   | Wazuh dashboard node,        | None                                     | None                                     |
+   | Wazuh dashboard node,        | shadow-utils                             | passwd                                   |
    | step-by-step method          |                                          |                                          |
    +------------------------------+------------------------------------------+------------------------------------------+
 
