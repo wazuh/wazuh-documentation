@@ -194,7 +194,7 @@ The same error names ``/remote/https/ca`` when the file set in ``<remote><https>
 
 **Resolution**:
 
--  Ensure the certificate authority file exists and is readable at the path set in ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``). If ``<certificate_authorities>`` is not set, the Wazuh agent uses the trust anchor ``etc/certs/root-ca.pem`` in its installation directory, which is installed when the Wazuh agent enrolls with an enrollment token.
+-  Ensure the certificate authority file exists and is readable at the path set in ``<ssl><certificate_authorities>`` in the Wazuh agent configuration file (``ossec.conf``). If ``<certificate_authorities>`` is not set, the Wazuh agent uses the trust anchor ``etc/certs/root-ca.pem`` (``certs\root-ca.pem`` on Windows) in its installation directory, which is installed when the Wazuh agent enrolls with an enrollment token.
 
 
 The Wazuh agent can't verify the Wazuh manager certificate
@@ -255,7 +255,7 @@ If you enable :doc:`password authentication <security-options/using-password-aut
 
 #. Make sure the Wazuh manager and the Wazuh agent use the same password.
 #. Ensure that the ``authd.pass`` password file is in the ``/etc/wazuh-manager/`` directory of the Wazuh manager and that the ``wazuh-manager`` group can read it: ``640`` with ``root:wazuh-manager`` if you created it, or ``660`` with ``wazuh-manager:wazuh-manager`` if the Wazuh manager generated it.
-#. If password authentication is not needed, set ``<use_password>no</use_password>`` in the ``<auth>`` section of the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, and restart the Wazuh manager. Without the password, any host that reaches the Wazuh manager on port 1515 can enroll a Wazuh agent. Enrollment with a token doesn't use this setting.
+#. If password authentication is not needed, set ``<use_password>no</use_password>`` in the ``<auth>`` section of the Wazuh manager ``/etc/wazuh-manager/wazuh-manager.conf`` file, and restart the Wazuh manager. Without the password, any host that reaches the Wazuh manager on port 1515 or 1517 can enroll a Wazuh agent. Enrollment with a token doesn't use this setting.
 
 .. _agent_no_manager_configured:
 
