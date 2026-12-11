@@ -13,7 +13,7 @@ This quickstart deploys the Wazuh manager, Wazuh indexer, and Wazuh dashboard on
 Requirements
 ------------
 
-This all-in-one deployment is enough for up to 100 endpoints and 90 days of :doc:`findings </user-manual/data-analysis/findings>`. For more, use a :doc:`distributed deployment </installation-guide/index>`.
+This all-in-one deployment supports up to 100 endpoints and retains 90 days of :doc:`findings </user-manual/data-analysis/findings>`. For larger deployments, use a :doc:`distributed deployment </installation-guide/index>`. The storage values include the operating system and all Wazuh data. They are based on endpoint log monitoring with raw event indexing disabled.
 
 Hardware
 ^^^^^^^^
@@ -23,11 +23,11 @@ Hardware
    +------------+---------+---------+-----------------------+
    | **Agents** | **CPU** | **RAM** | **Storage (90 days)** |
    +============+=========+=========+=======================+
-   | 1–25       | 4 vCPU  | 8 GB    | 50 GB                 |
+   | 1–25       | 4 vCPU  | 8 GB    | 120 GB                |
    +------------+---------+---------+-----------------------+
-   | 26–50      | 8 vCPU  | 16 GB   | 100 GB                |
+   | 26–50      | 8 vCPU  | 16 GB   | 160 GB                |
    +------------+---------+---------+-----------------------+
-   | 51–100     | 8 vCPU  | 16 GB   | 200 GB                |
+   | 51–100     | 8 vCPU  | 16 GB   | 230 GB                |
    +------------+---------+---------+-----------------------+
 
 Operating system
