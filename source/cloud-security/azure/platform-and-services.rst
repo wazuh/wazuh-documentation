@@ -68,7 +68,7 @@ The **azure** integration is disabled by default. Enable it before you configure
 Python
 ~~~~~~
 
-The Wazuh module for Azure supports Python 3.8 or 3.15.
+The Wazuh module for Azure supports Python 3.8 to 3.15.
 
 If you don't have Python 3 installed, run the following command on your monitored endpoint.
 
@@ -158,7 +158,7 @@ You need the libraries below to set up your Wazuh agent endpoint and monitor you
 
       If you use a virtual environment, remove the ``--break-system-packages`` parameter from the above command.
 
-   .. group-tab:: Python 3.12 or 3.15
+   .. group-tab:: Python 3.12 to 3.15
 
       #. Install the system-level package ``libffi``.
 
@@ -180,7 +180,7 @@ You need the libraries below to set up your Wazuh agent endpoint and monitor you
 
          .. code-block:: console
 
-            # pip3 install --break-system-packages --ignore-installed azure-core==1.38.0 azure-storage-blob==12.20.0 requests==2.33.1 SQLAlchemy==2.0.31 python-dateutil==2.8.1 pytz==2020.1
+            # pip3 install --break-system-packages --ignore-installed azure-core==1.38.0 azure-storage-blob==12.20.0 requests==2.33.1 SQLAlchemy==2.0.23 python-dateutil==2.8.1 pytz==2020.1
 
       If you use a virtual environment, remove the ``--break-system-packages`` parameter from the above command.
 

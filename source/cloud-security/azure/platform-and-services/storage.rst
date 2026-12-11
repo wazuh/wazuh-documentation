@@ -46,8 +46,8 @@ Configure the audit log export on Microsoft Azure
 
       To control how long the storage account keeps these logs, set a lifecycle management rule on it. Follow the official guide to `migrate from diagnostic settings storage retention to Azure Storage lifecycle management <https://learn.microsoft.com/en-us/azure/azure-monitor/platform/migrate-to-azure-storage-lifecycle-policy?tabs=cli>`__.
 
-Configure the Wazuh agent
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Configure the Wazuh agent for Azure Storage
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Apply the following configuration to the local configuration file ``/var/ossec/etc/ossec.conf`` of the Wazuh agent, inside an ``<ossec_config>`` block:
 
@@ -80,8 +80,9 @@ Configure the Wazuh agent
    -  ``<container>`` contains useful parameters while fetching blob storage contents.
    -  ``<container name="insights-logs-auditlogs">`` is the log container that is streamed.
    -  ``<blobs>.json</blobs>`` is the blob format that is downloaded.
-   -  ``<time_offset>`` is the timeframe dated backward. In this case, it downloads all logs within a 24-hour timeframe.
+   -  ``<time_offset>`` is the timeframe dated backward, as a number followed by ``m`` (minutes), ``h`` (hours), or ``d`` (days). In this case, it downloads all logs within a 24-hour timeframe.
    -  ``<content_type>`` is the format of the blob content. ``json_inline`` means one JSON object per line. The other values are ``json_file`` and ``text``.
+   -  ``<path>`` is an optional folder prefix in the container, such as ``resourceId=/y=%Y/m=%m/d=%d``. It can include the UTC date fields ``%Y``, ``%y``, ``%m``, ``%d``, ``%j``, and ``%H``. The module then lists only the date folders of the time window. With date fields, also set ``<time_offset>``, or the Wazuh agent logs a warning. ``<path_lookback>`` sets how late a blob can arrive in its date folder and still be read. It takes a number followed by ``m``, ``h``, or ``d``, up to ``3650d``. The default is ``1d``. ``<path_max_folders>`` sets the most date folders listed on each run, from 1 to 100000. The default is 1000.
 
    Check the :doc:`Wazuh module for Azure </user-manual/reference/ossec-conf/wodle-azure-logs>` reference page to learn more about the parameters available and how to use them.
 
@@ -122,8 +123,8 @@ Use case
 
 This use case shows how Wazuh reports a new Microsoft Entra ID user from the archived audit logs.
 
-Monitor a new user creation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Monitor a new user creation with Azure Storage
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Create a new user in your Microsoft Azure environment using Microsoft Entra ID. A few minutes after creating the user, a new log is made available in a container named ``insights-logs-auditlogs`` inside the Storage account that you selected in the diagnostic setting.
 
