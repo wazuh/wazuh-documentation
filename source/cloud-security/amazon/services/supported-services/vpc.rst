@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure the Amazon VPC service to integrate with Wazuh.
+   :description: Wazuh collects Amazon VPC flow logs and raises a finding when a security group or network ACL rejects a connection.
 
 Amazon Virtual Private Cloud (VPC)
 ==================================

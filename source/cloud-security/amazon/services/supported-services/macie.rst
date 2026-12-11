@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure different services required to integrate AWS Macie service with Wazuh.
+   :description: Wazuh collects Amazon Macie findings about sensitive data in your Amazon S3 buckets and shows them on the Wazuh dashboard.
 
 Amazon Macie
 ============

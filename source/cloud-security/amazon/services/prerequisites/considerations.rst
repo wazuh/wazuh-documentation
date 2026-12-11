@@ -26,8 +26,8 @@ If the S3 bucket holds a long history of logs organized by date, you can filter 
 
 -  ``only_logs_after``: Allows filtering logs produced after a given date. The date format must be ``YYYY-MMM-DD``. For example, ``2018-AUG-21`` filters logs generated on or after August 21, 2018. The month abbreviation isn't case sensitive. For example, ``2018-Aug-21`` also works.
 -  ``aws_account_id``: This option only works on CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets. If you have logs from multiple accounts, you can filter which ones Wazuh reads. You can specify multiple IDs separating them by commas.
--  ``regions``: Works only with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets, and the Inspector service. Use it to filter which Regions Wazuh reads when you have logs from multiple Regions. Separate multiple Regions with commas.
--  ``path``: If your logs are stored in a given path in an S3 bucket, this option can be specified. For example, to read logs stored in the directory ``vpclogs/``, specify the path ``vpclogs`` in the Wazuh module for AWS configuration. It can also be specified with ``/`` or ``\``.
+-  ``regions``: Works only with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets, and the Inspector and CloudWatch Logs services. Use it to filter which Regions Wazuh reads when you have logs from multiple Regions. Separate multiple Regions with commas.
+-  ``path``: If your logs are stored in a given path in an S3 bucket, this option can be specified. For example, to read logs stored in the directory ``vpclogs/``, specify the path ``vpclogs`` in the Wazuh module for AWS configuration. A trailing slash, such as ``vpclogs/``, is also valid. Don't use a backslash, because the module rejects it as an invalid character.
 -  ``aws_organization_id``: This option works on CloudTrail, Config, VPC, and GuardDuty buckets. If you have configured an organization, you need to specify the ID of the AWS organization by using this parameter.
 
 In the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent, the configuration is similar to this.
@@ -165,7 +165,7 @@ Wazuh supports additional configuration options found in the ``/root/.aws/config
 -  ``region``: The Region of the profile. It maps to the Boto3 region_name option.
 -  ``signature_version``: The signature version used to sign requests. The default value is s3v4.
 -  ``<PROFILE_NAME>.s3.<KEY>``: The Amazon S3 settings. They map to the Boto3 s3 option.
--  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. The module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
+-  ``<PROFILE_NAME>.proxy.<KEY>``: The proxy settings. host, port, username, and password map to the Boto3 proxies option, and ``ca_bundle``, ``client_cert``, and ``use_forwarding_for_https`` map to the ``proxies_config`` option. When these keys are present, the module also ignores the ``HTTPS_PROXY`` environment variable. To use a proxy, leave them out and set ``HTTPS_PROXY`` in the environment of the Wazuh agent service instead.
 -  ``max_attempts and retry_mode``: The retry settings. They map to the Boto3 retries option. The defaults are 10 and standard.
 
 The Wazuh module for AWS ignores other keys in the profile.
@@ -191,7 +191,7 @@ The following example of a ``/root/.aws/config`` file sets the supported configu
 
 .. note::
 
-   All ``s3`` and ``proxy`` configuration sections must start with ``[profile <PROFILE_NAME>]``.
+   In ``/root/.aws/config``, start the section of each named profile with ``[profile <PROFILE_NAME>]``. The ``[default]`` section has no prefix, and the module also reads its ``default.s3.<KEY>`` and ``default.proxy.<KEY>`` settings.
 
 To configure multiple profiles for the Wazuh module for AWS, declare each profile section in ``/root/.aws/config`` with ``[profile <PROFILE_NAME>]``. If this file exists, it must have a section for each profile the module uses, or the module stops with exit code 23.
 
