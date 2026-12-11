@@ -8,7 +8,7 @@
 gcp-pubsub
 ==========
 
-Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Installing dependencies </cloud-security/gcp/prerequisites/dependencies>`.
+Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Installing dependencies </cloud-security/gcp/prerequisites/dependencies>`. The module isn't available on Windows: a Windows agent ignores the section with a warning.
 
 .. topic:: XML section name
 

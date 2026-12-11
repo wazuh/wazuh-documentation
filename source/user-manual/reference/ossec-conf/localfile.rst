@@ -100,7 +100,7 @@ Below we have some Windows wildcard examples.
    </localfile>
 
 .. note::
-   ``strftime`` format strings and wildcards cannot be used on the same entry. On Windows systems, only character ``*`` is supported as a wildcard. For instance ``*ANY_STRING*``, will match all files that have ANY_STRING inside its name, another example is ``*.log`` this will match any log file. The maximum amount of files monitored at same time is limited to 1000.
+   ``strftime`` format strings and wildcards cannot be used on the same entry. On Windows systems, only character ``*`` is supported as a wildcard. For instance ``*ANY_STRING*``, will match all files that have ANY_STRING inside its name, another example is ``*.log`` this will match any log file. The maximum amount of files monitored at same time is limited to 1000. On Windows, the limit is 200.
 
 command
 ^^^^^^^
@@ -288,7 +288,7 @@ The labels appear in the resulting event, as follows. An event that no decoder m
    }
 
 .. note::
-   If a label key already exists in the log data, the configured field value will not be included. It is recommended that a unique label key is defined by using a symbol prior to the key name as in ``@source``. Label keys that start with ``_`` are reserved. The Wazuh agent skips such a label with a warning and loads the rest of the ``<localfile>`` block. In a group ``agent.conf`` file, the Wazuh manager refuses the label, and ``verify-agent-conf`` fails.
+   If a label key already exists in the log data, the configured label replaces the field of the same name in the log. It is recommended that a unique label key is defined by using a symbol prior to the key name as in ``@source``. Label keys that start with ``_`` are reserved. The Wazuh agent skips such a label with a warning and loads the rest of the ``<localfile>`` block. In a group ``agent.conf`` file, the Wazuh manager refuses the label, and ``verify-agent-conf`` fails.
 
 .. _ossec_localfile_target:
 
@@ -527,7 +527,7 @@ Defines the interval of reconnection attempts when the Windows Event Channel ser
 multiline_regex
 ^^^^^^^^^^^^^^^^
 
-This specifies a regular expression, match criteria and replace option for logs with a variable amount of lines.
+This specifies a regular expression, match criteria and replace option for logs with a variable amount of lines. It's required when ``log_format`` is ``multi-line-regex``: without it, the Wazuh agent rejects the ``<localfile>`` block.
 
 +----------------------+--------------------------------+
 | **Default value**    | n/a                            |

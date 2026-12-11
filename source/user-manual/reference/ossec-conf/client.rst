@@ -391,7 +391,7 @@ auto_method
 
 Controls TLS method negotiation during enrollment.
 
-Set this option to ``yes`` to negotiate the most secure TLS method supported by both the agent and the Wazuh manager. Set it to ``no`` to use TLS 1.2 only.
+Set this option to ``yes`` to negotiate the most secure TLS method supported by both the agent and the Wazuh manager. Set it to ``no`` to use TLS 1.2 only. A Wazuh 5.x agent ignores this option: enrollment always uses TLS 1.3, the only version the Wazuh 5.x enrollment service accepts.
 
 +----------------------+-------------+
 | **Default value**    | no          |

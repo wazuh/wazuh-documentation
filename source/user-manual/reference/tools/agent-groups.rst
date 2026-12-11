@@ -35,6 +35,8 @@ Options
 | -i <agent_id>, --agent-id <agent_id>   | Specifies the agent ID.                                        |
 +----------------------------------------+----------------------------------------------------------------+
 | -l, --list                             | Lists the existing groups or the agents assigned to a group.   |
+|                                        | Without ``-g``, it prints ``Groups (<N>):`` with each group    |
+|                                        | and its number of agents, then ``Unassigned agents: <N>.``     |
 +----------------------------------------+----------------------------------------------------------------+
 | -q, --quiet                            | Runs in silent mode without prompting for confirmation.        |
 +----------------------------------------+----------------------------------------------------------------+

@@ -52,7 +52,8 @@ Configures CA certificate validation for WPK packages.
 ``ca_store``: Path to a CA certificate file used to verify the WPK signature. The tag can be repeated to accept multiple CAs. Only effective when ``ca_verification`` is enabled.
 
 +----------------------+---------------------------------------------------------------------------+
-| **Default value**    | etc/wpk_root.pem                                                          |
+| **Default value**    | ``etc/wpk_root.pem`` on Linux and macOS, ``wpk_root.pem`` in the Wazuh    |
+|                      | agent installation directory on Windows                                   |
 +----------------------+---------------------------------------------------------------------------+
 | **Allowed values**   | Absolute path, or path relative to the Wazuh agent installation directory |
 +----------------------+---------------------------------------------------------------------------+

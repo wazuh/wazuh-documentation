@@ -29,7 +29,9 @@ Commands
 | status            | Displays the status of the Wazuh agent services.                                             |
 +-------------------+----------------------------------------------------------------------------------------------+
 | info [-v -r -t]   | Displays information about the Wazuh agent installation. Specify only one option to display  |
-|                   | the version (-v), revision (-r), or installation type (-t).                                  |
+|                   | the version (-v), revision (-r), or installation type (-t). Without an option, it prints the |
+|                   | ``WAZUH_VERSION``, ``WAZUH_REVISION`` and ``WAZUH_TYPE`` values as ``KEY="value"`` lines.    |
+|                   | With any other option, it prints ``Invalid flag`` and the help, and exits with 1.            |
 +-------------------+----------------------------------------------------------------------------------------------+
 
 .. note::
