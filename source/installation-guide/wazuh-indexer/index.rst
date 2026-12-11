@@ -100,20 +100,19 @@ You can install the Wazuh indexer as a single-node or multi-node cluster.
 
    An all-in-one host runs the Wazuh indexer, Wazuh manager, and Wazuh dashboard together. For up to 25 agents, it needs 4 CPU cores and 8 GB of RAM, as in the :doc:`Quickstart </quickstart>`. Two or more Wazuh central components on one host need at least 8 GB of RAM and 4 CPU cores.
 
--  Disk space requirements: The amount of disk space required depends on the generated events per second (EPS). This table shows the disk space each agent needs on a Wazuh indexer node for 90 days of events, by type of monitored endpoint.
+-  Disk space requirements: The disk space depends on the findings the Wazuh agents raise. The Wazuh indexer keeps findings for 90 days and events for 1 hour after their index rolls over. Events and findings are stored by category, and nothing in a category is deleted until its current index reaches 20 GB. So each category that receives data also takes up to 40 GB, whatever the number of agents. Endpoint logs from Linux, Windows, FIM, and authentication all go to the ``system-activity`` category, while network devices and cloud services fill categories of their own. This table shows the findings each Wazuh agent adds for 90 days, by type of monitored endpoint.
 
-   +-------------------------------------------------+-----+---------------------------+
-   | Monitored endpoints                             | EPS || Storage in Wazuh indexer |
-   |                                                 |     || (GB/90 days)             |
-   +=================================================+=====+===========================+
-   | Servers                                         | 0.25|           3.7             |
-   +-------------------------------------------------+-----+---------------------------+
-   | Workstations                                    | 0.1 |           1.5             |
-   +-------------------------------------------------+-----+---------------------------+
-   | Network devices                                 | 0.5 |           7.4             |
-   +-------------------------------------------------+-----+---------------------------+
+   +---------------------+---------------------+---------------------------+
+   | Monitored endpoints | Findings per second | Findings for 90 days (GB) |
+   +=====================+=====================+===========================+
+   | Servers             | 0.25                | 1                         |
+   +---------------------+---------------------+---------------------------+
+   | Workstations        | 0.1                 | 0.4                       |
+   +---------------------+---------------------+---------------------------+
+   | Network devices     | 0.5                 | 2                         |
+   +---------------------+---------------------+---------------------------+
 
-   For example, 80 workstations, 10 servers, and 10 network devices need 231 GB on the Wazuh indexer for 90 days of events.
+   The Wazuh indexer data is the findings of all Wazuh agents, plus 40 GB for each category that receives data, plus about 1 GB for the Wazuh CTI content and the agent state. For example, 80 workstations, 10 servers, and 10 network devices send data to two categories: they keep 60 GB of findings plus 81 GB, 141 GB in all. Size the disk at 1.5 times the Wazuh indexer data, plus the space for the operating system and the packages. A cluster of two or more Wazuh indexer nodes keeps a replica of every index and needs twice the disk space. For the assumptions behind these figures and how to measure the data on a running deployment, see `Disk space requirements in the Wazuh indexer documentation <https://github.com/wazuh/wazuh-indexer-plugins/blob/5.0.0/docs/ref/getting-started/requirements.md#disk-space-requirements>`__.
 
 .. _wazuh_indexer_required_ports:
 
