@@ -8,7 +8,7 @@
 Upgrade agents
 ==============
 
-You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command line, the Wazuh manager API, or a Wazuh signed package (WPK) file you download.
+You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command line, the Wazuh manager API, or a Wazuh signed package (WPK) file you download. To upgrade a Wazuh agent by hand on the endpoint, see :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>` in the Migration guide.
 
 On RPM-based endpoints, the remote upgrade installs the Wazuh agent package with ``rpm``. If ``rpm`` on the endpoint enforces signatures, as on Fedora 45 by default, the upgrade needs the Wazuh GPG key in its RPM keyring. Without the key, the upgrade fails and the Wazuh agent restarts on its previous version. Agents installed from the Wazuh repository already have the key. For an agent installed from a downloaded package file, run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint before you upgrade.
 
@@ -116,7 +116,7 @@ To upgrade agents using the command line, use the :doc:`/var/wazuh-manager/bin/a
 Using the Wazuh manager API
 ---------------------------
 
-#. List all outdated Wazuh agents using endpoint :api-ref:`GET /agents/outdated <operation/api.controllers.agent_controller.get_agent_outdated>`. Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh manager. The first command stores a Wazuh manager API token in ``TOKEN``. Replace ``<WAZUH_MANAGER_API_USER>`` and ``<WAZUH_MANAGER_API_PASSWORD>`` with your Wazuh manager API credentials. The token expires after 900 seconds (15 minutes) by default, so get a new one if a request returns 401:
+#. List all outdated Wazuh agents using endpoint :api-ref:`GET /agents/outdated <operation/api.controllers.agent_controller.get_agent_outdated>`. Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh manager. After an all-in-one installation with the installation assistant, the Wazuh manager API accepts connections only from the Wazuh manager itself, so run these commands on the Wazuh manager and use ``localhost``. The first command stores a Wazuh manager API token in ``TOKEN``. Replace ``<WAZUH_MANAGER_API_USER>`` and ``<WAZUH_MANAGER_API_PASSWORD>`` with your Wazuh manager API credentials. The administrator user is ``wazuh``, and its password is ``WAZUH_MANAGER_API_PASSWORD`` in ``/etc/wazuh-manager/export/credentials.env`` on the Wazuh manager master node. The token expires after 900 seconds (15 minutes) by default, so get a new one if a request returns 401:
 
    .. code-block:: console
 
@@ -212,7 +212,7 @@ Using a Wazuh signed package (WPK) file
 
 You can upgrade Wazuh agents remotely from the Wazuh manager with a Wazuh signed package (WPK). The Wazuh manager creates an upgrade task, and each Wazuh 5.x agent downloads the WPK file when it next contacts the Wazuh manager.
 
-To upgrade with the WPK file from the Wazuh repository, use the Wazuh dashboard, the command line, or the Wazuh manager API, as described in the sections above.
+To upgrade with the WPK file from the Wazuh repository, use the Wazuh dashboard, the command line, or the Wazuh manager API, as described in the sections above. The Wazuh dashboard upgrades only with the WPK file from the Wazuh repository. To use a WPK file that you downloaded, run ``agent_upgrade`` with ``-f``, as shown below, or use the ``PUT /agents/upgrade_custom`` endpoint.
 
 Download a WPK file yourself only if the Wazuh agent must use a specific file, for example, on a network without internet access.
 

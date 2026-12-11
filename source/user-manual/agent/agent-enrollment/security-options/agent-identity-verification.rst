@@ -173,8 +173,6 @@ Windows
 
 Follow these steps to enroll a Windows endpoint by using certificates for the Wazuh agent verification:
 
-On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
-
 #. Ensure that the signed SSL certificate and key files (``sslagent.cert`` and ``sslagent.key``) have been copied to the endpoint.
 
 #. Using an administrator account, modify the Wazuh agent configuration file located at ``C:\Program Files (x86)\ossec-agent\ossec.conf`` and include the following:

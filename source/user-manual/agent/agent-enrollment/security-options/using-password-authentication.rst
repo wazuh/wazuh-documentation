@@ -152,17 +152,9 @@ Windows
 
 Follow these steps to enroll a Windows endpoint with password authentication:
 
-On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
-
 #. Launch PowerShell as an administrator.
 
 #. Create a file called ``authd.pass`` and save the password. Replace ``<CUSTOM_PASSWORD>`` with the Wazuh agent enrollment password created on the Wazuh manager.
-
-   For 32-bit systems
-
-   .. code-block:: pwsh-session
-
-      > Set-Content -Path "C:\Program Files\ossec-agent\authd.pass" -Value "<CUSTOM_PASSWORD>" -Encoding ascii
 
    For 64-bit systems
 

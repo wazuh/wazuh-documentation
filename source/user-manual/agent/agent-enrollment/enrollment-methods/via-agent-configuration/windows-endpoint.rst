@@ -10,8 +10,6 @@ Follow these steps to enroll a Windows endpoint through the Wazuh agent configur
 
 The Wazuh agent must already be installed without ``WAZUH_ENROLLMENT_TOKEN``, as described in :doc:`Installing without a token </user-manual/agent/agent-enrollment/deployment-variables/installing-without-token>`. See :doc:`Enrollment through agent configuration <index>` for the other requirements.
 
-On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instead of ``C:\Program Files (x86)\ossec-agent``.
-
 #. Use an administrator account to modify the Wazuh agent configuration file. For this guide, the examples use the 64-bit installation path: ``C:\Program Files (x86)\ossec-agent\ossec.conf``
 
    -  Add the Wazuh manager IP address or fully qualified domain name (FQDN). Replace the ``0.0.0.0:1517/wazuh-manager/`` value that the package writes in ``<endpoint>``. Set ``<WAZUH_MANAGER_ADDRESS>`` to the IP address or FQDN only. The Wazuh agent adds the default port, ``1517``, and path, ``wazuh-manager``.
@@ -29,7 +27,7 @@ On 32-bit Windows, the Wazuh agent is in ``C:\Program Files\ossec-agent`` instea
 
    -  Store the enrollment password in ``C:\Program Files (x86)\ossec-agent\authd.pass``. For the steps, see the :doc:`Enroll Wazuh agents with password authentication </user-manual/agent/agent-enrollment/security-options/using-password-authentication>` section.
 
-   -  (Recommended) Configure the certificate authority (CA) that signs the Wazuh manager certificate, so that the Wazuh agent verifies the identity of the Wazuh manager. Copy the CA certificate to the endpoint. By default, it's ``/etc/wazuh-manager/certs/root-ca.pem`` on the Wazuh manager. To download it on the endpoint, run the following command. The ``-k`` option skips the certificate check for this download only. To avoid it, copy the file from the Wazuh manager instead.
+   -  (Recommended) Configure the certificate authority (CA) that signs the Wazuh manager certificate, so that the Wazuh agent verifies the identity of the Wazuh manager. Copy the CA certificate to the endpoint. By default, it's ``/etc/wazuh-manager/certs/root-ca.pem`` on the Wazuh manager. To download it on the endpoint, run the following command. The ``-k`` option skips the certificate check for this download only. To avoid it, copy the file from the Wazuh manager instead. The Wazuh manager CA bundle updates only the default trust anchor, ``etc/certs/root-ca.pem`` in the Wazuh agent installation directory, never a CA file at a path that you choose. If the Wazuh manager CA changes, replace that file by hand.
 
       .. code-block:: pwsh-session
 

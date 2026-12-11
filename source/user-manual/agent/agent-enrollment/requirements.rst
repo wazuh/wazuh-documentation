@@ -8,7 +8,7 @@ Requirements
 
 .. note::
 
-   You can find instructions for installing and enrolling agents in the Wazuh dashboard. Go to **Agents management** > **Summary**, and click **Deploy new agent**.
+   You can find instructions for installing and enrolling agents in the Wazuh dashboard. Go to **Agents management** > **Summary**, and click **Deploy new agent**. The token that this wizard creates is valid for 1 day by default.
 
 Make sure that your environment meets these requirements before you enroll a Wazuh agent:
 
