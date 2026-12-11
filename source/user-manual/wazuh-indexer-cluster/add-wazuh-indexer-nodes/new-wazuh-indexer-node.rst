@@ -21,13 +21,13 @@ Once the certificates have been created and copied to the new Wazuh indexer node
 
          .. code-block:: console
 
-            # yum install -y coreutils
+            # yum install -y iproute openssl shadow-utils
 
       .. group-tab:: APT
 
          .. code-block:: console
 
-            # apt-get update && apt-get install -y debconf adduser procps curl
+            # apt-get update && apt-get install -y iproute2 openssl passwd
 
 #. Place the passwords, the root CA certificate and its private key, and the certificates of this node before you install the package. Run the following commands in the directory that holds the archive you copied to this node. Replace ``<NEW_WAZUH_INDEXER_NODE_NAME>`` with the name of the new node in ``config.yml``. The package then uses these files and generates nothing:
 
