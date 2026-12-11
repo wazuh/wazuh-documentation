@@ -182,7 +182,10 @@ Wazuh agent
 -  `#42062 <https://github.com/wazuh/wazuh/pull/42062>`__ The Windows agent binaries are built with the stack protector (``-fstack-protector-strong``).
 -  `#30435 <https://github.com/wazuh/wazuh/issues/30435>`__ Removed deprecated agent binaries and legacy modules as part of the Wazuh 5.0 agent cleanup.
 -  `#31582 <https://github.com/wazuh/wazuh/issues/31582>`__ Removed NSIS-based Windows agent installer; Windows agent now ships exclusively as an MSI package.
--  `#38091 <https://github.com/wazuh/wazuh/issues/38091>`__ Removed the ``<enrollment><auto_method>`` option; enrollment now always requires TLS 1.3, so there is nothing left for it to negotiate down to. The ``ssl_cipher`` option now expects a TLS 1.3 ciphersuite list instead of an OpenSSL cipher-list string.
+-  `#38091 <https://github.com/wazuh/wazuh/issues/38091>`__ `#38465 <https://github.com/wazuh/wazuh/issues/38465>`__ Removed the ``<enrollment><auto_method>`` option; enrollment now always requires TLS 1.3, so there is nothing left for it to negotiate down to.
+
+   .. Corrected from the upstream changelog: #38465 removed the enrollment ssl_cipher option, which the agent now ignores, so the entry no longer says that the option expects a TLS 1.3 ciphersuite list.
+
 -  `#38465 <https://github.com/wazuh/wazuh/issues/38465>`__ Removed the ``<enrollment>`` ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_certificate_path``, ``agent_certificate_path``, and ``agent_key_path`` options; enrollment now always targets the same manager and TLS configuration as the rest of the agent's HTTPS traffic. A 4.x ``ossec.conf`` carrying them still parses without error after an in-place upgrade.
 -  `#39674 <https://github.com/wazuh/wazuh/issues/39674>`__ Deprecated the 4.x FIM, Syscollector, SCA and agent options that no longer have any effect; an upgraded ``ossec.conf`` that still sets them loads with a deprecation warning.
 -  `#38600 <https://github.com/wazuh/wazuh/issues/38600>`__ Removed the default ``netstat`` and ``last`` command monitoring entries, which depend on binaries not present on every supported platform (e.g. minimal container images), causing repeated failed executions every ``frequency`` cycle.
@@ -986,6 +989,8 @@ Auxiliary repositories
 -  `wazuh/wazuh-ansible <https://github.com/wazuh/wazuh-ansible/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-kubernetes <https://github.com/wazuh/wazuh-kubernetes/blob/v5.0.0/CHANGELOG.md>`__
 -  `wazuh/wazuh-docker <https://github.com/wazuh/wazuh-docker/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-installation-assistant <https://github.com/wazuh/wazuh-installation-assistant/blob/v5.0.0/CHANGELOG.md>`__
+-  `wazuh/wazuh-virtual-machines <https://github.com/wazuh/wazuh-virtual-machines/blob/v5.0.0/CHANGELOG.md>`__
 
 -  `wazuh/qa-integration-framework <https://github.com/wazuh/qa-integration-framework/blob/v5.0.0/CHANGELOG.md>`__
 
