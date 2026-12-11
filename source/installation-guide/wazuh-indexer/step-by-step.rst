@@ -112,7 +112,7 @@ On the **first Wazuh indexer node** only, create the five deployment passwords b
       WAZUH_MANAGER_WUI_PASSWORD="$(wazuh_generate_password)"
       EOF
 
-   ``credentials.env`` holds the passwords of the five default users. You log in to the Wazuh dashboard as ``admin`` with ``WAZUH_INDEXER_ADMIN_PASSWORD``. Learn what each user is for in :doc:`Password management </user-manual/user-administration/password-management>`.
+   ``credentials.env`` holds the passwords of the five default users. You log in to the Wazuh dashboard as ``admin`` with ``WAZUH_INDEXER_ADMIN_PASSWORD``. Learn what each user is for in :doc:`Password management </user-manual/user-administration/password-management>`. To check the file, run ``grep -c '=""$' credentials.env``. It prints ``0`` when all five passwords are set. If it prints another number, paste the ``wazuh_generate_password`` function into this shell and run the two commands again.
 
 #. Copy the Wazuh indexer passwords from ``credentials.env`` to ``/etc/wazuh-indexer/local.env`` on this node. The following commands create the directory and file with the required permissions, then copy only the Wazuh indexer credentials:
 
@@ -184,7 +184,7 @@ The Wazuh indexer package issues its own certificates from a root certificate au
 
 Run this stage once, on the first Wazuh indexer node, after its package is installed. It creates the certificates of every node and packs them, with the passwords every node needs, into ``wazuh-certificates.tar``.
 
-For an all-in-one installation, skip this stage, :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`, and step 1 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`. Go to step 2 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`, the heap size. The Wazuh indexer package already issued its certificates.
+All-in-one installation: skip this stage, :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>`, and step 1 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`. Go to step 2 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`, the heap size. The Wazuh indexer package already issued its certificates.
 
 .. _wazuh_indexer_generating_certificates:
 
@@ -305,7 +305,7 @@ Packing and copying the archive
 Wazuh indexer nodes configuration
 ---------------------------------
 
-Follow these steps on every Wazuh indexer node. For an all-in-one installation, skip :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>` and go to step 2 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`, the heap size.
+Follow these steps on every Wazuh indexer node. All-in-one installation: skip :ref:`Deploying certificates <wazuh_indexer_deploying_certificates>` and go to step 2 of :ref:`Configuring the Wazuh indexer <wazuh_indexer_configuring>`, the heap size.
 
 .. _wazuh_indexer_deploying_certificates:
 
@@ -358,7 +358,7 @@ Deploying certificates
 
       # openssl x509 -noout -subject -nameopt RFC2253 -in /etc/wazuh-indexer/certs/indexer.pem
 
-#. On every Wazuh indexer node **except the first**, install the Wazuh indexer package now. The package uses the passwords and certificates you placed and generates nothing. It gives the certificates to the ``wazuh-indexer`` group and keeps the admin certificate pair owned by ``root``.
+#. On every Wazuh indexer node **except the first**, install the Wazuh indexer package now. The first node already has it from :ref:`Installing the Wazuh indexer <wazuh_indexer_installing_package>`. The package uses the passwords and certificates you placed and generates nothing. It gives the certificates to the ``wazuh-indexer`` group and keeps the admin certificate pair owned by ``root``.
 
    .. tabs::
 
@@ -430,12 +430,11 @@ Configuring the Wazuh indexer
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_1_NAME>"
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_2_NAME>"
 
-#. Set the heap size in ``/etc/wazuh-indexer/jvm.options`` before you start the service. The package default is 1 GB. With 1 GB, the Wazuh dashboard can fail its first start with ``circuit_breaking_exception``. Use half of the system RAM when the Wazuh indexer runs alone on the host. Use a quarter when the Wazuh manager or Wazuh dashboard also runs there. For example, use ``-Xms4g`` and ``-Xmx4g`` on a dedicated node with 8 GB of RAM or a shared host with 16 GB. On an all-in-one host with 8 GB, use ``-Xms2g`` and ``-Xmx2g``. For a size that is not a whole number of gigabytes, use megabytes, for example ``-Xms1536m`` and ``-Xmx1536m``:
+#. Set the heap size in ``/etc/wazuh-indexer/jvm.options`` before you start the service. The package default is 1 GB. With 1 GB, the Wazuh dashboard can fail its first start with ``circuit_breaking_exception``. Use half of the system RAM when the Wazuh indexer runs alone on the host. Use a quarter when the Wazuh manager or Wazuh dashboard also runs there. For example, use ``-Xms4g`` and ``-Xmx4g`` on a dedicated node with 8 GB of RAM or a shared host with 16 GB. On an all-in-one host with 8 GB, use ``-Xms2g`` and ``-Xmx2g``. For a size that is not a whole number of gigabytes, use megabytes, for example ``1536m``. Replace ``<HEAP>`` with that value and run the following command. It sets both ``-Xms`` and ``-Xmx``:
 
-   .. code-block:: ini
+   .. code-block:: console
 
-      -Xms4g
-      -Xmx4g
+      # sed -i -E 's/^-Xm([sx]).*/-Xm\1<HEAP>/' /etc/wazuh-indexer/jvm.options
 
    .. note::
 
