@@ -153,7 +153,7 @@ This is to be set on the system to be monitored (or in the ``agent.conf``, if ap
 
 There is a limit of 64 directories, comma-separated, that can be written in one line .
 
-Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern.
+Wildcard characters (``?`` and ``*``) can be used to monitor paths that fulfill the given pattern. ``?`` matches any single character and ``*`` matches any string, including an empty one. On Linux and macOS, you can also use bracket expressions such as ``[abc]`` or ``[0-9]`` to match one character from a set. Windows supports only ``?`` and ``*``.
 These wildcards will be reloaded every time a scheduled scan is run.
 
 +--------------------+------------------------------------+
@@ -994,14 +994,16 @@ The Whodata options will be configured inside this tag.
 
 .. code-block:: xml
 
-    <!-- Whodata options -->
-    <whodata>
-        <provider>audit</provider>
-        <restart_audit>yes</restart_audit>
-        <audit_key>auditkey1,auditkey2</audit_key>
-        <startup_healthcheck>yes</startup_healthcheck>
-        <queue_size>100000</queue_size>
-    </whodata>
+   <directories whodata="yes">/etc</directories>
+   <directories whodata="yes">/home/user/documents</directories>
+   <!-- Whodata options -->
+   <whodata>
+       <provider>audit</provider>
+       <restart_audit>yes</restart_audit>
+       <audit_key>auditkey1,auditkey2</audit_key>
+       <startup_healthcheck>yes</startup_healthcheck>
+       <queue_size>100000</queue_size>
+   </whodata>
 
 .. _syscheck_whodata_provider:
 

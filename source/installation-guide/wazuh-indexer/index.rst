@@ -32,6 +32,7 @@ Check the requirements below and choose an installation method to start installi
 .. image:: ../../images/installation/Indexer-Circle.png
    :align: center
    :height: 61px
+   :alt: Wazuh indexer icon
 
 .. raw:: html
 
@@ -45,6 +46,7 @@ Check the requirements below and choose an installation method to start installi
 .. image:: ../../images/installation/Server-noBG.png
    :align: center
    :height: 61px
+   :alt: Wazuh server icon
 
 .. raw:: html
 
@@ -58,6 +60,7 @@ Check the requirements below and choose an installation method to start installi
 .. image:: ../../images/installation/Dashboard-noBG.png
    :align: center
    :height: 61px
+   :alt: Wazuh dashboard icon
 
 .. raw:: html
 
