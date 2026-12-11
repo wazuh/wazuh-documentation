@@ -945,6 +945,8 @@ In the **Chat** tab, analysts can ask questions about vulnerabilities, security 
    :title: AI Assistant chat
    :alt: AI Assistant chat
 
+.. _dashboard_configurations_ai_assistant_permissions:
+
 AI Assistant permissions
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
