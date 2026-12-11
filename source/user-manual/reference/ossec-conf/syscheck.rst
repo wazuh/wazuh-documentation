@@ -166,7 +166,10 @@ Attributes
 +------------------+----------------------------------------------+
 | Default value    | Value of ``<diff><file_size><limit>`` (50MB) |
 +------------------+----------------------------------------------+
-| Allowed values   | Any positive number followed by KB/MB/GB     |
+| Allowed values   | A positive number followed by ``KB``,        |
+|                  | ``MB``, ``GB`` or ``TB`` (case-insensitive). |
+|                  | A number without a unit is in KB. ``B``      |
+|                  | alone isn't accepted                         |
 +------------------+----------------------------------------------+
 
 ``check_all``: It modifies the value of all attributes with the prefix ``check_``.
@@ -684,7 +687,7 @@ Example:
 file_limit
 ^^^^^^^^^^^
 
-Specifies a limit on the number of files that FIM monitors. It ignores files added once the database reached the limit.
+Specifies a limit on the number of files that FIM monitors. It ignores files added once the database reached the limit. The Wazuh manager also limits how many of these entries each Wazuh agent synchronizes to the inventory, with the ``fim.file_limit`` :ref:`internal option <reference_internal_options>`, 30000 by default. With the default settings, the agent monitors up to 100000 files, but only 30000 appear in the inventory.
 
 .. code-block:: xml
 
@@ -717,7 +720,7 @@ registry_limit
 .. note::
    This section only applies to Windows agents.
 
-Specifies a limit on the number of registry entries that FIM monitors. It ignores registry values created once the database reached the limit.
+Specifies a limit on the number of registry entries that FIM monitors. It ignores registry values created once the database reached the limit. The Wazuh manager also limits how many of them each Wazuh agent synchronizes to the inventory, with the ``fim.registry_key_limit`` and ``fim.registry_value_limit`` :ref:`internal options <reference_internal_options>`, 30000 each by default.
 
 .. code-block:: xml
 
@@ -784,7 +787,7 @@ The database synchronization settings are configured inside this tag.
 
 .. deprecated:: 5.0.0
 
-   The ``max_eps``, ``max_interval``, ``response_timeout``, ``queue_size``, ``registry_enabled`` and ``thread_pool`` synchronization options have no effect in Wazuh 5.0. They are still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs each one it finds: ``max_eps`` and ``max_interval`` at the INFO level, the other four as a warning.
+   The ``auto_ignore`` and ``remove_old_diff`` options have no effect. A ``<restart_audit>`` set directly under ``<syscheck>`` still works but is deprecated: set it in ``<whodata>``. The ``max_eps``, ``max_interval``, ``response_timeout``, ``queue_size``, ``registry_enabled`` and ``thread_pool`` synchronization options have no effect in Wazuh 5.0. They are still accepted so configurations from Wazuh 4.x agents don't fail, and the Wazuh agent logs each one it finds: ``max_eps`` and ``max_interval`` at the INFO level, the other four as a warning.
 
 .. _reference_ossec_syscheck_diff:
 
@@ -825,7 +828,10 @@ Limits the total size of the compressed copies that the Wazuh agent keeps to com
 +----------------------+--------------------------------------------+
 | **Default value**    | 1GB                                        |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Any positive number followed by KB/MB/GB   |
+| **Allowed values**   | A positive number followed by ``KB``,      |
+|                      | ``MB``, ``GB`` or ``TB`` (case-            |
+|                      | insensitive). A number without a unit is   |
+|                      | in KB. ``B`` alone isn't accepted          |
 +----------------------+--------------------------------------------+
 
 If this limit is smaller than the ``file_size`` limit, the Wazuh agent uses the ``file_size`` limit instead.
@@ -848,7 +854,10 @@ Limits the size of a file that reports diff information with ``report_changes``.
 +----------------------+--------------------------------------------+
 | **Default value**    | 50MB                                       |
 +----------------------+--------------------------------------------+
-| **Allowed values**   | Any positive number followed by KB/MB/GB   |
+| **Allowed values**   | A positive number followed by ``KB``,      |
+|                      | ``MB``, ``GB`` or ``TB`` (case-            |
+|                      | insensitive). A number without a unit is   |
+|                      | in KB. ``B`` alone isn't accepted          |
 +----------------------+--------------------------------------------+
 
 .. _reference_ossec_syscheck_nodiff:
@@ -856,7 +865,7 @@ Limits the size of a file that reports diff information with ``report_changes``.
 nodiff
 ~~~~~~~
 
-List of files for which FIM never computes or sends a diff, one entry per line. Use it for sensitive files, such as private keys, stored credentials, or database configuration, so their changed content never appears in an event.
+List of files for which FIM never computes or sends a diff, one entry per line. Use it for sensitive files, such as private keys, stored credentials, or database configuration, so their changed content never appears in an event. For compatibility, the Wazuh agent also accepts ``<nodiff>`` directly under ``<syscheck>``, as in the default configuration below.
 
 +----------------------+------------------------+
 | **Allowed values**   | Any file name.         |
@@ -1039,7 +1048,10 @@ Attributes:
 +------------------+----------------------------------------------+
 | Default value    | Value of ``<diff><file_size><limit>`` (50MB) |
 +------------------+----------------------------------------------+
-| Allowed values   | Any positive number followed by KB/MB/GB     |
+| Allowed values   | A positive number followed by ``KB``,        |
+|                  | ``MB``, ``GB`` or ``TB`` (case-insensitive). |
+|                  | A number without a unit is in KB. ``B``      |
+|                  | alone isn't accepted                         |
 +------------------+----------------------------------------------+
 
 ``check_all``: It modifies the value of all attributes with the prefix ``check_``.

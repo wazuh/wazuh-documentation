@@ -8,7 +8,7 @@
 wodle name="azure-logs"
 ==========================
 
-Prerequisite: the Wazuh module for Azure runs on a Wazuh agent and needs Python 3 and the Python packages listed in the :ref:`Prerequisites of Monitoring Microsoft Azure platform and services <azure_platform_and_services_prerequisites>`.
+Prerequisite: the Wazuh module for Azure runs on a Wazuh agent and needs Python 3 and the Python packages listed in the :ref:`Prerequisites of Monitoring Microsoft Azure platform and services <azure_platform_and_services_prerequisites>`. The module isn't available on Windows: a Windows agent ignores the section.
 
 .. topic:: XML section name
 

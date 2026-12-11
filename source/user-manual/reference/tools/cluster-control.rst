@@ -10,7 +10,7 @@ cluster_control
 
 The ``cluster_control`` tool retrieves information about the Wazuh manager cluster.
 
-Use this tool to list cluster nodes, list registered agents, display the cluster health, and filter results by node name or agent status.
+Use this tool to list cluster nodes, list registered agents, display the cluster health, and filter results by node name or agent status. The ``-a``, ``-l``, ``-i`` and ``-u`` options are mutually exclusive: with more than one, the tool exits with code 2.
 
 Options
 -------
