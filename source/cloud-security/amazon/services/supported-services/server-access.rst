@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure the Amazon S3 Server Access service to integrate with Wazuh.
+   :description: Wazuh collects Amazon S3 server access logs and raises findings for deleted objects and failed requests to your buckets.
 
 Amazon S3 server access
 =======================
