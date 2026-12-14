@@ -8,7 +8,7 @@ HIPAA § 164.308(a)(5)(ii)(C) - Log-in monitoring
 
 The HIPAA § 164.308(a)(5)(ii)(C) requirement states, "*Procedures for monitoring log-in attempts and reporting discrepancies.*"
 
-Wazuh helps meet this requirement with the :doc:`log data analysis </user-manual/capabilities/log-data-collection/index>` capability, which generates findings for successful and failed log-in attempts.
+Wazuh helps meet this requirement through log data analysis, as described in :doc:`HIPAA § 164.312(b) <164.312.b>`.
 
 Use case: SSH authentication
 -------------------------------
