@@ -15,7 +15,7 @@ Use the Wazuh module for Google Cloud Pub/Sub to collect the logs that a Log Rou
 
 The Wazuh manager decodes these events and stores them in the Wazuh indexer. The Wazuh indexer then evaluates them against its :doc:`detection rules </user-manual/data-analysis/index>` and generates findings, which you view in **Cloud security** > **Google Cloud** on the Wazuh dashboard.
 
-The following diagram shows how Wazuh pulls log messages from a Pub/Sub subscription. Visit this `Google Cloud documentation <https://cloud.google.com/pubsub/docs/pubsub-basics>`__ to learn more about the Pub/Sub service.
+The following diagram shows how Wazuh pulls log messages from a Pub/Sub subscription. To learn more about the Pub/Sub service, see `Pub/Sub basics in the Google Cloud documentation <https://docs.cloud.google.com/pubsub/docs/pubsub-basics>`__.
 
 .. thumbnail:: /images/cloud-security/gcp/gcp-wazuh-dataflow.png
    :title: Data flow between Google Cloud Pub/Sub and Wazuh
