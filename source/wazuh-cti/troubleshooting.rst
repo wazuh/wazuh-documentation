@@ -260,10 +260,10 @@ The user code expired
 
 While the registration waits, the registration dialog shows when the user code expires. If the code expires first, the dialog shows **The user code expired before it was confirmed in the Wazuh Console**. Close the dialog, and click **Register** in the **Subscription** panel to get a new code.
 
-The Wazuh Console shows Environment already exists
+The Wazuh Console shows Deployment already exists
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Wazuh Console shows Environment already exists when the deployment is still registered in a Wazuh Console organization. The Wazuh Console doesn't report the rejection to the Wazuh dashboard. The registration dialog keeps waiting until the code expires.
+The Wazuh Console shows **Deployment already exists** when the deployment is still registered in a Wazuh Console organization. The Wazuh Console doesn't report the rejection to the Wazuh dashboard. The registration dialog keeps waiting until the code expires.
 
 To register the deployment again, go to https://console.cloud.wazuh.com/cti/deployments in the Wazuh Console organization that holds it, and delete the deployment. The registration dialog shows the deployment ID to look for. Then confirm the same user code again in the Wazuh Console. The Wazuh Console keeps the same code until it expires, and the registration completes on the Wazuh dashboard.
 
