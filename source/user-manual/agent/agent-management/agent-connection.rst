@@ -74,7 +74,7 @@ Reading the local wazuh-agentd.state file
 You can read the ``/var/ossec/var/run/wazuh-agentd.state`` file (``C:\Program Files (x86)\ossec-agent\wazuh-agent.state`` on Windows) found in the endpoint to check the status of the connection. The Wazuh agent keeps reporting its connection status in this file as follows:
 
 -  ``pending``: Waiting for acknowledgement from the Wazuh manager about the connection established.
--  ``disconnected``: The Wazuh agent lost its connection or got no acknowledgement in the last 60 seconds. The Wazuh manager marks it as disconnected only after ``agents_disconnection_time``, 15 minutes by default. See :ref:`Agent connection states <agent-connection-states>`.
+-  ``disconnected``: The Wazuh agent can't reach the Wazuh manager. It reports this state after ``agent.https_producer_pause_threshold`` consecutive failed rounds of contact, 2 by default, and logs ``Manager unreachable. Pausing module event production.`` The Wazuh manager marks it as disconnected only after ``agents_disconnection_time``, 15 minutes by default. See :ref:`Agent connection states <agent-connection-states>`.
 -  ``connected``: The Wazuh agent connected to the Wazuh manager in the last ``notify_time`` seconds, 10 by default.
 
 To check the current status and verify the connection of the Wazuh agent to the Wazuh manager, run the following command on the endpoint:
