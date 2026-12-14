@@ -87,7 +87,7 @@ Manage your Wazuh infrastructure, users, and data.
 ### Component Management
 Administer the core Wazuh infrastructure, including the user interface (dashboard).
 
-- **[Wazuh Dashboard](https://documentation.wazuh.com/current/user-manual/wazuh-dashboard/index.md)** Analyze, visualize, and manage security operations through the Wazuh web interface. Covers navigation, configuration, and third-party certificate setup.
+- **[Wazuh Dashboard](https://documentation.wazuh.com/current/user-manual/wazuh-dashboard/index.md)** Analyze, visualize, and manage security operations through the Wazuh web interface. Covers navigation, configuration (including the session inactivity timeout), querying security data, third-party certificates, dashboard credentials, custom branding, and troubleshooting.
 - **[Wazuh Manager](https://documentation.wazuh.com/current/user-manual/manager/index.md)** Configure and operate the Wazuh manager, which transforms event data from agents and external APIs into standardized schema documents, enriches it with threat intelligence, and forwards it to the Wazuh indexer. Covers architecture, the normalization engine, the indexer connector, credentials and public key infrastructure (PKI), services, the service sandbox, and logging.
 - **[Wazuh Manager Cluster](https://documentation.wazuh.com/current/user-manual/wazuh-server-cluster/index.md)** Run multiple Wazuh manager nodes as a single service to scale horizontally. Covers the cluster architecture, node types and ports, security requirements, how the cluster works, node configuration, data synchronization, certificates deployment, adding nodes to all-in-one and distributed deployments, Wazuh agent connections, load balancers with NGINX and HAProxy, and troubleshooting a load-balanced cluster.
 - **[Wazuh Manager API](https://documentation.wazuh.com/current/user-manual/api/index.md)** Use the Wazuh manager RESTful API to manage Wazuh agents and the Wazuh manager cluster, and to control access with RBAC. Covers authentication, requests and responses, configuration, securing the API, Wazuh Query Language filtering, and practical use cases.
@@ -105,7 +105,7 @@ Administer the core Wazuh infrastructure, including the user interface (dashboar
 ### Agents
 Manage Wazuh agents across your environment.
 
-- **[Wazuh Agent](https://documentation.wazuh.com/current/user-manual/agent/index.md)** Enroll and manage agents across your environment. Covers enrollment methods, deployment variables for package installation, additional enrollment security options such as password authentication and manager/agent identity verification, agent life cycle, connection verification, enrollment troubleshooting, and administrative tasks such as upgrading, querying agent configuration, and anti-tampering to prevent unauthorized agent removal.
+- **[Wazuh Agent](https://documentation.wazuh.com/current/user-manual/agent/index.md)** Enroll and manage agents across your environment. Covers enrollment methods, deployment variables for package installation, additional enrollment security options such as password authentication and manager/agent identity verification, agent life cycle, connection verification, enrollment troubleshooting, and administrative tasks such as upgrading, querying agent configuration, and anti-tampering to prevent unauthorized agent removal. Also covers enrolling, troubleshooting, and upgrading Wazuh 4.x agents that connect to a Wazuh 5.0 manager.
 
 ### User Administration
 Manage user credentials and access control for the Wazuh platform.
