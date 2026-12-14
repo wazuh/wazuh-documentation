@@ -104,6 +104,8 @@ Common causes include connectivity problems, an expired or revoked registration,
 
 The Content Manager retries a failed scheduled synchronization in the next cycle. Fix the cause, and check that the state returns to ``ready`` after the next synchronization.
 
+If the log shows a timeout or a closed connection on a CTI request, such as ``Timeout deadline: 10000 MILLISECONDS``, every retry of that request failed. The Content Manager retries these errors and 429 responses with an increasing delay. The next synchronization resumes from the last checkpoint. If the failure repeats, increase ``plugins.content_manager.client.max_retries`` or ``plugins.content_manager.client.retry_backoff_base_seconds``. For a slow connection, increase ``plugins.content_manager.client.timeout``.
+
 Manual synchronization fails
 ----------------------------
 
@@ -181,7 +183,26 @@ Run the same check on each CTI content index:
 
 A non-zero document count confirms that the index contains content, but it doesn't by itself confirm that the content is current. On the Open Feed, ``wazuh-threatintel-filters`` can hold zero documents on a deployment that synchronizes correctly.
 
-Sometimes the rules are synchronized, but **Ruleset management** > **Detectors** lists no detectors. Search the Wazuh indexer log for ``detector(s) missing from the Security Analytics plugin``. Trigger a synchronization with ``POST /_plugins/_content_manager/update``. Then check the log for the error that stops the detector creation, such as missing ``wazuh-events-v5-*`` indices.
+Sometimes the rules are synchronized, but **Ruleset management** > **Detectors** lists no detectors. Search the Wazuh indexer log for ``detector(s) missing from the Security Analytics plugin``. Trigger a synchronization with ``POST /_plugins/_content_manager/update``. Then check the log for the error that stops the detector creation, such as missing ``wazuh-events-v5-*`` indices. Each synchronization checks for missing detectors and creates them again. The check doesn't run while ``plugins.content_manager.catalog.create_detectors`` is ``false``.
+
+The Wazuh engine doesn't load the ruleset content
+-------------------------------------------------
+
+The ruleset content category shows ``ready`` with equal offsets, but ``pending_sync_phases`` lists ``engine_load``. The content is synchronized, but the Wazuh engine of at least one node isn't running it. The Wazuh dashboard shows the ruleset feed as Retry pending. To see which node failed and why, check ``engine_load_error``:
+
+.. code-block:: console
+
+   $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
+     "https://<WAZUH_INDEXER_IP>:9200/.wazuh-cti-consumers/_doc/cti:catalog:consumer:ruleset?filter_path=_source.pending_sync_phases,_source.engine_load_error&pretty"
+
+The node retries the load by itself, with a delay that grows from 5 seconds to 5 minutes. The ``reason`` field shows the cause:
+
+-  ``refused``: The Wazuh engine rejected the content, and ``message`` names the asset that failed. A Wazuh engine version that doesn't match the content is a common cause. Trigger a content synchronization, or align the Wazuh engine and Wazuh indexer versions on that node.
+-  ``unreachable``: The Wazuh engine of that node isn't running, or its socket isn't available. Check that the socket file exists and that the Wazuh indexer process can access it:
+
+   .. code-block:: console
+
+      # ls -la /usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock
 
 Content Manager jobs do not start
 ---------------------------------
@@ -211,3 +232,44 @@ Search the logs for job scheduling errors. ``c.w.c`` is the prefix of the Conten
    # grep -Ei "\[c\.w\.c\..*job" /var/log/wazuh-indexer/wazuh-cluster.log
 
 If the ``.wazuh-content-manager-jobs`` index is unavailable or unhealthy, investigate the Wazuh indexer cluster health and shard allocation before restarting the affected Wazuh indexer node.
+
+Resetting CTI content
+---------------------
+
+To download and index all CTI content again, delete the synchronization state. Use this only when synchronization problems persist, because the Content Manager downloads and indexes all content from scratch:
+
+.. code-block:: console
+
+   $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> -X POST \
+     "https://<WAZUH_INDEXER_IP>:9200/.wazuh-cti-consumers/_delete_by_query?refresh=true" \
+     -H 'Content-Type: application/json' -d '{"query":{"match_all":{}}}'
+
+Restart the Wazuh indexer to start the synchronization:
+
+.. code-block:: console
+
+   # systemctl restart wazuh-indexer
+
+Deployment registration fails
+-----------------------------
+
+Registration starts on the **Threat intelligence** > **CTI feed** page of the Wazuh dashboard. It completes after you confirm the user code in the Wazuh Console. For the messages in the **Code shown in your Wazuh XDR** field, see :ref:`Registering a deployment <wazuh_cti_registering_deployment>`.
+
+The user code expired
+^^^^^^^^^^^^^^^^^^^^^
+
+While the registration waits, the registration dialog shows when the user code expires. If the code expires first, the dialog shows **The user code expired before it was confirmed in the Wazuh Console**. Close the dialog, and click **Register** in the **Subscription** panel to get a new code.
+
+The Wazuh Console shows Environment already exists
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The Wazuh Console shows Environment already exists when the deployment is still registered in a Wazuh Console organization. The Wazuh Console doesn't report the rejection to the Wazuh dashboard. The registration dialog keeps waiting until the code expires.
+
+To register the deployment again, go to https://console.cloud.wazuh.com/cti/deployments in the Wazuh Console organization that holds it, and delete the deployment. The registration dialog shows the deployment ID to look for. Then confirm the same user code again in the Wazuh Console. The Wazuh Console keeps the same code until it expires, and the registration completes on the Wazuh dashboard.
+
+Deleting the deployment also drops the subscription assigned to it. After the registration completes, assign the subscription again, as described in :ref:`Assigning a subscription plan <wazuh_cti_assigning_subscription>`.
+
+A registered deployment receives only Open Feed content
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A registered deployment stays on the Open Feed until it has a Professional Feed subscription. Assign one, as described in :ref:`Assigning a subscription plan <wazuh_cti_assigning_subscription>`. After the plan changes, the affected content categories show the ``running`` status for several minutes while the new content downloads.

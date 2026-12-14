@@ -19,50 +19,75 @@ These settings are optional and aren't in the ``/etc/wazuh-indexer/opensearch.ym
 
 The following table shows the Content Manager settings related to Wazuh CTI synchronization:
 
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| Setting                                                | Type    | Default  | Description                              |
-+========================================================+=========+==========+==========================================+
-| ``plugins.content_manager.catalog.sync_interval``      | Integer | ``60``   | Defines the interval, in minutes,        |
-|                                                        |         |          | between scheduled synchronization        |
-|                                                        |         |          | cycles. The allowed range is ``10`` to   |
-|                                                        |         |          | ``1440``.                                |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_start``    | Boolean | ``true`` | Specifies whether the Content Manager    |
-|                                                        |         |          | checks for content updates when it       |
-|                                                        |         |          | starts. The allowed value is ``true`` or |
-|                                                        |         |          | ``false``.                               |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_schedule`` | Boolean | ``true`` | Enables or disables scheduled content    |
-|                                                        |         |          | synchronization. The allowed value is    |
-|                                                        |         |          | ``true`` or ``false``.                   |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.catalog.update_on_demand``   | Boolean | ``true`` | Enables or disables manual               |
-|                                                        |         |          | synchronization through the Wazuh        |
-|                                                        |         |          | indexer API. The allowed value is        |
-|                                                        |         |          | ``true`` or ``false``.                   |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.client.timeout``             | Long    | ``10``   | Defines the timeout, in seconds, for     |
-|                                                        |         |          | requests to the Wazuh CTI service. The   |
-|                                                        |         |          | allowed range is ``10`` to ``50``.       |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.max_items_per_bulk``         | Integer | ``1000`` | Defines the maximum number of documents  |
-|                                                        |         |          | included in each bulk indexing operation |
-|                                                        |         |          | during synchronization. The allowed      |
-|                                                        |         |          | range is ``10`` to ``1000``.             |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.max_concurrent_bulks``       | Integer | ``5``    | Defines the maximum number of bulk       |
-|                                                        |         |          | indexing operations that the Content     |
-|                                                        |         |          | Manager can run concurrently. The        |
-|                                                        |         |          | allowed range is ``1`` to ``5``.         |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
-| ``plugins.content_manager.telemetry.enabled``          | Boolean | ``true`` | Enables or disables the update check     |
-|                                                        |         |          | service. Once a day, it sends the        |
-|                                                        |         |          | deployment ID and Wazuh version to Wazuh |
-|                                                        |         |          | CTI so that the Wazuh dashboard can      |
-|                                                        |         |          | report new versions. It doesn't send     |
-|                                                        |         |          | rules, events, or logs. The allowed      |
-|                                                        |         |          | value is ``true`` or ``false``.          |
-+--------------------------------------------------------+---------+----------+------------------------------------------+
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| Setting                                                       | Type    | Default                                                          | Description                              |
++===============================================================+=========+==================================================================+==========================================+
+| ``plugins.content_manager.catalog.sync_interval``             | Integer | ``60``                                                           | Defines the interval, in minutes,        |
+|                                                               |         |                                                                  | between scheduled synchronization        |
+|                                                               |         |                                                                  | cycles. The allowed range is ``10`` to   |
+|                                                               |         |                                                                  | ``1440``.                                |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_start``           | Boolean | ``true``                                                         | Specifies whether the Content Manager    |
+|                                                               |         |                                                                  | checks for content updates when it       |
+|                                                               |         |                                                                  | starts. The allowed value is ``true`` or |
+|                                                               |         |                                                                  | ``false``.                               |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_schedule``        | Boolean | ``true``                                                         | Enables or disables scheduled content    |
+|                                                               |         |                                                                  | synchronization. The allowed value is    |
+|                                                               |         |                                                                  | ``true`` or ``false``.                   |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.catalog.update_on_demand``          | Boolean | ``true``                                                         | Enables or disables manual               |
+|                                                               |         |                                                                  | synchronization through the Wazuh        |
+|                                                               |         |                                                                  | indexer API. The allowed value is        |
+|                                                               |         |                                                                  | ``true`` or ``false``. When ``false``,   |
+|                                                               |         |                                                                  | manual synchronization requests return   |
+|                                                               |         |                                                                  | 403 for every user, including ``admin``. |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.client.timeout``                    | Long    | ``10``                                                           | Defines the timeout, in seconds, for     |
+|                                                               |         |                                                                  | requests to the Wazuh CTI service. The   |
+|                                                               |         |                                                                  | allowed range is ``10`` to ``50``.       |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.cti.api``                           | String  | ``https://api.cloud.wazuh.com/api/v1``                           | Defines the base URL of the Wazuh CTI    |
+|                                                               |         |                                                                  | API and the Wazuh Console API. Change it |
+|                                                               |         |                                                                  | only if Wazuh support asks you to.       |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.cti.console.timeout``               | Integer | ``5``                                                            | Defines the timeout, in seconds, for     |
+|                                                               |         |                                                                  | requests to the Wazuh Console, such as   |
+|                                                               |         |                                                                  | deployment registration. The allowed     |
+|                                                               |         |                                                                  | range is ``1`` to ``120``.               |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.client.max_retries``                | Integer | ``3``                                                            | Defines how many times the Content       |
+|                                                               |         |                                                                  | Manager retries a Wazuh CTI request      |
+|                                                               |         |                                                                  | after a timeout, a closed connection, or |
+|                                                               |         |                                                                  | a 429 response. The allowed range is     |
+|                                                               |         |                                                                  | ``0`` to ``10``.                         |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.client.retry_backoff_base_seconds`` | Integer | ``30``                                                           | Defines the base delay, in seconds,      |
+|                                                               |         |                                                                  | between retries. The delay doubles with  |
+|                                                               |         |                                                                  | each retry. The allowed range is ``1``   |
+|                                                               |         |                                                                  | to ``300``.                              |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.engine.socket_path``                | String  | ``/usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock`` | Defines the path of the Wazuh engine API |
+|                                                               |         |                                                                  | socket.                                  |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.max_items_per_bulk``                | Integer | ``1000``                                                         | Defines the maximum number of documents  |
+|                                                               |         |                                                                  | included in each bulk indexing operation |
+|                                                               |         |                                                                  | during synchronization. The allowed      |
+|                                                               |         |                                                                  | range is ``10`` to ``1000``.             |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.max_concurrent_bulks``              | Integer | ``5``                                                            | Defines the maximum number of bulk       |
+|                                                               |         |                                                                  | indexing operations that the Content     |
+|                                                               |         |                                                                  | Manager can run concurrently. The        |
+|                                                               |         |                                                                  | allowed range is ``1`` to ``5``.         |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
+| ``plugins.content_manager.telemetry.enabled``                 | Boolean | ``true``                                                         | Enables or disables the update check     |
+|                                                               |         |                                                                  | service. Once a day, it sends the        |
+|                                                               |         |                                                                  | deployment ID and Wazuh version to Wazuh |
+|                                                               |         |                                                                  | CTI so that the Wazuh dashboard can      |
+|                                                               |         |                                                                  | report new versions. It doesn't send     |
+|                                                               |         |                                                                  | rules, events, or logs. The allowed      |
+|                                                               |         |                                                                  | value is ``true`` or ``false``.          |
++---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
 
 Configuring synchronization interval
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -230,7 +255,7 @@ Wazuh indexer API
 
 The Content Manager endpoints of the Wazuh indexer API let you trigger a content synchronization, check the synchronization state, and manage the deployment's registration.
 
-The following examples use the Wazuh indexer API. Replace ``<WAZUH_INDEXER_IP>``, ``<WAZUH_INDEXER_USERNAME>``, and ``<WAZUH_INDEXER_PASSWORD>`` with the address of a Wazuh indexer node and the credentials of a Wazuh indexer user. On an all-in-one deployment, use ``127.0.0.1``, because the Wazuh indexer listens only on the loopback address. These requests require a Wazuh indexer user with the ``all_access`` role, such as admin.
+The following examples use the Wazuh indexer API. Replace ``<WAZUH_INDEXER_IP>``, ``<WAZUH_INDEXER_USERNAME>``, and ``<WAZUH_INDEXER_PASSWORD>`` with the address of a Wazuh indexer node and the credentials of a Wazuh indexer user. On an all-in-one deployment, use ``127.0.0.1``, because the Wazuh indexer listens only on the loopback address. These requests require a Wazuh indexer user with the ``all_access`` role, such as admin. By default, no other role holds the permissions for these requests.
 
 To read the generated admin password, run ``sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-`` on a Wazuh indexer node.
 
@@ -281,7 +306,7 @@ The following table shows other responses that the request can return:
 
 On-demand synchronization is enabled by default. If you set the ``plugins.content_manager.catalog.update_on_demand`` setting to ``false``, the Content Manager rejects manual synchronization requests.
 
-With the ``?offline=true`` parameter, the request loads the snapshot files in ``/usr/share/wazuh-indexer/plugins/wazuh-indexer-content-manager/snapshots/`` instead. It returns ``400`` when that directory holds no new snapshot file.
+With the ``?offline=true`` parameter, the request loads the snapshot files in ``/usr/share/wazuh-indexer/plugins/wazuh-indexer-content-manager/snapshots/`` instead. It returns ``400`` when that directory holds no new snapshot file. The snapshots load alongside the current content, which stays in use until the load completes. Make sure the Wazuh indexer nodes have free disk space for a second copy of the largest content category that you update.
 
 .. _wazuh_cti_trigger_sync_dashboard:
 
@@ -520,7 +545,7 @@ Subscriptions renew automatically. To cancel one, select **Billing** > **Subscri
 Registering a deployment
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Registration connects your Wazuh deployment to your Wazuh Console organization. The Wazuh dashboard requests a one-time code from the console, and you confirm the code in the console. You need the Editor role in your Wazuh Console organization.
+Registration connects your Wazuh deployment to your Wazuh Console organization. The Wazuh dashboard requests a one-time code from the console, and you confirm the code in the console. You need the Editor role in your Wazuh Console organization. Your Wazuh indexer user also needs the ``cluster:admin/content_manager/subscription/create`` permission to register from the Wazuh dashboard.
 
 Follow these steps to register a deployment from the Wazuh dashboard:
 
@@ -576,9 +601,11 @@ To check that the deployment is connected, find it at https://console.cloud.wazu
 
 If the registration fails, the **Code shown in your Wazuh XDR** field in the Wazuh Console shows one of the following messages:
 
--  **not found**: the code is wrong. Start the registration again from the Wazuh dashboard to get a new code.
--  **already granted** or **already denied**: the code was already used or rejected. Start the registration again from the Wazuh dashboard to get a new code.
--  **Environment already exists**: the deployment is already registered or the deployment name already exists.
+-  **not found**: the code is wrong. Enter the code shown on your Wazuh dashboard again.
+-  **already granted** or **already denied**: the code was already used or rejected. The Wazuh dashboard cancels the registration, but the Wazuh Console keeps the same code until it expires. Wait for the code to expire, and then start the registration again from the Wazuh dashboard.
+-  **Deployment already exists**: the deployment is already registered, or the deployment name already exists. Delete the deployment in the `Wazuh Console <https://console.cloud.wazuh.com/cti/deployments>`__, and then enter the same code again.
+
+.. _wazuh_cti_assigning_subscription:
 
 Assigning a subscription plan
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -628,7 +655,7 @@ Run the following command from an authorized endpoint:
 
 For a registered deployment, the response shows the registration and the active plan:
 
-.. code-block:: json
+.. code-block:: none
    :class: output
 
    {
@@ -637,10 +664,36 @@ For a registered deployment, the response shows the registration and the active 
          "name": "<SUBSCRIPTION_PLAN>",
          "is_public": false
        },
-       "is_registered": true
+       "is_registered": true,
+       "environment": {
+         "name": "<DEPLOYMENT_NAME>",
+         "registered_at": "<REGISTRATION_DATE>",
+         "organization": {
+           "name": "<ORGANIZATION_NAME>"
+         },
+         "plans": [
+           {
+             "name": "<SUBSCRIPTION_PLAN>",
+             "is_public": false,
+             "features": [ ... ]
+           }
+         ],
+         "subscriptions": [
+           {
+             "plan": "<SUBSCRIPTION_PLAN>",
+             "interval": "year",
+             "started_at": "<START_DATE>",
+             "renews_at": "<RENEWAL_DATE>",
+             "expires_at": null,
+             "past_due_ends_at": null
+           }
+         ]
+       }
      },
      "status": 200
    }
+
+The ``environment`` object shows the deployment details from the Wazuh Console, including the deployment name, organization, plans, and subscriptions.
 
 If the deployment isn't registered, the Content Manager reports the Open plan:
 
@@ -670,7 +723,7 @@ The Wazuh Console keeps its records unchanged:
 -  The deployment stays listed at https://console.cloud.wazuh.com/cti/deployments. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
 -  If the deployment has a Professional Feed subscription, the subscription stays active, and you're still billed for it. To stop billing, cancel the subscription as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
 
-To connect the deployment again later, delete it in the Wazuh Console first, and then register it again from the Wazuh dashboard. Until you delete it, the Wazuh Console reports that the environment already exists.
+To connect the deployment again later, delete it in the Wazuh Console first, and then register it again from the Wazuh dashboard. Until you delete it, the Wazuh Console rejects the code with the **Deployment already exists** message.
 
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
