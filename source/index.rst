@@ -33,11 +33,11 @@ Index
    compliance/index
    proof-of-concept-guide/index
    migration-guide/index
+   Wazuh Cloud service <cloud-service/index>
    release-notes/index
 
 ..
    upgrade-guide/index
    Integrations guide <integrations-guide/index>
    backup-guide/index
-   Wazuh Cloud service <cloud-service/index>
    development/index
