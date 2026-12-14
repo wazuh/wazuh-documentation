@@ -22,7 +22,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-card.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh dashboard Overview page with the Threat Hunting card under Threat intelligence
+      :alt: Wazuh dashboard navigation menu open over the Overview page, with Threat Hunting selected under Threat intelligence
       :align: center
       :width: 80%
 
@@ -30,7 +30,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-dashboard.png
       :title: Threat Hunting dashboard
-      :alt: Threat Hunting dashboard showing the findings from the Windows agent
+      :alt: Threat Hunting dashboard showing findings by level and the finding level and agent findings evolution for the Ubuntu and Windows agents
       :align: center
       :width: 80%
 
@@ -107,7 +107,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/overview-regulatory-compliance-tsc-card.png
       :title: Wazuh Overview dashboard - Regulatory Compliance
-      :alt: Wazuh dashboard Overview page with the Regulatory Compliance card
+      :alt: Regulatory Compliance TSC Dashboard tab showing the TSC requirements, the top agents by events, and the top requirements over time
       :align: center
       :width: 80%
 
