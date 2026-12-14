@@ -1,20 +1,18 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The log data analysis module collects and analyzes logs from applications, systems, network devices, and cloud workloads. Learn more about it in this section.
+   :description: Use Wazuh log data analysis for NIST 800-53 SI-4, with a use case that detects Windows Credential Manager credential listing.
 
 Log data analysis
 =================
 
-The Wazuh log data analysis module collects and analyzes logs from multiple sources, such as applications, systems, network devices, and cloud workloads. This data helps in resource monitoring, threat detection, and automated response.
+Wazuh collects logs from your endpoints, applications, network devices, and cloud services, and analyzes them to generate findings for security events.
 
 The Wazuh log data analysis module helps you comply with the following NIST 800-53 controls:
 
--  **IA-4 Identifier management:** Give every user and device a unique identifier, such as a user name or a MAC or IP address, so that you can trace activity back to it.
-
 -  **SI-4 System monitoring:** Monitor your systems at their boundaries and internally to detect attacks, signs of attacks, and unauthorized use.
 
-The Wazuh log data analysis module analyzes logs and generates findings when it detects suspicious activities.
+Wazuh helps meet SI-4 by analyzing endpoint logs and generating findings when it detects suspicious activity.
 
 Use case
 --------
@@ -22,7 +20,7 @@ Use case
 Detect Credential Manager credential listing on Windows endpoints
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-SI-4 System monitoring requires you to observe suspicious activity on your systems. Wazuh helps meet this control by detecting the listing of credentials stored in Windows Credential Manager. Attackers list these credentials to find passwords they can reuse. In this scenario, Wazuh detects the ``vaultcmd /list`` command on a monitored Windows 11 endpoint.
+SI-4 System monitoring requires you to observe suspicious activity on your systems. Wazuh helps meet this control by detecting credential listings in Windows Credential Manager. Attackers list these credentials to find passwords they can reuse. In this scenario, Wazuh detects the ``vaultcmd /list`` command on a monitored Windows 11 endpoint.
 
 .. note::
 

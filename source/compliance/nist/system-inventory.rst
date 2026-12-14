@@ -6,13 +6,13 @@
 System inventory
 ================
 
-The Wazuh Syscollector module gathers system resource information from each monitored endpoint. The information gathered includes hardware details, OS information, network details, and running processes. On the Wazuh dashboard, the **IT Hygiene** page shows this data for each monitored endpoint. To open it, go to **Security operations** > **IT Hygiene**. The Wazuh Syscollector module helps to meet the following NIST 800-53 controls:
+The Wazuh :doc:`Syscollector </user-manual/capabilities/system-inventory/index>` module maintains an inventory of each endpoint's hardware, operating system, network settings, packages, and processes. The **IT Hygiene** page of the Wazuh dashboard shows it. The Wazuh Syscollector module helps to meet the following NIST 800-53 controls:
 
--  **CM-7 Least functionality:** Turn off the functions, ports, protocols, and services that a system doesn't need, so each component runs only what it requires.
+-  **CM-7 Least functionality:** Configure systems to provide only essential capabilities, and restrict unneeded functions, ports, protocols, and services.
 
--  **CM-8 System component inventory:** Keep an accurate, up-to-date inventory of the hardware, software, and firmware components in each system.
+-  **CM-8 System component inventory:** Develop and maintain an accurate inventory of your system components, including hardware and software.
 
-The Wazuh Syscollector module helps meet part of this control by providing detailed information on running processes, installed packages, and open ports on a monitored endpoint.
+Wazuh helps meet CM-7 and CM-8 by listing the running processes, installed packages, and open ports of each endpoint. Review the list for software and services that you don't need.
 
 Use case
 --------
@@ -20,9 +20,9 @@ Use case
 Inventory applications on a Windows endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh helps meet the CM-8 System component inventory control by providing a module for system inventory.
+Wazuh helps meet CM-8 System component inventory by keeping an inventory of the software on each endpoint.
 
-Using the Wazuh Syscollector module for this use case, you can see all packages installed on a monitored Windows endpoint. You can find this information on the Wazuh dashboard for the specific agent. The Wazuh Syscollector module runs all available scans once every hour by default on all compatible operating systems. Restarting the Wazuh agent triggers a new scan right away.
+Using the Wazuh Syscollector module for this use case, you can see all packages installed on a monitored Windows endpoint. The Wazuh Syscollector module runs all available scans once every hour by default on all compatible operating systems. Restarting the Wazuh agent triggers a new scan right away.
 
 #. Run the following command in PowerShell as an administrator to restart the Wazuh agent and trigger a new system inventory scan:
 
