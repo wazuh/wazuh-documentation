@@ -165,7 +165,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
@@ -521,7 +521,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
