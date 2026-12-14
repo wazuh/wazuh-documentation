@@ -905,6 +905,8 @@ Perform the following actions to configure the AI Assistant.
 
       The Wazuh dashboard encrypts provider API keys with ``wazuh_ai_assistant.encryptionKey`` from its keystore. It generates this key at installation, and again at startup if the key is missing. Without the key, the provider form refuses to save an API key. To check that the key exists, run ``/usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore list --allow-root`` as root. If you change the key, the Wazuh dashboard can no longer decrypt the saved API keys, and you must enter them again.
 
+      Each Wazuh dashboard node generates its own key. With several Wazuh dashboard nodes on the same Wazuh indexer, a node can't decrypt the API keys saved from another node. Give every node the same key. Generate one key with ``openssl rand -base64 32``. On every node, run ``echo '<KEY>' | OSD_PATH_CONF=/etc/wazuh-dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore --allow-root add wazuh_ai_assistant.encryptionKey --stdin --force`` as root. Then run ``chown root:wazuh-dashboard /etc/wazuh-dashboard/opensearch_dashboards.keystore`` and ``chmod 640 /etc/wazuh-dashboard/opensearch_dashboards.keystore``, and restart the Wazuh dashboard. Enter the API keys again after the change.
+
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-save-provider.png
       :align: center
       :width: 80%
@@ -1074,7 +1076,7 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
 Blocking cross-site loads
 -------------------------
 
-The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages of other origins, sibling hosts on the same site included, from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page of another origin sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. If another site must load Wazuh dashboard images or call it through ``server.cors``, set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard.
+The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages of other origins, sibling hosts on the same site included, from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page of another origin sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. So do clients that send no ``Sec-Fetch-*`` headers, such as ``curl``, API scripts, and load balancer health checks. Content that the Wazuh dashboard loads from other servers, such as map tiles or a custom logo, isn't affected. The ``server.customResponseHeaders`` setting can't override the ``Cross-Origin-Resource-Policy`` header, so this setting is the only way to turn it off. Set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard when another site must load Wazuh dashboard images or call it through ``server.cors``. Do the same when another site embeds the Wazuh dashboard in an iframe through a reverse proxy that removes the ``X-Frame-Options`` header.
 
 .. _dashboard_configurations_session_timeout:
 

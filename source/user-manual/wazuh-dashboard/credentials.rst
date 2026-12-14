@@ -43,7 +43,7 @@ The keystore wins, with one exception. A newer ``credentials.env`` file on the s
 #. The ``/etc/wazuh-dashboard/local.env`` file.
 #. The ``export/credentials.env`` file of the Wazuh indexer or the Wazuh manager on the same host.
 
-When the Wazuh dashboard finds a password in an environment variable, ``local.env``, or ``credentials.env``, it saves the value in its keystore. After that, changing the value in those places has no effect.
+When the Wazuh dashboard finds a password in an environment variable, ``local.env``, or ``credentials.env``, it saves the value in its keystore. After that, changing the value in an environment variable or in ``local.env`` has no effect. A newer ``credentials.env`` file that holds a different password still replaces it, as described above.
 
 The local.env file
 ------------------
