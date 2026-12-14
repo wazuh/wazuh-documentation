@@ -297,10 +297,9 @@ Multiple modifiers can be chained: ``field|modifier1|modifier2: value``.
 |                  | chain because the intermediate representation contains   |                                                             |
 |                  | null bytes.                                              |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
-| ``windash``      | Expands command-line flag prefixes to match all Windows  | ``process.command_line|windash|contains: " -enc "``         |
-|                  | dash variants: ``-``, ``/``, ``–`` (en dash), ``—`` (em  |                                                             |
-|                  | dash), and ``―`` (horizontal bar). Useful for detecting  |                                                             |
-|                  | invocations where attackers swap dash characters to      |                                                             |
+| ``windash``      | Expands command-line flag prefixes to match both Windows | ``process.command_line|windash|contains: " -enc "``         |
+|                  | dash variants: ``-`` and ``/``. Useful for detecting     |                                                             |
+|                  | invocations where attackers swap the flag prefix to      |                                                             |
 |                  | evade signatures.                                        |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
 | ``re``           | Matches against a PCRE regular expression. Submodifiers  | ``process.thread.name|re: "^Repair"``                       |
@@ -500,7 +499,7 @@ Follow these steps to review findings by MITRE ATT&CK tactic and technique:
       :align: center
       :width: 80%
 
-#. Click **Framework** to see the tactics and techniques with the number of findings for each. Turn on **Hide techniques with no findings** to show only the techniques seen in your environment.
+#. Click **Framework** to see the tactics and techniques with the number of findings for each. Turn on **Only with findings** to show only the techniques seen in your environment. Turn on **Show deprecated and revoked** to include deprecated and revoked techniques.
 
    .. thumbnail:: /images/manual/data-analysis/mitre-attack-framework.png
       :title: MITRE ATT&CK framework
