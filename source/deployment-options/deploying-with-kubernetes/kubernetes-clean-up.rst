@@ -124,7 +124,7 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
 
       $ aws ec2 delete-volume --region <REGION> --volume-id <VOLUME_ID>
 
-   Stop the port-forwards, remove the local files, and restore the repository files that the deployment edited. Keep ``wazuh/wazuh-ca/`` if you plan to redeploy with the same CA. In that case, skip the last command. These local files hold the passwords, the cluster key, and the private keys in clear text, so delete them unless you plan to restore the volumes. ``wazuh/wazuh-ca/`` is owned by ``root`` with mode ``0700``, so removing it needs ``sudo``.
+   Stop the port-forwards, remove the local files, and restore the repository files that the deployment edited. Keep ``wazuh/wazuh-ca/`` if you plan to redeploy with the same CA. In that case, skip the ``sudo rm -rf wazuh/wazuh-ca`` command. These local files hold the passwords, the cluster key, and the private keys in clear text, so delete them unless you plan to restore the volumes. ``wazuh/wazuh-ca/`` is owned by ``root`` with mode ``0700``, so removing it needs ``sudo``.
 
    .. code-block:: console
 
