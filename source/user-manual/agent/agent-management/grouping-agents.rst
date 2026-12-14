@@ -157,7 +157,7 @@ Below are the steps to assign agents to a group with a specific configuration:
 
       .. note::
 
-         The group must be created and configured before assigning agents. You can create agent groups using the :doc:`/var/wazuh-manager/bin/agent_groups </user-manual/reference/tools/agent-groups>` tool. The group name can only contain upper/lower case letters, numbers, dots, underscores, and hyphens.
+         The group must be created and configured before assigning agents. You can create agent groups using the :doc:`/var/wazuh-manager/bin/agent_groups </user-manual/reference/tools/agent-groups>` tool. The group name can only contain upper/lower case letters, numbers, dots, underscores, and hyphens. The names ``all``, a single dot, and two dots are reserved. The ``default`` group already exists, so you can't create it.
 
    #. Using the Wazuh manager API endpoint :api-ref:`PUT /agents/{agent_id}/group/{group_id} <operation/api.controllers.agent_controller.put_agent_single_group>`:
 
