@@ -53,7 +53,7 @@ Monitor cloud platform activity and audit logs with Wazuh.
 - **[Monitoring Microsoft Azure](https://documentation.wazuh.com/current/cloud-security/azure/index.md)** Monitor Microsoft Azure with Wazuh agents installed on Azure virtual machines and integrations with Azure Log Analytics, Azure Storage, and the Microsoft Graph API. Covers prerequisites, enabling the integration, creating credentials, configuring the Wazuh module for Azure and the standalone Wazuh module for Microsoft Graph, the Microsoft Intune integration, use cases, and troubleshooting.
 - **[Monitoring Office 365](https://documentation.wazuh.com/current/cloud-security/office365/index.md)** Monitor Office 365 audit logs with Wazuh. Covers the Office 365 Management Activity API, registering an Azure app and enabling API permissions, configuring the Wazuh module for multiple tenants and subscriptions, dashboard visualization, and use cases.
 
-## Wazuh Cloud service
+## Wazuh Console
 Use Wazuh Console to manage Wazuh Cloud environments, your organization, billing, and Wazuh CTI feeds.
 
 - **[Wazuh Console](https://documentation.wazuh.com/current/cloud-service/index.md)** Overview of Wazuh Console, the web application where you start a trial, create and manage Wazuh Cloud environments, and manage your organization and subscriptions.
