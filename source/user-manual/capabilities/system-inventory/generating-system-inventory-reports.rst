@@ -21,7 +21,7 @@ You can export a summary of the properties collected by the Wazuh Syscollector m
       :align: center
       :width: 80%
 
--  The report downloads automatically when the generation completes. You can also generate the report again later from **Explore** > **Reporting** on the Wazuh dashboard. Wazuh keeps a record of generated reports in this section, and the **Generate** action creates a new report with current data.
+-  The report downloads automatically when the generation completes. You can also generate the report again later from **Explore** > **Reporting** on the Wazuh dashboard. Wazuh keeps a record of generated reports in this section. The **Generate** action produces the report again for the time range it was first created with, and adds no record. To report on a new time range, generate a new report from the **IT Hygiene** page.
 
    .. thumbnail:: /images/manual/system-inventory/generate-saved-reports.png
       :title: Generate saved reports

@@ -25,7 +25,7 @@ The Wazuh Syscollector module supports different options across the operating sy
    | OpenBSD          | Yes      | Yes | No       | Yes     | No    | No        | No       | No    | No     | No       | No                 |
    +------------------+----------+-----+----------+---------+-------+-----------+----------+-------+--------+----------+--------------------+
 
-The module detects multiple package formats depending on the operating system. The packages scan supports detection of `NPM (Node Package Manager) <https://www.npmjs.com/>`__ and `PyPI (Python Package Index) <https://pypi.org/>`__ packages on multiple operating systems, as the table below shows.
+The module detects multiple package formats depending on the operating system. On macOS, the ``pkg`` type covers ``applications``, installer ``receipts``, and Homebrew packages, and ``package.source`` tells them apart as ``applications``, ``utilities``, ``receipts``, or ``homebrew``. MacPorts ports have the ``macports`` type. The packages scan supports detection of `NPM (Node Package Manager) <https://www.npmjs.com/>`__ and `PyPI (Python Package Index) <https://pypi.org/>`__ packages on multiple operating systems, as the table below shows.
 
 .. note::
 
@@ -41,7 +41,7 @@ The module detects multiple package formats depending on the operating system. T
    +------------------+-----+------+-----+-----+--------+-----+------+
    | Linux            | Yes | Yes  | Yes | Yes | No     | No  | Yes  |
    +------------------+-----+------+-----+-----+--------+-----+------+
-   | macOS            | Yes | Yes  | No  | No  | No     | No  | No   |
+   | macOS            | Yes | Yes  | No  | No  | No     | Yes | No   |
    +------------------+-----+------+-----+-----+--------+-----+------+
    | FreeBSD          | No  | No   | No  | No  | No     | Yes | No   |
    +------------------+-----+------+-----+-----+--------+-----+------+
