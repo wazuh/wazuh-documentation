@@ -14,7 +14,7 @@ Data analysis works in three steps:
 
 #. **Log normalization**: The Wazuh normalization engine on the Wazuh manager uses decoders to parse, normalize, and enrich raw events. The result is a JSON document that follows the :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>`. The Wazuh manager then sends the normalized events to the Wazuh indexer.
 
-#. **Rule matching and findings visualization**: On the indexer, the detection engine evaluates normalized events against :doc:`Sigma-compatible Wazuh detection rules </user-manual/data-analysis/rules>` at configured intervals and generates findings on each scheduled run. Each finding includes event and rule metadata for visualization and investigation in the Wazuh dashboard.
+#. **Rule matching and findings visualization**: On the indexer, the detection engine evaluates normalized events against :doc:`Sigma-based Wazuh detection rules </user-manual/data-analysis/rules>` at configured intervals and generates findings on each scheduled run. Each finding includes event and rule metadata for visualization and investigation in the Wazuh dashboard.
 
 Wazuh includes standard integrations, with decoders and rules, for many log sources. Enable the integration of each product you collect logs from. Create your own integration when a log source or detection needs new decoders or rules. You can manage Wazuh data analysis :ref:`policies <data_analysis_key_concepts>` from Ruleset management on the Wazuh dashboard, where you create and configure decoders, key-value databases (KVDBs), detectors, and detection rules. To access it, click the menu icon **☰** on the Wazuh dashboard and go to **Ruleset management > Overview**.
 

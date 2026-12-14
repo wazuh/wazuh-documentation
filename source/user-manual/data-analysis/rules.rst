@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh rules define the detection logic used to identify security activity in normalized events. Learn how to write Sigma-format rules in this section.
+   :description: Wazuh rules define the detection logic used to identify security activity in normalized events. Learn how to write Sigma-based rules in this section.
 
 .. _data_analysis_rules:
 
