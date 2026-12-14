@@ -12,7 +12,7 @@ This backup procedure includes the Wazuh indexer configuration, certificates, se
 
 .. note::
 
-   This backup only restores the Wazuh indexer configuration files. To back up and restore indexed data, use Wazuh indexer snapshots, as described in :doc:`Migrating Wazuh indices </user-manual/wazuh-indexer/migrating-wazuh-indices>`.
+   This backup only restores the Wazuh indexer configuration files. To back up the Wazuh manager, with its configuration, credentials, and agent registrations, see :ref:`Back up credentials <manager_credentials_back_up_credentials>`. To back up and restore indexed data, use Wazuh indexer snapshots, as described in :doc:`Migrating Wazuh indices </user-manual/wazuh-indexer/migrating-wazuh-indices>`.
 
 .. _backup_and_restore_creating_a_backup:
 
