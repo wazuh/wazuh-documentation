@@ -33,7 +33,7 @@ Index
    compliance/index
    proof-of-concept-guide/index
    migration-guide/index
-   Wazuh Cloud service <cloud-service/index>
+   Wazuh Console <cloud-service/index>
    release-notes/index
 
 ..
