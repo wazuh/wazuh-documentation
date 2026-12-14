@@ -1,21 +1,29 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: These steps guide you from account creation to monitoring your endpoints. Learn more in this section of the documentation.
+   :description: Get started with Wazuh Console: create your account, start a trial, access the Wazuh dashboard, and enroll Wazuh agents.
 
 Getting started
 ===============
 
-Wazuh Cloud eliminates the need to deploy, configure, or maintain the Wazuh platform yourself. All central components are automatically installed, updated, and scaled by the service. This allows you to focus on securing your environment and responding to threats, rather than managing the underlying infrastructure.
+You manage your organization, environments, and billing from Wazuh Console at `https://console.cloud.wazuh.com <https://console.cloud.wazuh.com>`__.
 
-The steps below guide you from account creation to monitoring your endpoints.
+To get started:
+
+#. :doc:`Create your account </cloud-service/getting-started/create-account>` in Wazuh Console and confirm your email address.
+
+#. Get to know :ref:`Wazuh Console <cloud_console_overview_overview_page>` and the roles in your organization.
+
+#. Create an environment. :doc:`Start a free trial </cloud-service/getting-started/start-trial>`, or :ref:`create a paid environment <cloud_create_environment_creating_a_paid_environment>` directly.
+
+#. :doc:`Access the Wazuh dashboard </cloud-service/getting-started/access-wazuh-wui>` of your environment and change the default password.
+
+#. :doc:`Enroll Wazuh agents </cloud-service/getting-started/enroll-agents>` on the endpoints you want to monitor.
+
+For common questions, see the :doc:`Cloud service FAQ </cloud-service/getting-started/starting-faq>`.
 
 .. toctree::
-   :titlesonly:
-   :includehidden:
    :maxdepth: 1
 
-   sign-up-trial
-   access-wazuh-wui
-   enroll-agents
-   starting-faq
+   create-account
+   console-overview

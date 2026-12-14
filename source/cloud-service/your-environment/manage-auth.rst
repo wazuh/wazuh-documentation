@@ -1,220 +1,101 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: You can use the native support for managing and authenticating users or integrate with external user management systems.
+   :description: Create Wazuh dashboard users with custom roles, admin access, or read-only access in your Wazuh Cloud environment.
 
 Authentication and authorization
 ================================
 
-You can use the native support for managing and authenticating users or integrate with external user management systems.
+Each environment has its own Wazuh dashboard users.
 
 .. note::
 
-   You cannot log in to the Wazuh dashboard with your Wazuh Cloud account credentials. To log in to the Wazuh dashboard, use the default credentials from the Wazuh Cloud Console or credentials for a dashboard user you created.
+   Wazuh Console accounts and Wazuh dashboard users are separate. You can't log in to the Wazuh dashboard with your Wazuh Console credentials. To log in to the Wazuh dashboard for the first time, use the default credentials shown by **See credentials** in Wazuh Console. See :doc:`Accessing the Wazuh dashboard </cloud-service/getting-started/access-wazuh-wui>`.
 
-Native support for users and roles
-----------------------------------
+Every Wazuh dashboard user needs two kinds of permission. An indexer role decides which data the user can see. A Wazuh role mapping decides which Wazuh features the user can use, such as managing agents. You set the first in **Indexer management** > **Users and data access**, and the second in **Server management** > **API access control**. To give full access, see :ref:`Creating an admin user <cloud_manage_auth_creating_an_admin_user>`. To give read-only access, see :ref:`Creating a read-only user <cloud_manage_auth_creating_a_read_only_user>`. To choose the roles yourself, see :ref:`Creating a user with custom roles <cloud_manage_auth_creating_a_user_with_custom_roles>`.
 
-The Wazuh dashboard allows you to add users, create roles, and map roles to users. The following sections highlight more on this.
+.. _cloud_manage_auth_creating_a_user_with_custom_roles:
 
-.. contents::
-   :local:
-   :depth: 1
-   :backlinks: none
+Creating a user with custom roles
+---------------------------------
 
-.. _cloud_manage_auth_create_internal_user:
+#. Log in to the Wazuh dashboard as an administrator.
 
-Creating an internal user
-^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Select the upper-left menu icon **☰**, go to **Indexer management** > **Users and data access**, and then select **Internal users**.
 
-Follow these steps to create an internal user.
+#. Select **Create internal user**.
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Indexer management** and select **Security**.
-#. Select **Internal users** on the left pane, click **Create internal user** and complete the fields.
-#. Click **Create** to complete the action.
+#. Enter a username and a password.
 
+#. Select **Create**.
 
-   .. thumbnail:: /images/cloud-service/create-internal-user.gif
-      :title: Create internal user
-      :alt: Create internal user
-      :align: center
-      :width: 80%
+To give the user permissions, map the user to an indexer role and create a Wazuh role mapping for the user:
 
-Managing Wazuh indexer roles
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Select **☰**, go to **Indexer management** > **Users and data access**, and then select **Roles**.
 
-Indexer roles are the core way of controlling access to your Wazuh indexer cluster. Roles contain any combination of cluster-wide permission, index-specific permissions, document and field-level security, and tenants. These roles define what a user can query, view, or manage within the indexer (logs, alerts, dashboards).
+#. Select the role you want to give the user.
 
-.. note::
+#. Select the **Mapped users** tab and select **Manage mapping**.
 
-   You cannot customize reserved roles. Create a custom role with the same permissions or duplicate a reserved role to customize it. Then you map users to these roles so that users gain those permissions.
+#. Add the user and select **Map**.
 
-Follow these steps to create an indexer role using existing roles templates:
+#. Select **☰**, go to **Server management** > **API access control**, and then select **Roles mapping**.
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Indexer management** and select **Security**.
-#. Click on **Roles** on the left panel and select a role with the required permissions.
-#. Click **Actions** at the top section and select **Duplicate**.
-#. Fill in the required information on the **Duplicate Role** page.
-#. Click **Create** to complete the process.
+#. Select **Create Role mapping** and complete the fields. Name the role mapping in **Role mapping name**. In **Roles**, add the Wazuh roles to give the user, and in **Internal users**, add the user you created. Wazuh includes default roles such as ``administrator``, ``readonly``, ``agents_admin``, and ``cluster_readonly``.
 
-   .. thumbnail:: /images/cloud-service/managing-indexer-roles.gif
-      :title: Managing indexer roles
-      :alt: Managing indexer roles
-      :align: center
-      :width: 80%
+#. Select **Save role mapping**.
 
-Mapping users to Wazuh indexer roles
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _cloud_manage_auth_creating_an_admin_user:
 
-Wazuh indexer role mappings are how users are granted access to indexed data in Wazuh. While indexer roles define the set of permissions available (such as searching logs, viewing alerts, or managing index patterns), role mappings connect those roles to individual users or user groups. This allows administrators to control who can query data, build dashboards, or access specific indices.
+Creating an admin user
+----------------------
 
-Follow these steps to map users to appropriate indexer roles:
+#. Log in to the Wazuh dashboard as an administrator.
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Indexer management** and select **Security**.
-#. Click on **Roles** on the left panel and search for the role created previously.
-#. Click the role name to open the window.
-#. Select the **Mapped users** tab and click **Manage mapping**.
-#. Add the internal user and click **Map** to confirm the action.
+#. Select **☰**, go to **Indexer management** > **Users and data access**, and then select **Internal users**.
 
-   .. thumbnail:: /images/cloud-service/mapping-users-to-indexer-roles.gif
-      :title: Mapping users to Wazuh indexer roles
-      :alt: Mapping users to Wazuh indexer roles
-      :align: center
-      :width: 80%
+#. Select **Create internal user**, enter a username and a password, and type ``admin`` as the **Backend role**. This backend role gives the user full access to the indexed data.
 
-Managing Wazuh server roles
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Select **Create**.
 
-Wazuh server roles are the primary way of controlling access to the Wazuh platform. They define what actions a user can perform within the Wazuh server and dashboard. Server roles may include permissions to manage agents, configure rules, adjust settings, or perform read-only operations. By assigning roles, administrators can control who is allowed to view alerts, enroll or remove agents, modify security configurations, or access sensitive management functions.
+#. Select **☰**, go to **Server management** > **API access control**, and then select **Roles mapping**.
 
-.. note::
+#. Select **Create Role mapping** and complete the fields. Fill in **Role mapping name** with a name for the role mapping, **Roles** with ``administrator``, and **Internal users** with the user you created.
 
-   Policies assigned during a role creation define the permissions associated with the role. Explore the **Policies** pane before creating a role to understand the actions and other components that make a policy.
+#. Select **Save role mapping**.
 
-In most cases, the available roles are sufficient for day to day operations. However, depending on user requirements, new roles can be created.
+.. _cloud_manage_auth_creating_a_read_only_user:
 
-Follow these steps to create a server role:
+Creating a read-only user
+-------------------------
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Server management** and select **Security**.
-#. On the **Security** page, go to the **Roles** pane.
-#. Click **Create role**.
-#. Provide a name for the new role and select your preferred policies from the list.
-#. Click **Create role** to complete the process.
+#. Log in to the Wazuh dashboard as an administrator.
 
-   .. thumbnail:: /images/cloud-service/managing-server-roles.gif
-      :title: Managing Wazuh server roles
-      :alt: Managing Wazuh server roles
-      :align: center
-      :width: 80%
+#. Select **☰**, go to **Indexer management** > **Users and data access**, and then select **Internal users**.
 
-Mapping users to Wazuh server roles
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Select **Create internal user**, enter a username and a password, and select **Create**.
 
-Wazuh server role mappings are how permissions are assigned to users in the Wazuh platform. While server roles define what actions are possible, role mappings connect those roles to specific users or user groups. This ensures that the right people have the appropriate level of access to manage agents, configure rules, or view alerts. By managing role mappings, administrators control who can perform operational and administrative tasks within Wazuh.
+#. Select **☰**, go to **Indexer management** > **Users and data access**, and then select **Roles**.
 
-Follow these steps to map users to server roles:
+#. Select **Create role** and complete the fields. Fill in **Name** with a name for the role, **Cluster permissions** with ``cluster_composite_ops_ro``, **Index** with ``*``, and **Index permissions** with ``read``.
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Server management** and select **Security**.
-#. On the **Security** page, go to the **Roles mapping** pane.
-#. Click **Create Role mapping**.
-#. Assign a name to the role mapping.
-#. Select the roles you want to map the user with.
-#. Select the internal user.
-#. Click **Save role mapping** to save and map the user with the role.
+#. Select **Create**.
 
-   .. thumbnail:: /images/cloud-service/mapping-users-to-server-roles.gif
-      :title: Mapping users to Wazuh server roles
-      :alt: Mapping users to Wazuh server roles
-      :align: center
-      :width: 80%
+#. Select the **Mapped users** tab and select **Manage mapping**.
 
-Creating and setting a Wazuh admin user
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Add the user and select **Map**.
 
-Follow the steps in the :ref:`Creating an internal user <cloud_manage_auth_create_internal_user>` section to create an internal user. Once the user has been created, follow these steps to create the required indexer role and map the created user to the role:
+#. Select **☰**, go to **Server management** > **API access control**, and then select **Roles mapping**.
 
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Indexer management** and select **Security**.
-#. Click **Roles** to open the page and search for the **all_access** role in the list.
-#. Select it, click **Actions** and select **Duplicate**.
-#. Assign a name to the new role, then click **Create** to confirm the action.
-#. On the newly created role page, select the **Mapped users** tab and click **Manage mapping**.
-#. Add the user and click **Map** to confirm the action.
+#. Select **Create Role mapping** and complete the fields. Fill in **Role mapping name** with a name for the role mapping, **Roles** with ``readonly``, and **Internal users** with the user you created.
 
-   .. thumbnail:: /images/cloud-service/creating-admin-user.gif
-      :title: Creating and setting a Wazuh admin user
-      :alt: Creating and setting a Wazuh admin user
-      :align: center
-      :width: 80%
+#. Select **Save role mapping**.
 
-Follow these steps to create the required server role mapping, and map the user with the role to assign admin permissions:
+To add more read-only users, create the users and map them to the read-only indexer role and role mapping you already created.
 
-#. Click the upper-left menu icon **☰**, expand **Server management** and select **Security**.
-#. On the **Security** page, go to the **Roles mapping** pane.
-#. Click **Create Role mapping**.
-#. Assign a name to the role mapping.
-#. Select **administrator** in the role field.
-#. Select the internal user.
-#. Click **Save role mapping** to save and map the user as an administrator.
+The read-only user can't change anything, and some pages show a permission error or an empty list. Don't map the user to the ``kibana_user`` role, because it gives write access to the Wazuh dashboard configuration.
 
-   .. thumbnail:: /images/cloud-service/create-server-role-mapping.gif
-      :title: Creating server role mapping
-      :alt: Creating server role mapping
-      :align: center
-      :width: 80%
+External identity providers
+---------------------------
 
-Creating and setting a Wazuh read-only user
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Follow the steps in the :ref:`Creating an internal user <cloud_manage_auth_create_internal_user>` section to create an internal user. Once the user has been created, follow these steps to create the required indexer role and map the created user to the role:
-
-#. Log in to the Wazuh dashboard.
-#. Click the upper-left menu icon **☰**, expand **Indexer management** and select **Security**.
-#. Click **Roles** to open the page and click **Create role**.
-#. Assign a name to the new role.
-#. Select the following options in the empty fields:
-
-   #. Cluster permissions: **cluster_composite_ops_ro**
-   #. Index: **\***
-   #. Index permissions: **read**
-   #. Tenant permissions: **global_tenant** and select the **Read only** option.
-
-#. Click **Create** to complete the process.
-#. On the newly created role page, select the **Mapped users** tab and click **Manage mapping**.
-#. Add the user and click **Map** to confirm the action.
-
-   .. thumbnail:: /images/cloud-service/creating-read-only-user.gif
-      :title: Creating and setting a Wazuh read-only user
-      :alt: Creating and setting a Wazuh read-only user
-      :align: center
-      :width: 80%
-
-Follow these steps to create the required server role mapping, and map the user with the role to assign read-only permissions:
-
-#. Click the upper-left menu icon **☰**, expand **Server management** and select **Security**.
-#. Go to the **Roles mapping** pane on the **Security** page.
-#. Click **Create Role mapping**.
-#. Assign a name to the role mapping.
-#. Select **readonly** in the role field.
-#. Select the internal user.
-#. Click **Save role mapping** to save and map the user with the read-only role.
-
-   .. thumbnail:: /images/cloud-service/create-server-role-mapping-ro.gif
-      :title: Creating server role mapping
-      :alt: Creating server role mapping
-      :align: center
-      :width: 80%
-
-To add more read-only users, you can skip the role creation task and map the users to the already existing read-only role.
-
-Integrating with external user management systems
---------------------------------------------------
-
-In many organizations, user access is centrally managed through directory services such as Active Directory, Keycloak, or other identity providers. Integrating Wazuh Cloud with these external systems ensures that authentication and authorization are consistent with existing security policies. This approach simplifies user management, improves compliance, and reduces the overhead of maintaining separate accounts just for Wazuh.
-
-Wazuh Cloud supports integration with external user management systems such as LDAP for authentication. To enable this feature, open a support ticket through the **Help** section in your Wazuh Cloud Console, and the Wazuh Support team will guide you through the setup process.
+To authenticate Wazuh dashboard users with an external identity provider, such as LDAP or a SAML provider, contact Wazuh support. In Wazuh Console, in the sidebar, under **Help**, select **Support**.

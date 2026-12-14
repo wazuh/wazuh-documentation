@@ -1,62 +1,71 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Get answers to the most frequently asked questions about billing in this FAQ. Explore the potential of Wazuh Cloud and the Wazuh Cloud Console.
+   :description: Find answers to common billing questions about Wazuh Cloud.
 
 Billing FAQ
 ===========
 
-.. contents::
-   :local:
-   :depth: 1
-   :backlinks: none
+How am I billed?
+----------------
 
-When is my credit card charged?
--------------------------------
+Each environment and feed subscription is billed on its own, monthly or yearly. It renews automatically until you cancel it.
 
-Each environment is charged monthly, according to the environment's beginning date.
+To see when each subscription renews, see :doc:`Subscriptions </cloud-service/account-billing/subscriptions>`.
 
-Is my credit card information safe?
+Which payment methods and currencies are accepted?
+--------------------------------------------------
+
+You pay with a credit or debit card. All prices are in US dollars (USD). See :doc:`Payment methods </cloud-service/account-billing/payment-methods>`.
+
+Is my card information safe?
+----------------------------
+
+Yes. Payments are processed securely by Stripe, and your card details are stored by Stripe, not by Wazuh.
+
+Am I charged during the free trial?
 -----------------------------------
 
-Your credit card information is sent securely to our billing provider, `Stripe <https://stripe.com>`_, and stored there.
+No. If a card is on file when the trial ends, the environment becomes paid. If not, it's deleted. See :doc:`Starting a trial </cloud-service/getting-started/start-trial>`.
 
-Where can I see the next payment for an environment?
-----------------------------------------------------
-
-Go to the :doc:`See your billing cycle and history </cloud-service/account-billing/billing-history>` section to learn how to view the billing details of your environments.
-
-What happens to my payments if I want to upgrade or downgrade a setting?
-------------------------------------------------------------------------
-
-If you choose to upgrade a setting, you need to make an immediate prorated payment. The upgrade becomes effective immediately, albeit leading to an increased price for your environment. Conversely, when downgrading a setting, the change takes effect in the subsequent billing cycle, with your price adjusted accordingly. See :ref:`Adjusting environment settings <cloud_settings_adjust>` for further details.
-
-How do I view previous receipts and billing history?
-----------------------------------------------------
-
-Go to the :doc:`See your billing cycle and history </cloud-service/account-billing/billing-history>` section to learn how to download an overview of all invoices issued for your account.
-
-How can I configure who receives receipts and billing notifications?
+What happens to my bill when I increase a setting of my environment?
 --------------------------------------------------------------------
 
-Go to :doc:`Update billing and operational contacts </cloud-service/account-billing/update-billing>` section to learn how to configure who receives receipts and billing notifications.
+You pay a prorated amount right away for the rest of the billing period, then the new full price. See :doc:`Settings </cloud-service/your-environment/settings>`.
 
-What are the available payment methods on Wazuh Cloud?
---------------------------------------------------------------
+Can I lower a setting or change the billing period?
+---------------------------------------------------
 
-Credit or debit card payments are supported. To learn more about Wazuh supported cards, see the certified payment processor list of card brands in the `Stripe documentation <https://stripe.com/docs/payments/cards/supported-card-brands>`_.
+Not in Wazuh Console. Contact Wazuh. See :doc:`Support </cloud-service/support>`.
+
+Can I use a discount code?
+--------------------------
+
+Yes. Enter it under **Apply discount code** when you buy, and select **Validate**.
+
+What happens if a payment fails?
+--------------------------------
+
+The environment is suspended for 7 days (monthly) or 14 days (yearly). If it's still unpaid, the environment and its data are deleted.
+
+Pay the amount due to keep it. See :doc:`Subscriptions </cloud-service/account-billing/subscriptions>`. If you need more time to pay, contact Wazuh.
+
+How do I stop being charged?
+----------------------------
+
+Cancel the subscription. It stays available until the end of the billing period and isn't charged again. See :doc:`Cancel an environment </cloud-service/your-environment/cancel-environment>` and :doc:`Subscriptions </cloud-service/account-billing/subscriptions>`.
 
 Can I get a refund?
 -------------------
 
-Charges are nonrefundable, but if you want to cease using an environment, you can :doc:`cancel your environment </cloud-service/your-environment/cancel-environment>` anytime. No new charges are incurred beyond the current billing period. For any special considerations regarding a refund, contact us through the **Help** section of the Wazuh Cloud Console.
+No. Charges are nonrefundable, but you can cancel at any time to stop future charges.
 
-What is included in my Wazuh Cloud environment?
------------------------------------------------
+Where can I find my invoices?
+-----------------------------
 
-A full set-up of Wazuh, according to your setting, and a standard or premium support service.
+In the sidebar, under **Billing**, select **Invoices**. See :doc:`Invoices </cloud-service/account-billing/invoices>`.
 
-How can I request more information?
------------------------------------
+Who can manage billing?
+-----------------------
 
-You can contact the Wazuh team anytime through the **Help** section on your Wazuh Cloud Console.
+Members with the **Editor** role. See :doc:`Members and invitations </cloud-service/organization/members>`.
