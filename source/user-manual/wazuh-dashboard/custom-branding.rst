@@ -29,7 +29,7 @@ This section of the documentation covers the configuration of the following cust
 Custom logos on the Wazuh dashboard
 -----------------------------------
 
-Each logo and favicon URL must end in ``.png``, ``.svg``, or ``.gif``, and the Wazuh dashboard must be able to download it from its host without a redirect. Otherwise, the Wazuh dashboard keeps the default logo and logs ``<SETTING> config is invalid. Using default branding.`` for a wrong extension, or ``<SETTING> URL was not found or invalid. Using default branding.`` for a failed download. To read these messages, run ``journalctl -u wazuh-dashboard | grep -i branding``.
+Each logo and favicon URL must end in ``.png``, ``.svg``, or ``.gif``, and the Wazuh dashboard must be able to download it from its host without a redirect. Otherwise, the Wazuh dashboard keeps the default logo and logs ``<SETTING> config is invalid. Using default branding.`` for a wrong extension, or ``<SETTING> URL was not found or invalid. Using default branding.`` for a failed download. A URL that starts with ``/`` skips the download check, so a wrong path logs no message. To read these messages, run ``journalctl -u wazuh-dashboard | grep -i branding``.
 
 .. _branding_loading_logos:
 
@@ -149,7 +149,7 @@ Perform the following actions to customize the *application title and favicon*.
 
    Where:
 
-   -  ``applicationTitle``: Defines the application name.
+   -  ``applicationTitle``: Defines the application name, with 36 characters at most. With a longer title, the Wazuh dashboard logs a branding error and shows Wazuh dashboard as the title.
    -  ``faviconUrl``: Specifies the favicon image to display.
 
    Replace ``<MY_CUSTOM_APPLICATION_NAME>`` with your application title and ``<URL_TO_CUSTOM_FAVICON>`` with the URL to your favicon.

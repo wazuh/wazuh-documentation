@@ -24,7 +24,7 @@ Ruleset management
 
 **Ruleset management** is a core section of the Wazuh dashboard that provides tools for managing the full lifecycle of log normalization and event-based detection. It centralizes the configuration of integrations, decoders, key-value databases (KVDBs), detection rules, and detectors through a unified interface.
 
-Integrations, decoders, KVDBs, rules, and detectors are organized into :ref:`Spaces <dashboard_configurations_space>`. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle, while the Standard space is read-only and contains the built-in content shipped with Wazuh.
+Integrations, decoders, KVDBs, rules, and detectors are organized into :ref:`Spaces <dashboard_configurations_space>`. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle, while the Standard space contains the built-in content shipped with Wazuh. Its decoders, KVDBs, and rules are read-only, but you can enable or disable its integrations, change the enrichment and indexing settings, and manage filters.
 
 The **Ruleset management** section on the Wazuh dashboard is organized into the following sections:
 
@@ -65,9 +65,10 @@ Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The D
 |             |           | active and applied to incoming events processed by the Wazuh      |
 |             |           | normalization engine.                                             |
 +-------------+-----------+-------------------------------------------------------------------+
-| Standard    | Wazuh     | Read-only space containing the default integrations, decoders, and|
-|             |           | rules maintained by the Wazuh CTI and distributed through the     |
-|             |           | Wazuh indexer.                                                    |
+| Standard    | Wazuh     | Space containing the default integrations, decoders, and rules    |
+|             |           | maintained by the Wazuh CTI and distributed through the Wazuh     |
+|             |           | indexer. Its decoders and rules are read-only, but you can        |
+|             |           | disable integrations and manage filters.                          |
 +-------------+-----------+-------------------------------------------------------------------+
 
 User-managed content moves from Draft to Test, and from Test to Custom, through promotion. Each promotion targets the next space in that order.
@@ -148,7 +149,7 @@ Decoder
 
 A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh normalization engine schema. Each decoder belongs to an integration.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Normalization > Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/decoders-list.png
    :align: center
@@ -219,7 +220,7 @@ A detector connects detection rules to a specific data source (an index or alias
 
 A detector uses the selected data source to determine which events are analyzed by the associated rules. When incoming events match the configured rule conditions, the detector generates findings for further analysis and monitoring. This allows organizations to apply specific detection logic to selected log sources for continuous threat monitoring.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection** > **Detectors** to view all available detectors.
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detectors** to view all available detectors.
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/detectors-list.png
    :align: center
@@ -227,12 +228,12 @@ In the **Ruleset management** section of the Wazuh dashboard, navigate to **Dete
    :title: Detectors list
    :alt: Detectors list
 
-To create a Detector, navigate to **Detection > Detectors > Create detector** under the **Ruleset management** section of the Wazuh dashboard and perform the following actions:
+To create a Detector, navigate to **Detectors > Create detector** under the **Ruleset management** section of the Wazuh dashboard and perform the following actions:
 
 #. Under **Detector details**, enter a **Name**.
 #. Under **Data source**, select an index or alias in **Select indexes/aliases**.
 #. Under **Rules**, click **Custom** in **Space** for your own integrations, or **Standard** for the integrations shipped with Wazuh. Then select an **Integration**.
-#. Select the rules that will be active for this detector under the **Selected rules** panel. Click **Manage** to add or remove individual rules.
+#. Expand **Selected rules** and turn on the rules that this detector runs. **Manage** opens the **Rules** page in a new tab.
 #. Click **Create detector**.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/create-detector.png
@@ -248,9 +249,9 @@ Rules
 
 A detection rule defines the conditions under which the detection engine generates a security finding. Rules operate on fields normalized by decoders and support references to compliance frameworks and the MITRE ATT\&CK framework.
 
-Rules are written in YAML and follow the same promotion lifecycle as integrations and decoders. The Draft, Test, and Custom spaces are user-managed, while the Standard space is read-only.
+Rules are written in YAML and follow the same promotion lifecycle as integrations and decoders. The Draft, Test, and Custom spaces are user-managed, while the rules of the Standard space are read-only.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection** > **Rules** to display the rules in the space you select in **Space** (Draft, Test, Custom, or Standard).
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Rules** to display the rules in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/rules-list.png
    :align: center
@@ -258,7 +259,7 @@ In the **Ruleset management** section of the Wazuh dashboard, navigate to **Dete
    :title: Rules list
    :alt: Rules list
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection > Rules** > **Draft** > **Actions** > **Create** to create custom rules. In the creation form, enter the **Rule name** and **Author**, then select the **Integration** and the **Rule level**. Define the match conditions under **Detection**, or switch to the **YAML Editor**. Click **Create rule**.
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Rules** > **Draft** > **Actions** > **Create** to create custom rules. In the creation form, enter the **Rule name** and **Author**, then select the **Integration** and the **Rule level**. Define the match conditions under **Detection**, or switch to the **YAML Editor**. Click **Create rule**.
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/create-rule.png
    :align: center
@@ -930,6 +931,8 @@ Perform the following actions to configure the AI Assistant.
 #. Click **Save changes** to save the privacy configuration.
 
 #. Configure the conversation history settings to control how long saved AI Assistant conversations are retained. The value is in days, and the default is 7. Set the value to ``0`` to retain saved conversations indefinitely. Click **Save conversation history settings** to apply the configuration.
+
+   The Wazuh indexer writes the default ``ai-assistant-sessions-policy`` ISM policy again at every start. A changed value returns to 7 days after a Wazuh indexer restart. To keep your value, set ``min_index_age`` of the delete transition in ``/etc/wazuh-indexer/wazuh-indexer-setup/ai-assistant-sessions-policy.json`` on the Wazuh indexer, such as ``30d``. Then replace the default policy, as :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>` in the Wazuh indexer documentation describes.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-conversation-history.png
       :align: center
