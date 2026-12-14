@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Diagnose and resolve issues with Wazuh CTI content synchronization and Content Manager operations.
+   :description: Diagnose and resolve issues with Wazuh CTI content synchronization, the Wazuh engine ruleset load, and deployment registration.
 
 Troubleshooting Wazuh CTI
 =========================
