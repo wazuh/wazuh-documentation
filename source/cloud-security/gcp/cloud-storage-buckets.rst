@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how the Wazuh module for Google Cloud Storage buckets collects access logs from the bucket and processes the events in this section of the documentation.
+   :description: Set up Google Cloud Storage bucket log delivery and configure the Wazuh module to read usage and storage logs.
 
 Monitoring Google Cloud Storage buckets
 =======================================
 
-Google Cloud Storage offers `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__, also known as access logs, as CSV files you can download. Usage logs record every request to a bucket and arrive hourly. Storage logs record the bucket's storage use and arrive daily. Cloud Storage writes both as objects to a log bucket. The Wazuh module for Google Cloud Storage buckets reads these objects, and the Wazuh manager stores the logs as events in the Wazuh indexer. For findings on bucket activity, collect Data Access audit logs through Pub/Sub. See :ref:`Visualizing the events on the Wazuh dashboard <gcp_visualizing_storage_events>`.
+Google Cloud Storage offers `usage logs and storage logs <https://docs.cloud.google.com/storage/docs/access-logs>`__, also known as access logs, as CSV files you can download. Usage logs record every request to a bucket and arrive hourly. Storage logs record the bucket's storage use and arrive daily. Cloud Storage writes both as objects to a log bucket. The Wazuh module for Google Cloud Storage buckets reads these objects, and the Wazuh manager stores the logs as events in the Wazuh indexer. For findings on bucket activity, collect Data Access audit logs through Pub/Sub. See :ref:`Visualizing the events on the Wazuh dashboard <gcp_visualizing_storage_events>`.
 
 Configuring Google Cloud Storage buckets
 ----------------------------------------
@@ -16,7 +16,7 @@ This section describes how to create a bucket and enable logging. If you do not 
 Setting up Google Cloud Storage bucket log delivery
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You need to create Storage buckets and enable logging before logs can be delivered to them. Follow the `usage logs and storage logs <https://cloud.google.com/storage/docs/access-logs>`__ documentation for the most up-to-date instructions on enabling this feature.
+You need to create Storage buckets and enable logging before logs can be delivered to them. Follow the `usage logs and storage logs <https://docs.cloud.google.com/storage/docs/access-logs>`__ documentation for the most up-to-date instructions on enabling this feature.
 
 The following steps use Google Cloud Shell to create a bucket and enable logging.
 
@@ -28,7 +28,7 @@ The following steps use Google Cloud Shell to create a bucket and enable logging
 
    .. thumbnail:: /images/cloud-security/gcp/gcp-activate-cloud-shell.png
       :title: Activate Cloud shell
-      :alt: Activate Cloud shell
+      :alt: Google Cloud console toolbar with the Activate Cloud Shell button highlighted
       :align: center
       :width: 80%
 
@@ -39,7 +39,7 @@ The following steps use Google Cloud Shell to create a bucket and enable logging
       gcloud storage buckets create gs://<LOG_BUCKET>
 
 #. Replace ``<LOG_BUCKET>`` with the name of the bucket that stores the logs.
-   Follow the `Google naming guidelines <https://cloud.google.com/storage/docs/buckets?hl=en&_ga=2.141378354.-1842411037.1699881597#naming>`__ when naming your bucket.
+   Follow the `Google bucket naming guidelines <https://docs.cloud.google.com/storage/docs/buckets#naming>`__.
 
 #. Grant Google Cloud Storage the ``roles/storage.objectCreator`` role to the bucket:
 
@@ -120,7 +120,7 @@ Navigate to **Cloud Security** > **Google Cloud**, and click the **Findings** ta
 
    .. thumbnail:: /images/cloud-security/gcp/filter-cloud-storage-logs-service-name.png
       :title: Filter Google Cloud Storage events by service name
-      :alt: Filter Google Cloud Storage events by service name
+      :alt: Findings tab of Cloud security > Google Cloud on the Wazuh dashboard, filtered by service.name storage.googleapis.com, listing Cloud Storage findings such as bucket-policy-modified and bucket-deleted
       :align: center
       :width: 80%
 

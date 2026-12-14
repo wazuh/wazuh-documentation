@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how Wazuh monitors Google Cloud through Wazuh agents and integrations with supported Google Cloud services in this section of the documentation.
+   :description: Monitor Google Cloud with Wazuh agents on Compute Engine instances and by collecting service logs through Pub/Sub and Cloud Storage.
 
 Monitoring Google Cloud
 =======================
