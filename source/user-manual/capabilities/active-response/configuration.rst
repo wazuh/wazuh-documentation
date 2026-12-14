@@ -26,7 +26,7 @@ Follow these steps to create an active response:
 
    -  **Description**: An optional description of the active response and its purpose.
 
-   -  **Executable**: The active response script or executable that runs when the response triggers. You do not need to specify the file extension unless multiple scripts share the same name.
+   -  **Executable**: The active response script or executable that runs when the response triggers. Enter the file name exactly, extension included, such as ``custom-ar.bat`` or ``custom-ar.sh``. Only the ``.exe`` extension can be left out, and only on Windows.
 
    -  **Extra arguments**: Optional arguments required by the active response script.
 
@@ -34,7 +34,7 @@ Follow these steps to create an active response:
 
       -  **All agents**: Executes the active response on every agent. Use this option with caution, as an incorrect configuration can affect the entire environment.
 
-      -  **Local**: Executes the active response on the agent that generates the finding.
+      -  **Local**: Executes the active response on the agent that generates the finding. The finding must have a ``wazuh.agent.id`` field. Otherwise, the Wazuh indexer refuses the request with HTTP 400 and logs ``Active response not queued``.
 
       -  **Defined agent**: Executes the active response on a specific agent, regardless of which agent generates the finding. Enter the target Wazuh agent ID in the **Agent ID** field.
 
@@ -50,7 +50,7 @@ Follow these steps to create an active response:
 
 .. note::
 
-   Restarting the Wazuh manager is not required after creating or modifying an active response configuration. The Wazuh manager automatically distributes the updated active response configuration to the agents where the active response is configured to run.
+   Restarting the Wazuh manager is not required after creating or modifying an active response configuration. Each response message carries its configuration, such as the executable and the type, so the Wazuh agents need no change either.
 
 .. _active_response_creating_monitor:
 
@@ -403,4 +403,4 @@ When the Wazuh agent skips an active response because of an excluded address, it
 Changing the active response retention
 --------------------------------------
 
-The default ``stream-active-responses-policy`` Index State Management (ISM) policy deletes each rolled-over active response index 3 days after the rollover. To create a custom policy, follow the steps in :ref:`creating a custom policy <wazuh_indexer_indices_creating_custom_retention_policy>`.
+The default ``stream-active-responses-policy`` Index State Management (ISM) policy deletes each rolled-over active response index 3 days after the rollover. The data stream rolls over when a primary shard reaches 20 GB or 200,000,000 documents. Until then, the Wazuh indexer keeps every response request. To create a custom policy, follow the steps in :ref:`creating a custom policy <wazuh_indexer_indices_creating_custom_retention_policy>`.
