@@ -44,6 +44,8 @@ For example, Wazuh sends the following message to the ``block-ip`` active respon
      "command": "enable"
    }
 
+.. _active_response_message_structure:
+
 Active response message structure
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -76,7 +78,7 @@ The message contains the following fields:
 
 -  ``wazuh.active_response``: Provides metadata about the active response, including its name, executable, execution location, extra arguments, response type, and, for stateful responses, the timeout in seconds. The ``agent_id`` field is set only when the location is **Defined agent**. Otherwise, it's ``null``. The ``extra_arguments`` field contains the Extra arguments value of the active response configuration, as text, or ``null`` when the active response has none. Wazuh doesn't pass them to the script as command-line arguments. The ``stateful_timeout`` field is ``null`` for a stateless active response.
 
--  ``wazuh.agent``: Identifies the Wazuh agent that executes the active response.
+-  ``wazuh.agent``: Identifies the Wazuh agent that generated the finding. With the **All agents** or **Defined agent** location, the agent that runs the script can be a different one.
 
 -  ``source``, ``user``, ``wazuh.rule.id``, and other top-level WCS fields: Contain relevant data from the finding that triggers the response. The message includes all the fields of that finding. For example, ``source.ip`` identifies the source IP address associated with the finding.
 
