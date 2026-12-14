@@ -73,7 +73,7 @@ Wazuh dashboard
 
 Perform the steps below to create a rule to analyze the event received from the monitored Linux endpoint. If you haven't already done so, perform step 1 of the :ref:`Wazuh dashboard <command_monitoring_configuration_example_wazuh_dashboard>` section under :ref:`Example configuration <command_monitoring_example_configuration>`.
 
-#. Navigate to **Ruleset management** > **Detection** > **Rules** and perform the following to create a detection rule.
+#. Navigate to **Ruleset management** > **Rules** and perform the following to create a detection rule.
 
    -  Select the space **Draft**
    -  Click **Actions** > **Create**, select the **YAML Editor**, choose the integration ``command-integration``, paste the detection rule shown below, and click **Create rule**:
@@ -137,7 +137,7 @@ Perform the steps below to create a rule to analyze the event received from the 
       :align: center
       :width: 80%
 
-#. Navigate to **Ruleset management** > **Detection** > **Detectors** to create a detector that applies the detection rule and generates findings. A detector applies only the Custom-space rules that exist when you create it. To use an existing command-integration detector instead, edit it and add this rule under **Selected rules** > **Manage**.
+#. Navigate to **Ruleset management** > **Detectors** to create a detector that applies the detection rule and generates findings. A detector applies only the Custom-space rules that exist when you create it. To use an existing command-integration detector instead, edit it and add this rule under **Selected rules** > **Manage**.
 
    -  Click **Create detector**, fill the required fields, and click **Create detector**:
 
@@ -221,4 +221,4 @@ After you view the findings, remove the ``/tmp/big_file`` file on the monitored 
 
    # rm /tmp/big_file
 
-To stop the monitoring, remove the ``<wodle name="command">`` block you added to ``/var/ossec/etc/ossec.conf``, delete the ``/usr/local/bin/disk-usage.sh`` script, and restart the Wazuh agent. Then delete ``wazuh-cm-detector`` in **Ruleset management** > **Detection** > **Detectors**.
+To stop the monitoring, remove the ``<wodle name="command">`` block you added to ``/var/ossec/etc/ossec.conf``, delete the ``/usr/local/bin/disk-usage.sh`` script, and restart the Wazuh agent. Then delete ``wazuh-cm-detector`` in **Ruleset management** > **Detectors**.
