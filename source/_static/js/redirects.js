@@ -268,6 +268,7 @@ newUrls['5.0'] = [
   '/user-manual/wazuh-indexer-cluster/removing-a-wazuh-indexer-node.html',
   '/user-manual/wazuh-indexer-cluster/troubleshooting.html',
   '/user-manual/wazuh-server-cluster/troubleshooting.html',
+  '/user-manual/wazuh-server-cluster/changing-node-ip-address.html',
   '/getting-started/components/wazuh-manager.html',
   '/getting-started/use-cases/case-management.html',
   '/installation-guide/wazuh-manager/index.html',
