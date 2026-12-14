@@ -51,7 +51,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-vulnerability-detection-card-windows.png
       :title: Wazuh Overview dashboard - Vulnerability Detection
-      :alt: Wazuh dashboard Overview page with the Vulnerability Detection card
+      :alt: Vulnerability Detection dashboard showing vulnerabilities by severity and the top vulnerabilities, operating systems, agents, and packages for the Ubuntu and Windows agents
       :align: center
       :width: 80%
 

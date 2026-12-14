@@ -52,7 +52,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-malware.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh dashboard Overview page with the Threat Hunting card under Threat intelligence
+      :alt: Threat Hunting Findings tab listing findings from the Windows and Ubuntu agents with their integration, rule title, and rule level
       :align: center
       :width: 80%
 

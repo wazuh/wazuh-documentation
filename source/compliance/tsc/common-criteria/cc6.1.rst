@@ -24,7 +24,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-it-hygiene-card.png
       :title: Wazuh Overview dashboard - IT Hygiene
-      :alt: Wazuh dashboard Overview page with the IT Hygiene card under Security operations
+      :alt: IT Hygiene dashboard showing the operating system families, package types, host memory, and top installed packages, processes, operating systems, and CPUs for the Ubuntu and Windows agents
       :align: center
       :width: 80%
 
