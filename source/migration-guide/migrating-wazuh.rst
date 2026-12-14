@@ -158,7 +158,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 Migrating on the existing host
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On the existing host, you remove Wazuh 4.14 before you install Wazuh 5.0. The host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, you remove Wazuh 5.0, reinstall Wazuh 4.14, and restore your backup with the `Wazuh 4.14 restore guide <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#single-node-data-restoration>`__. See Rolling back to Wazuh 4.14 at the end of this section.
+On the existing host, you remove Wazuh 4.14 before you install Wazuh 5.0. The host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, you remove Wazuh 5.0, reinstall Wazuh 4.14, and restore your backup with the `Wazuh 4.14 restore guide <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#single-node-data-restoration>`__. See :ref:`Rolling back to Wazuh 4.14 <migration_guide_rolling_back_to_wazuh_4_14_on_the_existing_host>` at the end of this section.
 
 Perform the following steps:
 
@@ -256,10 +256,12 @@ Perform the following steps:
 
 #. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on the host. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
 
+.. _migration_guide_rolling_back_to_wazuh_4_14_on_the_existing_host:
+
 Rolling back to Wazuh 4.14
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Wazuh agents that you already upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. The rollback restores the backup that you created in Preparing the hosts. The alerts, archives, and Wazuh agent registrations that Wazuh 4.14 added between the backup and the export are lost. The data that Wazuh 5.0 received after the import is also lost, because removing Wazuh 5.0 deletes it. Perform the following steps on the host:
+You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Wazuh agents that you already upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. The rollback restores the backup that you created in :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>`. The alerts, archives, and Wazuh agent registrations that Wazuh 4.14 added between the backup and the export are lost. The data that Wazuh 5.0 received after the import is also lost, because removing Wazuh 5.0 deletes it. Perform the following steps on the host:
 
 #. Remove Wazuh 5.0. Run the Wazuh 5.0 installation assistant from the folder where you ran it, for example ``/opt/wazuh-5``:
 
@@ -275,7 +277,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
       # curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
       # bash wazuh-install.sh -a
 
-#. Restore your backup as described in Single-node data restoration of the Wazuh 4.14 restore guide. If the backup isn't on the host, copy it back from the separate computer first. Skip Preparing the data restoration, and run the commands from your backup folder, ``/root/wazuh_files_backup/<DATE_TIME>``. On a default installation, the backup has no ``var/ossec/etc/*.pem`` files. Skip the two commands that copy them and change their owner.
+#. Restore your backup as described in `Single-node data restoration <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#single-node-data-restoration>`__ of the Wazuh 4.14 restore guide. If the backup isn't on the host, copy it back from the separate computer first. Skip `Preparing the data restoration <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#preparing-the-data-restoration>`__, and run the commands from your backup folder, ``/root/wazuh_files_backup/<DATE_TIME>``. On a default installation, the backup has no ``var/ossec/etc/*.pem`` files. Skip the two commands that copy them and change their owner.
 
 #. Log in with the Wazuh 4.14 passwords of the ``wazuh-install-files.tar`` file that you copied to a separate computer before you removed Wazuh 4.14. The restore brings these passwords back, so the passwords of the new file no longer apply.
 
