@@ -101,7 +101,7 @@ The following example shows a complete Wazuh detection rule using all supported 
      pci_dss:
        - "6.5.1"
      gdpr:
-       - Art. 32
+       - II_5.1.f
 
 .. note::
 
@@ -536,8 +536,8 @@ The ``compliance`` block maps a rule to one or more compliance frameworks. Each 
 | ``gdpr``         | GDPR         | .. code-block:: yaml         |
 |                  |              |                              |
 |                  |              |    gdpr:                     |
-|                  |              |      - Art. 32               |
-|                  |              |      - Art. 25               |
+|                  |              |      - II_5.1.f              |
+|                  |              |      - IV_25.1               |
 +------------------+--------------+------------------------------+
 | ``pci_dss``      | PCI DSS      | .. code-block:: yaml         |
 |                  |              |                              |
@@ -548,7 +548,7 @@ The ``compliance`` block maps a rule to one or more compliance frameworks. Each 
 | ``cmmc``         | CMMC         | .. code-block:: yaml         |
 |                  |              |                              |
 |                  |              |    cmmc:                     |
-|                  |              |      - AC.1.001              |
+|                  |              |      - AC.L2-3.1.1           |
 +------------------+--------------+------------------------------+
 | ``nist_800_53``  | NIST 800-53  | .. code-block:: yaml         |
 |                  |              |                              |
