@@ -29,11 +29,11 @@ Index
    deployment-options/index
    user-manual/index
    wazuh-cti/index
-   Wazuh Cloud service <cloud-service/index>
    cloud-security/monitoring
    compliance/index
    proof-of-concept-guide/index
    migration-guide/index
+   Wazuh Cloud service <cloud-service/index>
    release-notes/index
 
 ..

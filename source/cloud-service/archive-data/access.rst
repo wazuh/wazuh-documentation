@@ -98,6 +98,7 @@ Configure an AWS CLI profile
 Add the credentials to ``~/.aws/credentials`` as a profile. Copy the ``access_key_id``, ``secret_access_key``, and ``session_token`` values from the response into the matching lines below.
 
 .. code-block:: ini
+   :emphasize-lines: 2,3,4
 
    [wazuh_cloud_storage]
    aws_access_key_id = ASIAXXXXXXXXXXXXXXXX

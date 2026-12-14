@@ -957,6 +957,7 @@ removedUrls['5.0'] = [
   // 4.14 pages with no 5.0 page yet, sent to the 4.14 archive. Most are waiting for their
   // 5.0 rewrite: when a 5.0 page ships at the same path, remove its entry from this list.
   '/cloud-security/gcp/posture-management.html',
+  '/cloud-service/apis/reference.html',
   '/cloud-service/account-billing/update-billing.html',
   '/cloud-service/archive-data/configuration.html',
   '/cloud-service/cli/index.html',

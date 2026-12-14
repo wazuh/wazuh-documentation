@@ -22,4 +22,3 @@ Requests and responses use JSON. See :doc:`Authentication </cloud-service/apis/a
    :maxdepth: 1
 
    authentication
-   reference
