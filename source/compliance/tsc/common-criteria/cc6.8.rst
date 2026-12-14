@@ -52,7 +52,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-malware.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Findings tab of Threat Hunting listing recent findings from the Ubuntu and Windows agents.
+      :alt: Wazuh dashboard Overview page with the Threat Hunting card under Threat intelligence
       :align: center
       :width: 80%
 
@@ -60,7 +60,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-findings-list.png
       :title: Threat Hunting findings list
-      :alt: Findings filtered by wazuh-fim and Malicious*, with three high Malicious hash detected findings.
+      :alt: Threat Hunting Findings tab listing the malicious file findings for the Ubuntu agent
       :align: center
       :width: 80%
 
@@ -68,7 +68,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/malicious-hash-finding-details.png
       :title: Malicious hash detected finding details
-      :alt: Document Details of the finding, with the hashes and path of /home/ubuntu/Downloads/eicar.com.txt highlighted.
+      :alt: Finding details showing the file path, the MD5, SHA1, and SHA256 hashes, and the Ubuntu agent that reported the file
       :align: center
       :width: 80%
 
