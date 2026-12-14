@@ -82,7 +82,7 @@ You select the region when you create an environment, and you can't change it la
 
 -  Canada: ``ca-central-1``
 
--  N. Virginia: ``us-east-1``
+-  N\. Virginia: ``us-east-1``
 
 -  Ohio: ``us-east-2``
 
