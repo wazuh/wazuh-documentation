@@ -79,17 +79,17 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
       :class: output
 
       NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS     CLAIM                                               STORAGECLASS    VOLUMEATTRIBUTESCLASS   REASON   AGE
-      pvc-fb821971-f7c4-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-manager-master-wazuh-manager-master-0   wazuh-storage   <unset>                          4m26s
-      pvc-024466da-f7c5-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-manager-worker-wazuh-manager-worker-1   wazuh-storage   <unset>                          4m26s
-      pvc-5d1e7a2c-f7c4-11e8-b9b8-022ada63b4ac   10Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-1                 wazuh-storage   <unset>                          4m26s
-      pvc-6e2f8b3d-f7c4-11e8-b9b8-022ada63b4ac   10Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-2                 wazuh-storage   <unset>                          4m26s
-      pvc-ffe7bf66-f7c4-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-manager-worker-wazuh-manager-worker-0   wazuh-storage   <unset>                          4m26s
-      pvc-7f309c4e-f7c4-11e8-b9b8-022ada63b4ac   1Gi        RWO            Retain           Released   wazuh/wazuh-dashboard-config                        wazuh-storage   <unset>                          4m26s
-      pvc-b3226ad3-f7c4-11e8-b9b8-022ada63b4ac   10Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-0                 wazuh-storage   <unset>                          4m26s
+      pvc-fb821971-f7c4-11e8-b9b8-022ada63b4ac   20Gi       RWO            Retain           Released   wazuh/wazuh-manager-master-wazuh-manager-master-0   wazuh-volumes   <unset>                          4m26s
+      pvc-024466da-f7c5-11e8-b9b8-022ada63b4ac   20Gi       RWO            Retain           Released   wazuh/wazuh-manager-worker-wazuh-manager-worker-1   wazuh-volumes   <unset>                          4m26s
+      pvc-5d1e7a2c-f7c4-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-1                 wazuh-volumes   <unset>                          4m26s
+      pvc-6e2f8b3d-f7c4-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-2                 wazuh-volumes   <unset>                          4m26s
+      pvc-ffe7bf66-f7c4-11e8-b9b8-022ada63b4ac   20Gi       RWO            Retain           Released   wazuh/wazuh-manager-worker-wazuh-manager-worker-0   wazuh-volumes   <unset>                          4m26s
+      pvc-7f309c4e-f7c4-11e8-b9b8-022ada63b4ac   1Gi        RWO            Retain           Released   wazuh/wazuh-dashboard-config                        wazuh-volumes   <unset>                          4m26s
+      pvc-b3226ad3-f7c4-11e8-b9b8-022ada63b4ac   50Gi       RWO            Retain           Released   wazuh/wazuh-indexer-wazuh-indexer-0                 wazuh-volumes   <unset>                          4m26s
 
-   On EKS, the ``wazuh-storage`` class uses the Retain reclaim policy. The volumes move to the Released state and keep their data until you delete them.
+   On EKS, the ``wazuh-volumes`` class uses the Retain reclaim policy. The volumes move to the Released state and keep their data until you delete them.
 
-   On a local cluster, the ``wazuh-storage`` class uses the default Delete reclaim policy, which is intended to remove volumes automatically. However, this behavior depends on the storage provisioner.
+   On a local cluster, the ``wazuh-volumes`` class uses the default Delete reclaim policy, which is intended to remove volumes automatically. However, this behavior depends on the storage provisioner.
 
    .. note::
 
@@ -124,13 +124,14 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
 
       $ aws ec2 delete-volume --region <REGION> --volume-id <VOLUME_ID>
 
-   Stop the port-forwards and remove the local files. Keep ``wazuh/wazuh-ca/`` if you plan to redeploy with the same CA. In that case, skip the last command. These local files hold the passwords, the cluster key, and the private keys in clear text, so delete them unless you plan to restore the volumes. ``wazuh/wazuh-ca/`` is owned by ``root`` with mode ``0700``, so removing it needs ``sudo``.
+   Stop the port-forwards, remove the local files, and restore the repository files that the deployment edited. Keep ``wazuh/wazuh-ca/`` if you plan to redeploy with the same CA. In that case, skip the last command. These local files hold the passwords, the cluster key, and the private keys in clear text, so delete them unless you plan to restore the volumes. ``wazuh/wazuh-ca/`` is owned by ``root`` with mode ``0700``, so removing it needs ``sudo``.
 
    .. code-block:: console
 
       $ pkill -f 'kubectl -n wazuh port-forward'
       $ sudo rm -rf wazuh/config/credentials wazuh/wazuh-certificates wazuh/config/indexer/certs wazuh/config/manager/certs wazuh/config/dashboard/certs wazuh/config/root-ca/certs wazuh/config.yml wazuh/wazuh-certs-tool.sh wazuh/wazuh-certificates-tool.log
       $ sudo rm -rf wazuh/wazuh-ca
+      $ git checkout -- envs/local-env/storage-class.yaml wazuh/base/ingressRoute-tcp-dashboard.yaml
 
    Also delete the Wazuh agent manifests you created in :ref:`Wazuh agent deployment on Kubernetes <kubernetes-wazuh-agent-deployment>`. They hold the enrollment token in clear text. Run this command in the directory where you created them:
 
