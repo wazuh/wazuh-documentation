@@ -39,6 +39,7 @@ The cluster follows a set of rules that shape how you plan, secure, and scale it
       data-synchronization
       certificates-deployment
       Adding nodes <adding-new-server-nodes/index>
+      Changing the IP address of a node <changing-node-ip-address>
       Agent connections <agent-connections>
       Load balancers <load-balancers>
       Load balancer issues <troubleshooting>
