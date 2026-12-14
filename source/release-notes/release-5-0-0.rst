@@ -33,7 +33,7 @@ Highlights
 Breaking changes
 ----------------
 
-Review these changes before moving a Wazuh 4.x deployment to 5.0. To move the deployment, see the :doc:`Migration guide </migration-guide/index>`.
+Review these changes before moving a Wazuh 4.x deployment to 5.0. The Wazuh indexer, Wazuh manager, and Wazuh dashboard of a Wazuh 4.x deployment aren't upgraded in place: you install Wazuh 5.0 as a new deployment and move your data to it. To move the deployment, see the :doc:`Migration guide </migration-guide/index>`.
 
 -  **New installation paths**: The Wazuh manager is installed in ``/var/wazuh-manager`` instead of ``/var/ossec``, and its configuration is in ``/etc/wazuh-manager``. Update any scripts, integrations, or tools that use the old paths.
 -  **No agent 000**: The Wazuh manager no longer monitors its own host as agent ``000``. To keep monitoring that host, install a Wazuh agent on it.
@@ -41,7 +41,7 @@ Review these changes before moving a Wazuh 4.x deployment to 5.0. To move the de
 -  **OpenSearch 3**: The Wazuh indexer and Wazuh dashboard are based on OpenSearch 3. Check custom plugins, index templates, ingest pipelines, and dashboard objects for compatibility.
 -  **New ruleset and detection**: The new normalization engine and Security Analytics replace the 4.x decoders and rules. Custom 4.x decoders and rules are not loaded and must be rewritten for the new format.
 -  **Cluster by default**: Every Wazuh server runs as a cluster node. The ``cluster.disabled`` option has been removed.
--  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from ``ossec.conf`` before upgrading.
+-  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from any Wazuh 4.x configuration that you copy to a Wazuh 5.0 manager.
 -  **Removed platforms**: Wazuh 5.0 agents no longer support HP-UX, Solaris, AIX, CentOS 5, RHEL 5 derivatives, SLES 11, Windows XP, Windows Vista, or Windows Server 2003.
 
 What's new
