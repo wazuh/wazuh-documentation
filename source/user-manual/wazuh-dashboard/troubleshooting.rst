@@ -66,7 +66,7 @@ The Wazuh passwords tool updates this keystore when the Wazuh dashboard runs on 
 
 For the ``wazuh-internal-client`` user, use ``wazuh_core.hosts.default.password`` instead of ``opensearch.password``.
 
-Setting the new password in ``/etc/wazuh-dashboard/local.env`` does not help while the keystore holds the old one. The Wazuh dashboard reads ``local.env``, and then the ``credentials.env`` file that the Wazuh indexer or the Wazuh manager publishes on the same host, only when its keystore has no entry for that password.
+Setting the new password in ``/etc/wazuh-dashboard/local.env`` does not help while the keystore holds the old one. The Wazuh dashboard reads ``local.env`` only when its keystore has no entry for that password. The ``credentials.env`` file of the Wazuh indexer or the Wazuh manager on the same host replaces an entry when it is newer and different.
 
 Wazuh dashboard is unreachable on port 443
 ------------------------------------------
@@ -84,8 +84,8 @@ If the output is ``active``, open port 443 and reload the firewall rules:
    # firewall-cmd --permanent --add-port=443/tcp
    # firewall-cmd --reload
 
-Wazuh manager API seems to be down error
-----------------------------------------
+API is not reachable error
+--------------------------
 
 This issue means that your Wazuh manager API might be unavailable. Check the status of the Wazuh manager to see if the service is active:
 
@@ -159,23 +159,6 @@ The Wazuh indexer stores findings in the ``.ds-wazuh-findings-v5-*`` indices, wh
 .. note::
 
    Wazuh 5.0 has no default credentials. The ``admin`` password is the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value in ``/etc/wazuh-indexer/export/credentials.env`` on the Wazuh indexer node.
-
-Could not connect to API with ID error
---------------------------------------
-
-The error “Could not connect to API with id: ``default``: 3003 - Missing param: API USERNAME” means that the default entry of ``wazuh_core.hosts`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` has no username. Edit that block in place and set ``username: wazuh-internal-client``. Keep one ``wazuh_core.hosts`` key, because the Wazuh dashboard rejects a second one.
-
-The example has no password for the ``default`` host. The Wazuh manager sets the ``wazuh-internal-client`` password at installation, from ``WAZUH_MANAGER_WUI_PASSWORD`` or a generated value. The Wazuh dashboard keeps it in its keystore as ``wazuh_core.hosts.default.password``. Keep it there, and keep the password out of ``/etc/wazuh-dashboard/opensearch_dashboards.yml``. The keystore entry takes precedence over a password in that file. For example:
-
-.. code-block:: yaml
-
-   wazuh_core.hosts:
-     default:
-       url: https://localhost
-       port: 55000
-       username: wazuh-internal-client
-       run_as: true
-       ca: '/etc/wazuh-dashboard/certs/manager-ca.pem'
 
 Wazuh manager and Wazuh dashboard version mismatch error
 --------------------------------------------------------

@@ -35,7 +35,7 @@ Changing a service account password
 
 To change either password, write the new value to the Wazuh dashboard keystore and restart the Wazuh dashboard. When the Wazuh dashboard runs on the same host, the Wazuh passwords tool updates the keystore for you. For the commands, see :ref:`Unauthorized errors after a password change <dashboard_troubleshooting_password_change>`.
 
-The keystore always wins. The Wazuh dashboard takes each password from the first of these places that has a value:
+The keystore wins, with one exception. A newer ``credentials.env`` file on the same host that holds a different password replaces the keystore entry at the next start. This happens only when no environment variable or ``local.env`` value sets that password. The Wazuh dashboard takes each password from the first of these places that has a value:
 
 #. Its keystore.
 #. The ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` file. When this file sets the password, the Wazuh dashboard writes nothing to the keystore.
