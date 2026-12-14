@@ -209,6 +209,8 @@ Read the new password from the ``export/credentials.env`` file of the node where
 
 The keystore and ``sed`` commands in the following sections contain the new password, and the shell saves each command in its history. To keep them out of it, run ``set +o history`` before these commands and ``set -o history`` after them.
 
+When you change the ``wazuh-manager`` password, each Wazuh manager node loses the events it receives between the change and its restart. To keep them, update the Wazuh manager nodes first. Choose the new password, and follow :ref:`Update the Wazuh manager nodes <update_wazuh_manager_nodes>` with it on every Wazuh manager node. Then run ``wazuh-passwords-tool.sh -u wazuh-manager -p`` on a Wazuh indexer node and enter the same password. Until then, the nodes hold their events, and they send them once the password changes.
+
 .. _update_wazuh_manager_nodes:
 
 Update the Wazuh manager nodes
