@@ -350,6 +350,16 @@ redirections.push(
     '5.0': '/cloud-service/getting-started/starting-faq.html',
   },
   {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/apis/reference.html',
+    '5.0': '/cloud-service/apis/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/archive-data/configuration.html',
+    '5.0': '/cloud-service/archive-data/index.html',
+  },
+  {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/user-manual/reference/ossec-conf/client-buffer.html',
     '5.0': '/user-manual/reference/ossec-conf/agent.html#batch',
@@ -957,13 +967,19 @@ removedUrls['5.0'] = [
   // 4.14 pages with no 5.0 page yet, sent to the 4.14 archive. Most are waiting for their
   // 5.0 rewrite: when a 5.0 page ships at the same path, remove its entry from this list.
   '/cloud-security/gcp/posture-management.html',
+  '/cloud-service/account-billing/billing-history.html',
+  '/cloud-service/account-billing/manage-billing-details.html',
+  '/cloud-service/account-billing/stop-charges.html',
   '/cloud-service/account-billing/update-billing.html',
   '/cloud-service/apis/reference.html',
   '/cloud-service/archive-data/configuration.html',
   '/cloud-service/cli/index.html',
+  '/cloud-service/getting-started/sign-up-trial.html',
   '/cloud-service/your-environment/agents-without-internet.html',
   '/cloud-service/your-environment/configure-email.html',
+  '/cloud-service/your-environment/limits.html',
   '/cloud-service/your-environment/send-syslog-data.html',
+  '/cloud-service/your-environment/technical-faq.html',
   '/deployment-options/deploying-with-puppet/index.html',
   '/deployment-options/deploying-with-puppet/setup-puppet/index.html',
   '/deployment-options/deploying-with-puppet/setup-puppet/install-puppet-agent.html',
