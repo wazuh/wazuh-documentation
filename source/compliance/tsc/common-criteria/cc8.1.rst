@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh helps meet the TSC common criteria CC8.1 requirement with security configuration assessment, vulnerability detection, IT hygiene, file integrity monitoring, log data analysis, and the threat detection ruleset.
+   :description: Wazuh helps meet TSC CC8.1 by recording endpoint changes with file integrity monitoring and an IT Hygiene inventory of packages and services.
 
 Common criteria 8.1
 =====================
@@ -33,7 +33,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-software-packages.png
       :title: IT Hygiene - Software - Packages
-      :alt: IT Hygiene - Software - Packages
+      :alt: Software > Packages of the Windows agent in IT Hygiene, with top vendors and the package list.
       :align: center
       :width: 80%
 
@@ -41,7 +41,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-packages-7zip-filter.png
       :title: IT Hygiene packages filtered by 7-Zip
-      :alt: IT Hygiene packages filtered by 7-Zip
+      :alt: the same view filtered by package.name 7-Zip 19.00 (x64), with one package by Igor Pavlov.
       :align: center
       :width: 80%
 
@@ -51,7 +51,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-vulnerability-detection-card-windows.png
       :title: Wazuh Overview dashboard - Vulnerability Detection
-      :alt: Wazuh Overview dashboard - Vulnerability Detection
+      :alt: Vulnerability Detection dashboard with severity counts and the top vulnerabilities, OS, agents, and packages.
       :align: center
       :width: 80%
 
@@ -59,7 +59,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/vulnerability-detection-inventory-7zip-filter.png
       :title: Vulnerability Detection inventory filtered by 7-Zip
-      :alt: Vulnerability Detection inventory filtered by 7-Zip
+      :alt: Inventory tab filtered by 7-Zip 19.00 (x64) on the Windows agent, listing 16 vulnerabilities with severity and CVE.
       :align: center
       :width: 80%
 
