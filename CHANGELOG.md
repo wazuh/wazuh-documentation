@@ -85,7 +85,6 @@ All notable changes to this project will be documented in this file.
 - Updated the *Release notes* of earlier versions: their documentation links point to the documentation of the version each release note covers, the link text in the 3.3.0 release notes names its target, and their images have alt text. ([#11049](https://github.com/wazuh/wazuh-documentation/pull/11049)) ([#11200](https://github.com/wazuh/wazuh-documentation/pull/11200))
 - Updated the *Amazon Machine Images (AMI)* documentation to Wazuh 5.0, covering the Amazon Linux 2023 image with the pre-installed Wazuh agent, the x86_64 and aarch64 support, the launch methods, the first-boot credentials, the Wazuh agent enrollment and the upgrade path. Made the section visible in *Deployment options*. ([#11127](https://github.com/wazuh/wazuh-documentation/pull/11127))
 - Shortened the longest left navigation labels in the *Installation alternatives*, *User manual*, *Cloud security*, *Regulatory compliance*, and *Proof of Concept guide* sections. ([#11178](https://github.com/wazuh/wazuh-documentation/pull/11178))
-- Updated the *Wazuh agent* and *Wazuh dashboard* descriptions in `llms.txt` to cover the enrollment of Wazuh 4.x agents, the dashboard's querying, credentials, custom branding, and troubleshooting pages, and the session inactivity timeout. ([#11298](https://github.com/wazuh/wazuh-documentation/pull/11298))
 
 ### Removed
 
