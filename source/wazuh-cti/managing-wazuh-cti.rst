@@ -481,23 +481,23 @@ If a content category stays ``running`` for a long time or shows ``failed``, che
 Wazuh CTI subscription
 ----------------------
 
-Wazuh CTI provides a free Open Feed and a Professional Feed. The Open Feed is available to every Wazuh deployment without registration or subscription. The Professional Feed provides the same content without the Open Feed delay.
+Wazuh CTI provides a free Open Feed and a Professional Feed. The Open Feed is included with every installation and updates on its own. It needs no registration or subscription. The Professional Feed is early access to fresh IOCs, rules, decoders, and CVEs.
 
-The following table compares the two plans.
+The following table compares the two feeds.
 
-+--------------------------+------------------+-------------------+
-| Content                  | Open Feed (free) | Professional Feed |
-+==========================+==================+===================+
-| Vulnerability CVE stream | 7-day delay      | Instant access    |
-+--------------------------+------------------+-------------------+
-| IoC intelligence stream  | 14-day delay     | Instant access    |
-+--------------------------+------------------+-------------------+
-| Ruleset service          | 30-day delay     | Instant access    |
-+--------------------------+------------------+-------------------+
-| Critical CVEs            | Instant access   | Instant access    |
-+--------------------------+------------------+-------------------+
-| Released content updates | Instant access   | Instant access    |
-+--------------------------+------------------+-------------------+
++--------------------------+--------------------------+-------------------+
+| Content                  | Open Feed (free)         | Professional Feed |
++==========================+==========================+===================+
+| Vulnerabilities          | 7 days after validation  | Early access      |
++--------------------------+--------------------------+-------------------+
+| Indicators of compromise | 14 days after validation | Early access      |
++--------------------------+--------------------------+-------------------+
+| Ruleset                  | 30 days after validation | Early access      |
++--------------------------+--------------------------+-------------------+
+
+New intelligence from Wazuh reaches the Open Feed on the usual schedule. Vulnerabilities arrive 7 days after validation, indicators 14 days after, and the ruleset 30 days after. When publishing one of them faster is the responsible choice, Wazuh sends it to both feeds together. Community contributions are published to both feeds at the same time.
+
+Validation is the moment Wazuh accepts the intelligence for publication. The Professional Feed receives it then. The Open Feed receives it on the usual schedule, unless Wazuh publishes it to both feeds together.
 
 You can purchase and manage subscriptions in the `Wazuh Console <https://console.cloud.wazuh.com>`__. The Wazuh indexer API identifies the Open Feed as the Open plan.
 
@@ -505,7 +505,7 @@ The Wazuh Content Manager uses a deployment's registration to authenticate reque
 
 To register a deployment, generate a one-time code in the Wazuh dashboard and enter it in the Wazuh Console. The dashboard then completes the registration with the Content Manager. For more information, see the :ref:`Registering a deployment <wazuh_cti_registering_deployment>` section.
 
-You can check or remove a registration through the Wazuh indexer API. Until a deployment is registered and assigned a Professional Feed subscription, the Content Manager synchronizes Open Feed content on schedule or on demand.
+You can check a registration through the Wazuh indexer API. Until a deployment is registered and assigned a Professional Feed subscription, the Content Manager synchronizes Open Feed content on schedule or on demand.
 
 .. _wazuh_cti_buying_subscription:
 
@@ -522,7 +522,7 @@ You buy Professional Feed subscriptions in the Wazuh Console. Each subscription 
       :align: center
       :width: 80%
 
-#. Set **Deployments covered** to the number of deployments to upgrade, and select the **Billing period**. Optional: click **Apply discount code**, enter your code, and click **Validate**.
+#. Set **Deployments covered** to the number of deployments to cover, and select the **Billing period**. Optional: click **Apply discount code**, enter your code, and click **Validate**.
 
    .. thumbnail:: /images/wazuh-cti/professional-feed-subscription-details.png
       :title: Professional Feed subscription details
@@ -534,7 +534,7 @@ You buy Professional Feed subscriptions in the Wazuh Console. Each subscription 
 
 #. Select a card under **Saved methods**, or add one under **New card**, and click **Confirm purchase**.
 
-#. Select the deployments to upgrade and click **Assign**. Alternatively, click **Do this later**, then click **Assign subscription** on a deployment at https://console.cloud.wazuh.com/cti/deployments.
+#. Select the deployments to receive the Professional Feed and click **Assign**. Alternatively, click **Do this later**, then click **Assign subscription** on a deployment at https://console.cloud.wazuh.com/cti/deployments.
 
 If your organization has paid subscriptions that no deployment uses, the **Deployments** page shows how many are unassigned. It also lists the deployments without a subscription.
 
@@ -552,7 +552,7 @@ Follow these steps to register a deployment from the Wazuh dashboard:
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-#. Navigate to **Threat intelligence** > **CTI feed** and click **Register** in the **Subscription** panel. Confirm the registration in the **Wazuh XDR registration** dialog. The Wazuh Console opens on the **Register Deployment** dialog with the code already filled in.
+#. Navigate to **Threat intelligence** > **CTI feed** and click **Register** in the **Subscription** panel. Confirm the registration in the **Register this deployment** dialog. If the Wazuh Console prompts you, log in first. The Wazuh Console opens on the **Register Deployment** dialog with the code already filled in.
 
    .. thumbnail:: /images/wazuh-cti/cti-feed-register-deployment.png
       :title: Register in the Subscription panel of the CTI feed page
@@ -560,7 +560,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Check that the **Code shown in your Wazuh XDR** matches the code shown on your Wazuh dashboard.
+#. Check that the **Code shown in your Wazuh XDR** value matches the code on your Wazuh dashboard.
 
    .. thumbnail:: /images/wazuh-cti/one-time-use-code.png
       :title: User code in the Wazuh dashboard registration dialog
