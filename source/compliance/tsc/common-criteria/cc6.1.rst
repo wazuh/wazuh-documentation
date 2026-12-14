@@ -24,7 +24,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-it-hygiene-card.png
       :title: Wazuh Overview dashboard - IT Hygiene
-      :alt: Wazuh Overview dashboard - IT Hygiene
+      :alt: IT Hygiene dashboard with operating system families, package types, memory, and top packages and processes.
       :align: center
       :width: 80%
 
@@ -32,13 +32,13 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-dashboard-packages-processes.png
       :title: IT Hygiene dashboard - Packages and processes
-      :alt: IT Hygiene dashboard - Packages and processes
+      :alt: IT Hygiene dashboard with the Top 5 installed packages and Top 5 running processes panels highlighted.
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-dashboard-ports.png
       :title: IT Hygiene dashboard - Ports
-      :alt: IT Hygiene dashboard - Ports
+      :alt: the same dashboard with the destination ports, source ports, and process start time panels highlighted.
       :align: center
       :width: 80%
 
@@ -46,6 +46,6 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-identity-users.png
       :title: IT Hygiene - Identity - Users
-      :alt: IT Hygiene - Identity - Users
+      :alt: Identity > Users of the Windows agent, listing its local user accounts, groups, and shells.
       :align: center
       :width: 80%

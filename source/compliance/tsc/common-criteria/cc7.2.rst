@@ -22,7 +22,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-card.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh Overview dashboard - Threat Hunting
+      :alt: Wazuh dashboard menu open, with Threat Hunting selected under Threat intelligence.
       :align: center
       :width: 80%
 
@@ -30,7 +30,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-dashboard.png
       :title: Threat Hunting dashboard
-      :alt: Threat Hunting dashboard
+      :alt: Threat Hunting dashboard with finding counts by level and the top 10 finding level evolution chart.
       :align: center
       :width: 80%
 
@@ -107,7 +107,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/overview-regulatory-compliance-tsc-card.png
       :title: Wazuh Overview dashboard - Regulatory Compliance
-      :alt: Wazuh Overview dashboard - Regulatory Compliance
+      :alt: TSC dashboard under Security operations > Regulatory Compliance, with TSC requirements and top agents.
       :align: center
       :width: 80%
 

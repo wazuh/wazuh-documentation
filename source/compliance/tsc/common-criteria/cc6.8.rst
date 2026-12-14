@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh helps meet the TSC common criteria CC6.8 requirement by detecting malicious files on monitored endpoints with the Wazuh CTI IOC list and custom hash blocklists.
+   :description: Wazuh helps meet TSC CC6.8 by detecting malicious files on endpoints with the Wazuh CTI IOC list and custom hash blocklists.
 
 Common criteria 6.8
 =====================
@@ -52,7 +52,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-malware.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh Overview dashboard - Threat Hunting
+      :alt: Findings tab of Threat Hunting listing recent findings from the Ubuntu and Windows agents.
       :align: center
       :width: 80%
 
@@ -60,7 +60,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-findings-list.png
       :title: Threat Hunting findings list
-      :alt: Threat Hunting findings list
+      :alt: Findings filtered by wazuh-fim and Malicious*, with three high Malicious hash detected findings.
       :align: center
       :width: 80%
 
@@ -68,7 +68,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/malicious-hash-finding-details.png
       :title: Malicious hash detected finding details
-      :alt: Malicious hash detected finding details
+      :alt: Document Details of the finding, with the hashes and path of /home/ubuntu/Downloads/eicar.com.txt highlighted.
       :align: center
       :width: 80%
 
@@ -77,7 +77,7 @@ Use case: Detecting a known malicious file on a monitored Ubuntu endpoint
 
 In this use case, you add the SHA256 hash of a test file to a custom blocklist. Wazuh then raises a finding when the file appears in a monitored directory of an Ubuntu 24.04 endpoint. The test file is harmless and stands in for a malware sample.
 
-On the Wazuh dashboard, you create five items in the **Draft** space: an integration, a KVDB that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
+On the Wazuh dashboard, you create five items in the **Draft** space: an integration, a :doc:`key-value database (KVDB) </user-manual/data-analysis/key-value-databases>` that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
 
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^^
@@ -117,9 +117,9 @@ Make sure the space selector reads **Draft**, then perform the following steps.
 
 #. Go to **Ruleset management** > **Overview** > **Integrations** > **Actions** > **Create**. Set **Title** to ``fim-hash-blocklist``, **Category** to System Activity, and **Author** to Security Team. Click **Create integration**.
 
-#. Go to **Ruleset management** > **Normalization** > **KVDBs** > **Actions** > **Create** and select the ``fim-hash-blocklist`` integration. Set **Title** to ``malware_hashes`` and **Author** to Security Team. Under **Content**, add an entry with the key ``20027df32310861b6deaab6cc5cd41ded2980b2462296131353c0b98f8bccb4c`` and the value ``Custom malware hash test file``. Click **Create KVDB**.
+#. Go to **Ruleset management** > **KVDBs** > **Actions** > **Create** and select the ``fim-hash-blocklist`` integration. Set **Title** to ``malware_hashes`` and **Author** to Security Team. Under **Content**, add an entry with the key ``20027df32310861b6deaab6cc5cd41ded2980b2462296131353c0b98f8bccb4c`` and the value ``Custom malware hash test file``. Click **Create KVDB**.
 
-#. Go to **Ruleset management** > **Normalization** > **Decoders** > **Actions** > **Create** and select the ``fim-hash-blocklist`` integration. Paste the following root decoder in the **YAML Editor** and click **Create decoder**. A new installation has no root decoder in the custom space. Skip this step only if your custom space already has the ``decoder/core-wazuh-message/0`` root decoder.
+#. Go to **Ruleset management** > **Decoders** > **Actions** > **Create** and select the ``fim-hash-blocklist`` integration. Paste the following root decoder in the **YAML Editor** and click **Create decoder**. A new installation has no root decoder in the custom space. Skip this step only if your custom space already has the ``decoder/core-wazuh-message/0`` root decoder.
 
    .. code-block:: yaml
 
@@ -171,7 +171,7 @@ Make sure the space selector reads **Draft**, then perform the following steps.
 
 #. Go to **Ruleset management** > **Overview** > **Space actions** > **Edit**. Confirm the status is **Enabled**, select ``decoder/core-wazuh-message/0`` under **Root decoder**, and click **Save**.
 
-#. Go to **Ruleset management** > **Detection** > **Rules** > **Actions** > **Create**, select **YAML Editor**, and choose the ``fim-hash-blocklist`` integration. Paste the following rule and click **Create rule**. The ``compliance`` section maps the finding to CC6.8:
+#. Go to **Ruleset management** > **Rules** > **Actions** > **Create**, select **YAML Editor**, and choose the ``fim-hash-blocklist`` integration. Paste the following rule and click **Create rule**. The ``compliance`` section maps the finding to CC6.8:
 
    .. code-block:: yaml
 
@@ -209,7 +209,7 @@ Make sure the space selector reads **Draft**, then perform the following steps.
 
 #. Go to **Ruleset management** > **Overview**, click **Space actions** > **Promote**, type the confirmation message, and click **Promote**. This moves the content from **Draft** to **Test**. Switch the space selector to **Test** and repeat to move the content to **Custom**.
 
-#. Go to **Ruleset management** > **Detection** > **Detectors** > **Create detector**. Set **Name** to ``fim-hash-blocklist-detector``, **Select indexes/aliases** to ``wazuh-events-v5-system-activity``, **Space** to Custom, **Integration** to ``fim-hash-blocklist``, and **Run every** to 1 minute. Click **Create detector**.
+#. Go to **Ruleset management** > **Detectors** > **Create detector**. Set **Name** to ``fim-hash-blocklist-detector``, **Select indexes/aliases** to ``wazuh-events-v5-system-activity``, **Space** to Custom, **Integration** to ``fim-hash-blocklist``, and **Run every** to 1 minute. Click **Create detector**.
 
 Wait about two minutes after the promotion before you test. The Wazuh manager loads the custom space content periodically.
 
@@ -231,7 +231,7 @@ Visualize the findings
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-hash-blocklist-findings.png
       :title: Threat Hunting findings for the hash blocklist
-      :alt: Threat Hunting findings for the hash blocklist
+      :alt: Findings filtered by wazuh.integration.name fim-hash-blocklist, with one high Known malicious file detected finding.
       :align: center
       :width: 80%
 
@@ -239,7 +239,7 @@ Visualize the findings
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/hash-blocklist-finding-details.png
       :title: Hash blocklist finding details
-      :alt: Hash blocklist finding details
+      :alt: Document Details of the finding, with the path /home/ubuntu/Downloads/malware_test.txt and threat.feed.name malware_hashes.
       :align: center
       :width: 80%
 
