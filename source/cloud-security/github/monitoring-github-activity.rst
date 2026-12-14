@@ -53,8 +53,11 @@ Configure the Wazuh module for GitHub
 
 Perform the following steps to collect and analyze your GitHub audit logs. You enable the integration on the Wazuh dashboard, then configure the module on the Wazuh agent from the requirements.
 
-Before you configure the module, enable the ``github`` integration in the standard ruleset on the Wazuh dashboard. The integration ships disabled, and the Wazuh manager indexes GitHub events only while it is enabled. Events that arrive earlier are discarded. To enable it, open **Ruleset management** > **Overview**, select the **Standard** space, search for ``github``, click ``github``, and then click **Actions** > **Enable**. The Wazuh manager loads the change within about two minutes, without a restart.
+Before you configure the module, enable the ``github`` integration in the **Standard** space on the Wazuh dashboard. The integration ships disabled, and the Wazuh manager indexes GitHub events only while it is enabled. Events that arrive earlier are discarded.
 
+#. On the Wazuh dashboard, navigate to **Ruleset management** > **Overview** and make sure you are in the **Standard** space.
+#. Search for ``github`` and click ``github`` to open the integration.
+#. On the integration page, click **Actions** > **Enable**. The Wazuh manager loads the change within about two minutes, without a restart.
 #. Append the following configuration to the ``/var/ossec/etc/ossec.conf`` file on the Wazuh agent.
 
    .. code-block:: xml
