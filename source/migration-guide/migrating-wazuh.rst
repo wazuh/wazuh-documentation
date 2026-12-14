@@ -28,13 +28,13 @@ Perform the following steps:
 
    .. code-block:: console
 
-      # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -as <WAZUH_MANAGER_ADDRESS>|WAZUH_INSTALL_PRERELEASE_OPTION|
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -as <WAZUH_MANAGER_ADDRESS>|WAZUH_INSTALL_PRERELEASE_OPTION|
 
    .. note::
 
       Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The certificate always includes the IP addresses of the host network interfaces, and the ``-as`` option adds the address that you give it. If your Wazuh agents use one of those host IP addresses, you can remove ``-as <WAZUH_MANAGER_ADDRESS>`` from the command.
 
-      Don't connect any Wazuh agent to the new host until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs.
+      Don't enroll new Wazuh agents on the new host until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
 
 #. Run the export on the Wazuh 4.14 host. When prompted, enter the passphrase that you chose in :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>` twice. The export stops the Wazuh 4.14 manager and Filebeat before it copies your data.
 
@@ -61,9 +61,9 @@ Perform the following steps:
         Archives      done (2,534)
       Export finished. The file: /home/ubuntu/wazuh-export-wazuh-4x-aio-20261204-195650.tar.gz.gpg (4.9M).
       Wazuh 4.x is stopped, so nothing arrives after the copy. The events your agents produce while it is stopped are lost: install Wazuh 5.0.0 and import soon.
-      Next: copy the file to your Wazuh 5.0.0 machine. On this machine, as ubuntu (NEW-HOST: the address of your Wazuh 5.0.0 machine):
+      Next: copy the file to your Wazuh 5.0.0 machine. On this machine, as ubuntu (NEW-HOST: the address of your Wazuh 5.0.0 machine, or of a safe machine if you install Wazuh 5.0.0 on this one):
         scp /home/ubuntu/wazuh-export-wazuh-4x-aio-20261204-195650.tar.gz.gpg ubuntu@NEW-HOST:
-      Then, on Wazuh 5.0.0, in the folder you copied the file to: sudo ./wazuh-migrate.sh import wazuh-export-wazuh-4x-aio-20261204-195650.tar.gz.gpg
+      Then, on Wazuh 5.0.0 (the new machine, or this one once Wazuh 4.x is removed and Wazuh 5.0.0 installed), in the folder where you put wazuh-migrate.sh (for example /root; the import finds the file in your home): sudo ./wazuh-migrate.sh import wazuh-export-wazuh-4x-aio-20261204-195650.tar.gz.gpg
       Details: /root/wazuh-migrate/export-20261204-195650/report.md
 
    -  The export saves the file in the home folder of the ``sudo`` user, for example ``/home/ubuntu``, or in ``/root`` if you log in as ``root``. Only that user and ``root`` can read it. To save it elsewhere, use the ``-o`` option. Only ``root`` can read a file saved with ``-o``:
@@ -104,23 +104,25 @@ Perform the following steps:
         Settings      done
         Your rules    done (1, switched on)
         Agents        done (3)
-         Your agents are registered: you can point them to Wazuh 5.0.0 now (migration guide, "Point your agents to Wazuh 5.0.0"). The old alerts and archives keep loading meanwhile.
+         Your agents are registered: you can point them to Wazuh 5.0.0 now (migration guide, "Pointing the Wazuh agents to Wazuh 5.0"). The old alerts and archives keep loading meanwhile.
         Dashboards    done (3)
         Old alerts    done (1,167)
         Archives      done (2,534)
       Import finished.
       Each Wazuh 4.x agent reloads once when it first connects, and can lose the events it kept during the stop.
       To do later:
-        1. Point your agents to Wazuh 5.0.0, then upgrade them: see "Point your agents" in report.md and the guide
+        1. Point your Wazuh agents to Wazuh 5.0, then upgrade them (guide "Pointing the Wazuh agents to Wazuh 5.0")
         2. Windows event logs are not analysed until your Windows agents are upgraded (report.md, item 7)
         3. Wazuh 4.x let new agents enroll without a password (report.md, item 2)
         4. 1 rule to set up by hand, with written steps (report.md, item 4)
         5. Not carried, set up again if needed: 4 settings, 2 rules (report.md, items 1, 3)
-        6. To watch this machine, install a Wazuh agent on it (guide "The manager's own machine (agent 000)")
+        6. Install a Wazuh agent on this host to monitor it (guide "Monitoring the Wazuh manager host")
         7. Remove Wazuh 4.x from wazuh-4x-aio once Wazuh 5.0.0 works as you want (report.md, item 8)
       Details: /root/wazuh-migrate/import/report.md
 
    Review the ``To do later`` list and the import report, ``/root/wazuh-migrate/import/report.md``. The report lists the migrated data, the decisions the migration tool made, and the configuration it couldn't migrate.
+
+   The import converts your custom rules and decoders to the Wazuh 5.0 format. It loads your CDB lists with the rules that use them. The ``Your rules`` line of the output shows whether your rules are switched on. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, says what the import did with your rules and CDB lists. For the rules to switch on, check, or set up by hand, see :ref:`Differences in rule behavior <migration_guide_differences_in_rule_behavior>`.
 
    .. note::
 
@@ -156,7 +158,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 Migrating on the existing host
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On the existing host, you remove Wazuh 4.14 before you install Wazuh 5.0. The host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, you reinstall Wazuh 4.14 and restore your backup as described in the `Wazuh 4.14 backup guide <https://documentation.wazuh.com/4.14/migration-guide/creating/wazuh-central-components.html>`__.
+On the existing host, you remove Wazuh 4.14 before you install Wazuh 5.0. The host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, you remove Wazuh 5.0, reinstall Wazuh 4.14, and restore your backup with the `Wazuh 4.14 restore guide <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#single-node-data-restoration>`__. See :ref:`Rolling back to Wazuh 4.14 <migration_guide_rolling_back_to_wazuh_4_14_on_the_existing_host>` at the end of this section.
 
 Perform the following steps:
 
@@ -185,15 +187,15 @@ Perform the following steps:
         Archives      done (2,534)
       Export finished. The file: /home/ubuntu/wazuh-export-wazuh-aio-20261204-195650.tar.gz.gpg (4.9M).
       Wazuh 4.x is stopped, so nothing arrives after the copy. The events your agents produce while it is stopped are lost: install Wazuh 5.0.0 and import soon.
-      Next: copy the file to your Wazuh 5.0.0 machine. On this machine, as ubuntu (NEW-HOST: the address of your Wazuh 5.0.0 machine):
+      Next: copy the file to your Wazuh 5.0.0 machine. On this machine, as ubuntu (NEW-HOST: the address of your Wazuh 5.0.0 machine, or of a safe machine if you install Wazuh 5.0.0 on this one):
         scp /home/ubuntu/wazuh-export-wazuh-aio-20261204-195650.tar.gz.gpg ubuntu@NEW-HOST:
-      Then, on Wazuh 5.0.0, in the folder you copied the file to: sudo ./wazuh-migrate.sh import wazuh-export-wazuh-aio-20261204-195650.tar.gz.gpg
+      Then, on Wazuh 5.0.0 (the new machine, or this one once Wazuh 4.x is removed and Wazuh 5.0.0 installed), in the folder where you put wazuh-migrate.sh (for example /root; the import finds the file in your home): sudo ./wazuh-migrate.sh import wazuh-export-wazuh-aio-20261204-195650.tar.gz.gpg
       Details: /root/wazuh-migrate/export-20261204-195650/report.md
 
 #. Copy the following files and configuration settings from the Wazuh 4.14 host to a separate computer, such as your workstation or a backup server. The next steps remove Wazuh 4.14 and change this host:
 
    a. The export file: Contains the exported Wazuh 4.14 data. On the separate computer, copy the file with ``scp <USER>@<WAZUH_HOST>:<EXPORT_FILE_PATH> <LOCAL_FOLDER>``. Replace the placeholders with your user on the Wazuh 4.14 host, its address, the path that the export output shows, and a local folder. Store the passphrase separately from the export file.
-   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords and certificates that you need to reinstall Wazuh 4.14 if you roll back.
+   b. The ``wazuh-install-files.tar`` file: Contains the Wazuh 4.14 passwords. If you roll back, the Wazuh 4.14 reinstall writes a new file with new passwords, and the restore brings back the passwords of this copy.
    c. The ``<localfile>`` blocks containing ``<command>`` settings in ``/var/ossec/etc/ossec.conf``: Copy these blocks only if the Wazuh manager uses them to monitor its own host. The removal of Wazuh 4.14 deletes this configuration file. The Wazuh 5.0 manager doesn't monitor its own host. After you install a Wazuh agent on the host, add these blocks to its configuration.
    d. The backup from :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>`: The Wazuh 4.14 backup guide saves it on this host, in ``/root/wazuh_files_backup/``.
 
@@ -214,14 +216,14 @@ Perform the following steps:
    .. code-block:: console
 
       # mkdir -p /opt/wazuh-5 && cd /opt/wazuh-5
-      # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -as <WAZUH_MANAGER_ADDRESS>|WAZUH_INSTALL_PRERELEASE_OPTION|
+      # curl -fsSO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-install-|WAZUH_INSTALLER_VERSION|.sh && bash ./wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -a -as <WAZUH_MANAGER_ADDRESS>|WAZUH_INSTALL_PRERELEASE_OPTION|
 
    .. note::
 
       -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The certificate always includes the IP addresses of the host network interfaces, and the ``-as`` option adds the address that you give it. If your Wazuh agents use one of those host IP addresses, you can remove ``-as <WAZUH_MANAGER_ADDRESS>`` from the command.
       -  The Wazuh agents reconnect as soon as Wazuh 5.0 starts, before the import registers them. Wazuh 5.0 refuses them, and they log ``Invalid password`` when they try to enroll again. The Wazuh 5.0 enrollment password stops them from taking new agent IDs. Don't turn off the enrollment password until the import output shows ``Import finished.``
 
-#. Copy the export file back to the host, and run the import. Replace ``<EXPORT_FILE>`` with the name of the export file, and enter the passphrase when prompted:
+#. Copy the export file back to the host, into ``/root`` or the home folder of your user, and run the import. Replace ``<EXPORT_FILE>`` with the name of the export file, and enter the passphrase when prompted:
 
    .. code-block:: console
 
@@ -247,12 +249,43 @@ Perform the following steps:
         1. Windows event logs are not analysed until your Windows agents are upgraded (report.md, item 4)
         2. Wazuh 4.x let new agents enroll without a password (report.md, item 1)
         3. Some fields of your decoders are not kept on Wazuh 5.0.0 (report.md, item 2)
-        4. To watch this machine, install a Wazuh agent on it (guide "The manager's own machine (agent 000)")
+        4. Install a Wazuh agent on this host to monitor it (guide "Monitoring the Wazuh manager host")
       Details: /root/wazuh-migrate/import/report.md
 
 #. Check that the Wazuh agents show as active in **Agents management** > **Summary** on the Wazuh dashboard. They reconnect through the same address, with no change on the Wazuh agents.
 
 #. Upgrade the Wazuh agents, as described in :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`. Before you upgrade them, open port ``1517/tcp`` on the host. The Wazuh 4.14 firewall rules open only the Wazuh 4.14 ports. Then complete the post-migration tasks. See :doc:`Post-migration tasks </migration-guide/post-migration-tasks>`.
+
+.. _migration_guide_rolling_back_to_wazuh_4_14_on_the_existing_host:
+
+Rolling back to Wazuh 4.14
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Wazuh agents that you already upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. The rollback restores the backup that you created in :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>`. The alerts, archives, and Wazuh agent registrations that Wazuh 4.14 added between the backup and the export are lost. The data that Wazuh 5.0 received after the import is also lost, because removing Wazuh 5.0 deletes it. Perform the following steps on the host:
+
+#. Remove Wazuh 5.0. Run the Wazuh 5.0 installation assistant from the folder where you ran it, for example ``/opt/wazuh-5``:
+
+   .. code-block:: console
+
+      # cd /opt/wazuh-5
+      # bash wazuh-install-|WAZUH_INSTALLER_VERSION|.sh -u
+
+#. Reinstall Wazuh 4.14 with the Wazuh 4.14 installation assistant. It writes a new ``wazuh-install-files.tar`` file, with new passwords and certificates:
+
+   .. code-block:: console
+
+      # curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+      # bash wazuh-install.sh -a
+
+#. Restore your backup as described in `Single-node data restoration <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#single-node-data-restoration>`__ of the Wazuh 4.14 restore guide. If the backup isn't on the host, copy it back from the separate computer first. Skip `Preparing the data restoration <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html#preparing-the-data-restoration>`__, and run the commands from your backup folder, ``/root/wazuh_files_backup/<DATE_TIME>``. On a default installation, the backup has no ``var/ossec/etc/*.pem`` files. Skip the two commands that copy them and change their owner.
+
+#. Log in with the Wazuh 4.14 passwords of the ``wazuh-install-files.tar`` file that you copied to a separate computer before you removed Wazuh 4.14. The restore brings these passwords back, so the passwords of the new file no longer apply.
+
+#. Check that the Wazuh agents show as active in **Agents management** > **Summary** on the Wazuh 4.14 dashboard.
+
+   .. note::
+
+      Wazuh agents that enrolled in Wazuh 5.0 after the import aren't in the backup. Enroll them in Wazuh 4.14 again. To migrate again later, create a new backup and run the export again, because the old ones no longer match Wazuh 4.14.
 
 Distributed deployment
 ----------------------
@@ -279,8 +312,8 @@ Perform the following steps:
 
    .. note::
 
-      -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The certificate always includes the IP addresses of the network interfaces of each Wazuh manager node. The ``-as`` option adds the address that you give it. If your Wazuh agents use one of those IP addresses, you don't need the ``-as`` option.
-      -  Don't connect any Wazuh agent to the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs.
+      -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. On a distributed deployment, the certificate includes only the node ``ip`` or ``dns`` values of ``config.yml``, the node name, the loopback addresses, and the addresses that you give with ``-as``. Pass every address that your Wazuh agents use to reach the Wazuh manager nodes with ``-as``.
+      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
 
 #. Prepare the SSH access for the ``wazuh-migrate.sh`` tool. The migration tool connects only to nodes whose SSH host key is recorded for ``root`` on the master node. On the Wazuh 4.14 manager master node, record the key of every other Wazuh 4.14 node, including the Wazuh indexer and Wazuh dashboard nodes. If the Wazuh dashboard runs on the master node, also record the master node's own key. On the Wazuh 5.0 manager master node, record the key of every other Wazuh 5.0 node, including the Wazuh indexer nodes. If the master node has no SSH key for root, create one with ``ssh-keygen -t ed25519 -N "" -f /root/.ssh/id_ed25519``. Add its public key, ``/root/.ssh/id_ed25519.pub``, to ``~/.ssh/authorized_keys`` of ``<SSH_USER>`` on every other node, and on the master node itself if the Wazuh dashboard runs there. Use the same user, key, and port for every node. Replace ``<SSH_PORT>``, ``<SSH_KEY>``, ``<SSH_USER>``, and ``<NODE_ADDRESS>`` with your values:
 
@@ -367,7 +400,7 @@ Perform the following steps:
 
       # bash wazuh-install.sh -u
 
-#. Install Wazuh 5.0 with a new ``config.yml`` file, as described in the :doc:`assisted installation method </installation-guide/wazuh-indexer/installation-assistant>` of the :doc:`Wazuh installation guide </installation-guide/index>`. Start with the Wazuh indexer cluster installation. Run the Wazuh 5.0 installation assistant in a new folder on each node, for example ``/opt/wazuh-5``. The Wazuh 4.14 ``wazuh-install-files.tar`` file stays in ``/root`` for a rollback. When you generate the configuration files with ``-g``, add the address that your Wazuh agents use with the ``-as`` option. You can skip it if that address is an IP address of a Wazuh manager node. A Wazuh agent that uses an address missing from the certificate stays on Wazuh 4.14. To add an address later, see :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
+#. Install Wazuh 5.0 with a new ``config.yml`` file, as described in the :doc:`assisted installation method </installation-guide/wazuh-indexer/installation-assistant>` of the :doc:`Wazuh installation guide </installation-guide/index>`. Start with the Wazuh indexer cluster installation. Run the Wazuh 5.0 installation assistant in a new folder on each node, for example ``/opt/wazuh-5``. The Wazuh 4.14 ``wazuh-install-files.tar`` file stays in ``/root`` for a rollback. When you generate the configuration files with ``-g``, add the address that your Wazuh agents use with the ``-as`` option. You can skip it if the Wazuh agents use the IP address or DNS name of a Wazuh manager node in ``config.yml``. The certificate of each node lists only those values, its node name, and the loopback addresses. A Wazuh agent that uses an address missing from the certificate stays on Wazuh 4.14. To add an address later, see :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
    .. note::
 
@@ -429,8 +462,8 @@ A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distr
 
    .. note::
 
-      -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The certificate always includes the IP addresses of the network interfaces of each Wazuh manager host, and ``agent_san`` adds the addresses that you give it. If your Wazuh agents use one of those IP addresses, you can leave ``agent_san`` out.
-      -  Don't connect any Wazuh agent to the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs.
+      -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The wazuh-ansible role adds the node name, hostname, ``private_ip``, ``extra_ips``, and ``ansible_host`` values. ``agent_san`` adds the addresses that you give it. Add any other address that your Wazuh agents use to ``agent_san``.
+      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
 
 #. Set up SSH access from each master node to the other nodes. On an all-in-one deployment, skip this step. The Ansible key is on the control node, not on the master nodes. On the Wazuh 4.14 manager master node and on the Wazuh 5.0 manager master node, create an SSH key for root:
 
@@ -452,7 +485,7 @@ A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distr
 
    When the migration tool asks for the SSH access, enter the ``ansible_user`` value of the inventory, press Enter for the key, and enter the ``ansible_port`` value. If the inventory doesn't set ``ansible_port``, press Enter for port ``22``, and use ``22`` for ``<ANSIBLE_PORT>`` in the previous command.
 
-#. Run the export on the Wazuh 4.14 manager master node. An Ansible deployment doesn't include ``wazuh-install-files.tar``. The export reads the Wazuh indexer ``admin`` password from the Filebeat settings. It prompts for the Wazuh server API ``wazuh`` password if your variables changed it, or if Wazuh 4.14 is already stopped, for example when you run the export again. By default, the ``wazuh-ansible`` 4.14 playbooks set this password to the user name. It also prompts for the Wazuh dashboard address, which isn't in any file of the master node. To give the address in the command instead, replace ``<WAZUH_DASHBOARD_ADDRESS>``:
+#. Run the export on the Wazuh 4.14 manager master node. An Ansible deployment doesn't include ``wazuh-install-files.tar``. The export reads the Wazuh indexer ``admin`` password from the Filebeat settings. It prompts for the Wazuh server API ``wazuh`` password if your variables changed it, or if Wazuh 4.14 is already stopped, for example when you run the export again. By default, the ``wazuh-ansible`` 4.14 playbooks set this password to the user name. On a cluster, it also prompts for the Wazuh dashboard address, which isn't in any file of the master node. On an all-in-one deployment, it uses ``https://127.0.0.1:443``. To give the address in the command instead, replace ``<WAZUH_DASHBOARD_ADDRESS>``:
 
    .. code-block:: console
 
