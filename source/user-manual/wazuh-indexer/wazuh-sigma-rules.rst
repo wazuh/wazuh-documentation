@@ -253,6 +253,8 @@ This capability enables findings to include event-specific context without requi
 Detector integration
 --------------------
 
+The ``logsource.product`` value of a rule names the integration that the rule belongs to, and it decides which detector evaluates the rule. For the standard space, the Content Manager module creates one detector for each integration that has at least one enabled rule. Each detector run matches the events indexed since the previous run against the queries compiled from the Sigma rules of the detector.
+
 .. note::
 
    Rule changes take effect the next time the detector evaluates matching events. Existing findings are not modified when a rule is updated.
