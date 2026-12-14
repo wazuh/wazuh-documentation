@@ -22,7 +22,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-card.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh dashboard menu open, with Threat Hunting selected under Threat intelligence.
+      :alt: Wazuh dashboard Overview page with the Threat Hunting card under Threat intelligence
       :align: center
       :width: 80%
 
@@ -30,7 +30,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-dashboard.png
       :title: Threat Hunting dashboard
-      :alt: Threat Hunting dashboard with finding counts by level and the top 10 finding level evolution chart.
+      :alt: Threat Hunting dashboard showing the findings from the Windows agent
       :align: center
       :width: 80%
 
@@ -40,7 +40,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/failed-authentication-finding-details.png
       :title: Failed authentication attempt finding details
-      :alt: Failed authentication attempt finding details
+      :alt: Finding details for Failed authentication attempt, showing the TSC mapping CC6.1 and CC7.2 and the MITRE ATT&CK techniques T1110 and T1078
       :align: center
       :width: 80%
 
@@ -107,7 +107,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/overview-regulatory-compliance-tsc-card.png
       :title: Wazuh Overview dashboard - Regulatory Compliance
-      :alt: TSC dashboard under Security operations > Regulatory Compliance, with TSC requirements and top agents.
+      :alt: Wazuh dashboard Overview page with the Regulatory Compliance card
       :align: center
       :width: 80%
 
@@ -115,12 +115,12 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/tsc-findings-wazuh-fim-filter.png
       :title: TSC Findings filtered by wazuh-fim
-      :alt: TSC Findings filtered by wazuh-fim
+      :alt: TSC Findings tab filtered to the wazuh-fim integration, listing the file integrity monitoring findings and their TSC controls
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/fim-file-modified-details.png
       :title: FIM file modified finding details
-      :alt: FIM file modified finding details
+      :alt: File integrity monitoring finding details for a modified file in /root/critical_folder, showing the event action, file path, and hashes
       :align: center
       :width: 80%

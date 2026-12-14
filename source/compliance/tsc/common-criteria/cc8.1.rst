@@ -33,7 +33,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-software-packages.png
       :title: IT Hygiene - Software - Packages
-      :alt: Software > Packages of the Windows agent in IT Hygiene, with top vendors and the package list.
+      :alt: IT Hygiene Software Packages tab listing the installed packages on the Windows agent
       :align: center
       :width: 80%
 
@@ -41,7 +41,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/it-hygiene-packages-7zip-filter.png
       :title: IT Hygiene packages filtered by 7-Zip
-      :alt: the same view filtered by package.name 7-Zip 19.00 (x64), with one package by Igor Pavlov.
+      :alt: IT Hygiene Packages tab filtered to 7-Zip, showing the installed version
       :align: center
       :width: 80%
 
@@ -51,7 +51,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-vulnerability-detection-card-windows.png
       :title: Wazuh Overview dashboard - Vulnerability Detection
-      :alt: Vulnerability Detection dashboard with severity counts and the top vulnerabilities, OS, agents, and packages.
+      :alt: Wazuh dashboard Overview page with the Vulnerability Detection card
       :align: center
       :width: 80%
 
@@ -59,7 +59,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/vulnerability-detection-inventory-7zip-filter.png
       :title: Vulnerability Detection inventory filtered by 7-Zip
-      :alt: Inventory tab filtered by 7-Zip 19.00 (x64) on the Windows agent, listing 16 vulnerabilities with severity and CVE.
+      :alt: Vulnerability Detection Inventory tab filtered to 7-Zip, listing the vulnerabilities of the installed version
       :align: center
       :width: 80%
 
