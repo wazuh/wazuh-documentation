@@ -1,20 +1,20 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Active Response module performs autonomous actions on endpoints to mitigate security threats. Learn more about it in this section of the documentation.
+   :description: Use Wazuh active response for NIST 800-53 IR-4 and SI-4 to contain attacks by blocking IP addresses or locking user accounts.
 
 Active response
 ===============
 
-The Wazuh Active Response module performs autonomous actions on endpoints to mitigate security threats. Wazuh can execute scripts automatically when it generates specific findings. These scripts execute actions, such as a firewall block or drop, and account lockout.
+An active response runs a script on a monitored endpoint when Wazuh generates specific findings. For example, it can block the source IP address of an attack or lock a user account. You define an active response on the Wazuh dashboard and run it from an Alerting monitor.
 
 The Wazuh Active Response module assists in meeting the following NIST 800-53 controls:
 
--  **IR-4 Incident handling:** Set up an incident handling capability that detects, analyzes, contains, and recovers from incidents, and coordinates the response across the teams involved.
+-  **IR-4 Incident handling:** Implement an incident handling capability that covers preparation, detection and analysis, containment, eradication, and recovery.
 
 -  **SI-4 System monitoring:** Monitor your systems at their boundaries and internally to detect attacks, signs of attacks, and unauthorized use.
 
-The Wazuh Active Response module assists in meeting the above controls by responding to malicious sources. Wazuh includes out-of-the-box active response commands that drop traffic from a malicious IP address or disable a user account that is a victim of brute forcing.
+Wazuh helps meet IR-4 and SI-4 by containing an attack as soon as it detects it.
 
 Use case
 --------
@@ -24,7 +24,7 @@ Block web attacks with Active Response
 
 Wazuh helps meet the IR-4 Incident handling and SI-4 System monitoring requirements by detecting web-based attacks through web server log analysis and automatically blocking the attacking source.
 
-In this scenario, we initiate a Cross-Site Scripting (XSS) attack from a host with HTTP access to a monitored Ubuntu 24.04 endpoint. Active response automatically blocks an attacker's IP address after detecting an XSS attack. You can then track the findings for these events and actions on the Wazuh dashboard.
+In this use case, you send a cross-site scripting (XSS) request from another host to an Apache web server on a monitored Ubuntu 24.04 endpoint. Wazuh detects the attack, and the ``block-ip`` active response blocks the IP address of the attacker.
 
 Configure the Ubuntu endpoint
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,7 +173,7 @@ Follow these steps to configure an active response that blocks the source IP add
 Simulate the attack
 ~~~~~~~~~~~~~~~~~~~
 
-Perform the following steps from another endpoint.
+Perform the following steps from another endpoint. Don't use the Wazuh manager or the computer that you manage the Ubuntu endpoint from, because the active response blocks the attacker's IP address.
 
 #. Replace ``<WEBSERVER_IP_ADDRESS>`` with the Ubuntu IP address and execute the following command from the attacker endpoint:
 
