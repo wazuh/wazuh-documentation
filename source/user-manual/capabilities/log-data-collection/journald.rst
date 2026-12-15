@@ -261,7 +261,7 @@ The image below displays a security alert generated on the Wazuh dashboard when 
            "T1078"
          ],
          "tactic": [
-           "Defense Evasion",
+           "Stealth",
            "Persistence",
            "Privilege Escalation",
            "Initial Access"

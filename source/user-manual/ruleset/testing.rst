@@ -103,7 +103,7 @@ Follow the following steps to try ``/var/ossec/bin/wazuh-logtest`` using the Waz
          hipaa: '["164.312.b"]'
          mail: 'false'
          mitre.id: '["T1110.001","T1021.004","T1078"]'
-         mitre.tactic: '["Credential Access","Lateral Movement","Defense Evasion","Persistence","Privilege Escalation","Initial Access"]'
+         mitre.tactic: '["Credential Access","Lateral Movement","Stealth","Persistence","Privilege Escalation","Initial Access"]'
          mitre.technique: '["Password Guessing","SSH","Valid Accounts"]'
          nist_800_53: '["AU.14","AC.7","AU.6"]'
          pci_dss: '["10.2.4","10.2.5","10.6.1"]'
@@ -285,7 +285,7 @@ Then, send the request to the logtest endpoint:
                   "tactic": [
                      "Credential Access",
                      "Lateral Movement",
-                     "Defense Evasion",
+                     "Stealth",
                      "Persistence",
                      "Privilege Escalation",
                      "Initial Access"
