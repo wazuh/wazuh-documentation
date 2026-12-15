@@ -158,7 +158,7 @@ Provides a detailed breakdown of the users and groups in your environment.
 Services
 --------
 
-Displays top running services, total unique services, and a summary data table containing service details for the monitored endpoints. On macOS, the services include the property lists in ``~/Library/LaunchAgents`` of each user, which local users can create. Treat their names and program arguments as user-supplied.
+Displays top running services, total unique services, and a summary data table containing service details for the monitored endpoints. On macOS, the services are launchd property lists, including the ones in ``~/Library/LaunchAgents`` of each user, which local users can create. macOS reports no running state, so the list includes services that aren't running, and the started and stopped findings don't occur. Treat their names and program arguments as user-supplied.
 
 .. thumbnail:: /images/manual/system-inventory/system-inventory-services.png
    :title: System inventory - Services

@@ -686,7 +686,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. Go to **Ruleset management**, select the Draft space, and delete the ``llm_enrichment`` rule and the ``decoder/llm-enrichment/0`` decoder.
 
-#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, click **Save anyway** in the **Space still has normalization resources** dialog box, and then delete the decoder.
 
    The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``llm-enrichment[.]log$`` alternative and its ``|`` separator.
 

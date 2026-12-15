@@ -111,7 +111,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
       # docker compose down -v
 
-   Restore the ``docker-compose.yml`` file, which still holds the enrollment token:
+   Restore the ``docker-compose.yml`` file, in case it still holds the enrollment token:
 
    .. code-block:: console
 
@@ -124,6 +124,8 @@ You need root user privileges to run the commands below. If you use Docker as a 
       # docker ps
 
    The output no longer lists the ``wazuh-agent-wazuh.agent-1`` container.
+
+   The Wazuh agent entry stays on the Wazuh manager as disconnected. A new deployment of the Wazuh agent container enrolls as a new Wazuh agent, with a new ID. To remove the old entry, see :doc:`Remove agents </user-manual/agent/agent-management/remove-agents>`.
 
 #. Optional: remove the Wazuh agent image:
 

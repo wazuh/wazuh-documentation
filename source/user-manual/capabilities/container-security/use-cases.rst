@@ -83,7 +83,7 @@ Each action generates the following finding:
 
 Running ``test-container`` generates events for the creation and start of the container, but no finding. You can view these events on the **Dashboard** tab of the Docker dashboard.
 
-Each finding names the container in the ``container.name`` field and the Docker action in the ``event.code`` field.
+The findings for the container actions above name the container in the ``container.name`` field and the Docker action in the ``event.code`` field.
 
 .. _container_security_use_cases_monitoring_container_runtime_logs:
 

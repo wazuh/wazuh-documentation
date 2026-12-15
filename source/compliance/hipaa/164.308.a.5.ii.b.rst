@@ -132,7 +132,13 @@ Perform the following steps on the monitored Ubuntu 24.04 endpoint to emulate th
 
    The last command returns no output because the process is hidden. The next Rootcheck scan triggers a finding about the ``rsyslogd`` process, which the Diamorphine rootkit hides.
 
-#. Wait at least 2 minutes, the ``<frequency>`` value you set in the ``<rootcheck>`` section, for the next Rootcheck scan to run. Then, navigate to **Threat intelligence** > **Threat Hunting** and use the ``wazuh.integration.name: wazuh-rootcheck`` filter to confirm that the finding about the hidden process exists. Unload the rootkit only after the finding appears, because unloading it makes the hidden process visible again.
+#. Wait at least 2 minutes, the ``<frequency>`` value you set in the ``<rootcheck>`` section, for the next Rootcheck scan to run. Then, navigate to **Threat intelligence** > **Threat Hunting** and use the ``wazuh.integration.name: wazuh-rootcheck`` filter to confirm that the finding about the hidden process exists. The finding is titled **Wazuh Rootcheck - Rootkit or malware detected**. Unload the rootkit only after the finding appears, because unloading it makes the hidden process visible again.
+
+   .. thumbnail:: /images/compliance/hipaa/rootcheck-findings-filtered.png
+      :title: Threat Hunting findings - wazuh-rootcheck integration
+      :alt: Threat Hunting findings - wazuh-rootcheck integration
+      :align: center
+      :width: 80%
 
 #. Unload the rootkit kernel module:
 
@@ -140,12 +146,4 @@ Perform the following steps on the monitored Ubuntu 24.04 endpoint to emulate th
 
       # rmmod diamorphine
 
-#. Navigate to the **Threat intelligence** > **Threat Hunting** dashboard and add the following filter in the search bar to query the findings.
-
-   -  ``wazuh.integration.name: wazuh-rootcheck``
-
-   .. thumbnail:: /images/compliance/hipaa/rootcheck-findings-filtered.png
-      :title: Threat Hunting findings - wazuh-rootcheck integration
-      :alt: Threat Hunting findings - wazuh-rootcheck integration
-      :align: center
-      :width: 80%
+#. Set ``<frequency>`` in the ``<rootcheck>`` section back to ``43200``, the value the Wazuh agent ships with, and restart the Wazuh agent with ``systemctl restart wazuh-agent``.

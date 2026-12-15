@@ -50,8 +50,10 @@ A 64-bit Linux server (x86_64/AMD64 or AARCH64/ARM64) with one of these systems:
 Before you start
 ----------------
 
+You need:
+
 -  A server that meets the :ref:`requirements <installation_requirements>`, with internet access and a user with ``sudo`` privileges.
--  Inbound ports open in the server's firewall and cloud security group: ``443/TCP`` for the Wazuh dashboard and ``1517/TCP`` for Wazuh agents. See :ref:`Required ports <default_ports>`.
+-  These inbound ports open in the server's firewall and cloud security group: ``443/TCP`` for the Wazuh dashboard and ``1517/TCP`` for Wazuh agents. See :ref:`Required ports <default_ports>`.
 
 .. _quickstart_installing_wazuh:
 
@@ -75,10 +77,6 @@ Installing Wazuh
       INFO: You can access the web interface https://<WAZUH_ADDRESS>:443
       INFO:     User: admin (Wazuh dashboard login and Wazuh indexer administrator)
       INFO:     Password: <ADMIN_PASSWORD>
-      INFO:     To read the password again, run:
-      INFO:         sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
-
-   The password is shown only on an interactive terminal. If you redirect the output, for example to a file, the summary shows only the command that reads it.
 
 #. Open ``https://<WAZUH_ADDRESS>`` in a browser and log in as ``admin`` with the password from the installation summary.
 

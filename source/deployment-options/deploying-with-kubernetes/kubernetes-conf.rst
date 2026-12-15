@@ -110,6 +110,8 @@ Wazuh indexer
 
 The Wazuh indexer pods store and index the events that the Wazuh manager forwards. They form the Wazuh indexer cluster, with three nodes on Amazon EKS and one on a local cluster.
 
+To change the Wazuh index templates or ISM policies, edit ``wazuh/indexer_stack/wazuh-indexer/setup/setup.yml``. Then uncomment the ``components`` lines in the ``kustomization.yml`` file of your environment, in ``envs/eks/`` or ``envs/local-env/``. The component mounts the file in every Wazuh indexer pod at ``/usr/share/wazuh-indexer/config/wazuh-indexer-setup/setup.yml``. The example file sets three primary shards for the events data streams, so review it before you apply it.
+
 +---------------------+-------------+
 | Image               | Controller  |
 +=====================+=============+

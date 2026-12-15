@@ -133,8 +133,8 @@ Create a client secret. The Wazuh module for Azure uses its value as the ``appli
 
 .. _wazuh_graph_block_agent:
 
-Configure the Wazuh agent
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Configure the Wazuh agent for Microsoft Graph activity logs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 First, store the application (client) ID and the secret value in a credentials file on the Wazuh agent, as ``application_id`` and ``application_key``. Check the :ref:`authentication <configure_azure_credentials>` section for more information about configuring Azure credentials.
 
@@ -198,8 +198,8 @@ Wazuh can monitor the Microsoft Entra ID service using the activity reports prov
    :align: center
    :width: 80%
 
-Monitor a new user creation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Monitor a new user creation with Microsoft Graph activity logs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Create a new user in Azure. A successful user creation activity produces a log entry. You can retrieve this log using the ``auditLogs/directoryAudits`` query.
 

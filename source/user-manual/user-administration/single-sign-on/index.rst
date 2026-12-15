@@ -21,7 +21,7 @@ The following parameters are required in the ``saml_auth_domain`` section of the
 -  ``sp.entity_id``: Entity ID that identifies Wazuh to the IdP. It must match the identifier you set in the IdP app.
 -  ``kibana_url``: URL to access the Wazuh dashboard.
 -  ``roles_key``: Name of the SAML assertion attribute that carries the user's groups or roles.
--  ``exchange_key``: The key that the Wazuh indexer uses to sign the token it issues after a successful SAML login. It must have at least 64 characters.
+-  ``exchange_key``: The key that the Wazuh indexer uses to sign the token it issues after a successful SAML login. It must be a valid base64url string, such as the 64-character output of ``openssl rand -hex 32``.
 
 .. note::
 

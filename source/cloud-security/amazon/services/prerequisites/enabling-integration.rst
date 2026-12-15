@@ -32,7 +32,7 @@ The AWS integrations are disabled by default. Enable them before you configure a
       :align: center
       :width: 80%
 
-#. Search for and enable each of the following integrations the same way:
+#. Search for and enable the following integrations the same way, as required:
 
    -  ``aws-amazon-security-lake``
    -  ``aws-bedrock``

@@ -87,6 +87,8 @@ Perform the following steps on the source and destination Wazuh dashboards to re
       :align: center
       :width: 80%
 
+.. _migrating_wazuh_indices_local_take_snapshot:
+
 Take snapshot
 ^^^^^^^^^^^^^
 
@@ -178,9 +180,9 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
 #. Click **Restore snapshot** to complete the migration process.
 
-.. note::
+.. warning::
 
-   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
+   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. A restore without a rename fails with ``cannot restore index [<INDEX_NAME>] because an open index with same name already exists in the cluster``. A second restore fails the same way while the ``restored_`` indices exist. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes every finding already stored on the destination. To keep a copy of them, take a snapshot of the ``wazuh-findings-v5-*`` data streams on the destination first, as described in :ref:`Take snapshot <migrating_wazuh_indices_local_take_snapshot>`. Then run the first request:
 
    .. code-block:: none
 
@@ -341,6 +343,8 @@ Perform the following steps on the source and destination Wazuh dashboards to co
       :align: center
       :width: 80%
 
+.. _migrating_wazuh_indices_nfs_take_snapshot:
+
 Take snapshot
 ^^^^^^^^^^^^^
 
@@ -390,9 +394,9 @@ To complete the Wazuh index migration, restore the snapshots taken from the sour
 
 #. Click **Restore snapshot** to complete the migration process.
 
-.. note::
+.. warning::
 
-   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes any findings already stored on the destination:
+   The destination Wazuh indexer already has its own ``wazuh-findings-v5-*`` data streams, because the Setup module creates them at startup. The Wazuh dashboard can only restore them as renamed, hidden, plain indices (for example ``restored_.ds-wazuh-findings-v5-other-000001``), even when you select Do not rename. These indices don't match the ``wazuh-findings*`` index pattern. A restore without a rename fails with ``cannot restore index [<INDEX_NAME>] because an open index with same name already exists in the cluster``. A second restore fails the same way while the ``restored_`` indices exist. To restore the findings as data streams under their original names, use **Indexer management** > **Dev Tools** on the destination node. The first request deletes every finding already stored on the destination. To keep a copy of them, take a snapshot of the ``wazuh-findings-v5-*`` data streams on the destination first, as described in :ref:`Take snapshot <migrating_wazuh_indices_nfs_take_snapshot>`. Then run the first request:
 
    .. code-block:: none
 

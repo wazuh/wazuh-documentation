@@ -10,7 +10,7 @@ Upgrade agents
 
 You can upgrade a Wazuh agent remotely using the Wazuh dashboard, the command line, the Wazuh manager API, or a Wazuh signed package (WPK) file you download. To upgrade a Wazuh agent by hand on the endpoint, see :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>` in the Migration guide.
 
-A remote upgrade installs the Wazuh manager CA on the Wazuh agent. A local package upgrade without an enrollment token doesn't: the Wazuh agent keeps its key and connects, but doesn't verify the Wazuh manager certificate, and the package prints a notice about the missing trust anchor. To install the CA, upgrade with ``WAZUH_ENROLLMENT_TOKEN`` set, or stop the Wazuh agent, run ``/var/ossec/bin/wazuh-agent-auth --token-file <TOKEN_FILE> --certs-only``, and start the Wazuh agent again. After the restart, ``grep 'TLS verification is DISABLED' /var/ossec/logs/ossec.log`` prints nothing.
+A remote upgrade installs the Wazuh manager CA only on a Wazuh 4.x agent. Any other Wazuh agent without the CA, including a Wazuh 4.x agent upgraded locally without an enrollment token, keeps its key and connects, but doesn't verify the Wazuh manager certificate. The upgrade reports the missing trust anchor. To install the CA, stop the Wazuh agent, run ``wazuh-agent-auth --token-file <TOKEN_FILE> --certs-only`` from the Wazuh agent installation directory, for example ``/var/ossec/bin/wazuh-agent-auth`` on Linux, and start the Wazuh agent again. On Linux, a local package upgrade with ``WAZUH_ENROLLMENT_TOKEN`` set also installs the CA. The macOS and Windows packages ignore the token on an upgrade. To check the CA on Linux, run ``ls /var/ossec/etc/certs/root-ca.pem``.
 
 On RPM-based endpoints, the remote upgrade installs the Wazuh agent package with ``rpm``. If ``rpm`` on the endpoint enforces signatures, as on Fedora 45 by default, the upgrade needs the Wazuh GPG key in its RPM keyring. Without the key, the upgrade fails and the Wazuh agent restarts on its previous version. Agents installed from the Wazuh repository already have the key. For an agent installed from a downloaded package file, run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint before you upgrade.
 
@@ -168,7 +168,7 @@ Using the Wazuh manager API
          ...
       }
 
-#. Upgrade the Wazuh agent using endpoint :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` (here, the Wazuh agent with ID *008*). Replace ``<WAZUH_MANAGER_ADDRESS>`` with the IP address or FQDN of the Wazuh manager:
+#. Upgrade the Wazuh agent using endpoint :api-ref:`PUT /agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` (here, the Wazuh agent with ID *008*). Use the same ``<WAZUH_MANAGER_ADDRESS>`` as in step 1:
 
    .. code-block:: console
 

@@ -1,29 +1,36 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh Cloud is a SaaS platform with intentionally limited access to certain platform components. Learn more in this section.
+   :description: Learn about the limitations of a Wazuh Cloud environment, such as no shell access and restricted API access.
 
 Limitations
 ===========
 
-Wazuh Cloud is a software as a service (SaaS) platform. Wazuh takes responsibility for infrastructure management, scaling, updates, and security hardening. While this reduces operational overhead for users, it also means that access to certain components of the platform is intentionally limited. These safeguards ensure multi-tenant security, platform stability, and compliance with industry standards.
+We manage the infrastructure, scaling, updates, and security of your environment, so some access is limited.
 
-Dashboard access only
----------------------
-
-Users interact with Wazuh Cloud exclusively through the Wazuh dashboard and the ports required for agent communication.
-
-Restricted API access
----------------------
-
-* The Wazuh Server API and Wazuh indexer API are not accessible by default.
-* Access to these APIs can be enabled on request through Wazuh Support.
-* Even when enabled, only read operations are supported; direct write operations to the indexer API are not permitted.
+If you need more, contact Wazuh support.
 
 No shell or infrastructure access
 ---------------------------------
 
-Users do not have direct command-line or shell access to the underlying cloud infrastructure. This ensures that the environment remains secure, stable, and consistent across tenants.
+You don't have command-line, shell, or SSH access to the infrastructure of your environment. You can't edit configuration files or restart services directly.
 
-These restrictions are in place to protect the integrity of the platform and to provide a reliable service. If you need functionality beyond these defaults, contact `Wazuh support <https://wazuh.com/services/professional-support/>`__ to discuss available options.
+Restricted API access
+---------------------
 
+The Wazuh manager API and the Wazuh indexer API aren't exposed by default. You can request access to these APIs through Wazuh support. Even when access is enabled, write operations through the Wazuh indexer API aren't permitted.
+
+Wazuh version updates
+---------------------
+
+We update your environment. You can't change its Wazuh version.
+
+Region
+------
+
+You choose the region when you create the environment. You can't change it afterward.
+
+Platform limits
+---------------
+
+Wazuh Cloud has fixed limits on dashboards and queries that run at the same time, and on API request rates. Most environments never reach them. Contact Wazuh support if they affect you.

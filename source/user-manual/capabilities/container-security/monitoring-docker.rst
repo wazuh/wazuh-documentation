@@ -56,7 +56,7 @@ Prerequisites
 
             $ sudo apt install -y python3-venv
             $ sudo python3 -m venv /opt/wazuh-docker-venv
-            $ sudo /opt/wazuh-docker-venv/bin/pip install docker==7.1.0 urllib3==1.26.20 requests==2.32.2
+            $ sudo /opt/wazuh-docker-venv/bin/pip install docker==7.1.0 urllib3==1.26.20 requests==2.33.1
 
       .. group-tab:: Yum
 

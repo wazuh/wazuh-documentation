@@ -16,8 +16,9 @@ The migration tool has an ``export`` command, an ``import`` command, and general
 .. code-block:: none
 
    wazuh-migrate.sh export [OPTIONS]
-   wazuh-migrate.sh import <EXPORT_FILE> [OPTIONS]
+   wazuh-migrate.sh import [<EXPORT_FILE>] [OPTIONS]
    wazuh-migrate.sh import --upgrade-agents [OPTIONS]
+   wazuh-migrate.sh import --rules-on
    wazuh-migrate.sh --version | --self-test | --help
 
 Options
@@ -40,9 +41,12 @@ The migration tool accepts the following options:
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--upgrade-agents``                | ``import``                  | Upgrades the Wazuh agents to Wazuh 5.0.                                                                                                                                                                       |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| ``--rules-on``                      | ``import``                  | Switches on the rules that an import loaded switched off.                                                                                                                                                     |
++-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--agents-moved <IDS>``            | ``import --upgrade-agents`` | Upgrades the specified Wazuh agents after you change their Wazuh manager address.                                                                                                                             |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``--packages <LOCATION>``           | ``import --upgrade-agents`` | Sets the location of the Wazuh agent upgrade packages for a Wazuh 5.0 that isn't a published release. Use the base URL of the Wazuh agent upgrade (WPK) packages. Don't use the URL of a single package file. |
+| ``--packages <LOCATION>``           | ``import``                  | Sets the location of the Wazuh agent upgrade packages. Use the base URL of the WPK packages or an ``artifact_urls.yaml`` file. Don't use the URL of a single package file. Without this option, the migration |
+|                                     |                             | tool uses an ``artifact_urls.yaml`` file in the current folder or ``/root``. That file must be owned by root and not writable by others. If neither exists, it uses the Wazuh manager default.                |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--node-address <NODE>=<ADDRESS>`` | ``import --upgrade-agents`` | On a cluster, maps an address that the Wazuh 5.0 manager master node can't resolve to a Wazuh 5.0 manager node. The Wazuh agents reach that node through the address.                                         |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -56,7 +60,7 @@ The migration tool accepts the following options:
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--quiet``                         | ``export``, ``import``      | Keeps the output short, also without a terminal.                                                                                                                                                              |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``--version``                       | None                        | Shows the migration tool version.                                                                                                                                                                             |
+| ``--version``                       | None                        | Shows the migration tool fingerprint, the export format, and the pinned ruleset and identity tool versions.                                                                                                   |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--self-test``                     | None                        | Verifies the integrity of the migration tool.                                                                                                                                                                 |
 +-------------------------------------+-----------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
