@@ -334,13 +334,13 @@ To see only Amazon ECR findings, go to **Amazon Web Services** > **Findings** an
 
 To see the other findings, use ``vulnerability.scanner.vendor:"Amazon ECR" and vulnerability.severity:(MEDIUM or LOW or INFORMATIONAL or UNDEFINED)``:
 
-The images show the ``wazuh.rule.title``, ``wazuh.rule.level``, ``vulnerability.severity``, and ``package.name`` columns. Add these fields to the findings table to see the same view.
-
 .. thumbnail:: /images/cloud-security/aws/ecr-image-scanning/2-medium-and-low-findings.png
    :title: Amazon ECR medium and low vulnerability findings
    :alt: Amazon ECR medium and low vulnerability findings
    :align: center
    :width: 80%
+
+The images show the ``wazuh.rule.title``, ``wazuh.rule.level``, ``vulnerability.severity``, and ``package.name`` columns. Add these fields to the findings table to see the same view.
 
 Expand a finding to see its details:
 
