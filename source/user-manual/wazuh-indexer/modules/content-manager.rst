@@ -6,7 +6,7 @@
 Content Manager module
 ======================
 
-The Content Manager module keeps the detection content of your deployment up to date. It downloads Wazuh CTI content every 60 minutes, stores the content you create, and serves both to the Wazuh manager and the Security Analytics module. You manage content in the Wazuh dashboard under **Ruleset management**.
+The Content Manager module keeps the detection content of your deployment up to date. It downloads Wazuh Cyber Threat Intelligence (CTI) content every 60 minutes and stores the content you create. It serves both to the Wazuh manager and the Security Analytics module. You manage content in the Wazuh dashboard under **Ruleset management**.
 
 .. _wazuh_indexer_content_manager_content_spaces:
 
@@ -72,7 +72,7 @@ The Content Manager module skips detector synchronization if the ``wazuh-events-
 Content management
 ------------------
 
-The Content Manager module also provides APIs to create, update, and delete rules, decoders, integrations, KVDBs, policies, and filters.
+The Content Manager module also provides APIs to create, update, and delete rules, decoders, integrations, key-value databases (KVDBs), policies, and filters.
 
 User-created content is stored in the Draft space and can be promoted through the standard content workflow.
 
