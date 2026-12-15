@@ -92,6 +92,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
+- **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
 
 ### Removed
 
@@ -108,10 +109,6 @@ All notable changes to this project will be documented in this file.
 - Removed deprecated configuration variables in the *Deployment with Puppet* documentation. ([#9378](https://github.com/wazuh/wazuh-documentation/pull/9378))
 - Removed Osquery references as this capability is now deprecated. ([#8958](https://github.com/wazuh/wazuh-documentation/pull/8958))
 - Removed the *Migrating a Wazuh Docker deployment from Wazuh 4.x to 5.x* page from the *Deployment on Docker* documentation. Its URL now redirects to the *Docker deployments* section of the *Migration guide* documentation. ([#10839](https://github.com/wazuh/wazuh-documentation/pull/10839))
-
-### Fixed
-
-- **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
 
 ## [v4.14.11]
 
