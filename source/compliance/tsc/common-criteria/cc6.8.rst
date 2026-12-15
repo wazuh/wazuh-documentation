@@ -77,7 +77,7 @@ Use case: Detecting a known malicious file on a monitored Ubuntu endpoint
 
 In this use case, you add the SHA256 hash of a test file to a custom blocklist. Wazuh then raises a finding when the file appears in a monitored directory of an Ubuntu 24.04 endpoint. The test file is harmless and stands in for a malware sample.
 
-On the Wazuh dashboard, you create five items in the **Draft** space: an integration, a :doc:`key-value database (KVDB) </user-manual/data-analysis/key-value-databases>` that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
+On the Wazuh dashboard, you create five items in the **Draft** :ref:`space <data_analysis_space>`: an integration, a :doc:`key-value database (KVDB) </user-manual/data-analysis/key-value-databases>` that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
 
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^^
