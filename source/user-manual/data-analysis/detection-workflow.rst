@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Follow this guide to create a custom Wazuh security analytics policy end to end, from integration and decoders to rules, detectors, and findings.
+   :description: Follow this guide to create a custom Wazuh data analysis policy end to end, from integration and decoders to rules, detectors, and findings.
 
 .. _data_analysis_detection_workflow:
 
