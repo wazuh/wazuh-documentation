@@ -62,7 +62,7 @@ The ``/root/.aws/config`` file specifies the AWS Region for each profile:
 After setting up the profiles, define which one the Wazuh module for AWS uses to collect logs. Configure this inside the ``<wodle name="aws-s3">`` block of the ``/var/ossec/etc/ossec.conf`` file of the Wazuh agent. The example below configures the module to pull AWS CloudTrail logs from the specified bucket using the ``prod`` profile. The Wazuh module for AWS is a wodle, a Wazuh module configured with a ``<wodle>`` block. See the :doc:`aws-s3 reference </user-manual/reference/ossec-conf/wodle-s3>` for all its options.
 
 .. code-block:: xml
-   :emphasize-lines: 2
+   :emphasize-lines: 3
 
    <bucket type="cloudtrail">
      <name><WAZUH_AWS_BUCKET></name>
