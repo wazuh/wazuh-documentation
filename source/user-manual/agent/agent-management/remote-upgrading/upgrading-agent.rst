@@ -8,6 +8,8 @@ Upgrading the Wazuh agent
 
 A Wazuh agent can be upgraded remotely using the Wazuh dashboard, the command line, or the Wazuh server API.
 
+On RPM-based endpoints, the remote upgrade installs the Wazuh agent package with ``rpm``. If ``rpm`` on the endpoint enforces signatures, as on Fedora 45 by default, the upgrade needs the Wazuh GPG key in its RPM keyring. Without the key, the upgrade fails and the Wazuh agent restarts on its previous version. Agents installed from the Wazuh repository already have the key. Agents installed from a downloaded package file, including with the command that **Deploy new agent** generates in the Wazuh dashboard, don't. For those agents, run ``rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH`` on the endpoint before you upgrade. If the Wazuh server reports ``Upgrade procedure exited with error code`` and ``/var/ossec/logs/upgrade.log`` on the agent shows ``NOKEY``, import the key, then run the upgrade again.
+
 .. note::
 
    It is recommended to use the Wazuh server API to upgrade agents if running a Wazuh cluster.
