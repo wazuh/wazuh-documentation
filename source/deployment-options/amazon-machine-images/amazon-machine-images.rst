@@ -109,23 +109,30 @@ Configuration files
 
 The Wazuh AMI includes preconfigured Wazuh components. You can customize each component in the same way as in a standard Wazuh installation. The following table lists the configuration file for each component.
 
-+-----------------+-----------------------------------------------------+
-| Component       | Configuration file                                  |
-+=================+=====================================================+
-| Wazuh manager   | ``/etc/wazuh-manager/wazuh-manager.conf``           |
-+-----------------+-----------------------------------------------------+
-| Wazuh indexer   | ``/etc/wazuh-indexer/opensearch.yml``               |
-+-----------------+-----------------------------------------------------+
-| Wazuh dashboard | ``/etc/wazuh-dashboard/opensearch_dashboards.yml``  |
-+-----------------+-----------------------------------------------------+
-| Wazuh agent     | ``/var/ossec/etc/ossec.conf``                       |
-+-----------------+-----------------------------------------------------+
++-----------------+------------------------------------------------------+
+| Component       | Configuration file                                   |
++=================+======================================================+
+| Wazuh manager   | ``/etc/wazuh-manager/wazuh-manager.conf``            |
++-----------------+------------------------------------------------------+
+| Wazuh indexer   | ``/etc/wazuh-indexer/opensearch.yml``                |
++-----------------+------------------------------------------------------+
+| Wazuh indexer   | ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml`` |
+| index templates |                                                      |
+| and ISM         |                                                      |
+| policies        |                                                      |
++-----------------+------------------------------------------------------+
+| Wazuh dashboard | ``/etc/wazuh-dashboard/opensearch_dashboards.yml``   |
++-----------------+------------------------------------------------------+
+| Wazuh agent     | ``/var/ossec/etc/ossec.conf``                        |
++-----------------+------------------------------------------------------+
 
 .. note::
 
    The ``/var/ossec/etc/ossec.conf`` file configures the pre-installed Wazuh agent, not the Wazuh manager.
 
 To learn more about configuring each component, see the :doc:`User manual </user-manual/index>`.
+
+For the ``setup.yml`` keys, see :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>`.
 
 On first boot, the AMI sets the Wazuh indexer heap to a quarter of the instance memory. After that, you can change the heap in ``/etc/wazuh-indexer/jvm.options``.
 
