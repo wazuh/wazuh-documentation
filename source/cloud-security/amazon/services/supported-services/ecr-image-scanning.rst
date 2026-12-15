@@ -344,7 +344,7 @@ The images show the ``wazuh.rule.title``, ``wazuh.rule.level``, ``vulnerability.
 
 Expand a finding to see its details:
 
--  Vulnerability ID, linked to its page in Wazuh CTI (``vulnerability.id``)
+-  Vulnerability ID, linked to its page on the Wazuh Cyber Threat Intelligence (CTI) website (``vulnerability.id``)
 -  Severity (``vulnerability.severity``)
 -  CVSS base score and version (``vulnerability.score.base`` and ``vulnerability.score.version``)
 -  Affected package and version (``package.name`` and ``package.version``)
