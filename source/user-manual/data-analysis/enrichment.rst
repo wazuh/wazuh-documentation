@@ -8,14 +8,14 @@
 Enrichment
 ==========
 
-Enrichment adds context to normalized events. Geo enrichment adds the geographic location and autonomous system number (ASN) of IP addresses, and IOC enrichment adds threat intelligence matches from the Wazuh Cyber Threat Intelligence (CTI) feed. To turn them on, select them in the settings of the space, as shown at the end of this section. Enrichment only adds fields defined in the Wazuh Common Schema (WCS).
+Enrichment adds context to normalized events. Geo enrichment adds the geographic location and autonomous system number (ASN) of IP addresses, and IOC enrichment adds threat intelligence matches from the Wazuh Cyber Threat Intelligence (CTI) feed. To turn them on, select them in the settings of the space, as described in :ref:`Enabling enrichments <data_analysis_enabling_enrichments>`. Enrichment only adds fields defined in the Wazuh Common Schema (WCS).
 
 .. _data_analysis_pre_enrichment:
 
 Pre-enrichment
 --------------
 
-Pre-enrichment runs right after decoding: it tags each event with its space in ``wazuh.space.name``, removes temporary fields whose names start with ``_``, and drops events that a decoder marked as discarded unless **Index discarded events** is on. To change that setting, go to **Ruleset management > Overview**, select the draft or standard space, and click **Space actions > Edit**.
+Pre-enrichment runs right after decoding: it tags each event with its space in ``wazuh.space.name``, removes temporary fields whose names start with ``_`` by default, because a policy setting controls it, and drops events that a decoder marked as discarded unless **Index discarded events** is on. To change that setting, go to **Ruleset management > Overview**, select the draft or standard space, and click **Space actions > Edit**.
 
 Enrichment
 ----------
@@ -31,7 +31,7 @@ Enrichment only adds context when lookups or matches succeed. Events continue ev
 Geo enrichment
 ^^^^^^^^^^^^^^
 
-Geo enrichment adds geographic and autonomous system context for the IP addresses in an event, such as ``source.ip`` and ``destination.ip``.
+Geo enrichment adds geographic and autonomous system context for the IP addresses in an event, such as ``source.ip`` and ``destination.ip``. To turn it on, select **Geolocation** in the space settings, as described in :ref:`Enabling enrichments <data_analysis_enabling_enrichments>`.
 
 When a valid IP is found and a lookup succeeds, geo enrichment may populate fields such as:
 
@@ -96,12 +96,12 @@ If an IOC match is found, the event is enriched with threat context in the ``waz
    {
      "wazuh": {
        "threat": {
-         "indicator": {
-           "type": "ipv4-addr",
-           "ip": "203.0.113.10"
-         },
          "enrichments": [
            {
+             "indicator": {
+               "type": "ipv4-addr",
+               "ip": "203.0.113.10"
+             },
              "matched": {
                "field": "destination.ip"
              }
@@ -116,6 +116,11 @@ If an IOC match is found, the event is enriched with threat context in the ``waz
    :alt: Ruleset Management enrichment
    :align: center
    :width: 80%
+
+.. _data_analysis_enabling_enrichments:
+
+Enabling enrichments
+^^^^^^^^^^^^^^^^^^^^
 
 The enrichment options are **Geolocation**, **Connection**, **URL full**, **URL domain**, **Hash MD5**, **Hash SHA1**, and **Hash SHA256**. The Standard space has all of them on, and the Draft space starts with none. To choose them, go to **Ruleset management > Overview**, select the Draft or Standard space, click **Space actions > Edit**, and select them in **Enrichments**:
 

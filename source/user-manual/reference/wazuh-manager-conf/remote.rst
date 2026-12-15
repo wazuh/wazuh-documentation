@@ -17,7 +17,7 @@ remote
 
 The ``<remote>`` section configures the listeners that receive Wazuh agent connections. The HTTPS listener (``<https>``) serves Wazuh 5.x agents and always starts. The legacy listener (``<legacy>``) serves Wazuh 4.x agents and can run at the same time. If the HTTPS listener certificate, private key, or CA certificate is missing or unreadable, the Wazuh manager doesn't start.
 
-Each listener needs its own port. The legacy port (``<legacy><port>``), the HTTPS port (``<https><port>``), the enrollment port (``<auth><port>``), and the cluster port (``<cluster><port>``) must all differ. The legacy port counts only when the legacy listener is enabled, and the enrollment port only when ``<auth><disabled>`` is ``no`` and ``<auth><remote_enrollment>`` and ``<auth><legacy_enrollment>`` are ``yes``. The Wazuh manager doesn't start when two of them match.
+Each listener needs its own port. The legacy port (``<legacy><port>``), the HTTPS port (``<https><port>``), the enrollment port (``<auth><port>``), and the cluster port (``<cluster><port>``) must all differ. The legacy port counts only when the legacy listener is enabled, and the enrollment port only when port 1515 is on. That needs ``<auth><disabled>`` set to ``no`` and ``<auth><remote_enrollment>`` set to ``yes``. ``<auth><legacy_enrollment>`` must be ``yes``, or unset with ``<remote><legacy><enabled>`` set to ``yes``. The Wazuh manager doesn't start when two of them match.
 
 Legacy listener options (``<legacy>``)
 ----------------------------------------
@@ -142,7 +142,7 @@ Time after which the Wazuh manager closes the message counter files of inactive 
 | **Default value**    | 300 (5 minutes)                                                                              |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | Positive time value with optional suffix - s, m, h, d, w. The value 300 without a suffix is  |
-|                      | treated as seconds.                                                                          |
+|                      | treated as seconds. Maximum: 999999999 seconds.                                              |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 connection_overtake_time

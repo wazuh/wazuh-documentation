@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh helps provide regulatory compliance support. Learn more about compliance with Wazuh in this section.
+  :description: Learn how Wazuh helps you meet PCI DSS, GDPR, HIPAA, NIST 800-53, NIST 800-171, TSC, NIS2, FedRAMP, ISO 27001, and CMMC compliance requirements.
 
 Regulatory compliance
 =====================
@@ -33,13 +33,13 @@ The following guides explain how Wazuh supports each framework:
    :hidden:
    :maxdepth: 1
 
-   pci-dss/index
-   gdpr/index
-   hipaa/index
-   nist/index
-   nist-800-171/index
-   tsc/index
-   nis2/index
-   fedramp/index
-   iso-27001/index
-   cmmc/index
+   PCI DSS compliance <pci-dss/index>
+   GDPR compliance <gdpr/index>
+   HIPAA compliance <hipaa/index>
+   NIST 800-53 compliance <nist/index>
+   NIST 800-171 compliance <nist-800-171/index>
+   TSC compliance <tsc/index>
+   NIS2 compliance <nis2/index>
+   FedRAMP compliance <fedramp/index>
+   ISO 27001 compliance <iso-27001/index>
+   CMMC compliance <cmmc/index>

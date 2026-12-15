@@ -20,6 +20,6 @@ Active Directory and LDAP integration lets users log in to the Wazuh dashboard w
    :maxdepth: 3
 
    password-management
-   rbac
+   Internal users and RBAC <rbac>
    single-sign-on/index
    ldap

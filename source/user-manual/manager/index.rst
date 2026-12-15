@@ -3,8 +3,8 @@
 .. meta::
    :description: The Wazuh manager is one of the central components of the Wazuh platform that processes data collected by Wazuh agents. Learn more in this section of the documentation.
 
-Wazuh manager
-=============
+Wazuh manager fundamentals
+==========================
 
 The Wazuh manager processes data collected by :doc:`Wazuh agents </getting-started/components/wazuh-agent>`. It decodes and normalizes event data into documents that follow the :ref:`Wazuh Common Schema (WCS) <wazuh_common_schema>`. It then enriches these documents with threat intelligence, including indicators of compromise (IOCs), and contextual information, such as geolocation data. The Wazuh manager forwards the enriched documents to the :doc:`Wazuh indexer </getting-started/components/wazuh-indexer>` and other configured destinations for security monitoring and analysis. It also manages agent enrollment and configuration distribution, and analyzes agent software inventories to detect vulnerabilities.
 
@@ -27,11 +27,11 @@ This manual shows how the Wazuh manager processes events, how to configure its s
    .. toctree::
       :maxdepth: 2
 
-      wazuh-manager-architecture
-      wazuh-normalization-engine
-      wazuh-indexer-connector
-      credentials
-      wazuh-manager-services
-      service-sandbox
+      Architecture <wazuh-manager-architecture>
+      Normalization engine <wazuh-normalization-engine>
+      Indexer connector <wazuh-indexer-connector>
+      Credentials and PKI <credentials>
+      Services <wazuh-manager-services>
+      Service sandbox <service-sandbox>
       logging
       reference

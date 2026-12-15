@@ -8,7 +8,7 @@ Enrolling Wazuh 4.x agents
 
 The Wazuh manager accepts Wazuh 4.x agents for compatibility. They enroll on port ``1515`` and connect on port ``1514``.
 
-After enrollment, upgrade them to Wazuh 5.0 to get full support for FIM, SCA, system inventory, Active Response, and vulnerability detection. For more information, see :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
+A Wazuh 4.x agent connected to a Wazuh 5.0 manager sends only log events and findings, without system inventory, FIM, SCA, or vulnerability data. After enrollment, upgrade them to Wazuh 5.0 to get full support for FIM, SCA, system inventory, Active Response, and vulnerability detection. For more information, see :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`.
 
 .. _enroll_4x_agent_configuration:
 
@@ -249,4 +249,4 @@ Unable to read CA certificate file
 Upgrade Wazuh 4.x agents
 ------------------------
 
-Upgrade Wazuh 4.x agents as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. A Wazuh agent earlier than 5.0 receives the task every 15 minutes by default. Its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.
+Upgrade Wazuh 4.x agents as described in :doc:`Upgrade agents </user-manual/agent/agent-management/upgrade-agents-remotely>`. If you migrated the deployment with the Wazuh migration tool, see :doc:`Connecting and upgrading the Wazuh agents </migration-guide/connecting-and-upgrading-the-wazuh-agents>` in the Migration guide instead. A Wazuh agent earlier than 5.0 receives the task every 15 minutes by default. Its upgrade can start up to 15 minutes after you request it. For a Wazuh agent earlier than 5.0, ``/var/wazuh-manager/logs/wazuh-manager.log`` shows a ``legacy_task_delivery`` line when the Wazuh manager delivers the task.

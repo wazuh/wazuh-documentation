@@ -35,7 +35,7 @@ The Wazuh agent includes the following modules:
 -  :doc:`File integrity monitoring (FIM) </user-manual/capabilities/file-integrity/index>`: Reports when files are created, modified, or deleted, with details of what changed.
 -  :doc:`Security Configuration Assessment (SCA) </user-manual/capabilities/sec-config-assessment/index>`: Checks endpoint configurations against CIS benchmarks and your own custom policies.
 -  :doc:`System inventory </user-manual/capabilities/system-inventory/index>`: Collects inventory data, such as the operating system, installed applications, running processes, and open ports.
--  :doc:`Malware detection (Rootcheck) </user-manual/capabilities/malware-detection/rootkit-detection>`: Detects signs of rootkits, such as hidden processes, files, and ports.
+-  :doc:`Malware detection (Rootcheck) </user-manual/capabilities/malware-detection/rootkit-detection>`: Detects rootkit behavior, such as hidden processes, hidden network ports, unusual file system objects, and network interfaces in promiscuous mode.
 -  :doc:`Active Response </user-manual/capabilities/active-response/index>`: Runs the response actions that the Wazuh manager sends, such as blocking a network connection or deleting a malicious file.
 -  :doc:`Container security </user-manual/capabilities/container-security/index>`: Collects Docker events, such as changes to containers, images, networks, and volumes. Not available on Windows.
 -  :doc:`Cloud security monitoring </cloud-security/monitoring>`: Collects logs from cloud providers, such as Amazon Web Services, Microsoft Azure, and Google Cloud. Not available on Windows.

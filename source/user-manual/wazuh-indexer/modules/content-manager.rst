@@ -46,6 +46,8 @@ By default, synchronization runs every 60 minutes. The ``plugins.content_manager
 
 When new content becomes available, the Content Manager module updates the local content repository and automatically synchronizes related Security Analytics resources.
 
+.. _wazuh_indexer_content_manager_security_analytics_integration:
+
 Security Analytics integration
 ------------------------------
 
@@ -56,6 +58,16 @@ The Content Manager module automatically synchronizes Security Analytics resourc
 -  Security Analytics integrations
 
 When CTI content changes, Content Manager updates the corresponding Security Analytics resources automatically.
+
+During synchronization, the Content Manager module creates one detector for each integration in the standard space that has at least one enabled rule. The ``plugins.content_manager.catalog.create_detectors`` setting controls this behavior. Each standard detector has the following properties:
+
+-  It uses the rules of its integration from the standard space.
+-  It monitors the ``wazuh-events-v5-<CATEGORY>`` data stream that matches the integration category, unless the Wazuh CTI content defines a different source.
+-  It runs at the interval that the Wazuh CTI content defines. If the content defines none, or a value outside the range of 1 to 10080 minutes, it uses the ``plugins.content_manager.security_analytics.detector_interval`` setting.
+-  It's enabled only when its integration is enabled.
+-  It doesn't count toward the ``max_detectors`` and ``max_rules_per_detector`` limits of the Security Analytics module.
+
+The Content Manager module skips detector synchronization if the ``wazuh-events-v5-*`` data streams don't exist yet.
 
 Content management
 ------------------
@@ -78,6 +90,7 @@ Content that fails validation cannot be promoted. The following validation error
 -  ``Missing root decoder``: the space still holds decoders or KVDBs, which always belong to an integration, but its policy has no root decoder. Delete them, or set a new root decoder, and promote the space again.
 -  ``Cannot reach the Wazuh Engine: its API socket is not available``: the Wazuh normalization engine that ships with the Wazuh indexer isn't running, so its socket, /usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock, doesn't exist. The Wazuh indexer doesn't restart the engine if it stops. Check ``/var/log/wazuh-indexer/wazuh-engine.log`` for the cause, then restart the Wazuh indexer.
 -  ``Failed to communicate with the Engine``: the socket exists, but the Wazuh indexer can't use it, for example because its permissions changed. The socket must belong to the ``wazuh-indexer`` user with mode ``660`` (``srw-rw----``).
+-  ``Field '<FIELD>' is not defined in WCS schema and is not a temporary field (root must start with '_')``: a check or detection expression in the resource uses a field that isn't in the Wazuh Common Schema (WCS). The engine accepts such a field only as a temporary field, which must start with an underscore (``_``). It removes temporary fields before it indexes the event. Add the prefix everywhere the resource uses the field, for example ``_tmp_json.event.action`` instead of ``tmp_json.event.action``. WCS fields such as ``event.action`` don't need the prefix.
 
 Log test
 ^^^^^^^^
@@ -110,7 +123,7 @@ Content moves through the Draft, Test, and Custom spaces in that order, one spac
 #. **Promotion request:** ``POST /_plugins/_content_manager/promote`` sends the source space and the changes from the preview.
 #. **Validation:** the Wazuh normalization engine that ships with the Wazuh indexer validates the target space with the changes applied. It runs when the changes include decoders, KVDBs, or filters, or when the target space already holds them. Content that fails validation isn't promoted.
 #. **Apply:** the Content Manager module writes the changes to the target space. If a write fails, the module reverts the changes, as described in :ref:`Rollback protection <wazuh_indexer_content_manager_rollback_protection>`.
-#. **Security Analytics sync:** the module adds, updates, or deletes the matching integrations and rules in the Security Analytics module. If this step fails, the module logs the error and doesn't revert the promotion.
+#. **Security Analytics sync:** the module adds, updates, or deletes the matching integrations and rules in the Security Analytics module. If the Security Analytics module refuses a change because the user lacks a permission, the module reverts the promotion and returns a ``403`` error. The error message starts with ``The promotion was rolled back: Security Analytics refused``, and names each refused resource. Any other failure in this step is logged, and the promotion completes.
 
 .. thumbnail:: /images/manual/wazuh-indexer/content-promotion-workflow.png
    :title: Content promotion workflow
@@ -150,6 +163,9 @@ The Content Manager module settings are configured in the ``/etc/wazuh-indexer/o
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``catalog.create_detectors``                    | Boolean | ``true``                                                         | Creates Security Analytics detectors from Wazuh CTI integrations during synchronization.                                                    |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``security_analytics.detector_interval``        | Integer | ``2``                                                            | Interval, in minutes, at which standard detectors run when the Wazuh CTI content doesn't define a valid interval. Valid range: 1-10080.     |
+|                                                 |         |                                                                  | Dynamic.                                                                                                                                    |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``telemetry.enabled``                           | Boolean | ``true``                                                         | Sends the daily telemetry ping. It does not turn off update notifications in the Wazuh dashboard. Dynamic.                                  |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``max_integrations``                            | Integer | ``100``                                                          | Maximum number of user-created integrations in the Draft space. Minimum 0. Dynamic.                                                         |
@@ -170,7 +186,7 @@ The Content Manager module settings are configured in the ``/etc/wazuh-indexer/o
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``catalog.vulnerabilities``                     | String  | ``Empty``                                                        | Full CTI consumer URL for vulnerability (CVE) content.                                                                                      |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cti.api``                                     | String  | ``https://api.pre.cloud.wazuh.com/api/v1``                       | Base URL of the Wazuh CTI API, for both the catalog and the CTI Console endpoints.                                                          |
+| ``cti.api``                                     | String  | ``https://api.cloud.wazuh.com/api/v1``                           | Base URL of the Wazuh CTI API, for both the catalog and the CTI Console endpoints.                                                          |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``cti.console.timeout``                         | Integer | ``5``                                                            | Timeout, in seconds, for CTI Console requests, such as instance registration and token exchange. Valid range: 1-120.                        |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
@@ -221,6 +237,22 @@ The Content Manager module settings are configured in the ``/etc/wazuh-indexer/o
 | ``resource_lock.retry_backoff_millis``          | Long    | ``100``                                                          | Delay, in milliseconds, between attempts to acquire the resource-creation lock. Valid range: 10-10000. Dynamic.                             |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``resource_lock.stale_threshold_millis``        | Long    | ``30000``                                                        | Age, in milliseconds, after which a held resource-creation lock is treated as orphaned. Valid range: 5000-600000. Dynamic.                  |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``max_items_per_bulk``                          | Integer | ``1000``                                                         | Maximum documents in one bulk request while content loads from a snapshot. Valid range: 10-1000.                                            |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``max_concurrent_bulks``                        | Integer | ``5``                                                            | Maximum bulk requests in flight while content loads from a snapshot. Valid range: 1-5.                                                      |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``pit_keepalive``                               | Long    | ``120``                                                          | Keep-alive, in seconds, of the point-in-time searches that page through content. Valid range: 60-600.                                       |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``job_schedule.retry_backoff_seconds``          | Integer | ``15``                                                           | Base delay, in seconds, between attempts to register a periodic job. Valid range: 1-300.                                                    |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``user_overrides.max_update_attempts``          | Integer | ``3``                                                            | Attempts to write the user overrides registry after a version conflict. Valid range: 1-20. Dynamic.                                         |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``integration.max_update_attempts``             | Integer | ``5``                                                            | Attempts to update an integration after a version conflict. Valid range: 1-20. Dynamic.                                                     |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``engine.reload_timeout_minutes``               | Integer | ``10``                                                           | Longest time, in minutes, that one content reload of the Wazuh normalization engine can run. Valid range: 1-1440.                           |
++-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
+| ``engine.not_ready_grace_minutes``              | Integer | ``5``                                                            | Minutes the content indices can stay unreadable before the log message changes from debug to warning. Valid range: 1-1440.                  |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 
 A create request that would exceed a ``max_*`` limit is rejected with ``400 Bad Request``.

@@ -75,7 +75,7 @@ Slack
 
 To set up this integration, perform the following steps:
 
-#. Enable incoming webhooks and create one for your Slack channel. Follow the Slack guide on `incoming webhooks <https://api.slack.com/messaging/webhooks>`__ for this.
+#. Enable incoming webhooks and create one for your Slack channel. Follow the Slack guide on `incoming webhooks <https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/>`__ for this.
 
 #. Append the configuration below to the ``/var/ossec/etc/ossec.conf`` file on the Wazuh server within the ``<ossec_config>`` block. Replace ``<WEBHOOK_URL>`` with your incoming webhook.
 
@@ -92,7 +92,7 @@ To set up this integration, perform the following steps:
 
    .. note::
 
-      You can set a JSON object with customization fields using the :ref:`options <integration_options_tag>` tag. Visit the `Slack API reference <https://api.slack.com/reference/messaging/attachments#legacy_fields>`__ for information about available customization fields.
+      You can set a JSON object with customization fields using the :ref:`options <integration_options_tag>` tag. Visit the `Slack API reference <https://docs.slack.dev/legacy/legacy-messaging/legacy-secondary-message-attachments#legacy_fields>`__ for information about available customization fields.
 
 #. Restart the Wazuh manager to apply the changes:
 

@@ -22,7 +22,7 @@ The resolver executable is ``/var/wazuh-manager/bin/wazuh-manager-resolve-creden
 Where:
 
 -  ``-q`` prints only problems.
--  ``-H <INSTALL_DIR>`` names a non-default installation directory. The configuration directory is always ``/etc/wazuh-manager``.
+-  ``-H <INSTALL_DIR>`` names a non-default installation directory, as an absolute path. A relative path exits with code 2. The configuration directory is always ``/etc/wazuh-manager``.
 -  ``-h`` or ``--help`` prints the usage information and exits.
 
 Modes

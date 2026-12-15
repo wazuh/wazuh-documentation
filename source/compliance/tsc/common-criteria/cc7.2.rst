@@ -8,9 +8,7 @@ Common criteria 7.2
 
 The TSC **Common Criteria CC7.2** specifies the monitoring of system components for anomalies. It states, "*The entity monitors system components and the operation of those components for anomalies that are indicative of malicious acts, natural disasters, and errors affecting the entity's ability to meet its objectives; anomalies are analyzed to determine whether they represent security events.*"
 
-This criterion requires the entity to detect anomalies on its systems and analyze them to determine whether they are security events. Collecting and analyzing log data from the monitored components supports this requirement.
-
-Wazuh helps meet the CC7.2 requirement by providing capabilities that detect anomalies on monitored systems. An example is log data analysis. The Wazuh Logcollector module retrieves and centralizes log data from different sources, such as operating systems, applications, network devices, and security appliances. Once Wazuh collects the log data, it applies various analysis techniques to extract valuable insights and detect potential security issues. This is done by matching the received data with the Wazuh out-of-the-box decoders and rules.
+Wazuh helps meet the CC7.2 requirement by providing capabilities that detect anomalies on monitored systems. An example is log data analysis. The Wazuh Logcollector module retrieves and centralizes log data from different sources, such as operating systems, applications, network devices, and security appliances.
 
 Use case: Collecting and analyzing logs across multiple endpoints
 --------------------------------------------------------------------
@@ -24,7 +22,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/overview-threat-hunting-card.png
       :title: Wazuh Overview dashboard - Threat Hunting
-      :alt: Wazuh Overview dashboard - Threat Hunting
+      :alt: Wazuh dashboard navigation menu open over the Overview page, with Threat Hunting selected under Threat intelligence
       :align: center
       :width: 80%
 
@@ -32,7 +30,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/threat-hunting-dashboard.png
       :title: Threat Hunting dashboard
-      :alt: Threat Hunting dashboard
+      :alt: Threat Hunting dashboard showing findings by level and the finding level and agent findings evolution for the Ubuntu and Windows agents
       :align: center
       :width: 80%
 
@@ -42,7 +40,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/common-criteria/failed-authentication-finding-details.png
       :title: Failed authentication attempt finding details
-      :alt: Failed authentication attempt finding details
+      :alt: Finding details for Failed authentication attempt, showing the TSC mapping CC6.1 and CC7.2 and the MITRE ATT&CK techniques T1110 and T1078
       :align: center
       :width: 80%
 
@@ -109,7 +107,7 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/overview-regulatory-compliance-tsc-card.png
       :title: Wazuh Overview dashboard - Regulatory Compliance
-      :alt: Wazuh Overview dashboard - Regulatory Compliance
+      :alt: Regulatory Compliance TSC Dashboard tab showing the TSC requirements, the top agents by events, and the top requirements over time
       :align: center
       :width: 80%
 
@@ -117,12 +115,12 @@ Wazuh dashboard
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/tsc-findings-wazuh-fim-filter.png
       :title: TSC Findings filtered by wazuh-fim
-      :alt: TSC Findings filtered by wazuh-fim
+      :alt: TSC Findings tab filtered to the wazuh-fim integration, listing the file integrity monitoring findings and their TSC controls
       :align: center
       :width: 80%
 
    .. thumbnail:: /images/compliance/tsc/additional-criteria/fim-file-modified-details.png
       :title: FIM file modified finding details
-      :alt: FIM file modified finding details
+      :alt: File integrity monitoring finding details for a modified file in /root/critical_folder, showing the event action, file path, and hashes
       :align: center
       :width: 80%

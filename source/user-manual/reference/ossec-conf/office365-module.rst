@@ -76,13 +76,13 @@ Specifies the maximum size allowed for the Office365 API response.
 | **Default value**    | 1M                                                                                           |
 +----------------------+----------------------------------------------------------------------------------------------+
 | **Allowed values**   | A positive number that should contain a suffix character indicating a size unit, such as b/B |
-|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes).                              |
+|                      | (bytes), k/K (kilobytes), m/M (megabytes), and g/G (gigabytes). Minimum value of 1K.         |
 +----------------------+----------------------------------------------------------------------------------------------+
 
 api_auth
 ^^^^^^^^
 
-This block configures the credential for the **authentication** with the Office365 REST API.
+This block configures the credential for the **authentication** with the Office365 REST API. The block requires ``tenant_id``, ``client_id``, and either ``client_secret`` or ``client_secret_path``. The module also needs at least one ``<api_auth>`` block and a ``<subscriptions>`` block with at least one subscription. Otherwise, the Wazuh agent rejects the configuration.
 
 - `api_auth\\tenant_id`_
 - `api_auth\\client_id`_

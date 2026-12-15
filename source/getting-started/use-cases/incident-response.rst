@@ -8,7 +8,7 @@ Incident response
 
 Incident response involves detecting, investigating, containing, and remediating security incidents to limit their impact on an organization. As environments generate increasing volumes of security events, security teams need centralized visibility and automated response capabilities to handle incidents efficiently.
 
-Wazuh supports incident response by collecting security telemetry, generating findings from detected activity, and providing tools to investigate and respond to security incidents. The :doc:`Wazuh Active Response module </user-manual/capabilities/active-response/index>` automates predefined response actions when configured detection rules are triggered. Security teams can use these capabilities to investigate suspicious activity, contain threats, and automate repetitive response tasks.
+Wazuh supports incident response by collecting security telemetry, generating findings from detected activity, and providing tools to investigate and respond to security incidents. The :doc:`Wazuh Active Response module </user-manual/capabilities/active-response/index>` runs predefined response actions when an Active Response monitor in Alerting detects findings from the detection rules you choose. Security teams can use these capabilities to investigate suspicious activity, contain threats, and automate repetitive response tasks.
 
 Investigating security incidents
 --------------------------------
@@ -55,7 +55,7 @@ The :ref:`Incident Response <wazuh_dashboard_navigating_the_wazuh_dashboard_inci
 Containing threats with Active Response
 ---------------------------------------
 
-Wazuh Active Response automatically executes configured actions when a detection rule matches specified activity. It :doc:`blocks a malicious IP address, disables a user account on Linux endpoints </user-manual/capabilities/active-response/default-active-response-scripts>`, or runs a custom script, based on its configuration. Predefined containment actions reduce the time between threat detection and response, helping security teams contain threats more quickly.
+Wazuh Active Response automatically executes configured actions when a detection rule matches specified activity. You define the action in Active Response and link it to detection rules with an :doc:`Active Response monitor </user-manual/capabilities/active-response/configuration>` in Alerting. The response usually reaches the endpoint within a few minutes of the event. It :doc:`blocks a malicious IP address, disables a user account on Linux endpoints </user-manual/capabilities/active-response/default-active-response-scripts>`, or runs a custom script, based on its configuration. Predefined containment actions reduce the time between threat detection and response, helping security teams contain threats more quickly.
 
 The **Threat Hunting** section on the Wazuh dashboard below shows the detection of a :doc:`cross-site scripting attack </user-manual/capabilities/active-response/ar-use-cases/blocking-web-attacks>` against a monitored Ubuntu endpoint.
 
@@ -73,7 +73,7 @@ The **Incident Response** section on the Wazuh dashboard shows the active respon
    :align: center
    :width: 80%
 
-You can view details of active response findings, including the rule that triggered the response action and the IP address associated with the detected activity. These details help security teams understand why the response was triggered and investigate the associated activity.
+You can view details of active response findings, including the rule that triggered the response action and the finding it responded to. The finding holds the details of the detected activity, such as the IP address. These details help security teams understand why the response was triggered and investigate the associated activity.
 
 .. thumbnail:: /images/getting-started/use-cases/incident-response/active-response-finding-details.png
    :title: Active response finding details showing the triggering rule and the associated IP address
@@ -94,7 +94,7 @@ The **Dashboard** tab of the **Incident Response** section on the Wazuh dashboar
    :align: center
    :width: 80%
 
-The **Responses** tab of the **Incident Response** section shows the active response actions triggered in your environment, allowing you to investigate any occurring incidents.
+The **Responses** tab of the **Incident Response** section shows the active response actions triggered in your environment, allowing you to investigate any occurring incidents. Each entry is a response request. To confirm that a response ran successfully, check the ``active-responses.log`` file on the endpoint.
 
 .. thumbnail:: /images/getting-started/use-cases/incident-response/responses-tab.png
    :title: Responses tab of the Incident Response section listing triggered active response actions

@@ -10,7 +10,7 @@ cluster_control
 
 The ``cluster_control`` tool retrieves information about the Wazuh manager cluster.
 
-Use this tool to list cluster nodes, list registered agents, display the cluster health, and filter results by node name or agent status.
+Use this tool to list cluster nodes, list registered agents, display the cluster health, and filter results by node name or agent status. The ``-a``, ``-l``, ``-i`` and ``-u`` options are mutually exclusive: with more than one, the tool exits with code 2.
 
 Options
 -------
@@ -22,7 +22,9 @@ Options
 +------------------------------------------------------------+---------------------------------------------------------+
 | -d, --debug                                                | Runs the tool in debug mode.                            |
 +------------------------------------------------------------+---------------------------------------------------------+
-| -fn [<node> ...], --filter-node [<node> ...]               | Filters the results by one or more node names.          |
+| -fn [<node> ...], --filter-node [<node> ...]               | Filters the node list or the cluster health by one or   |
+|                                                            | more node names. Valid only with ``-l`` or ``-i``, and  |
+|                                                            | at least one node name is required.                     |
 +------------------------------------------------------------+---------------------------------------------------------+
 | -fs [<status> ...], --filter-agent-status [<status> ...]   | Filters the agent list by one or more agent statuses:   |
 |                                                            | ``active``, ``disconnected``, ``never_connected``, or   |
@@ -30,7 +32,8 @@ Options
 +------------------------------------------------------------+---------------------------------------------------------+
 | -h, --help                                                 | Displays the help message and exits.                    |
 +------------------------------------------------------------+---------------------------------------------------------+
-| -i [health], --health [health]                             | Displays information about the cluster health.          |
+| -i [more], --health [more]                                 | Displays the cluster health. Use ``-i more`` to include |
+|                                                            | the detailed report.                                    |
 +------------------------------------------------------------+---------------------------------------------------------+
 | -l, --list-nodes                                           | Lists the nodes in the cluster.                         |
 +------------------------------------------------------------+---------------------------------------------------------+

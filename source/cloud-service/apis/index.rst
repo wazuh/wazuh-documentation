@@ -1,17 +1,24 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh Cloud provides a Wazuh Cloud API that allows you to perform some operations with your cloud environments. Learn more about it in this section. 
+   :description: The Wazuh Console API lets your scripts and tools download the archive data of your Wazuh Cloud environments.
 
-Wazuh Cloud API
-===============
+Wazuh Console API
+=================
 
-Wazuh Cloud provides a Wazuh Cloud API that allows you to perform some operations with your cloud environments, such as downloading archive data.
+The Wazuh Console API lets your scripts and tools download the archive data of your Wazuh Cloud environments.
 
-This section provides information on the following:
+It has one operation: getting temporary AWS credentials to download archive data. See :doc:`Access archive data </cloud-service/archive-data/access>`.
 
-   .. toctree::
-      :maxdepth: 1
+The base URL is:
 
-      authentication
-      reference
+.. code-block:: none
+
+   https://console.cloud.wazuh.com/api/v1
+
+Requests and responses use JSON. See :doc:`Authentication </cloud-service/apis/authentication>`.
+
+.. toctree::
+   :maxdepth: 1
+
+   authentication

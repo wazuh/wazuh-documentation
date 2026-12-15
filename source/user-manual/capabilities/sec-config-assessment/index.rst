@@ -23,6 +23,6 @@ The built-in policies are based mostly on the CIS benchmarks. You can also write
    :maxdepth: 2
 
    how-it-works
-   how-to-configure
+   Configuring SCA <how-to-configure>
    available-sca-policies
    use-cases

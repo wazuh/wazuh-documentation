@@ -21,5 +21,5 @@ Choose a preferred method to start configuring the SSL/TLS certificate for the W
 .. toctree::
    :maxdepth: 1
 
-   ssl
-   ssl-nginx
+   Let's Encrypt <ssl>
+   NGINX <ssl-nginx>

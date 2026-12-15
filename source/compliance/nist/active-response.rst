@@ -1,20 +1,20 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Active Response module performs autonomous actions on endpoints to mitigate security threats. Learn more about it in this section of the documentation.
+   :description: Use Wazuh active response for NIST 800-53 IR-4 and SI-4 to contain attacks by blocking IP addresses or locking user accounts.
 
 Active response
 ===============
 
-The Wazuh Active Response module performs autonomous actions on endpoints to mitigate security threats. Wazuh can execute scripts automatically when it generates specific findings. These scripts execute actions, such as a firewall block or drop, and account lockout.
+An active response runs a script on a monitored endpoint when Wazuh generates specific findings. For example, it can block the source IP address of an attack or lock a user account. You define an active response on the Wazuh dashboard and run it from an Alerting monitor.
 
 The Wazuh Active Response module assists in meeting the following NIST 800-53 controls:
 
--  **IR-4 Incident handling:** "*Organizations recognize that incident response capabilities are dependent on the capabilities of organizational systems and the mission and business processes being supported by those systems. Organizations consider incident response as part of the definition, design, and development of mission and business processes and systems. Incident-related information can be obtained from a variety of sources, including audit monitoring, physical access monitoring, and network monitoring; user or administrator reports; and reported supply chain events. An effective incident handling capability includes coordination among many organizational entities (e.g., mission or business owners, system owners, authorizing officials, human resources offices, physical security offices, personnel security offices, legal departments, risk executive [function], operations personnel, procurement offices). Suspected security incidents include the receipt of suspicious email communications that can contain malicious code. Suspected supply chain incidents include the insertion of counterfeit hardware or malicious code into organizational systems or system components. For federal agencies, an incident that involves personally identifiable information is considered a breach. A breach results in unauthorized disclosure, the loss of control, unauthorized acquisition, compromise, or a similar occurrence where a person other than an authorized user accesses or potentially accesses personally identifiable information or an authorized user accesses or potentially accesses such information for other than authorized purposes.*"
+-  **IR-4 Incident handling:** Implement an incident handling capability that covers preparation, detection and analysis, containment, eradication, and recovery.
 
--  **SI-4 System monitoring:** "*System monitoring includes external and internal monitoring. External monitoring includes the observation of events occurring at external interfaces to the system. Internal monitoring includes the observation of events occurring within the system. Organizations monitor systems by observing audit activities in real-time or by observing other system aspects such as access patterns, characteristics of access, and other actions. The monitoring objectives guide and inform the determination of the events. System monitoring capabilities are achieved through a variety of tools and techniques, including intrusion detection and prevention systems, malicious code protection software, scanning tools, audit record monitoring software, and network monitoring software.*"
+-  **SI-4 System monitoring:** Monitor your systems at their boundaries and internally to detect attacks, signs of attacks, and unauthorized use.
 
-The Wazuh Active Response module assists in meeting the above controls by responding to malicious sources. Wazuh includes out-of-the-box active response commands that drop traffic from a malicious IP address or disable a user account that is a victim of brute forcing.
+Wazuh helps meet IR-4 and SI-4 by containing an attack as soon as it detects it.
 
 Use case
 --------
@@ -24,7 +24,7 @@ Block web attacks with Active Response
 
 Wazuh helps meet the IR-4 Incident handling and SI-4 System monitoring requirements by detecting web-based attacks through web server log analysis and automatically blocking the attacking source.
 
-In this scenario, we initiate a Cross-Site Scripting (XSS) attack from a host with HTTP access to a monitored Ubuntu 24.04 endpoint. Active response automatically blocks an attacker's IP address after detecting an XSS attack. You can then track the findings for these events and actions on the Wazuh dashboard.
+In this use case, you send a cross-site scripting (XSS) request from another host to an Apache web server on a monitored Ubuntu 24.04 endpoint. Wazuh detects the attack, and the ``block-ip`` active response blocks the IP address of the attacker.
 
 Configure the Ubuntu endpoint
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,7 +173,7 @@ Follow these steps to configure an active response that blocks the source IP add
 Simulate the attack
 ~~~~~~~~~~~~~~~~~~~
 
-Perform the following steps from another endpoint.
+Perform the following steps from another endpoint. Don't use the Wazuh manager or the computer that you manage the Ubuntu endpoint from, because the active response blocks the attacker's IP address.
 
 #. Replace ``<WEBSERVER_IP_ADDRESS>`` with the Ubuntu IP address and execute the following command from the attacker endpoint:
 

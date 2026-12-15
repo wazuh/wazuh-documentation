@@ -6,15 +6,13 @@
 Security analytics and reporting
 ================================
 
-Wazuh provides security analytics and reporting capabilities through the Wazuh dashboard, a web interface for continuous data visualization and analysis. The Wazuh dashboard comes with out-of-the-box modules for security events, regulatory compliance, detected vulnerable applications, file integrity monitoring, configuration assessment results, and cloud infrastructure monitoring. It helps you perform forensic and historical analysis of findings.
+The Wazuh dashboard is the web interface where you analyze findings and generate reports. Its **Regulatory Compliance** page groups findings by NIST 800-53 control.
 
 The :doc:`Wazuh dashboard </user-manual/wazuh-dashboard/index>` assists in meeting the following NIST 800-53 controls:
 
--  **AU-6 Audit record review, analysis, and reporting:** "*Audit record review, analysis, and reporting covers information security and privacy-related logging performed by organizations, including logging that results from the monitoring of account usage, remote access, wireless connectivity, mobile device connection, configuration settings, system component inventory, use of maintenance tools and non-local maintenance, physical access, temperature and humidity, equipment delivery and removal, communications at system interfaces, and use of mobile code or Voice over Internet Protocol (VoIP). Findings can be reported to organizational entities that include the incident response team, help desk, and security or privacy offices. If organizations are prohibited from reviewing and analyzing audit records or unable to conduct such activities, the review or analysis may be carried out by other organizations granted such authority. The frequency, scope, and/or depth of the audit record review, analysis, and reporting may be adjusted to meet organizational needs based on new information received.*"
+-  **AU-6 Audit record review, analysis, and reporting:** Review and analyze audit records for signs of inappropriate or unusual activity, and report the results.
 
--  **CA-7 Continuous monitoring:** "*Continuous monitoring at the system level facilitates ongoing awareness of the system security and privacy posture to support organizational risk management decisions. The terms continuous and ongoing imply that organizations assess and monitor their controls and risks at a frequency sufficient to support risk-based decisions. Different types of controls may require different monitoring frequencies. The results of continuous monitoring generate risk response actions by organizations. When monitoring the effectiveness of multiple controls that have been grouped into capabilities, a root-cause analysis may be needed to determine the specific control that has failed. Continuous monitoring programs allow organizations to maintain the authorizations of systems and common controls in highly dynamic environments of operation with changing mission and business needs, threats, vulnerabilities, and technologies. Having access to security and privacy information on a continuing basis through reports and dashboards gives organizational officials the ability to make effective and timely risk management decisions, including ongoing authorization decisions.*"
-
-The Wazuh dashboard module provides dashboards for continuously monitoring and reviewing security incidents and generating reports of security and audit events. The Wazuh dashboard and its Regulatory Compliance application help you meet the above NIST 800-53 controls.
+-  **CA-7 Continuous monitoring:** Monitor your systems and the effectiveness of your security controls on an ongoing basis.
 
 Use cases
 ---------
@@ -32,7 +30,7 @@ Wazuh helps meet the CA-7 Continuous monitoring NIST requirement by providing se
       :align: center
       :width: 80%
 
-#. In the search bar, enter the ``event.action:logged-in`` query to find user login events. Set the time to **Last 30 days**, then click **Update**.
+#. Keep the default ``wazuh-events-v5*`` index pattern. In the search bar, enter the ``event.action:logged-in`` query to find user login events. Set the time to **Last 30 days**, then click **Update**.
 
    .. thumbnail:: /images/compliance/nist/add-a-filter.png
       :title: Add a query for user login events
@@ -92,5 +90,3 @@ Wazuh helps security administrators meet AU-6 Audit record review, analysis, and
       :alt: NIST 800-53 Findings tab
       :align: center
       :width: 80%
-
-The **Controls** tab of the Regulatory Compliance page shows multiple NIST 800-53 controls and the related findings. For ease of navigation, the Wazuh dashboard groups findings according to the NIST 800-53 control they meet or violate.

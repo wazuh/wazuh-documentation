@@ -6,14 +6,14 @@
 Wazuh Docker utilities
 ======================
 
-These tasks manage a running Wazuh Docker deployment: opening a shell in a container, backing up volumes, and changing the configuration and passwords.
+These tasks manage a running Wazuh Docker deployment: opening a shell in a container, backing up volumes, and changing the configuration and passwords. Run the commands from the directory of your stack, ``wazuh-docker/single-node/`` or ``wazuh-docker/multi-node/``, unless a step says otherwise.
 
 Access to services and containers
 ---------------------------------
 
 List the Wazuh containers of a stack and open a shell inside one, for example, to read a log file or edit a configuration file.
 
-#. From the ``wazuh-docker/single-node/`` directory, or ``wazuh-docker/multi-node/`` for the multi-node stack, list the containers:
+#. List the containers:
 
    .. code-block:: console
 
@@ -31,7 +31,7 @@ List the Wazuh containers of a stack and open a shell inside one, for example, t
 
    In a working stack, every container shows ``(healthy)``, except the multi-node ``nginx`` container, which has no health check. Port ``9200`` on the Wazuh indexer is reachable only from the other containers, because the ``docker-compose.yml`` file does not publish it.
 
-#. From the same directory, open a shell inside a container:
+#. Open a shell inside a container:
 
    .. code-block:: console
 
@@ -85,7 +85,7 @@ To back up the deployment, stop the stack with ``docker compose stop``, so that 
 -  ``config/*/certs/``: the certificates that the containers mount.
 -  ``wazuh-ca/``: the root CA and its private key. Git ignores this directory, so ``git clean -fd`` in the clone keeps it, but ``git clean -fdx`` deletes it.
 
-To back up a single-node deployment, run the following commands as root from ``wazuh-docker/single-node/``. For a multi-node deployment, run them from ``wazuh-docker/multi-node/``, and replace ``single-node`` with ``multi-node`` in the volume filter. The one-off containers use the ``ubuntu:24.04`` image, because the Wazuh images don't include ``tar``. The last two commands restrict the backup to root and start the stack again:
+To back up a ``single-node`` deployment, run the following commands as root. For a multi-node deployment, replace ``single-node`` with ``multi-node`` in the volume filter. The one-off containers use the ``ubuntu:24.04`` image, because the Wazuh images don't include ``tar``. The last two commands restrict the backup to root and start the stack again:
 
 .. code-block:: console
 
@@ -101,7 +101,7 @@ To check the backup, run ``ls /root/wazuh-backup/``. It lists a ``.tar.gz`` file
 Restoring a deployment
 ^^^^^^^^^^^^^^^^^^^^^^
 
-To restore the deployment, run the following commands as root from the same directory. For a multi-node deployment, replace ``single-node`` with ``multi-node`` in the volume filter. The volume names start with the directory name, so restore into a directory with the same name. On the Docker host that runs the stack, first run ``docker compose down -v``. It deletes the current containers and volumes, and the commands below create the volumes again from the backup. On a new Docker host, first clone the same release of the Wazuh Docker repository:
+To restore the deployment, run the following commands as root. For a ``multi-node`` deployment, replace ``single-node`` with ``multi-node`` in the volume filter. The volume names start with the directory name, so restore into a directory with the same name. On the Docker host that runs the stack, first run ``docker compose down -v``. It deletes the current containers and volumes, and the commands below create the volumes again from the backup. On a new Docker host, first clone the same release of the Wazuh Docker repository:
 
 .. code-block:: console
 
@@ -110,7 +110,7 @@ To restore the deployment, run the following commands as root from the same dire
    # for v in $(docker volume ls -q --filter label=com.docker.compose.project=single-node); do docker run --rm -v $v:/target -v /root/wazuh-backup:/backup:ro ubuntu:24.04 tar -C /target --numeric-owner -xzpf /backup/$v.tar.gz ; done
    # docker compose start
 
-Check the restore. Run ``docker compose ps`` until every container shows ``(healthy)``. Then log in to the Wazuh dashboard as ``admin``, with the password in the restored ``config/credentials/indexer.env``. To check that the Wazuh agents reconnected, run the following commands from the same directory:
+Check the restore. Run ``docker compose ps`` until every container shows ``(healthy)``. Then log in to the Wazuh dashboard as ``admin``, with the password in the restored ``config/credentials/indexer.env``. To check that the Wazuh agents reconnected, run the following commands:
 
 .. code-block:: console
 
@@ -119,12 +119,12 @@ Check the restore. Run ``docker compose ps`` until every container shows ``(heal
 
 Each lastKeepAlive value is later than the time you ran docker compose start. The values are in UTC, so note the start time with ``date -u``. A Wazuh agent can take about a minute to reconnect. If a value is still earlier, wait a minute and run the second command again. Check this value rather than status, because the status can keep its backup value for several minutes.
 
-The label filter selects the volumes of the stack, because Docker Compose names the project after its directory. It leaves out the ``wazuh-agent_wazuh_agent_etc`` volume of a Wazuh agent container, which ``docker volume ls`` also lists. For a multi-node deployment, run the same commands from ``wazuh-docker/multi-node/``, and replace ``single-node`` with ``multi-node`` in both label filters. Restore in a directory with the same name as the one you backed up, because the volume names start with it.
+The label filter selects the volumes of the stack, because Docker Compose names the project after its directory. It leaves out the ``wazuh-agent_wazuh_agent_etc`` volume of a Wazuh agent container, which ``docker volume ls`` also lists.
 
 Adding a custom volume
 ^^^^^^^^^^^^^^^^^^^^^^
 
-To make a directory of the Docker host available in a container, add an entry for it to the ``volumes`` section of the service in your ``docker-compose.yml`` file. A directory needs no entry in the top-level ``volumes`` section. To apply the change, run ``docker compose up -d`` from the directory of your stack. For example, these entries mount the ``my-files`` directory, next to ``docker-compose.yml``, at ``/opt/my-files`` in the Wazuh manager container:
+To make a directory of the Docker host available in a container, add an entry for it to the ``volumes`` section of the service in your ``docker-compose.yml`` file. A directory needs no entry in the top-level ``volumes`` section. To apply the change, run ``docker compose up -d``. For example, these entries mount the ``my-files`` directory, next to ``docker-compose.yml``, at ``/opt/my-files`` in the Wazuh manager container:
 
 .. code-block:: yaml
 
@@ -134,7 +134,7 @@ To make a directory of the Docker host available in a container, add an entry fo
        volumes:
          - ./my-files:/opt/my-files
 
-To check the mount, run ``docker compose exec wazuh.manager ls /opt/my-files`` from the directory of your stack. The output lists the files in ``my-files``.
+To check the mount, run ``docker compose exec wazuh.manager ls /opt/my-files``. The output lists the files in ``my-files``.
 
 To keep another path of a container when Docker recreates it, give the path a named volume. Add an entry for it to the ``volumes`` section of the service, and declare the name in the top-level ``volumes`` section. The ``volumes`` the stack already has use this format. For example, these are the entries that keep the Wazuh manager API configuration:
 
@@ -156,6 +156,24 @@ Changing the configuration
 Configure the Wazuh components in three ways: edit files under a mounted path, set environment variables in ``docker-compose.yml``, or mount your own configuration file.
 
 Changes persist only under the paths mounted as volumes, such as ``/etc/wazuh-manager`` in the Wazuh manager container. The ``volumes`` section of each service in ``wazuh-docker/single-node/docker-compose.yml`` or ``wazuh-docker/multi-node/docker-compose.yml`` lists them. Changes anywhere else are lost when Docker recreates the container, for example, after ``docker compose down``, or after ``docker compose up -d`` applies a change to ``docker-compose.yml``.
+
+Editing the Wazuh manager configuration file
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+To change a setting in ``/etc/wazuh-manager/wazuh-manager.conf``, edit a copy of the file on the Docker host. In the multi-node stack, replace ``wazuh.manager`` with ``wazuh.master`` or ``wazuh.worker``.
+
+#. Copy the file out of the container: ``docker compose cp wazuh.manager:/etc/wazuh-manager/wazuh-manager.conf ./wazuh-manager.conf``
+
+#. Edit the copy, then copy it back: ``docker compose cp ./wazuh-manager.conf wazuh.manager:/etc/wazuh-manager/wazuh-manager.conf``
+
+#. Restore the group of the file. The copied file gets group ``root``, so the Wazuh manager can't read it and restarts in a loop: ``docker compose exec wazuh.manager chown root:wazuh-manager /etc/wazuh-manager/wazuh-manager.conf``
+
+#. Check the file: ``docker compose exec wazuh.manager /var/wazuh-manager/bin/wazuh-manager-conf validate``
+
+#. Restart the Wazuh manager: ``docker compose restart wazuh.manager``
+
+Setting environment variables
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 At every start, the Wazuh manager container sets the Wazuh indexer hosts, the cluster settings, and the listener addresses in ``/etc/wazuh-manager/wazuh-manager.conf`` from its environment variables. Change those settings in the ``environment`` section of the ``docker-compose.yml`` file instead. After you change ``docker-compose.yml``, run ``docker compose up -d``, because ``docker compose restart`` doesn't apply changes to that file.
 
@@ -193,9 +211,14 @@ The Wazuh manager nodes of the multi-node stack share their cluster key through 
    # chmod 600 .env
    # docker compose up -d
 
+Mounting your own configuration file
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 To use your own ``opensearch.yml`` or ``opensearch_dashboards.yml``, start from the file that the running container uses. A file written from scratch lacks settings that the container needs, such as its TLS paths and security plugin settings.
 
-#. From the directory of your stack, copy the file out of the container. For the Wazuh dashboard, run:
+The Wazuh indexer reads its index template and ISM policy overrides from ``/usr/share/wazuh-indexer/config/wazuh-indexer-setup/setup.yml`` in the container. No volume mounts this file by default. To change it, mount your own ``setup.yml`` with the steps below, on every Wazuh indexer service. See :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>` in the Wazuh indexer documentation for the keys.
+
+#. Copy the file out of the container. For the Wazuh dashboard, run:
 
    .. code-block:: console
 
@@ -209,7 +232,7 @@ To use your own ``opensearch.yml`` or ``opensearch_dashboards.yml``, start from 
 
    These commands use the service names of the single-node stack.
 
-#. Set the owner and mode of the file. The container uses the file only if it's owned by ``root``, with group ``101`` and mode ``0640``. A copy from ``docker compose cp`` has group ``root``. Run the following commands on the Docker host. Replace ``<FILE>`` with the path of your file:
+#. Set the owner and mode of the file. The container uses the file only if it's owned by ``root``, with group ``101`` and mode ``0640``. Group ``101`` is the service account group inside the container. A copy from ``docker compose cp`` has group ``root``. Run the following commands on the Docker host. Replace ``<FILE>`` with the path of your file:
 
    .. code-block:: console
 
@@ -227,7 +250,7 @@ To use your own ``opensearch.yml`` or ``opensearch_dashboards.yml``, start from 
 
    The container keeps the owner and mode of the mounted file. With another owner, group, or mode, the container doesn't start, and Docker restarts it in a loop. ``docker compose logs <SERVICE>`` then shows ``UNSAFE <PATH>: <REASON>``. With group ``root``, the Wazuh indexer shows ``AccessDeniedException[/usr/share/wazuh-indexer/config/opensearch.yml]`` instead.
 
-#. To apply the change, run the following command from the directory of your stack:
+#. To apply the change, run the following command:
 
    .. code-block:: console
 
@@ -242,7 +265,9 @@ Change the password of a Wazuh indexer or Wazuh manager API account with the pas
 
 You need root user privileges to run the commands below. If you use Docker as a non-root user, run them with ``sudo``.
 
-#. From the ``wazuh-docker/single-node/`` directory, or ``wazuh-docker/multi-node/`` for the multi-node stack, change the password. Replace ``<USER>`` with the account name:
+The commands in steps 1 and 2 contain the new password. To keep it out of the shell history, run ``set +o history`` before step 1, and ``set -o history`` after step 2.
+
+#. Change the password. Replace ``<USER>`` with the account name:
 
    -  **Wazuh indexer accounts**: ``admin``, ``kibanaserver``, and ``wazuh-manager``. In the multi-node stack, replace ``wazuh.indexer`` with ``wazuh1.indexer``:
 
@@ -264,7 +289,7 @@ You need root user privileges to run the commands below. If you use Docker as a 
 
    Replace ``<PASSWORD>`` with 12 to 64 characters from ``A-Z``, ``a-z``, ``0-9``, and the symbols ``. , _ + : @ % ^ = ~ -``. It needs at least one lowercase letter, one uppercase letter, one digit, and one symbol.
 
-#. Run the commands the tool prints from the same directory. The components that use the account keep the password they stored, and these commands update the credential files and the keystores of those components. Run them right away. Until you do, the components that use the account can't authenticate.
+#. Run the commands the tool prints. The components that use the account keep the password they stored, and these commands update the credential files and the keystores of those components. Run them right away. Until you do, the components that use the account can't authenticate.
 
    In the multi-node stack, the printed commands use the single-node service names. Replace them with the multi-node ones. For the ``wazuh-manager`` account, run the two ``sed`` commands once. The next three commands stop the Wazuh manager, write the new password to its keystore, and start it again. Run them for ``wazuh.master``, then again for ``wazuh.worker``. For ``wazuh.master``, they look like this, with your new password in place of ``<PASSWORD>``:
 

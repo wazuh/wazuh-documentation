@@ -41,7 +41,7 @@ Wazuh also lets you :ref:`create custom policies <sca_creating_custom_policies>`
 Viewing SCA results
 -------------------
 
-The Wazuh dashboard has a :ref:`Configuration Assessment <wazuh_dashboard_navigating_the_wazuh_dashboard_configuration_assessment>` section that allows you to view SCA scan results for each monitored endpoint.
+The Wazuh dashboard has a :ref:`Configuration Assessment <wazuh_dashboard_navigating_the_wazuh_dashboard_configuration_assessment>` section that allows you to view SCA scan results for each monitored endpoint. The first scan of a policy :doc:`records a baseline </user-manual/capabilities/sec-config-assessment/how-it-works>`. Wazuh then generates a finding when a check result changes in a later scan.
 
 .. thumbnail:: /images/getting-started/use-cases/sca/sca-scan-results.png
    :title: Configuration Assessment section of the Wazuh dashboard showing SCA scan results for monitored endpoints
@@ -54,7 +54,7 @@ Hardening endpoints against CIS Benchmarks
 
 The SCA module ships stock policies based on the CIS Benchmarks, which define best practices for establishing a secure baseline configuration. The Wazuh agent evaluates each endpoint against the policy for its operating system. It reports which checks passed and failed, and a score calculated from the results.
 
-Each failed check includes a rationale, a description, and remediation steps. You apply the remediation, and the next scan confirms the fix by changing the check result to **Passed**. The score gives you a measurable hardening level per endpoint and across your fleet.
+Each failed check includes a rationale, a description, and remediation steps. You apply the remediation, and the next scan confirms the fix by changing the check result to **Passed**. :doc:`Scans run every 12 hours by default </user-manual/capabilities/sec-config-assessment/how-it-works>`, and the new result appears on the Wazuh dashboard a few minutes after the scan. The score gives you a measurable hardening level per endpoint and across your fleet.
 
 By using the Wazuh SCA module, you can identify and remediate misconfigurations and verify that your endpoints comply with industry best practices. This approach helps strengthen your security posture and reduce the risk of security incidents.
 

@@ -10,15 +10,15 @@ Wazuh provides threat intelligence capabilities that give you context on threats
 
 Wazuh CTI is the upstream source of threat intelligence and security content that powers Wazuh capabilities such as event enrichment, threat detection, and vulnerability detection. Refer to :doc:`Wazuh CTI </wazuh-cti/how-it-works>` for more details.
 
-MITRE ATT&CK is a repository for information about attack tactics and techniques, and what to do to detect and mitigate them. The Wazuh MITRE ATT&CK module shows findings that detail the threat actors, attack tactics, and techniques used in a security event. This module is helpful when an attack generates findings, and you want to know more about it. Refer to :ref:`MITRE ATT&CK <data_analysis_rules_mitre>` for more details about MITRE mapping to rules.
+The Wazuh MITRE ATT&CK module maps your findings to the tactics and techniques of the MITRE ATT&CK framework. It also shows MITRE intelligence on threat groups, software, and mitigations. For more details, see :ref:`MITRE mapping in rules <data_analysis_rules_mitre>`.
 
 The Wazuh threat intelligence capability helps to meet the following NIST 800-53 controls:
 
--  **RA-10 Threat hunting:** "*Threat hunting is an active means of cyber defense in contrast to traditional protection measures, such as firewalls, intrusion detection and prevention systems, quarantining malicious code in sandboxes, and Security Information and Event Management technologies and systems. Cyber threat hunting involves proactively searching organizational systems, networks, and infrastructure for advanced threats. The objective is to track and disrupt cyber adversaries as early as possible in the attack sequence and to measurably improve the speed and accuracy of organizational responses. Indications of compromise include unusual network traffic, unusual file changes, and the presence of malicious code. Threat hunting teams leverage existing threat intelligence and may create new threat intelligence, which is shared with peer organizations, Information Sharing and Analysis Organizations (ISAO), Information Sharing and Analysis Centers (ISAC), and relevant government departments and agencies.*"
+-  **RA-10 Threat hunting:** Search your systems for indicators of compromise, and detect threats that evade your existing controls.
 
--  **PM-16 Threat awareness program:** "*Because of the constantly changing and increasing sophistication of adversaries, especially the advanced persistent threat (APT), it may be more likely that adversaries can successfully breach or compromise organizational systems. One of the best techniques to address this concern is for organizations to share threat information, including threat events (i.e., tactics, techniques, and procedures) that organizations have experienced, mitigations that organizations have found are effective against certain types of threats, and threat intelligence (i.e., indications and warnings about threats). Threat information sharing may be bilateral or multilateral. Bilateral threat sharing includes government-to-commercial and government-to-government cooperatives. Multilateral threat sharing includes organizations taking part in threat-sharing consortia. Threat information may require special agreements and protection, or it may be freely shared.*"
+-  **PM-16 Threat awareness program:** Implement a threat awareness program that shares threat intelligence across organizations.
 
-The NIST 800-53 controls above require organizations to perform threat hunting and stay continuously updated about cyber threats and adversaries. Wazuh helps you meet these controls by mapping findings to MITRE ATT&CK techniques and providing an intelligence dashboard for reviewing adversary tactics, techniques, software, and mitigations.
+Wazuh helps meet RA-10 and PM-16 with these capabilities.
 
 Use cases
 ---------
@@ -40,14 +40,12 @@ Wazuh helps meet the RA-10 Threat hunting requirement by providing the MITRE ATT
       :align: center
       :width: 80%
 
-You can proceed to review the events for possible malicious activity.
-
 Review intelligence on threat actors
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Wazuh helps meet the PM-16 Threat awareness program requirement by providing a threat intelligence platform for threat awareness.
 
-In this scenario, you review intelligence from MITRE about multiple threat actors, techniques, mitigations, and tools. Wazuh provides this information in the Intelligence section of the MITRE ATT&CK module. This review helps support the NIST PM-16 Threat awareness program control and keeps security administrators informed about threats. Follow the steps below to perform this review:
+In this scenario, you review intelligence from MITRE about multiple threat actors, techniques, mitigations, and tools. Wazuh provides this information in the Intelligence section of the MITRE ATT&CK module. Follow the steps below to perform this review:
 
 #. Click the upper-left menu icon (**☰**) and go to **Threat intelligence** > **MITRE ATT&CK**.
 

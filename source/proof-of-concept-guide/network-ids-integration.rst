@@ -20,6 +20,8 @@ Endpoints
 Configuration
 -------------
 
+.. _poc_network_ids_integration_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -54,7 +56,7 @@ Ubuntu endpoint
 #. Edit ``/etc/suricata/suricata.yaml`` and set the following values under their parent keys. Replace ``<UBUNTU_IP>`` with the IP address of the Ubuntu endpoint and ``<INTERFACE>`` with the interface name from the previous step. Leave the other settings as they are:
 
    .. code-block:: yaml
-      :emphasize-lines: 3, 7
+      :emphasize-lines: 3,7
 
       vars:
         address-groups:
@@ -81,11 +83,11 @@ Ubuntu endpoint
         </localfile>
       </ossec_config>
 
-#. Add the ``wazuh`` user to the ``suricata`` group, so that the Wazuh agent can read the ``/var/log/suricata`` directory:
+#. Check that Suricata created the ``/var/log/suricata/eve.json`` file that the Wazuh agent reads:
 
    .. code-block:: console
 
-      $ sudo usermod -aG suricata wazuh
+      $ sudo ls -l /var/log/suricata/eve.json
 
 #. Restart the Wazuh agent to apply the changes:
 
@@ -96,7 +98,7 @@ Ubuntu endpoint
 Wazuh dashboard
 ^^^^^^^^^^^^^^^
 
-#. Go to **Ruleset management** > **Overview**.
+#. Go to **Ruleset management** > **Overview** and select the **Standard** space.
 
 #. Search for ``suricata`` and click the **suricata** integration name to open it.
 
@@ -154,16 +156,16 @@ Wazuh reads the Suricata alerts from ``/var/log/suricata/eve.json`` and creates 
 
       $ sudo grep '"event_type":"alert"' /var/log/suricata/eve.json | tail -1
 
-The output includes ``"signature":"ET HUNTING curl User-Agent to Dotted Quad"``.
+   The output includes ``"signature":"ET HUNTING curl User-Agent to Dotted Quad"``.
 
 View the findings
 -----------------
 
 You see the finding ``Suricata IDS alert triggered - uncategorized - ET HUNTING curl User-Agent to Dotted Quad``, from the Suricata integration rules.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** > **Findings**.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select the **Findings** tab.
 
-#. Filter for ``wazuh.integration.name: suricata``. You see the finding, with level medium.
+#. Enter ``wazuh.integration.name: suricata`` in the search bar and click **Update**. You see the finding, with level medium.
 
    .. thumbnail:: /images/poc/network-ids-findings.png
       :title: Network IDS findings
@@ -171,7 +173,7 @@ You see the finding ``Suricata IDS alert triggered - uncategorized - ET HUNTING 
       :align: center
       :width: 80%
 
-#. Click the magnifying glass icon to see the finding details, including the source and destination IP addresses.
+#. Click the magnifying glass button to see the finding details, including the source and destination IP addresses.
 
    .. thumbnail:: /images/poc/network-ids-findings-details.png
       :title: Network IDS finding details
@@ -182,16 +184,16 @@ You see the finding ``Suricata IDS alert triggered - uncategorized - ET HUNTING 
 Troubleshooting
 ---------------
 
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| Check                                   | How                                                                                                                   |
-+=========================================+=======================================================================================================================+
-| Suricata runs                           | ``systemctl is-active suricata`` prints ``active``.                                                                   |
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| Suricata has rules loaded               | The ``grep -c`` command from :ref:`Verify data ingestion <poc_network_ids_verify_data_ingestion>` prints more than 0. |
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| Suricata raised an alert                | The ``grep`` command from :ref:`Attack emulation <poc_network_ids_attack_emulation>` prints one line.                 |
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| The agent can read the log              | The ``wazuh`` user is in the ``suricata`` group: ``id wazuh``.                                                        |
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
-| The ``suricata`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.      |
-+-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                           | How to check it                                                                                                                                                                         | If it fails                                                                                                                                                                                                                                                                                                                         |
++=========================================+=========================================================================================================================================================================================+=====================================================================================================================================================================================================================================================================================================================================+
+| Suricata runs                           | On the Ubuntu endpoint, run ``systemctl is-active suricata``. The output is ``active``.                                                                                                 | Check the ``HOME_NET`` and ``af-packet`` interface values from step 4 of :ref:`Ubuntu endpoint <poc_network_ids_integration_ubuntu_endpoint>`, then run ``sudo systemctl restart suricata``.                                                                                                                                        |
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Suricata has rules loaded               | On the Ubuntu endpoint, run ``sudo grep -c '^alert' /var/lib/suricata/rules/suricata.rules``. The output is a number greater than 0.                                                    | Run ``sudo suricata-update`` to download the ruleset, then run ``sudo systemctl restart suricata``.                                                                                                                                                                                                                                 |
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Suricata raised an alert                | On the Ubuntu endpoint, run ``sudo grep '"event_type":"alert"' /var/log/suricata/eve.json | tail -1``. The output includes ``"signature":"ET HUNTING curl User-Agent to Dotted Quad"``. | Run ``curl -s http://1.1.1.1/`` again. If there's still no alert, check that ``<INTERFACE>`` in step 4 of :ref:`Ubuntu endpoint <poc_network_ids_integration_ubuntu_endpoint>` matches the interface name from ``ip -br link``, and restart Suricata.                                                                               |
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent reads the log           | In the Wazuh dashboard, go to **Explore** > **Discover** and search for ``wazuh.protocol.location: "/var/log/suricata/eve.json"``. Events from the Ubuntu endpoint appear.              | Check that ``/var/log/suricata/eve.json`` exists with ``sudo ls -l /var/log/suricata/eve.json`` and that ``/var/ossec/etc/ossec.conf`` has the ``<localfile>`` block from step 6 of :ref:`Ubuntu endpoint <poc_network_ids_integration_ubuntu_endpoint>`. Then restart the Wazuh agent with ``sudo systemctl restart wazuh-agent``. |
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``suricata`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. Search for ``suricata``. The ``suricata`` integration shows as enabled.          | In the **Standard** space, click the ``suricata`` integration name, click **Actions**, and select **Enable**. Wait about 5 minutes and run the attack again, because Wazuh drops the events without any message while it's off.                                                                                                     |
++-----------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

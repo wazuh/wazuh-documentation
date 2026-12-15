@@ -19,7 +19,7 @@ This section shows the most relevant improvements and fixes in version 3.3.0. Mo
 Wazuh core
 ----------
 
-Logcollector now supports socket connection for log output mirroring. This feature allows to send the same event to the Wazuh manager and to a 3rd party log processor like Fluent Bit. You can find more information `here <https://documentation.wazuh.com/3.3/user-manual/reference/ossec-conf/socket.html>`__.
+Logcollector now supports socket connection for log output mirroring. This feature allows to send the same event to the Wazuh manager and to a 3rd party log processor like Fluent Bit. You can find more information in the `socket configuration reference <https://documentation.wazuh.com/3.3/user-manual/reference/ossec-conf/socket.html>`__.
 
 The analysis engine includes new options for the `plugin decoders <https://documentation.wazuh.com/3.3/user-manual/ruleset/ruleset-xml-syntax/decoders.html>`__ to set the input offset with respect to the prematch expression or the parent decoder. See an example about this on `this section <https://documentation.wazuh.com/3.3/user-manual/ruleset/json-decoder.html#json-decoder-example-3-3>`__. In addition, plugin decoders and multi-regex decoders can be used together.
 

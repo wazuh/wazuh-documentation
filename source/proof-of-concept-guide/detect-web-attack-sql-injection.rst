@@ -6,7 +6,7 @@
 Detecting an SQL injection attack
 =================================
 
-SQL injection is an attack in which a threat actor inserts malicious code into strings that an application passes to its database. A successful attack can give unauthorized access to confidential data. Wazuh detects SQL injection attempts in web server logs by looking for patterns such as ``select`` and ``union``. In this use case, you send an SQL injection request from the RHEL endpoint to an Apache web server on the Ubuntu endpoint.
+`SQL injection <https://owasp.org/www-community/attacks/SQL_Injection>`__ is an attack in which a threat actor inserts malicious code into strings that an application passes to its database. A successful attack can give unauthorized access to confidential data. Wazuh detects SQL injection attempts in web server logs by looking for patterns such as ``select`` and ``union``. In this use case, you send an SQL injection request from the RHEL endpoint to an Apache web server on the Ubuntu endpoint.
 
 Endpoints
 ---------
@@ -22,6 +22,8 @@ Endpoints
 Configuration
 -------------
 
+.. _poc_web_attack_sql_injection_ubuntu_endpoint:
+
 Ubuntu endpoint
 ^^^^^^^^^^^^^^^
 
@@ -32,7 +34,7 @@ Ubuntu endpoint
       $ sudo apt update
       $ sudo apt install -y apache2
 
-#. If the firewall is enabled, allow access to the web ports. Skip this step if the firewall is disabled:
+#. If the firewall is enabled, allow access to the web ports:
 
    .. code-block:: console
 
@@ -74,7 +76,7 @@ Ubuntu endpoint
 Verify data ingestion
 ---------------------
 
-#. From the RHEL endpoint, request the landing page. This creates an access log event but no finding:
+#. From the RHEL endpoint, request the landing page. The request creates an access log event but no finding:
 
    .. code-block:: console
 
@@ -110,7 +112,7 @@ View the findings
 
 You see the finding ``SQL injection strings in URI - <RHEL_IP>``.
 
-#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select **Findings**.
+#. In the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and select the **Findings** tab.
 
 #. Enter ``event.dataset: apache-access`` in the search bar and click **Update**. You see a finding for the SQL injection request.
 
@@ -123,14 +125,12 @@ You see the finding ``SQL injection strings in URI - <RHEL_IP>``.
 Troubleshooting
 ---------------
 
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| Check                                      | How                                                                                                                      |
-+============================================+==========================================================================================================================+
-| Apache logs the request with status 200    | ``sudo tail -n 1 /var/log/apache2/access.log``. A 404 reply never raises this finding, so keep the Apache default page.  |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh                         | The **Discover** search from :ref:`Verify data ingestion <poc_sql_injection_verify_data_ingestion>` returns the request. |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| The agent reads the log                    | In **Explore** > **Discover**, search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``.                    |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
-| The ``apache-http`` integration is enabled | **Ruleset management** > **Overview** shows it enabled. With it off, Wazuh drops the events without any message.         |
-+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
++--------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                              | How to check it                                                                                                                                                             | If it fails                                                                                                                                                                                                                                                                                                       |
++============================================+=============================================================================================================================================================================+===================================================================================================================================================================================================================================================================================================================+
+| Apache logged the request                  | On the Ubuntu endpoint, run ``sudo tail -n 1 /var/log/apache2/access.log``. The line shows the attack request.                                                              | If the last line isn't the attack request, run ``systemctl is-active apache2``. If the output isn't ``active``, run ``sudo systemctl start apache2``. Check that the firewall allows ``Apache`` as in step 2 of :ref:`Ubuntu endpoint <poc_web_attack_sql_injection_ubuntu_endpoint>`, then run the attack again. |
++--------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent reads the log              | In the Wazuh dashboard, go to **Explore** > **Discover** and search for ``wazuh.protocol.location: "/var/log/apache2/access.log"``. Events from the Ubuntu endpoint appear. | Check that the Wazuh agent configuration on the Ubuntu endpoint has a ``<localfile>`` entry for ``/var/log/apache2/access.log``, then restart the Wazuh agent.                                                                                                                                                    |
++--------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``apache-http`` integration is enabled | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``apache-http`` shows as enabled.                                    | Enable it and run the attack again. While it's off, Wazuh drops the events without any message.                                                                                                                                                                                                                   |
++--------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

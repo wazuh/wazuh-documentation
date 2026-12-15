@@ -50,11 +50,11 @@ To verify the Wazuh manager API certificate, copy ``/etc/wazuh-manager/export/ca
 Linux/Unix and macOS
 --------------------
 
-#. Generate a JSON Web Token (JWT) to authenticate to the Wazuh manager API. Replace ``<WAZUH_MANAGER_API_USER>`` and ``<WAZUH_MANAGER_API_PASSWORD>`` with the Wazuh manager API credentials, and ``<WAZUH_MANAGER_ADDRESS>`` with the Wazuh manager IP address or fully qualified domain name (FQDN):
+#. Generate a JSON Web Token (JWT) to authenticate to the Wazuh manager API. Replace ``<WAZUH_MANAGER_API_USER>`` with the Wazuh manager API user, and ``<WAZUH_MANAGER_ADDRESS>`` with the Wazuh manager IP address or fully qualified domain name (FQDN). ``curl`` asks for the password, so it stays out of the shell history:
 
    .. code-block:: console
 
-      # TOKEN=$(curl -u <WAZUH_MANAGER_API_USER>:<WAZUH_MANAGER_API_PASSWORD> --cacert /root/wazuh-manager-ca.pem -X POST "https://<WAZUH_MANAGER_ADDRESS>:55000/security/user/authenticate?raw=true")
+      # TOKEN=$(curl -u <WAZUH_MANAGER_API_USER> --cacert /root/wazuh-manager-ca.pem -X POST "https://<WAZUH_MANAGER_ADDRESS>:55000/security/user/authenticate?raw=true")
 
    Confirm that the command generated the token successfully:
 

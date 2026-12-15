@@ -16,6 +16,9 @@ Wazuh supports HIPAA compliance by performing log data analysis, configuration a
 
    These rules and control mappings are indicative and do not by themselves certify compliance. See :doc:`Regulatory compliance </compliance/index>` for more details.
 
+View HIPAA data on the Wazuh dashboard
+---------------------------------------
+
 Follow these steps to view the HIPAA-related data on the Wazuh dashboard:
 
 #. Navigate to **Security operations** > **Regulatory Compliance**, then click **HIPAA**.
@@ -50,6 +53,9 @@ Follow these steps to view the HIPAA-related data on the Wazuh dashboard:
       :align: center
       :width: 80%
 
+Map rules to HIPAA requirements
+--------------------------------
+
 Wazuh includes standard decoders, Key-Value Databases (KVDBs), and rules that detect threats, system errors, security misconfigurations, and policy violations across monitored systems and applications. By default, these rules map to the associated HIPAA requirements. In Wazuh 5.0, :doc:`rules </user-manual/data-analysis/rules>` use the Sigma format. Wazuh 5.0 doesn't use XML rules. You can map a custom rule to one or more HIPAA requirements. To do this, add the requirement to the ``hipaa`` list under the ``compliance`` field of the rule. For example:
 
 .. code-block:: yaml
@@ -62,13 +68,16 @@ Wazuh includes standard decoders, Key-Value Databases (KVDBs), and rules that de
 
 See the :ref:`compliance <data_analysis_rules_compliance>` section for more information about configuring compliance mappings for Wazuh rules. To create a custom rule and put it into production, see :ref:`Create a custom rule <data_analysis_create_custom_rule>`.
 
-The `Wazuh for HIPAA guide (PDF) <https://wazuh.com/resources/wazuh-for-HIPAA-guide-v2.0.pdf>`__ maps HIPAA compliance requirements to the Wazuh capabilities and modules that help address them. You can find examples of technical requirements that Wazuh supports in the following sections:
+HIPAA requirements and use cases
+---------------------------------
+
+The `Wazuh for HIPAA guide (PDF) <https://wazuh.com/resources/wazuh-for-HIPAA-guide-v2.0.pdf>`__ maps HIPAA compliance requirements to the Wazuh capabilities and modules that help address them. The use cases are in the following sections:
 
 .. toctree::
    :maxdepth: 1
 
    164.308.a.1.ii.a
-   164.308.a.5.ii.b
+   HIPAA § 164.308(a)(5)(ii)(B) - Protection from malware <164.308.a.5.ii.b>
    164.308.a.6.ii
    164.308.a.8
    164.312.a.2.iii

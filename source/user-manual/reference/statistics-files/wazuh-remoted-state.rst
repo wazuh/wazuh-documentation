@@ -61,6 +61,7 @@ Sample response:
                      }
                   },
                   "tcp_sessions": 1,
+                  "tcp_sessions_unassociated": 0,
                   "control_messages_queue_usage": 0,
                   "control_messages_queue_breakdown": {
                      "inserted": 312,

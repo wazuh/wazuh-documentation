@@ -24,7 +24,7 @@ Wazuh includes out-of-the-box detection rules with compliance mappings for multi
    :align: center
    :width: 80%
 
-You can also create :ref:`custom detection rules <data_analysis_create_custom_rule>` and map them to your organization's compliance requirements by adding compliance identifiers to the rule metadata. Custom compliance mappings extend Wazuh to cover internal policies and additional regulatory standards.
+You can also create :ref:`custom detection rules <data_analysis_create_custom_rule>` and map them to requirements of the supported frameworks by adding compliance identifiers to the rule metadata.
 
 .. _regulatory_compliance_assessing_security_configurations:
 
@@ -108,7 +108,7 @@ Monitoring security events
 
 Wazuh collects and analyzes operating system, application, and security logs from monitored systems. It also receives data from network devices and applications through supported integrations or syslog sources. For example, network devices can send syslog messages to a relay endpoint, where a Wazuh agent reads the messages. The Wazuh manager does not provide a syslog listener.
 
-Wazuh detection rules identify security events such as authentication failures, privilege changes, suspicious activity, system errors, and policy violations. These rules carry compliance mappings such as :doc:`PCI DSS 10.x </compliance/pci-dss/log-analysis>`, :doc:`HIPAA 164.312(b) </compliance/hipaa/164.312.b>`, and NIST SP 800-53 Audit and Accountability (AU) controls. Security teams can use the mappings to search for the security findings that relate to a specific requirement.
+Wazuh detection rules identify security events such as authentication failures, privilege changes, suspicious activity, system errors, and policy violations. Depending on the rule, these rules carry compliance mappings such as :doc:`PCI DSS 10.x </compliance/pci-dss/log-analysis>`, :doc:`HIPAA 164.312(b) </compliance/hipaa/164.312.b>`, and NIST SP 800-53 Audit and Accountability (AU) controls. Security teams can use the mappings to search for the security findings that relate to a specific requirement.
 
 The Wazuh dashboard shows a finding for a deleted registry key on a Windows endpoint.
 

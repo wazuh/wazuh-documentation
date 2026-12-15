@@ -8,7 +8,7 @@
 wodle name="aws-s3"
 ======================
 
-Prerequisite: the Wazuh module for AWS runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Install dependencies </cloud-security/amazon/services/prerequisites/dependencies>`.
+Prerequisite: the Wazuh module for AWS runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Install dependencies </cloud-security/amazon/services/prerequisites/dependencies>`. The module isn't available on Windows: a Windows agent ignores the section with a warning. The deprecated name ``aws-cloudtrail`` is still accepted and logs a deprecation warning.
 
 .. topic:: XML section name
 
@@ -201,7 +201,7 @@ name: Name of the S3 bucket from where logs are read.
 aws_account_id
 ~~~~~~~~~~~~~~~
 
-The AWS Account ID for the bucket logs. Only works with CloudTrail buckets.
+The AWS Account ID for the bucket logs. Works with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets.
 
 +----------------------+----------------------------------------------------+
 | **Default value**    | All accounts                                       |
@@ -317,7 +317,7 @@ A valid date, in YYYY-MMM-DD format. Only logs from that date onwards will be pa
 regions
 ~~~~~~~~
 
-A comma-separated list of regions to limit parsing of logs. Only works with CloudTrail buckets.
+A comma-separated list of regions to limit parsing of logs. Works with CloudTrail, VPC, Config, GuardDuty, ALB, CLB, and NLB buckets.
 
 +----------------------+-----------------------------------------+
 | **Default value**    | All regions                             |
@@ -328,7 +328,7 @@ A comma-separated list of regions to limit parsing of logs. Only works with Clou
 aws_organization_id
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Name of AWS organization. Only works with CloudTrail buckets.
+Name of AWS organization. Works with CloudTrail, Config, VPC, and GuardDuty buckets.
 
 +----------------------+-------------------------------+
 | **Default value**    | N/A                           |

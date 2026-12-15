@@ -8,7 +8,7 @@ Importing the client key to the Wazuh agent
 
 Configure the Wazuh agent with the client key that you received from the Wazuh manager. The Wazuh agent uses this key to authenticate and communicate with the Wazuh manager.
 
-You can retrieve the client key by using the :api-ref:`GET /agents/{agent_id}/key <operation/api.controllers.agent_controller.get_agent_key>` endpoint in **Server management** > **Dev Tools** on the Wazuh dashboard. Replace ``{agent_id}`` with the Wazuh agent ID returned when you :doc:`requested the client key <requesting-the-key>`.
+You can retrieve the client key by using the :api-ref:`GET /agents/{agent_id}/key <operation/api.controllers.agent_controller.get_agent_key>` endpoint in **Server management** > **Dev Tools** on the Wazuh dashboard. Replace ``{agent_id}`` with the Wazuh agent ID returned when you :doc:`requested the client key <requesting-the-key>`. The commands below pass the key with ``-i``, which leaves it in the shell history. To keep it out, run ``manage_agents`` with no options, enter ``I``, and paste the key when prompted. After the import, the Wazuh agent verifies the Wazuh manager only if ``<certificate_authorities>`` is set, as in :doc:`Enrollment through agent configuration </user-manual/agent/agent-enrollment/enrollment-methods/via-agent-configuration/index>`. Otherwise, it connects with TLS verification disabled.
 
 .. thumbnail:: /images/manual/agent/api-get-agent-key.png
    :title: GET /agents/{agent_id}/key request
@@ -81,12 +81,6 @@ Follow the steps below to import the client key to a Windows endpoint.
    .. code-block:: powershell
 
       > & "C:\Program Files (x86)\ossec-agent\manage_agents.exe" -i <KEY>
-
-   For 32-bit systems:
-
-   .. code-block:: powershell
-
-      > & "C:\Program Files\ossec-agent\manage_agents.exe" -i <KEY>
 
    The output looks like this:
 

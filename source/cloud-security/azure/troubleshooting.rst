@@ -3,8 +3,8 @@
 .. meta::
    :description: Troubleshoot the Wazuh module for Azure and the Wazuh module for Microsoft Graph when no Microsoft Azure or Microsoft Graph events appear on the Wazuh dashboard.
 
-Troubleshooting
-===============
+Troubleshooting the Wazuh modules for Azure and Microsoft Graph
+===============================================================
 
 If no Microsoft Azure or Microsoft Graph events appear on the Wazuh dashboard, check the following on the Wazuh agent:
 

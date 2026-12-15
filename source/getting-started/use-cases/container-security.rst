@@ -13,7 +13,7 @@ Wazuh helps organizations secure containerized environments by monitoring Docker
 Monitoring container runtime activity
 -------------------------------------
 
-The Wazuh agent captures the events that the Docker engine reports in real time with its :doc:`Docker listener </user-manual/capabilities/container-security/monitoring-docker>` module. These events include container creation, startup, pause, shutdown, and removal. The standard Docker integration generates findings for activity that needs attention. Examples include pulling an image from an untrusted registry, killing a container, or deleting an image. The Docker integration is disabled by default, so you enable it on the Wazuh dashboard before Wazuh analyzes Docker events.
+The Wazuh agent captures the events that the Docker engine reports in real time with its :doc:`Docker listener </user-manual/capabilities/container-security/monitoring-docker>` module. These events include container creation, startup, pause, shutdown, and removal. The standard Docker integration generates findings for activity that needs attention. Examples include pulling an image from an untrusted registry, killing a container, or deleting an image. The Docker listener module and the Docker integration are disabled by default. To use them, install the Python Docker library on each Docker host, enable the module in the Wazuh agent configuration, and enable the integration on the Wazuh dashboard. See :doc:`Monitoring Docker environments </user-manual/capabilities/container-security/monitoring-docker>` for the steps.
 
 Security teams can investigate unexpected runtime activity, identify unauthorized container deployments, and monitor lifecycle events across their container environment.
 

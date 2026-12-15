@@ -24,6 +24,6 @@ The following sections show how to enroll the Wazuh agent on different operating
 .. toctree::
    :maxdepth: 1
 
-   linux-endpoint
-   windows-endpoint
-   macos-endpoint
+   Linux/Unix endpoint <linux-endpoint>
+   Windows endpoint <windows-endpoint>
+   macOS endpoint <macos-endpoint>

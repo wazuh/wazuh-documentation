@@ -41,7 +41,7 @@ Identify endpoints with critical vulnerabilities in your environment and use the
    -  **Operator**: ``is``
    -  **Value**: ``Critical``
 
-   The filtered view lists the vulnerable packages and the endpoints where they are installed.
+   The filtered view lists the vulnerable packages and the endpoints where they are installed. For vulnerabilities of the operating system itself, such as macOS or Windows, name the operating system as the package. **Packages** doesn't list it. Find those endpoints in the **System** tab, under **OS**.
 
    .. thumbnail:: /images/manual/system-inventory/use-case-2-vulnerability-management.png
       :title: Use case 2: Vulnerability management

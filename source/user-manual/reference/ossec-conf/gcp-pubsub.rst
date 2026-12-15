@@ -8,7 +8,7 @@
 gcp-pubsub
 ==========
 
-Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Installing dependencies </cloud-security/gcp/prerequisites/dependencies>`.
+Prerequisite: the Google Cloud integration runs on a Wazuh agent and needs Python 3 and the Python packages listed in :doc:`Installing dependencies </cloud-security/gcp/prerequisites/dependencies>`. The module isn't available on Windows: a Windows agent ignores the section with a warning.
 
 .. topic:: XML section name
 
@@ -101,22 +101,22 @@ max_messages
 
 Maximum number of messages pulled in each iteration. This value does not depend on the number of threads used.
 
-+----------------------+---------------+
-| **Default value**    | 100           |
-+----------------------+---------------+
-| **Allowed values**   | Any integer   |
-+----------------------+---------------+
++----------------------+---------------------------------------+
+| **Default value**    | 100                                   |
++----------------------+---------------------------------------+
+| **Allowed values**   | A non-negative integer, digits only   |
++----------------------+---------------------------------------+
 
 num_threads
 ^^^^^^^^^^^^
 
 Number of threads used to pull in each iteration. The maximum number of messages is divided between all the configured threads.
 
-+----------------------+---------------+
-| **Default value**    | 1             |
-+----------------------+---------------+
-| **Allowed values**   | Any integer   |
-+----------------------+---------------+
++----------------------+---------------------------------------+
+| **Default value**    | 1                                     |
++----------------------+---------------------------------------+
+| **Allowed values**   | A non-negative integer, digits only   |
++----------------------+---------------------------------------+
 
 .. note::
    The number of threads will be truncated to the maximum allowed, depending on the number of CPU cores. The maximum value is ``number_of_physical_cores * 5``.

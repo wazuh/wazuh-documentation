@@ -19,7 +19,7 @@ This file provides information about the agent, such as the number of generated 
 By default, this file is updated every 5 seconds. You can change this interval by modifying ``agent.state_interval`` in the :ref:`internal configuration <reference_internal_options>` file.
 
 .. note::
-   This file is created the first time the agent connects to the manager.
+   The agent creates this file when it starts, before it enrolls or connects, with the status ``pending``.
 
 The content differs slightly between agent versions.
 

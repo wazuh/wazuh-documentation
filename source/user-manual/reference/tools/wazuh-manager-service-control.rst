@@ -67,8 +67,9 @@ The tool exits with ``1`` when it refuses the action, and prints ``wazuh-manager
 |                                                                                          | ``bin/.process_list``, or ``systemctl`` isn't owned by root, or is writable by its group or |
 |                                                                                          | by others.                                                                                  |
 +------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
-| ``the manager configuration or credentials check failed; the manager was not restarted`` | The checks failed. The Wazuh manager keeps running. The check output is on standard error   |
-|                                                                                          | and in the Wazuh manager log.                                                               |
+| ``the manager configuration or credentials check failed; the manager was not restarted`` | The checks failed. The Wazuh manager keeps running. For reload, the message ends with ``the |
+|                                                                                          | manager was not reloaded``. The check output is on standard error and in the Wazuh manager  |
+|                                                                                          | log.                                                                                        |
 +------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------+
 | ``cannot determine a safe manager service state``                                        | For ``reload``, the service didn't become active or stopped within 60 seconds, or its state |
 |                                                                                          | couldn't be read.                                                                           |

@@ -22,4 +22,6 @@ emptyTocNodes = [
     'installation-guide/distributed-deployment/step-by-step-installation/wazuh-cluster/index',
     'installation-guide/uninstalling-wazuh/index',
     'user-manual/capabilities/active-response/ar-use-cases/index',
+    'user-manual/manager-group',
+    'user-manual/indexer-group',
 ]

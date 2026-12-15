@@ -11,6 +11,6 @@ Wazuh collects the access logs that Elastic Load Balancing stores in an Amazon S
 .. toctree::
    :titlesonly:
 
-   Amazon Application Load Balancer (ALB)<alb>
-   Amazon Classic Load Balancer (CLB)<clb>
-   Amazon Network Load Balancer (NLB)<nlb>
+   Application Load Balancer (ALB) <alb>
+   Classic Load Balancer (CLB) <clb>
+   Network Load Balancer (NLB) <nlb>

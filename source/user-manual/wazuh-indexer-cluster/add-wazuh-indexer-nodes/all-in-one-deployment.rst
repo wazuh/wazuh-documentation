@@ -11,7 +11,7 @@ All-in-one deployment
 Certificates creation and deployment
 ------------------------------------
 
-Where ``root-ca.key`` is depends on how you installed the all-in-one deployment. With the installation assistant, it is in the ``wazuh-ca`` directory beside the installation assistant. With the step-by-step guide, it is in ``/etc/wazuh-indexer/ca``. Issue the certificate for the new node with this root CA, so the certificates of the existing components remain valid.
+Where ``root-ca.key`` is depends on how you installed the all-in-one deployment. After an all-in-one installation with the installation assistant or with the step-by-step guide, it is in ``/etc/wazuh-indexer/ca``. Issue the certificate for the new node with this root CA, so the certificates of the existing components remain valid.
 
 Perform the following steps on the existing all-in-one node.
 

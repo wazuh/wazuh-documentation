@@ -32,11 +32,12 @@ Index
    cloud-security/monitoring
    compliance/index
    proof-of-concept-guide/index
-   Integrations guide <integrations-guide/index>
+   cloud-service/index
+   migration-guide/index
    release-notes/index
 
 ..
    upgrade-guide/index
-   migration-guide/index
-   Wazuh Cloud service <cloud-service/index>
+   Integrations guide <integrations-guide/index>
+   backup-guide/index
    development/index

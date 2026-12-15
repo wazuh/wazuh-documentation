@@ -64,7 +64,7 @@ This dashboard shows file activity over time, monitored file inventory, and even
 Threat intelligence
 ^^^^^^^^^^^^^^^^^^^
 
-This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, vulnerability detection, and case management. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh CTI delivers and its synchronization state.
+This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, and vulnerability detection. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh CTI delivers and its synchronization state.
 
 .. _wazuh_dashboard_navigating_the_wazuh_dashboard_threat_hunting:
 
@@ -91,13 +91,6 @@ This dashboard shows detected vulnerabilities, affected endpoints, severity leve
    :width: 80%
    :title: Vulnerability detection
    :alt: Vulnerability detection
-
-.. _wazuh_dashboard_navigating_the_wazuh_dashboard_case_management:
-
-Case Management
-~~~~~~~~~~~~~~~
-
-This dashboard shows investigation cases by status, severity, and priority on its **Cases** tab.
 
 .. _wazuh_dashboard_navigating_the_wazuh_dashboard_mitre_att_ck:
 
@@ -147,7 +140,20 @@ To check one value, type a domain, URL, IP address, ``host:port``, file hash, or
 Security operations
 ^^^^^^^^^^^^^^^^^^^
 
-This section shows dashboards for IT hygiene data, such as system inventory and vulnerabilities, as well as regulatory standards.
+This section shows the Case Management, IT Hygiene, Regulatory Compliance, and Incident Response dashboards.
+
+.. _wazuh_dashboard_navigating_the_wazuh_dashboard_case_management:
+
+Case Management
+~~~~~~~~~~~~~~~
+
+This dashboard shows investigation cases by status, severity, and priority on its **Cases** tab.
+
+.. thumbnail:: /images/wazuh-dashboard/navigating/security-operations-case-management.png
+   :align: center
+   :width: 80%
+   :title: Case Management
+   :alt: Case Management dashboard, Cases tab, with the Cases by status, Cases by severity, and Cases by priority panels and the cases table
 
 IT Hygiene
 ~~~~~~~~~~
@@ -474,7 +480,7 @@ This section allows users to send queries using the Wazuh indexer API. It can be
 Settings
 ~~~~~~~~
 
-This section allows you to enable or disable indexing of raw events into the ``wazuh-events-raw-v5`` indices. These indices store all events received from the Wazuh manager regardless of whether they trigger an alert.
+This section allows you to enable or disable indexing of raw events into the ``wazuh-events-raw-v5`` indices. These indices store all events received from the Wazuh manager regardless of whether they trigger an alert. To hide this setting, add ``index-raw-events`` to ``wazuh.disabledSettings`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` on the Wazuh dashboard server. The default is an empty list, and ``index-raw-events`` is the only accepted value.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/settings-indexer.png
    :align: center
@@ -486,6 +492,8 @@ Dashboard management
 ^^^^^^^^^^^^^^^^^^^^
 
 The **Dashboard management** section includes **Dashboards Management**, **Server API**, **About**, and **Health Check**. Dashboards Management includes the options for creating and managing index patterns, data sources, saved objects, and advanced settings. Server API shows the Wazuh manager API connection that the Wazuh dashboard uses and its status. About shows the Wazuh dashboard version. Health Check shows the results of the checks the Wazuh dashboard runs on its saved objects, index patterns, and Wazuh manager API connection.
+
+In ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` file of the Wazuh dashboard server, ``wazuh_core.healthCheckCertificateExpiryWarningDays`` sets how many days before a certificate expires **Health Check** shows a warning. The default is 30. ``wazuh_core.healthCheckCertificateExpiryCriticalDays`` sets how many days before expiry it shows an error. The default is 7, and the value must be lower than the warning value.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/dashboards-management.png
    :align: center
@@ -521,6 +529,12 @@ Advanced settings
 The **Advanced Settings** section provides options for customizing the behavior and appearance of the Wazuh dashboard. The settings are grouped into General, Appearance, Discover, Notifications, Reporting, Search, Timeline, VisBuilder, and Visualization. These settings help tailor the dashboard to specific monitoring, analysis, and operational requirements.
 
 The **General** group includes **Check for updates** (``check_updates.enabled``), which replaces ``wazuh.updates.disabled`` of Wazuh 4.x. When it is on, the Wazuh dashboard checks for available updates and shows the update notifications. The default is off (``false``), so no check is done.
+
+The ``timeout`` setting sets how long, in milliseconds, the Wazuh dashboard waits for a Wazuh manager API response. The default is ``20000``, and values under ``1500`` are ignored.
+
+The ``reports.csv.maxRows`` setting caps the rows of a CSV report. The default is ``10000``. A higher value also needs a higher ``index.max_result_window`` on the Wazuh indexer.
+
+The ``enrollment.dns``, ``enrollment.port``, and ``enrollment.path`` settings build the agent deployment command. All three are empty by default, so the agent defaults apply: port ``1517`` and path prefix ``/wazuh-manager/``.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/advanced-settings.png
    :align: center

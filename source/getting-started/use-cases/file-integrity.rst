@@ -8,7 +8,7 @@ File integrity monitoring
 
 File integrity monitoring (FIM) tracks changes to files and directories by detecting file creation, modification, and deletion events. It helps protect critical files by continuously monitoring their integrity and identifying changes that indicate unauthorized activity or a security incident.
 
-The Wazuh :doc:`file integrity monitoring </user-manual/capabilities/file-integrity/index>` capability monitors configured files and directories and records file creation, modification, and deletion events. When a monitored file changes, Wazuh compares its checksum against a previously recorded baseline and generates a finding if it detects a mismatch.
+The Wazuh :doc:`file integrity monitoring </user-manual/capabilities/file-integrity/index>` capability monitors configured files and directories and records file creation, modification, and deletion events. When a monitored file changes, Wazuh compares its checksum against a previously recorded baseline and generates a finding if it detects a mismatch. Changes that the scan finds when the Wazuh agent starts, such as changes made while the agent was stopped, :ref:`become part of the baseline <ossec_conf_syscheck_notify_first_scan>` and don't generate findings.
 
 The FIM module supports :ref:`real-time monitoring <real_time_monitoring>` and :ref:`scheduled scans <scheduled_scans>`, allowing you to monitor files according to their sensitivity and operational requirements.
 
@@ -48,7 +48,7 @@ Monitoring file integrity
 
 Configuration files and file attributes can change frequently across an IT infrastructure. Unvalidated changes can affect endpoint behavior and the applications running on them. The FIM module establishes a baseline for monitored files and detects changes by comparing their checksums and attributes against that baseline.
 
-The FIM module supports real-time and scheduled monitoring, allowing organizations to monitor files according to their sensitivity and operational requirements. It also identifies the user and process responsible for a change. It records changes to the contents of monitored text files and collects selected file attributes. See the :doc:`Advanced configuration options </user-manual/capabilities/file-integrity/advanced-settings>` for details about these monitoring options.
+The FIM module supports real-time and scheduled monitoring, allowing organizations to monitor files according to their sensitivity and operational requirements. With :ref:`who-data monitoring <who-data-monitoring>` enabled, it also identifies the user and process responsible for a change. With the ``report_changes`` option enabled, it records changes to the contents of monitored text files. It also collects selected file attributes. See the :doc:`Advanced configuration options </user-manual/capabilities/file-integrity/advanced-settings>` for details about these monitoring options.
 
 The following image shows an example of a finding generated when a monitored file changes on an Ubuntu endpoint.
 

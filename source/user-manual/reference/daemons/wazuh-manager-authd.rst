@@ -40,9 +40,9 @@ For more information about agent enrollment and the available authentication met
 +----------------+----------------------------------------------------------------------------------------------+
 | -p <port>      | Specifies the port used by the enrollment service. The default is 1515.                      |
 +----------------+----------------------------------------------------------------------------------------------+
-| -P             | Forces shared-password enrollment on. The daemon itself has this method disabled by default, |
-|                | but the configuration shipped by the installer enables it. The password is read from         |
-|                | /etc/wazuh-manager/authd.pass or generated automatically.                                    |
+| -P             | Forces shared-password enrollment on. Shared-password enrollment is on by default, so ``-P`` |
+|                | matters only when the configuration sets ``<use_password>`` to ``no``. The password is read  |
+|                | from /etc/wazuh-manager/authd.pass or generated automatically.                               |
 +----------------+----------------------------------------------------------------------------------------------+
 | -s             | Enables source host verification. Use this option with -v.                                   |
 +----------------+----------------------------------------------------------------------------------------------+

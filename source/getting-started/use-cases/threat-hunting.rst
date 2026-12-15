@@ -15,7 +15,7 @@ Hunting for indicators of compromise
 
 Wazuh helps security teams proactively search for indicators of compromise (IoCs), including malicious IP addresses, domains, URLs, and file hashes. Wazuh uses information from the `Wazuh Cyber Threat Intelligence (CTI) <https://cti.wazuh.com/>`__ platform and custom :doc:`key-value databases (KVDBs) </user-manual/data-analysis/key-value-databases>` to match these indicators against endpoint security events. An indicator match identifies the systems that communicated with known malicious infrastructure.
 
-The Wazuh normalization engine :doc:`enriches events </user-manual/data-analysis/enrichment>` during processing with IoC and GeoIP context. When an event matches an indicator from Wazuh CTI, the finding includes threat details. These details include the provider, confidence level, and associated malware family. GeoIP enrichment also adds geolocation information for IP addresses when available.
+The Wazuh normalization engine :doc:`enriches events </user-manual/data-analysis/enrichment>` during processing with IoC and GeoIP context. When an event matches an indicator from Wazuh CTI, the finding includes threat details. These details include the provider, the confidence level and, when available, the associated malware family. GeoIP enrichment also adds geolocation information for IP addresses when available.
 
 Security teams can use the **Discover** section of the Wazuh dashboard to search findings and historical telemetry for matching IoCs. They can identify affected endpoints and investigate potential threats across their environment.
 
@@ -76,11 +76,11 @@ Wazuh :doc:`file integrity monitoring (FIM) </user-manual/capabilities/file-inte
 
 Attackers often establish persistence by modifying startup locations such as the Windows Run and RunOnce registry keys, scheduled tasks, cron entries, and startup folders. They can also modify web-accessible directories to deploy web shells. By default, Wazuh monitors the Windows Run and RunOnce keys, the Windows Startup folder, and the Linux ``/etc`` directory, which holds system cron entries. You add other locations, such as web directories, to the FIM configuration. Wazuh synchronizes the current file and registry state across monitored endpoints.
 
-Threat hunters can investigate FIM findings in two ways. They can review recent findings to identify new or modified persistence locations. The *who-data* information shows the user and process responsible for each change. They can also query the synchronized FIM state to identify persistence artifacts that currently exist across all monitored endpoints, regardless of when they were created.
+Threat hunters can investigate FIM findings in two ways. They can review recent findings to identify new or modified persistence locations. When :ref:`who-data monitoring <who-data-monitoring>` is enabled, the findings show the user and process responsible for each change. They can also query the synchronized FIM state to identify persistence artifacts that currently exist across all monitored endpoints, regardless of when they were created.
 
 The ``report_changes`` attribute records the content added or modified in monitored text files. Security teams use it to tell legitimate configuration updates from injected payloads.
 
-The Wazuh dashboard shows FIM findings for changes to monitored files and registry keys. Each finding includes the user, process, and modified content that *who-data* and *report_changes* record.
+The Wazuh dashboard shows FIM findings for changes to monitored files and registry keys. When you enable :ref:`who-data <who-data-monitoring>` and ``report_changes``, each finding also includes the user, process, and modified content they record.
 
 .. thumbnail:: /images/getting-started/use-cases/threat-hunting/file-and-registry-change-findings.png
    :title: FIM findings showing the user, process, and modified content of changed files and registry keys

@@ -51,6 +51,7 @@ Here is an example that runs a scan the 15th of every month:
     </sca>
 
 .. thumbnail:: ../images/release-notes/3.9.0/app-security-configuration-assessment-alert.png
+  :alt: Security configuration assessment alert in the Wazuh app
   :title: Security configuration assessment alert
   :align: center
   :width: 100%
@@ -197,6 +198,7 @@ Edit the content of the configuration file for one or more nodes using the inter
 
 
 .. thumbnail:: ../images/release-notes/3.9.0/app-configuration-editor.png
+  :alt: Wazuh manager configuration editor in the Wazuh app
   :title: Wazuh manager configuration editor
   :align: center
   :width: 100%
@@ -207,6 +209,7 @@ Edit the content of the configuration file for one or more nodes using the inter
 Thanks to the recently added Wazuh API endpoints, the app comes with multiple improvements for the ruleset section, including rules, decoders and CDB list management.
 
 .. thumbnail:: ../images/release-notes/3.9.0/app-ruleset-editor.png
+  :alt: Ruleset editor in the Wazuh app
   :title: Ruleset editor
   :align: center
   :width: 100%
@@ -216,6 +219,7 @@ Thanks to the recently added Wazuh API endpoints, the app comes with multiple im
 For those cases you want to see a visualization bigger than it is, you can click the expand icon.
 
 .. thumbnail:: ../images/release-notes/3.9.0/app-expand-visualizations.png
+  :alt: Visualization with the expand icon in the Wazuh app
   :title: Expand visualizations
   :align: center
   :width: 100%

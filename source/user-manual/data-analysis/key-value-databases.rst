@@ -87,7 +87,7 @@ Creating a KVDB
 
 The following example demonstrates how to set up a KVDB on the Wazuh dashboard. In this example, you create a KVDB and use it to enrich an event when the source IP address matches a known entry. The KVDB, the decoder, and the rule must belong to an integration in the draft space. If you don't have one yet, create it first as described in :doc:`Integration </user-manual/data-analysis/integration>`.
 
-#. Navigate to **Ruleset management > Normalization > KVDBs**. Make sure you are in the **Draft** space, click **Actions**, and select **Create**.
+#. Navigate to **Ruleset management > KVDBs**. Make sure you are in the **Draft** space, click **Actions**, and select **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-kvdb.png
       :title: Create a KVDB
@@ -95,7 +95,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
       :align: center
       :width: 80%
 
-#. Specify the **Integration**, the **Author**, and ``test_KVDB`` as the **Title**. Add a ``key`` and ``value`` in the **Content** section.
+#. Specify the **Integration**, the **Author**, and ``test_KVDB`` as the **Title**. The title can't contain spaces. Add a ``key`` and ``value`` in the **Content** section.
 
    In this example:
 
@@ -110,7 +110,7 @@ The following example demonstrates how to set up a KVDB on the Wazuh dashboard. 
 
    Click **Create KVDB**.
 
-#. Navigate to **Ruleset management > Normalization > Decoders > Actions** and click **Create**.
+#. Navigate to **Ruleset management > Decoders > Actions** and click **Create**.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-decoder-menu.png
       :title: Create a decoder

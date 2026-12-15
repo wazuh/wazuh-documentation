@@ -65,11 +65,11 @@ Complete these steps on the endpoint that holds ``root-ca.key``.
       # mkdir -p ~/certs-tool && cd ~/certs-tool
       # cp /usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh ~/certs-tool/
 
-   The Wazuh indexer package ships this copy of the tool. Work on a copy, so the new ``config.yml`` and certificates don't replace the files of the deployment in ``/usr/share/wazuh-indexer/tools/``. On an endpoint without the Wazuh indexer, `download the tool <https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh>`__ to the same path instead:
+   The Wazuh indexer package ships this copy of the tool. Work on a copy, so the new ``config.yml`` and certificates don't replace the files of the deployment in ``/usr/share/wazuh-indexer/tools/``. On an endpoint without the Wazuh indexer, `download the tool <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh>`__ to the same path instead:
 
    .. code-block:: console
 
-      # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
+      # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
 
 #. Create the ``~/certs-tool/config.yml`` file with the new node only:
 

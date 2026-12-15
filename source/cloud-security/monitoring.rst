@@ -24,7 +24,7 @@ The following sections explain how to monitor each platform:
    :hidden:
    :maxdepth: 2
 
-   amazon/index
+   Monitoring AWS <amazon/index>
    azure/index
    github/index
    gcp/index

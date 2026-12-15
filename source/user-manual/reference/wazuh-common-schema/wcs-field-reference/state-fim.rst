@@ -76,7 +76,7 @@ Example: Detect a file by its hash, then find every endpoint that has it
 
 WCS uses the same field names in events and in state indices. ``file.hash.sha256`` is in the FIM events that the Wazuh agent sends when a file changes, and in the ``wazuh-states-fim-files`` index that keeps the current state of each file. First a rule flags the hash in a FIM event, then a query finds every endpoint that still has the file. Replace the hash with one from your threat report.
 
-Create the rule in **Ruleset management** > **Detection** > **Rules**. The rule's ``logsource.product`` must match the title of the integration you create it in. The events come from the built-in ``wazuh-fim`` integration, so create the rule in a custom integration titled ``wazuh-fim``. Then promote it to the custom space and add it to a custom detector in **Ruleset management** > **Detection** > **Detectors**. In the query, replace ``<WAZUH_INDEXER_IP_ADDRESS>``, ``<USERNAME>``, and ``<PASSWORD>`` with your values. The highlighted lines show where ``file.hash.sha256`` is used and where it appears in the output.
+Create the rule in **Ruleset management** > **Rules**. The rule's ``logsource.product`` must match the title of the integration you create it in. The events come from the built-in ``wazuh-fim`` integration, so create the rule in a custom integration titled ``wazuh-fim``. Then promote it to the custom space and add it to a custom detector in **Ruleset management** > **Detectors**. In the query, replace ``<WAZUH_INDEXER_IP_ADDRESS>``, ``<USERNAME>``, and ``<PASSWORD>`` with your values. The highlighted lines show where ``file.hash.sha256`` is used and where it appears in the output.
 
 **1. Rule on FIM events**
 

@@ -21,7 +21,13 @@ Once the certificates have been created and copied to the new Wazuh indexer node
 
          .. code-block:: console
 
-            # yum install -y coreutils
+            # yum install -y coreutils diffutils hostname iproute openssl procps-ng util-linux
+
+      .. group-tab:: DNF
+
+         .. code-block:: console
+
+            # dnf install -y coreutils diffutils hostname iproute openssl procps-ng util-linux
 
       .. group-tab:: APT
 

@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: This section is intended to assist in troubleshooting issues.
+   :description: Troubleshoot the Wazuh module for AWS: check that it runs, enable debug mode, and fix credential errors and error codes.
 
 Troubleshooting the Wazuh module for AWS
 ========================================
@@ -83,8 +83,8 @@ The Wazuh module for AWS doesn't work and the following error messages appear in
 .. code-block:: none
    :class: output
 
-   2022/03/03 16:01:48 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  Returned exit code 12
-   2022/03/03 16:01:48 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  Unable to locate credentials
+   2022/03/03 16:01:48 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - Returned exit code 12
+   2022/03/03 16:01:48 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - Unable to locate credentials
 
 Solution
 ~~~~~~~~
@@ -99,8 +99,8 @@ The Wazuh module for AWS doesn't work and the following error messages appear in
 .. code-block:: none
    :class: output
 
-   2022/03/03 16:06:56 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  Returned exit code 3
-   2022/03/03 16:06:56 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  Invalid credentials to access S3 Bucket
+   2022/03/03 16:06:56 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - Returned exit code 3
+   2022/03/03 16:06:56 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - Invalid credentials to access S3 Bucket
 
 Solution
 ~~~~~~~~
@@ -115,8 +115,8 @@ The Wazuh module for AWS doesn't work and the following error messages appear in
 .. code-block:: none
    :class: output
 
-   2022/03/03 15:49:34 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  Returned exit code 23
-   2022/03/03 15:49:34 wazuh-modulesd:aws-s3: WARNING: Bucket:  -  No profile named: 'profile prod' was found in the user config file
+   2022/03/03 15:49:34 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - Returned exit code 23
+   2022/03/03 15:49:34 wazuh-modulesd:aws-s3: WARNING: Bucket: wazuh-cloudtrail - No profile named: 'profile prod' was found in the user config file
 
 Solution
 ~~~~~~~~

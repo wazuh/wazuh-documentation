@@ -37,11 +37,13 @@ For further information, check our `SCA documentation <https://documentation.waz
 Thanks to this additions, the app includes new ``HIPAA`` and ``NIST 800 53`` compliance dashboards.
 
 .. thumbnail:: ../images/release-notes/3.10.0/HIPAA.png
+  :alt: Wazuh app HIPAA compliance dashboard
   :title: Wazuh App HIPAA Dashboard
   :align: center
   :width: 100%
 
 .. thumbnail:: ../images/release-notes/3.10.0/NIST.png
+  :alt: Wazuh app NIST 800-53 compliance dashboard
   :title: Wazuh App NIST Dashboard
   :align: center
   :width: 100%

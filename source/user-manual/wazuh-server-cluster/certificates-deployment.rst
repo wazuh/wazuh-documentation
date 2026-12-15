@@ -66,7 +66,7 @@ Run these commands before you install the Wazuh manager package. The package rea
 
 Replace ``<AGENT_FACING_NAME>`` with the load balancer name, ``<NODE_NAME>`` with the name of the node, and ``<NODE_IP_ADDRESS>`` with the IP address of the node. An explicit list replaces the discovered addresses, so include the names and addresses of the node itself. The package always adds ``localhost``, ``127.0.0.1``, and ``::1``.
 
-To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key. Such nodes include the all-in-one master node and a node added with the step-by-step variant.
+To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key. Such nodes include the all-in-one master node and a node added with the step-by-step variant. If the IP address of a node changes, follow :ref:`Changing the IP address of a worker node <wazuh_manager_cluster_changing_the_ip_address_of_a_worker_node>` or :ref:`Changing the IP address of the master node <wazuh_manager_cluster_changing_the_ip_address_of_the_master_node>` instead, because those steps also move the Wazuh agents.
 
 Change the list on a node that holds root-ca.key
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -126,8 +126,8 @@ On an endpoint without the Wazuh indexer, download the certificates tool and its
 .. code-block:: console
 
    # mkdir -p ~/certs-tool
-   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_CURRENT|.sh
-   # curl -fsSo ~/certs-tool/config.yml https://packages.wazuh.com/production/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_CURRENT|.yml
+   # curl -fsSo ~/certs-tool/wazuh-certs-tool.sh |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-certs-tool-|WAZUH_INSTALLER_VERSION|.sh
+   # curl -fsSo ~/certs-tool/config.yml |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/config-|WAZUH_INSTALLER_VERSION|.yml
 
 The downloaded ``config.yml`` has the same placeholder entries as the packaged file. In the following steps, use ``~/certs-tool/config.yml``, ``~/certs-tool/wazuh-certs-tool.sh``, and ``~/certs-tool/wazuh-certificates/`` in place of the ``/usr/share/wazuh-indexer/tools/`` paths.
 
@@ -373,7 +373,7 @@ CA rotation
 
 A CA rotation replaces the root CA that signs the agent listener certificates without disconnecting the Wazuh agents. The Wazuh agents learn the new CA before any node presents a certificate from it. Run these steps in this order with the ``wazuh-manager-certs`` tool.
 
-Before you start, create the new CA in a new directory that only root can read, for example ``/root/new-ca``. Run the certificates tool on the endpoint where you issue certificates:
+Before you start, create the new CA in a new directory that only root can read, for example ``/root/new-ca``. Run the certificates tool on the endpoint where you issue certificates. The tool reads ``/usr/share/wazuh-indexer/tools/config.yml`` and stops at the first placeholder address in it, even with ``-ca``. If the file still holds placeholders, such as ``<indexer-node-ip>``, first edit it as in step 1 of :ref:`Generate the Wazuh manager certificates <wazuh_manager_cluster_generate_the_wazuh_manager_certificates>`. Then run these commands:
 
 .. code-block:: console
 
@@ -388,7 +388,7 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
       # /var/wazuh-manager/bin/wazuh-manager-certs add <NEW_CA_FILE>
 
-   The bundle then holds both CAs, and the old CA still signs every certificate the nodes present.
+   The bundle then holds both CAs, and the old CA still signs every certificate the nodes present. On a deployment that never published a bundle, ``wazuh-manager-certs check`` reports it as unpublished and exits with 1 until this step. That's expected.
 
 #. On each worker node, download the bundle from the master node:
 
@@ -452,4 +452,4 @@ The new CA is ``/root/new-ca/root-ca.pem``, and its key is ``/root/new-ca/root-c
 
    To find ``<OLD_CA_IDENTITY>``, run ``/var/wazuh-manager/bin/wazuh-manager-certs inspect``. Then run step 2 again on each worker node. After that, on a Wazuh dashboard endpoint that doesn't run a Wazuh manager node, you can also replace ``/etc/wazuh-dashboard/certs/manager-ca.pem`` with ``/etc/wazuh-manager/export/ca.pem`` of the master node, which holds the new CA after step 4.
 
-An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.
+An enrollment token carries a pin of the CA it was minted under. After step 4, a Wazuh agent that enrolls, or runs ``wazuh-agent-auth --certs-only``, with a token minted before step 4 installs the old CA as its only trust anchor, and then can't verify the nodes. After step 5, ``wazuh-agent-auth`` refuses an old token with a ``pin_mismatch`` error instead, and changes nothing on the Wazuh agent. After step 4, mint new tokens on the master node, and revoke the old ones. To list the tokens with their IDs, run ``/var/wazuh-manager/bin/wazuh-manager-authd --list-enrollment-tokens``. To revoke one, run ``/var/wazuh-manager/bin/wazuh-manager-authd --revoke-enrollment-token <TOKEN_ID>``. To repair a Wazuh agent that used an old token, run ``wazuh-agent-auth --certs-only`` with a new token, as in :ref:`Move an enrolled Wazuh agent <wazuh_manager_cluster_move_an_enrolled_wazuh_agent>`.

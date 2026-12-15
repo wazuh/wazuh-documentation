@@ -27,7 +27,7 @@ The Wazuh agent must already be installed without ``WAZUH_ENROLLMENT_TOKEN``, as
 
    #. Store the enrollment password in ``/Library/Ossec/etc/authd.pass``. For the steps and the required file permissions, see the :doc:`Enroll Wazuh agents with password authentication </user-manual/agent/agent-enrollment/security-options/using-password-authentication>` section.
 
-   #. (Recommended) Configure the certificate authority (CA) that signs the Wazuh manager certificate, so that the Wazuh agent verifies the identity of the Wazuh manager. Copy the CA certificate to the endpoint. By default, it's ``/etc/wazuh-manager/certs/root-ca.pem`` on the Wazuh manager. To download it on the endpoint, run the following command. The ``-k`` option skips the certificate check for this download only. To avoid it, copy the file from the Wazuh manager instead.
+   #. (Recommended) Configure the certificate authority (CA) that signs the Wazuh manager certificate, so that the Wazuh agent verifies the identity of the Wazuh manager. Copy the CA certificate to the endpoint. By default, it's ``/etc/wazuh-manager/certs/root-ca.pem`` on the Wazuh manager. To download it on the endpoint, run the following command. The ``-k`` option skips the certificate check for this download only. To avoid it, copy the file from the Wazuh manager instead. To check the downloaded file, run ``openssl x509 -in <FILE> -noout -fingerprint -sha256`` on the endpoint and on the Wazuh manager, and compare the output. The Wazuh manager CA bundle updates only the default trust anchor, ``etc/certs/root-ca.pem`` in the Wazuh agent installation directory, never a CA file at a path that you choose. If the Wazuh manager CA changes, replace that file by hand.
 
       .. code-block:: console
 

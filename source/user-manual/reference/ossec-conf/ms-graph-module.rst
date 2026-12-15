@@ -210,9 +210,10 @@ resource\\relationship
 
 This section configures the relationships content type from which to obtain logs.
 
-For the ``identityProtection`` resource, the configuration includes the following relationship:
+For the ``identityProtection`` resource, the configuration includes the following relationships:
 
 - riskDetections: Retrieves details of user risk, user and application sign-in risk detections from Microsoft Entra ID.
+- servicePrincipalRiskDetections: Retrieves details of the risk detections for service principals (workload identities) from Microsoft Entra ID.
 
 For the ``security`` resource, the configuration includes the following relationships:
 

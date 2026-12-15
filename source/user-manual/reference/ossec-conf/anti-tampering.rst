@@ -15,7 +15,7 @@ anti_tampering
       <anti_tampering>
       </anti_tampering>
 
-The ``<anti_tampering>`` section configures protection against unauthorized uninstallation of the Wazuh agent package on Linux. When enabled, uninstalling the package requires validation through the Wazuh manager API.
+The ``<anti_tampering>`` section configures protection against unauthorized uninstallation of the Wazuh agent package on Linux. When enabled, uninstalling the package requires validation through the Wazuh manager API. You can also set ``<anti_tampering>`` in the :ref:`centralized configuration <reference_centralized_configuration>` (``agent.conf``), which takes precedence over ``ossec.conf``.
 
 Options
 -------
@@ -62,7 +62,7 @@ When package uninstallation protection is enabled, provide the Wazuh manager API
 
 After an all-in-one installation with the installation assistant, the Wazuh manager API listens only on ``127.0.0.1`` and ``::1``, so a Wazuh agent can't reach it. Before you uninstall with validation, set ``host`` in ``/var/wazuh-manager/api/configuration/api.yaml`` to an address the Wazuh agents can reach, and restart the Wazuh manager. See :doc:`API configuration </user-manual/api/configuration>`.
 
-You can create the ``/var/ossec/etc/uninstall_validation.env`` file to export the environment variables. Only the DEB and RPM packages read this file, so uninstallation validation doesn't apply to macOS or Windows agents. A Windows agent doesn't recognize the ``<anti_tampering>`` section and doesn't start if ``ossec.conf`` contains it. For example:
+You can set these variables in the ``/var/ossec/etc/uninstall_validation.env`` file instead. The package scripts read the file as data, not as a script: each line is ``[export ]KEY=value``, nothing in it is expanded or run, and the last line for a key wins. Values in the file override the environment. The file is ignored, with a warning, unless it's a regular file owned by ``root`` that only ``root`` can write to. Only the DEB and RPM packages read this file, so uninstallation validation doesn't apply to macOS or Windows agents. A Windows agent doesn't recognize the ``<anti_tampering>`` section and doesn't start if ``ossec.conf`` contains it. For example:
 
 .. code-block:: bash
 

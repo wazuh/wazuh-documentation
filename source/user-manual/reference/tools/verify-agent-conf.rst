@@ -10,7 +10,7 @@ verify-agent-conf
 
 The ``verify-agent-conf`` tool validates the syntax of centralized ``agent.conf`` configuration files.
 
-Use this tool to identify syntax errors before deploying centralized configuration to Wazuh agents.
+Use this tool to identify syntax errors before deploying centralized configuration to Wazuh agents. The tool exits with 0 when every file it checks is valid, and with 1 otherwise.
 
 Options
 -------
@@ -20,8 +20,9 @@ Options
 +===========+============================================================================================+
 | -d        | Runs the tool in debug mode.                                                               |
 +-----------+--------------------------------------------------------------------------------------------+
-| -f <file> | Specifies the full path to the agent.conf file to validate. If omitted, the tool validates |
-|           | all agent.conf files in the ``/etc/wazuh-manager/shared`` directory.                       |
+| -f <file> | Specifies the full path to the agent.conf file to validate. When the tool runs with no     |
+|           | options at all, it validates all agent.conf files in the ``/etc/wazuh-manager/shared``     |
+|           | directory. With other options and no ``-f``, such as ``-d`` alone, it checks no file.      |
 +-----------+--------------------------------------------------------------------------------------------+
 | -h        | Displays the help message and exits.                                                       |
 +-----------+--------------------------------------------------------------------------------------------+

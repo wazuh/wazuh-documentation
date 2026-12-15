@@ -8,7 +8,7 @@
 wodle name="docker-listener"
 ===============================
 
-Prerequisite: the Docker listener module needs Python 3 and the Python Docker package on the Wazuh agent, as described in :ref:`Monitoring Docker environments <monitoring_docker_configuration>`.
+Prerequisite: the Docker listener module needs Python 3 and the Python Docker package on the Wazuh agent, as described in :ref:`Monitoring Docker environments <monitoring_docker_configuration>`. The module isn't available on Windows: a Windows agent ignores the section with a warning.
 
 .. topic:: XML section name
 

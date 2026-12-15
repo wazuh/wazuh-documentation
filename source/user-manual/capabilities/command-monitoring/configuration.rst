@@ -188,7 +188,7 @@ Wazuh must analyze the command output to generate findings on the Wazuh dashboar
       :align: center
       :width: 80%
 
-#. Navigate to **Ruleset management** > **Detection** > **Rules** and perform the following to create a detection rule.
+#. Navigate to **Ruleset management** > **Rules** and perform the following to create a detection rule.
 
    -  Select the space **Draft**
    -  Click **Actions** > **Create**, select the **YAML Editor**, choose the integration ``command-integration``, paste the detection rule shown below, and click **Create rule**:
@@ -255,7 +255,7 @@ Wazuh must analyze the command output to generate findings on the Wazuh dashboar
       :align: center
       :width: 80%
 
-#. Navigate to **Ruleset management** > **Detection** > **Detectors** to create a detector that applies the detection rule and generates findings.
+#. Navigate to **Ruleset management** > **Detectors** to create a detector that applies the detection rule and generates findings.
 
    -  Click **Create detector**, fill the required fields, and click **Create detector**:
 

@@ -24,7 +24,7 @@ Ruleset management
 
 **Ruleset management** is a core section of the Wazuh dashboard that provides tools for managing the full lifecycle of log normalization and event-based detection. It centralizes the configuration of integrations, decoders, key-value databases (KVDBs), detection rules, and detectors through a unified interface.
 
-Integrations, decoders, KVDBs, rules, and detectors are organized into :ref:`Spaces <dashboard_configurations_space>`. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle, while the Standard space is read-only and contains the built-in content shipped with Wazuh.
+Integrations, decoders, KVDBs, rules, and detectors are organized into :ref:`Spaces <dashboard_configurations_space>`. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle, while the Standard space contains the built-in content shipped with Wazuh. Its decoders, KVDBs, and rules are read-only, but you can enable or disable its integrations, change the enrichment and indexing settings, and manage filters.
 
 The **Ruleset management** section on the Wazuh dashboard is organized into the following sections:
 
@@ -65,9 +65,10 @@ Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The D
 |             |           | active and applied to incoming events processed by the Wazuh      |
 |             |           | normalization engine.                                             |
 +-------------+-----------+-------------------------------------------------------------------+
-| Standard    | Wazuh     | Read-only space containing the default integrations, decoders, and|
-|             |           | rules maintained by the Wazuh CTI and distributed through the     |
-|             |           | Wazuh indexer.                                                    |
+| Standard    | Wazuh     | Space containing the default integrations, decoders, and rules    |
+|             |           | maintained by the Wazuh CTI and distributed through the Wazuh     |
+|             |           | indexer. Its decoders and rules are read-only, but you can        |
+|             |           | disable integrations and manage filters.                          |
 +-------------+-----------+-------------------------------------------------------------------+
 
 User-managed content moves from Draft to Test, and from Test to Custom, through promotion. Each promotion targets the next space in that order.
@@ -148,7 +149,7 @@ Decoder
 
 A decoder defines how a raw log event is parsed and mapped to normalized fields. Decoders are written in YAML and are validated against the Wazuh normalization engine schema. Each decoder belongs to an integration.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Normalization > Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Decoders** to display the decoders in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/decoders-list.png
    :align: center
@@ -219,7 +220,7 @@ A detector connects detection rules to a specific data source (an index or alias
 
 A detector uses the selected data source to determine which events are analyzed by the associated rules. When incoming events match the configured rule conditions, the detector generates findings for further analysis and monitoring. This allows organizations to apply specific detection logic to selected log sources for continuous threat monitoring.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection** > **Detectors** to view all available detectors.
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detectors** to view all available detectors.
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/detectors-list.png
    :align: center
@@ -227,12 +228,12 @@ In the **Ruleset management** section of the Wazuh dashboard, navigate to **Dete
    :title: Detectors list
    :alt: Detectors list
 
-To create a Detector, navigate to **Detection > Detectors > Create detector** under the **Ruleset management** section of the Wazuh dashboard and perform the following actions:
+To create a Detector, navigate to **Detectors > Create detector** under the **Ruleset management** section of the Wazuh dashboard and perform the following actions:
 
 #. Under **Detector details**, enter a **Name**.
 #. Under **Data source**, select an index or alias in **Select indexes/aliases**.
 #. Under **Rules**, click **Custom** in **Space** for your own integrations, or **Standard** for the integrations shipped with Wazuh. Then select an **Integration**.
-#. Select the rules that will be active for this detector under the **Selected rules** panel. Click **Manage** to add or remove individual rules.
+#. Expand **Selected rules** and turn on the rules that this detector runs. **Manage** opens the **Rules** page in a new tab.
 #. Click **Create detector**.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/create-detector.png
@@ -248,9 +249,9 @@ Rules
 
 A detection rule defines the conditions under which the detection engine generates a security finding. Rules operate on fields normalized by decoders and support references to compliance frameworks and the MITRE ATT\&CK framework.
 
-Rules are written in YAML and follow the same promotion lifecycle as integrations and decoders. The Draft, Test, and Custom spaces are user-managed, while the Standard space is read-only.
+Rules are written in YAML and follow the same promotion lifecycle as integrations and decoders. The Draft, Test, and Custom spaces are user-managed, while the rules of the Standard space are read-only.
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection** > **Rules** to display the rules in the space you select in **Space** (Draft, Test, Custom, or Standard).
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Rules** to display the rules in the space you select in **Space** (Draft, Test, Custom, or Standard).
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/rules-list.png
    :align: center
@@ -258,7 +259,7 @@ In the **Ruleset management** section of the Wazuh dashboard, navigate to **Dete
    :title: Rules list
    :alt: Rules list
 
-In the **Ruleset management** section of the Wazuh dashboard, navigate to **Detection > Rules** > **Draft** > **Actions** > **Create** to create custom rules. In the creation form, enter the **Rule name** and **Author**, then select the **Integration** and the **Rule level**. Define the match conditions under **Detection**, or switch to the **YAML Editor**. Click **Create rule**.
+In the **Ruleset management** section of the Wazuh dashboard, navigate to **Rules** > **Draft** > **Actions** > **Create** to create custom rules. In the creation form, enter the **Rule name** and **Author**, then select the **Integration** and the **Rule level**. Define the match conditions under **Detection**, or switch to the **YAML Editor**. Click **Create rule**.
 
 .. thumbnail:: /images/wazuh-dashboard/configurations/create-rule.png
    :align: center
@@ -904,11 +905,17 @@ Perform the following actions to configure the AI Assistant.
 
       The Wazuh dashboard encrypts provider API keys with ``wazuh_ai_assistant.encryptionKey`` from its keystore. It generates this key at installation, and again at startup if the key is missing. Without the key, the provider form refuses to save an API key. To check that the key exists, run ``/usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore list --allow-root`` as root. If you change the key, the Wazuh dashboard can no longer decrypt the saved API keys, and you must enter them again.
 
+      Each Wazuh dashboard node generates its own key. With several Wazuh dashboard nodes on the same Wazuh indexer, a node can't decrypt the API keys saved from another node. Give every node the same key. Generate one key with ``openssl rand -base64 32``. On every node, run ``echo '<KEY>' | OSD_PATH_CONF=/etc/wazuh-dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore --allow-root add wazuh_ai_assistant.encryptionKey --stdin --force`` as root. Then run ``chown root:wazuh-dashboard /etc/wazuh-dashboard/opensearch_dashboards.keystore`` and ``chmod 640 /etc/wazuh-dashboard/opensearch_dashboards.keystore``, and restart the Wazuh dashboard. Enter the API keys again after the change.
+
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-save-provider.png
       :align: center
       :width: 80%
       :title: Save the AI Assistant provider
       :alt: Save the AI Assistant provider
+
+   In ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, ``wazuh_ai_assistant.enabled`` turns the AI Assistant on or off. The default is ``true``. When ``wazuh_ai_assistant.settingsReadOnly`` is ``true``, providers and settings are locked, and every change returns a ``403`` error. The default is ``false``.
+
+   The ``wazuh_ai_assistant.outOfCreditsMessage`` setting replaces the chat error shown when a provider reports that it is out of credits. It accepts a Markdown link. It is unset by default, which keeps the message of the provider.
 
 #. Configure the privacy settings to control how security data is handled before it is sent to the configured AI provider:
 
@@ -925,7 +932,9 @@ Perform the following actions to configure the AI Assistant.
 
 #. Click **Save changes** to save the privacy configuration.
 
-#. Configure the conversation history settings to control how long saved AI Assistant conversations are retained. Set the value to ``0`` to retain saved conversations indefinitely. Click **Save conversation history settings** to apply the configuration.
+#. Configure the conversation history settings to control how long saved AI Assistant conversations are retained. The value is in days, and the default is 7. Set the value to ``0`` to retain saved conversations indefinitely. Click **Save conversation history settings** to apply the configuration.
+
+   The Wazuh indexer writes the default ``ai-assistant-sessions-policy`` ISM policy again at every start. A changed value returns to 7 days after a Wazuh indexer restart. To keep your value, set ``min_index_age`` of the delete transition in ``/etc/wazuh-indexer/wazuh-indexer-setup/ai-assistant-sessions-policy.json`` on the Wazuh indexer, such as ``30d``. Then replace the default policy, as :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>` in the Wazuh indexer documentation describes.
 
    .. thumbnail:: /images/wazuh-dashboard/configurations/ai-assistant-conversation-history.png
       :align: center
@@ -940,6 +949,30 @@ In the **Chat** tab, analysts can ask questions about vulnerabilities, security 
    :width: 80%
    :title: AI Assistant chat
    :alt: AI Assistant chat
+
+.. _dashboard_configurations_ai_assistant_permissions:
+
+AI Assistant permissions
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+The AI Assistant runs every request with the permissions of the logged-in user. Every user has the ``wazuh_ai_assistant`` role, which gives access to their own conversations. To use the AI Assistant, a user also needs the permissions in the following table. The ``admin`` user has all of them. To grant them to another user, create a role with these permissions in **Indexer management** > **Users and data access** > **Roles** and map the user to it.
+
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| **Task**                    | **Cluster permissions**                                 | **Index permissions**                           |
++=============================+=========================================================+=================================================+
+| Chat                        | ``plugin:wazuh/ai_assistant/settings/read``,            | None                                            |
+|                             | ``cluster:admin/opendistro/ism/policy/get``             |                                                 |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| Manage providers and        | ``plugin:wazuh/ai_assistant/settings/read``,            | None                                            |
+| privacy settings            | ``plugin:wazuh/ai_assistant/settings/write``,           |                                                 |
+|                             | ``cluster:admin/opendistro/ism/policy/get``             |                                                 |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+| Change the conversation     | The permissions to manage providers, plus               | ``indices:admin/opensearch/ism/managedindex``   |
+| history retention           | ``cluster:admin/opendistro/ism/policy/write`` and       | on ``wazuh-ai-assistant-sessions*`` and         |
+|                             | ``cluster:admin/opendistro/ism/managedindex/change``    | ``.ds-wazuh-ai-assistant-sessions-*``           |
++-----------------------------+---------------------------------------------------------+-------------------------------------------------+
+
+Error messages in the Wazuh dashboard name the ``cluster:admin/ai_assistant/settings/read`` action. The ``plugin:wazuh/ai_assistant/settings/read`` action group contains it, so you can use either one in a role.
 
 .. _dashboard_configurations_multitenancy:
 
@@ -1037,6 +1070,93 @@ On the **Mapped users** tab of the role, click **Manage mapping** to add users. 
    :width: 80%
    :title: Select your tenant
    :alt: Select your tenant dialog with Choose from custom selected and team-a listed in Select a custom tenant
+
+.. _dashboard_configurations_blocking_cross_site_loads:
+
+Blocking cross-site loads
+-------------------------
+
+The ``wazuh.blockCrossSiteLoads`` setting in ``/etc/wazuh-dashboard/opensearch_dashboards.yml`` stops pages of other origins, sibling hosts on the same site included, from loading the Wazuh dashboard in the background. It's true by default. Every response then carries the ``Cross-Origin-Resource-Policy: same-origin`` header, and requests that a page of another origin sends, such as images, scripts, and frames, get a 403 response. Links, bookmarks, redirects, and single sign-on logins still work. So do clients that send no ``Sec-Fetch-*`` headers, such as ``curl``, API scripts, and load balancer health checks. Content that the Wazuh dashboard loads from other servers, such as map tiles or a custom logo, isn't affected. The ``server.customResponseHeaders`` setting can't override the ``Cross-Origin-Resource-Policy`` header, so this setting is the only way to turn it off. Set ``wazuh.blockCrossSiteLoads: false`` and restart the Wazuh dashboard when another site must load Wazuh dashboard images or call it through ``server.cors``. Do the same when another site embeds the Wazuh dashboard in an iframe through a reverse proxy that removes the ``X-Frame-Options`` header.
+
+.. _dashboard_configurations_session_timeout:
+
+Session inactivity timeout
+--------------------------
+
+The session inactivity timeout is how long a Wazuh dashboard session stays open without user activity. When it runs out, the next request takes the user to the login page. The default is 15 minutes. Administrators can change it from the Wazuh dashboard without a restart.
+
+Setting the session inactivity timeout
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+#. Navigate to **Indexer management** > **Users and data access** > **Authentication**.
+
+#. In the **Session** panel, type the timeout in **Inactivity timeout (minutes)**. Use a whole number of minutes from 1 to 1440 (24 hours).
+
+   .. thumbnail:: /images/wazuh-dashboard/configurations/session-timeout-set.png
+      :align: center
+      :width: 80%
+      :title: Session panel
+      :alt: Authentication page, Session panel, with 30 typed in Inactivity timeout (minutes) and the Save button highlighted
+
+#. Click **Save**.
+
+To go back to the timeout in the configuration file, click **Use the default**. This button appears only when a timeout is set from the Wazuh dashboard. The help text under the field says which of the two is in use.
+
+.. thumbnail:: /images/wazuh-dashboard/configurations/session-timeout-use-default.png
+   :align: center
+   :width: 80%
+   :title: Use the default button
+   :alt: Authentication page, Session panel, with a timeout set from the Wazuh dashboard and the Use the default button highlighted
+
+The new timeout applies at once on the Wazuh dashboard node where you saved it, and within 30 seconds on the other nodes. With ``opensearch_security.session.keepalive: true``, the default, open sessions get it on the user's next action. The value is stored in the Wazuh indexer, so it persists across restarts. It's the same for every tenant, whether multi-tenancy is enabled or not.
+
+Which timeout applies
+^^^^^^^^^^^^^^^^^^^^^
+
+The Wazuh dashboard uses the first of these values that is set:
+
+#. The timeout set from the Wazuh dashboard.
+
+#. ``opensearch_security.session.ttl`` in ``/etc/wazuh-dashboard/opensearch_dashboards.yml``, in milliseconds.
+
+#. The default, 15 minutes (``900000``).
+
+With ``opensearch_security.session.keepalive: true``, the default, each user action renews the session, so the timeout counts from the user's last action. Requests that the Wazuh dashboard sends on its own, such as periodic refreshes, don't count as activity. With ``opensearch_security.session.keepalive: false``, the session ends when the timeout runs out, whatever the user is doing, and open sessions keep the expiry they already had. The **Session** panel shows a note in this case.
+
+The timeout applies to basic authentication, OpenID Connect, and proxy authentication. SAML and JWT sessions work differently:
+
+-  **SAML**: User activity never extends the session. If the token has an expiry (``exp``), the session ends then, and the timeout isn't used. Otherwise, the session ends when the timeout runs out after sign-in.
+
+-  **JWT**: The session ends at the timeout or at the token's expiry, whichever comes first.
+
+Who can change the timeout
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+To change the timeout, a user needs a role listed in ``plugins.security.restapi.roles_enabled`` in ``/etc/wazuh-indexer/opensearch.yml``. The default list is ``all_access`` and ``security_rest_api_access``, so only the ``admin`` user can change it out of the box. The ``restapi:admin/tenants`` permission alone isn't enough, and the change is refused if ``plugins.security.restapi.endpoints_disabled.<role>.TENANTS`` includes ``PUT`` for the user's role. Users without a role in that list don't see the **Authentication** page.
+
+The Wazuh dashboard log records every change attempt with the user name, the previous and new values, and the result. For example:
+
+.. code-block:: none
+
+   Session inactivity timeout change by user [admin]: success, from 900000 ms to 1800000 ms
+
+Setting the timeout with the Wazuh indexer API
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The timeout is the ``session_ttl`` field of the security configuration, in milliseconds, from ``60000`` to ``86400000``. To set it to 30 minutes, run this request in **Indexer management** > **Dev Tools**:
+
+.. code-block:: none
+
+   PUT /_plugins/_security/api/tenancy/config
+   {
+     "session_ttl": 1800000
+   }
+
+To remove it, send ``{ "session_ttl": null }``. You can also set ``session_ttl`` in the ``kibana`` section of ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml``. A change in that file applies after you load the security configuration with ``/usr/share/wazuh-indexer/bin/indexer-security-init.sh``.
+
+.. warning::
+
+   Loading the security configuration files using ``indexer-security-init.sh`` or ``securityadmin.sh -cd`` overwrites the session timeout configured in the Wazuh dashboard with the ``session_ttl`` value in ``config.yml``. If ``config.yml`` does not define this value, the timeout setting is removed. This also applies to other security settings configured through the Wazuh dashboard, such as internal users, roles, and role mappings.
 
 .. _creating_custom_dashboards:
 

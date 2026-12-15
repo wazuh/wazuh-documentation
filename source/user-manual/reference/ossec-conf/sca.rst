@@ -15,7 +15,7 @@ sca
       <sca>
       </sca>
 
-The ``<sca>`` section configures :doc:`Security Configuration Assessment </user-manual/capabilities/sec-config-assessment/index>` (SCA) scans on the Wazuh agent.
+The ``<sca>`` section configures :doc:`Security Configuration Assessment </user-manual/capabilities/sec-config-assessment/index>` (SCA) scans on the Wazuh agent. Policies that come from the centralized configuration (``agent.conf``) and are outside the default ruleset directory are remote policies: their command checks run only when ``sca.remote_commands=1`` is set on the Wazuh agent. See :doc:`How to configure SCA </user-manual/capabilities/sec-config-assessment/how-to-configure>`.
 
 Options
 -------
@@ -82,11 +82,11 @@ max_eps
 
 Maximum number of events per second the SCA module sends.
 
-+--------------------+---------------------------+
-| **Default value**  | 50                        |
-+--------------------+---------------------------+
-| **Allowed values** | Integer from 0 to 1000000 |
-+--------------------+---------------------------+
++--------------------+------------------------------------------------------+
+| **Default value**  | 50                                                   |
++--------------------+------------------------------------------------------+
+| **Allowed values** | Integer from 0 to 1000000. 0 uses the default, 50    |
++--------------------+------------------------------------------------------+
 
 synchronization
 ^^^^^^^^^^^^^^^
@@ -118,7 +118,7 @@ skip_nfs
 
 .. deprecated:: 5.0.0
 
-   This option has no effect in Wazuh 5.0. The SCA module still accepts it so configurations from Wazuh 4.x agents don't fail, and logs a deprecation warning when it finds it.
+   This option has no effect in Wazuh 5.0. The SCA module still accepts it so configurations from Wazuh 4.x agents don't fail, and logs an INFO message when it finds it.
 
 scan_on_start
 ^^^^^^^^^^^^^^

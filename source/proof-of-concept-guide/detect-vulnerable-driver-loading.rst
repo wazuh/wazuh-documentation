@@ -6,9 +6,9 @@
 Detecting vulnerable driver loading
 ===================================
 
-In a Bring Your Own Vulnerable Driver (BYOVD) attack, a threat actor with administrator rights installs a legitimately signed driver that has a known flaw. The actor then exploits the driver to run code in the kernel, for example to stop security tools. Windows loads the driver because its signature is valid. Sysmon logs every driver load as Event ID 6, with the driver path, hashes, and signature details.
+In a Bring Your Own Vulnerable Driver (BYOVD) attack, a threat actor with administrator rights installs a legitimately signed driver that has a known flaw. The actor then exploits the driver to run code in the kernel, for example to stop security tools. Windows loads the driver because its signature is valid. `Sysmon <https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon>`__ logs every driver load as Event ID 6, with the driver path, hashes, and signature details.
 
-In this use case, you collect Sysmon events from the Windows Server endpoint with the Wazuh agent. Then you create a custom rule that matches driver loads against a list of vulnerable driver hashes. Finally, you load a test driver and check that Wazuh raises a finding.
+In this use case, you collect Sysmon events from the Windows Server endpoint with the Wazuh agent. Then you create a custom rule that matches driver loads against a list of vulnerable driver hashes. Finally, you load a test driver and check that Wazuh generates a finding.
 
 .. note::
 
@@ -43,7 +43,7 @@ The decoder maps the Sysmon Event ID 6 fields to the following Wazuh Common Sche
 | ``SignatureStatus`` | ``file.code_signature.status``, and ``file.code_signature.valid`` set to ``true`` when the status is ``Valid``                |
 +---------------------+-------------------------------------------------------------------------------------------------------------------------------+
 
-The standard ``windows`` integration also includes a rule titled ``Unsigned kernel driver loaded``. It raises a finding when a driver without a valid signature loads. A BYOVD driver has a valid signature, so that rule doesn't flag it. The hash list in your custom rule closes that gap.
+The standard ``windows`` integration also includes a rule titled ``Unsigned kernel driver loaded``. It generates a finding when a driver without a valid signature loads. A BYOVD driver has a valid signature, so that rule doesn't flag it. The hash list in your custom rule closes that gap.
 
 Endpoints
 ---------
@@ -64,6 +64,8 @@ Configuration
 -------------
 
 Configure Sysmon and the Wazuh agent on the Windows Server endpoint, then create the detection content in the Wazuh dashboard.
+
+.. _poc_vulnerable_driver_loading_windows_server_endpoint:
 
 Windows Server endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -88,7 +90,7 @@ Sysmon records driver loads with their hashes, and the Wazuh agent forwards them
         </EventFiltering>
       </Sysmon>
 
-   The configuration filters only driver loads. Sysmon also keeps logging its default events, such as process creation and process termination.
+   The configuration only adds rules for driver loads. Sysmon also keeps logging its default events, such as process creation and process termination.
 
 #. Install Sysmon with the configuration file:
 
@@ -214,7 +216,9 @@ Replace ``<DRIVER_SHA256>`` with the hash from step 6 of the Windows Server endp
 
 The ``logsource.product`` value must equal the integration title, ``vulnerable_drivers``. Otherwise, the rule is rejected with an error that says ``logsource.product`` must match the integration ``metadata.title``.
 
-To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never raises a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run. For a large hash list, store the hashes in a key-value database (KVDB) and look them up with a custom decoder. See :doc:`Key-Value Databases (KVDBs) </user-manual/data-analysis/key-value-databases>`.
+To detect real vulnerable drivers, add their SHA-256 hashes in uppercase as more list items. Keep the list to the drivers you need. A rule whose compiled query exceeds 32000 characters or 1024 clauses never generates a finding. When the query exceeds 32000 characters, the Wazuh indexer log shows a ``DocLevelMonitorQueries`` error on every detector run. For a large hash list, store the hashes in a KVDB and look them up with a custom decoder. See :doc:`Key-Value Databases (KVDBs) </user-manual/data-analysis/key-value-databases>`.
+
+.. _poc_vulnerable_driver_loading_promote_the_content:
 
 Promote the content
 ~~~~~~~~~~~~~~~~~~~
@@ -229,7 +233,7 @@ Detectors run your rules only from the **Custom** space, so you promote the cont
       :align: center
       :width: 80%
 
-#. Click **Promote**, type ``promote`` in the confirmation dialog, and click **Promote** to move the content to the **Test** space.
+#. Click **Promote**, type ``promote`` in the confirmation dialog box, and click **Promote** to move the content to the **Test** space.
 
    .. thumbnail:: /images/poc/vulnerable-driver-promote-draft-dialog.png
       :title: Confirm the promotion to the Test space
@@ -247,6 +251,8 @@ Detectors run your rules only from the **Custom** space, so you promote the cont
 
 Wait about 2 minutes for the changes to apply to events.
 
+.. _poc_vulnerable_driver_loading_create_the_detector:
+
 Create the detector
 ~~~~~~~~~~~~~~~~~~~
 
@@ -254,9 +260,9 @@ The detector runs your rule on the Windows events and creates the findings.
 
 #. Go to **Ruleset management** > **Detectors** and click **Create detector**.
 
-#. Enter ``vulnerable_drivers_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` in the **Select indexes/aliases** drop-down, in the **Data source** section.
+#. Enter ``vulnerable_drivers_detector`` as the **Name** and select ``wazuh-events-v5-system-activity`` from the **Select indexes/aliases** drop-down list, in the **Data source** section.
 
-#. In the **Rules** section, change the space to **Custom** and select ``vulnerable_drivers`` in the **Integration** drop-down.
+#. In the **Rules** section, change the space to **Custom** and select ``vulnerable_drivers`` from the **Integration** drop-down list.
 
 #. Click **Create detector**.
 
@@ -322,7 +328,7 @@ You emulate the BYOVD loading step with a benign driver. Like a threat actor, yo
 
       > sc.exe start byovdtest
 
-   The kernel loads the driver image, and Sysmon logs Event ID 6. The ``STATE`` line of the output shows ``4  RUNNING``. If the original Beep driver already runs, the command can report an error instead. The image still loads, so continue with the next step.
+   The kernel loads the driver image, and Sysmon logs Event ID 6. The ``STATE`` line of the output shows ``4  RUNNING``. If the original Beep driver already runs, the command might report an error instead. The image still loads, so continue with the next step.
 
 #. Check that Sysmon logged the driver load:
 
@@ -368,7 +374,7 @@ The finding includes these fields to start an investigation:
 -  ``file.code_signature.subject_name`` and ``file.code_signature.valid``: The signer and the signature state. A valid signature doesn't make a vulnerable driver safe.
 -  ``wazuh.agent.name``: The endpoint that loaded the driver.
 
-The test driver has a valid Microsoft signature, so the standard ``Unsigned kernel driver loaded`` rule raises no finding for it. The emulation also raises two standard findings for the new service, outside the ``event.action: driver-loaded`` search. The first is ``Kernel driver service created with sc.exe (Sysmon)``, followed by the ``sc.exe`` command line. The second is ``System service installed - byovdtest``.
+The test driver has a valid Microsoft signature, so the standard ``Unsigned kernel driver loaded`` rule generates no finding for it. The emulation also generates two standard findings for the new service, outside the ``event.action: driver-loaded`` search. The first is ``Kernel driver service created with sc.exe (Sysmon)``, followed by the ``sc.exe`` command line. The second is ``System service installed - byovdtest``.
 
 To respond to this finding on a real endpoint, isolate the endpoint from the network. Stop and delete the kernel service that loaded the driver, then delete the file at ``file.path``. Compare ``file.hash.sha256`` with your list of vulnerable drivers to identify the driver. Then block the hash, for example with the Microsoft vulnerable driver blocklist, so the driver can't load again.
 
@@ -377,23 +383,23 @@ Troubleshooting
 
 Run these checks when the expected finding doesn't appear.
 
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Check                                  | How                                                                                                                                                    |
-+========================================+========================================================================================================================================================+
-| Sysmon logs driver loads               | The ``Get-WinEvent`` command from :ref:`Attack emulation <poc_vulnerable_driver_attack_emulation>` returns an Event ID 6 event for ``byovd-test.sys``. |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The agent reads the Sysmon channel     | The ``(1951)`` message from :ref:`Verify data ingestion <poc_vulnerable_driver_verify_data_ingestion>` is in the Wazuh agent log.                      |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Events reach Wazuh                     | In **Explore** > **Discover**, search for ``event.dataset: sysmon and event.action: driver-loaded``.                                                   |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The hash matches                       | The rule hash is in uppercase and equals the ``SHA256`` value of the ``Hashes`` line in the Sysmon event.                                              |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The rule is in the Custom space        | **Ruleset management** > **Rules** lists the rule in the **Custom** space.                                                                             |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The detector is active                 | ``vulnerable_drivers_detector`` is active in **Ruleset management** > **Detectors**.                                                                   |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
-| The ``windows`` integration is enabled | **Ruleset management** > **Overview** shows it enabled in the **Standard** space.                                                                      |
-+----------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------+
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| What to check                            | How to check it                                                                                                                                                                                                                                                                                                                                        | If it fails                                                                                                                                                                                                                                                                                                                                                                                                           |
++==========================================+========================================================================================================================================================================================================================================================================================================================================================+=======================================================================================================================================================================================================================================================================================================================================================================================================================+
+| Sysmon logs driver loads                 | On the Windows Server endpoint, run ``Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=6} -MaxEvents 1 | Format-List -Property Message``. The message shows ``ImageLoaded: C:\Windows\Temp\byovd-test.sys`` and a ``UtcTime`` from when you ran Attack emulation.                                                    | Apply the configuration from step 2 of :ref:`Windows Server endpoint <poc_vulnerable_driver_loading_windows_server_endpoint>` with ``C:\Sysmon\Sysmon64.exe -c C:\Sysmon\sysmonconfig.xml``. Then stop and delete the test service as in step 1 of :ref:`Clean up <poc_vulnerable_driver_clean_up>`, and run :ref:`Attack emulation <poc_vulnerable_driver_attack_emulation>` again.                                  |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The Wazuh agent reads the Sysmon channel | On the Windows Server endpoint, run ``Select-String -Path 'C:\Program Files (x86)\ossec-agent\ossec.log' -Pattern 'Sysmon' | Select-Object -Last 2``. The output includes ``(1951): Analyzing event log: 'Microsoft-Windows-Sysmon/Operational'.`` with a time after the last Wazuh agent restart, and no ``Could not EvtSubscribe()`` error after it. | Add the ``<localfile>`` block from step 4 of :ref:`Windows Server endpoint <poc_vulnerable_driver_loading_windows_server_endpoint>` to ``C:\Program Files (x86)\ossec-agent\ossec.conf`` and run ``Restart-Service -Name WazuhSvc``.                                                                                                                                                                                  |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Events reach Wazuh                       | In the Wazuh dashboard, go to **Explore** > **Discover**, select the ``wazuh-events-v5*`` index pattern, and search for ``event.dataset: sysmon and event.action: driver-loaded``. The driver load event for ``byovd-test.sys`` appears.                                                                                                               | Run ``C:\Sysmon\Sysmon64.exe -c C:\Sysmon\sysmonconfig.xml`` and search for ``event.dataset: sysmon``, as in :ref:`Verify data ingestion <poc_vulnerable_driver_verify_data_ingestion>`. If the ``config-modified`` event appears, stop and delete the test service as in step 1 of :ref:`Clean up <poc_vulnerable_driver_clean_up>`, and run :ref:`Attack emulation <poc_vulnerable_driver_attack_emulation>` again. |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The ``windows`` integration is enabled   | In the Wazuh dashboard, go to **Ruleset management** > **Overview** and select the **Standard** space. ``windows`` shows as enabled.                                                                                                                                                                                                                   | Enable it and run :ref:`Attack emulation <poc_vulnerable_driver_attack_emulation>` again. While it's off, Wazuh drops the events without any message.                                                                                                                                                                                                                                                                 |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The rule is in the Custom space          | In the Wazuh dashboard, go to **Ruleset management** > **Rules** and select the **Custom** space. The ``Known vulnerable driver loaded`` rule is listed.                                                                                                                                                                                               | Promote the Draft space to Test and the Test space to Custom, as in :ref:`Promote the content <poc_vulnerable_driver_loading_promote_the_content>`, and wait about 2 minutes.                                                                                                                                                                                                                                         |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The hash matches                         | In the Wazuh dashboard, go to **Ruleset management** > **Rules** and open the rule. The ``file.hash.sha256`` value is in uppercase and equals the ``SHA256`` value of the ``Hashes`` line in the Sysmon event.                                                                                                                                         | Edit the rule in the Draft space with the output of ``(Get-FileHash -Path C:\Windows\System32\drivers\beep.sys -Algorithm SHA256).Hash``, in uppercase, and promote the content twice.                                                                                                                                                                                                                                |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| The detector is active                   | In the Wazuh dashboard, go to **Ruleset management** > **Detectors**. ``vulnerable_drivers_detector`` shows as active.                                                                                                                                                                                                                                 | If it isn't active, select it, click **Actions**, and select **Start detector**. If it's missing, create it as in :ref:`Create the detector <poc_vulnerable_driver_loading_create_the_detector>`, with the ``wazuh-events-v5-system-activity`` index and the ``vulnerable_drivers`` integration from the **Custom** space.                                                                                            |
++------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 .. _poc_vulnerable_driver_clean_up:
 

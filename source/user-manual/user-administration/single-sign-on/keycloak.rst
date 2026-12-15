@@ -296,8 +296,8 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -305,25 +305,23 @@ Edit the Wazuh indexer security configuration files.
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``idp-metadata.xml`` and ``sp-metadata.xml`` files within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``idp-metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/idp-metadata.xml
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/idp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and set the ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
 
    .. code-block:: yaml
-      :emphasize-lines: 7,10,22,23,25,26,27,28,29
+      :emphasize-lines: 7,10,22,23,25,26,27,28
 
           authc:
             # ... other existing auth domains ...
@@ -346,11 +344,10 @@ Edit the Wazuh indexer security configuration files.
                 challenge: true
                 config:
                   idp:
-                    metadata_file: '/etc/wazuh-indexer/opensearch-security/idp-metadata.xml'
+                    metadata_file: '/etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml'
                     entity_id: 'http://<KEYCLOAK_URL>:<KEYCLOAK_PORT>/realms/Wazuh'
                   sp:
                     entity_id: wazuh-saml
-                    metadata_file: /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
                   exchange_key: 'b1d6dd32753374557dcf92e241.......'
@@ -362,7 +359,6 @@ Edit the Wazuh indexer security configuration files.
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
    -  ``sp.entity_id``
-   -  ``sp.metadata_file``
    -  ``kibana_url``
    -  ``roles_key``
    -  ``exchange_key``
@@ -371,7 +367,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -391,12 +387,12 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/roles_mapping.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml`` file and change the following values:
 
    Configure the ``roles_mapping.yml`` file to map the Keycloak realm role to a Wazuh indexer role. In this example, it maps to the ``all_access`` role.
 
@@ -418,7 +414,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The command output must be similar to the following:
 
@@ -436,7 +432,7 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/rolesmapping' with /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
+      Will update '/rolesmapping' with /etc/wazuh-indexer/wazuh-indexer-security/roles_mapping.yml
          SUCC: Configuration for 'rolesmapping' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["rolesmapping"],"updated_config_size":1,"message":null} is 1 (["rolesmapping"]) due to: null
       Done with success
@@ -491,7 +487,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 
@@ -786,8 +782,8 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/opensearch-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
-      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/opensearch-security -icl -nhnv"
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
+      # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
 
@@ -795,24 +791,22 @@ Edit the Wazuh indexer security configuration files.
 
       # openssl rand -hex 32
 
-   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file.
+   The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``idp-metadata.xml`` and ``sp-metadata.xml`` files within the ``/etc/wazuh-indexer/opensearch-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``idp-metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/idp-metadata.xml
-      # chown root:wazuh-indexer /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/idp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
+      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
+      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
 
-#. Edit the ``/etc/wazuh-indexer/opensearch-security/config.yml`` file and change the following values:
+#. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
    -  Set the ``order`` in ``basic_internal_auth_domain`` to ``0``, and set the ``challenge`` flag to ``false``.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
 
    .. code-block:: yaml
-      :emphasize-lines: 7,10,22,23,25,26,27,28,29
+      :emphasize-lines: 7,10,22,23,25,26,27,28
 
           authc:
             # ... other existing auth domains ...
@@ -835,11 +829,10 @@ Edit the Wazuh indexer security configuration files.
                 challenge: true
                 config:
                   idp:
-                    metadata_file: '/etc/wazuh-indexer/opensearch-security/idp-metadata.xml'
+                    metadata_file: '/etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml'
                     entity_id: 'http://<KEYCLOAK_URL>:<KEYCLOAK_PORT>/realms/Wazuh'
                   sp:
                     entity_id: wazuh-saml
-                    metadata_file: /etc/wazuh-indexer/opensearch-security/sp-metadata.xml
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
                   exchange_key: 'b1d6dd32753374557dcf92e241.......'
@@ -851,7 +844,6 @@ Edit the Wazuh indexer security configuration files.
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
    -  ``sp.entity_id``
-   -  ``sp.metadata_file``
    -  ``kibana_url``
    -  ``roles_key``
    -  ``exchange_key``
@@ -860,7 +852,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh -f /etc/wazuh-indexer/opensearch-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
+      # export JAVA_HOME=/usr/share/wazuh-indexer/jdk/ && bash /usr/share/wazuh-indexer/plugins/wazuh-indexer-security/tools/securityadmin.sh -f /etc/wazuh-indexer/wazuh-indexer-security/config.yml -icl -key /etc/wazuh-indexer/certs/admin-key.pem -cert /etc/wazuh-indexer/certs/admin.pem -cacert /etc/wazuh-indexer/certs/root-ca.pem -h localhost -nhnv
 
    The ``-h`` flag sets the address of the Wazuh indexer node. On an all-in-one deployment, the Wazuh indexer listens on ``127.0.0.1``, so keep ``localhost``. On a distributed deployment, replace ``localhost`` with the ``network.host`` value in ``/etc/wazuh-indexer/opensearch.yml``.
 
@@ -880,7 +872,7 @@ Edit the Wazuh indexer security configuration files.
       Number of data nodes: 1
       .opendistro_security index already exists, so we do not need to create one.
       Populate config from /home/wazuh-user
-      Will update '/config' with /etc/wazuh-indexer/opensearch-security/config.yml
+      Will update '/config' with /etc/wazuh-indexer/wazuh-indexer-security/config.yml
          SUCC: Configuration for 'config' created or updated
       SUCC: Expected 1 config types for node {"updated_config_types":["config"],"updated_config_size":1,"message":null} is 1 (["config"]) due to: null
       Done with success
@@ -952,7 +944,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 

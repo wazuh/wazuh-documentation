@@ -23,6 +23,8 @@ You can point the agents at the cluster in one of the following ways:
 
 We recommend a load balancer for any cluster with more than one node. For the load balancer setup, see :ref:`Load balancers <wazuh_manager_cluster_load_balancers_for_the_wazuh_manager_cluster>`. To connect the agents through it, see :ref:`Point the Wazuh agents at the load balancer <wazuh_manager_cluster_point_the_wazuh_agents_at_the_load_balancer>`.
 
+.. _wazuh_manager_cluster_connect_wazuh_agents_to_a_single_node:
+
 Connect Wazuh agents to a single node
 -------------------------------------
 

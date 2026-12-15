@@ -11,7 +11,7 @@ Installation guide
 
 This guide installs Wazuh |WAZUH_CURRENT_MINOR| on your own Linux hosts. You install three central components, the :doc:`Wazuh indexer <wazuh-indexer/index>`, :doc:`Wazuh manager <wazuh-manager/index>`, and :doc:`Wazuh dashboard <wazuh-dashboard/index>`, and then a :doc:`Wazuh agent <wazuh-agent/index>` on each endpoint you monitor.
 
-To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the `Wazuh Cloud service <https://documentation.wazuh.com/current/cloud-service/index.html>`__ documentation or start a `free trial <https://console.cloud.wazuh.com/sign-up?landing=trial>`__.
+To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the :doc:`Wazuh Cloud service documentation </cloud-service/index>` or start a `free trial <https://console.cloud.wazuh.com/signup>`__.
 
 
 Installing the Wazuh central components
@@ -36,7 +36,9 @@ Before you start, choose the name and IP address of every Wazuh indexer, Wazuh m
 +--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+
 | Install without internet access            | :doc:`Offline installation </deployment-options/offline-installation/index>`                                              | About 20 minutes, plus the download                |
 +--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+
-| Import a ready virtual machine             | :doc:`Virtual machine (OVA) </deployment-options/virtual-machine/virtual-machine>`                                        | About 15 minutes, plus a 3.8 GB download           |
+| Import a ready virtual machine             | :doc:`Virtual machine (OVA) </deployment-options/virtual-machine/virtual-machine>`                                        | About 15 minutes, plus a 3.7 GB download           |
++--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+
+| Launch a ready instance on Amazon EC2      | :doc:`Amazon Machine Images (AMI) </deployment-options/amazon-machine-images/amazon-machine-images>`                      | About 5 minutes after launch                       |
 +--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+
 | Run in containers                          | :doc:`Docker </deployment-options/docker/index>`, :doc:`Kubernetes </deployment-options/deploying-with-kubernetes/index>` | About 15 minutes (Docker single-node)              |
 +--------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------+

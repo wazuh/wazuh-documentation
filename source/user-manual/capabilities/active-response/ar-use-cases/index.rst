@@ -20,6 +20,6 @@ These use cases configure an active response and an Active Response monitor, the
    :maxdepth: 1
    :hidden:
 
-   blocking-web-attacks
-   removing-malicious-file
-   isolating-linux-endpoint
+   Blocking web attacks <blocking-web-attacks>
+   Removing a malicious file <removing-malicious-file>
+   Isolating a Linux endpoint <isolating-linux-endpoint>

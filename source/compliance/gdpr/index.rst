@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Check out this section to learn more about how to use Wazuh for GDPR (The General Data Protection Regulation of the European Union).
+   :description: Wazuh helps you meet GDPR technical requirements with file integrity monitoring, log data analysis, configuration assessment, and email alerts.
 
 Using Wazuh for GDPR compliance
 ===============================
@@ -26,7 +26,7 @@ To view the GDPR related data on the Wazuh dashboard:
       :align: center
       :width: 80%
 
-#. Switch to the **Controls** tab to view the GDPR requirements breakdown. The **Controls** tab groups requirements by article. For example, a finding tagged ``II_5.1.f`` appears under Article 5.
+#. Switch to the **Controls** tab to view the GDPR requirements breakdown. The **Controls** tab groups requirements by chapter, from I to XI, with the articles of each chapter under it. For example, a finding tagged ``II_5.1.f`` appears under Article 5 in chapter II.
 
    .. thumbnail:: /images/compliance/gdpr/gdpr-controls.png
       :title: GDPR Controls

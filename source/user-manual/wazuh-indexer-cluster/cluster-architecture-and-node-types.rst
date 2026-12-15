@@ -6,7 +6,7 @@
 Cluster architecture and node types
 ===================================
 
-You can deploy the Wazuh indexer as a single-node instance or as a multi-node cluster. A multi-node cluster provides high availability and horizontal scalability. In a multi-node cluster, a cluster manager is elected from the cluster manager-eligible nodes to coordinate cluster-wide operations. By default, every node stores data and serves queries. For high availability, deploy at least three nodes.
+You can deploy the Wazuh indexer as a single-node instance or as a multi-node cluster. A multi-node cluster provides high availability and spreads the Wazuh indices and data streams over its nodes. Each data stream writes to one primary shard by default, as described in :ref:`Shards and replicas <shards_and_replicas>`. In a multi-node cluster, a cluster manager is elected from the cluster manager-eligible nodes to coordinate cluster-wide operations. By default, every node stores data and serves queries. For high availability, deploy at least three nodes.
 
 Wazuh indexer nodes run with the following roles by default:
 

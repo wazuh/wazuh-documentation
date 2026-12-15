@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure different services required to integrate AWS WAF with Wazuh.
+   :description: Wazuh collects AWS WAF logs through Amazon Data Firehose and raises a finding when a web ACL rule blocks a request.
 
 AWS WAF
 =======

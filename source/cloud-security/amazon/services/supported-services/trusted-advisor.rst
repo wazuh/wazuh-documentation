@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The following sections cover how to configure the different services required to integrate Trusted Advisor into Wazuh.
+   :description: Wazuh collects AWS Trusted Advisor check results through Amazon EventBridge and Amazon Data Firehose and indexes each one as an event.
 
 AWS Trusted Advisor
 ===================
