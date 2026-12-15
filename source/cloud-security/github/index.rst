@@ -6,7 +6,7 @@
 Monitoring GitHub
 =================
 
-Use Wazuh to monitor the audit log of your GitHub organization. Wazuh shows who changed what, and when, on the Wazuh dashboard.
+Use Wazuh to monitor the audit log of your GitHub organization. Wazuh shows who changed what, and when, on the Wazuh dashboard. You need a GitHub organization with a GitHub Enterprise Cloud subscription and a Wazuh agent that can reach the GitHub API.
 
 Wazuh monitors the following GitHub activities:
 

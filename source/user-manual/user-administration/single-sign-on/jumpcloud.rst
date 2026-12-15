@@ -166,7 +166,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
@@ -351,7 +351,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 
@@ -516,7 +516,7 @@ Run these steps on one Wazuh indexer node. The ``securityadmin`` script loads th
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
@@ -672,7 +672,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 

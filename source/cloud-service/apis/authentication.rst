@@ -1,30 +1,32 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh Cloud supports API key-based authentication. Learn how to obtain and revoke an API key directly from the Wazuh Cloud Console in this section.
+   :description: Authenticate Wazuh Console API requests with an organization API key and keep your API keys secure.
 
 Authentication
 ==============
 
-Wazuh Cloud supports only API key-based authentication.
+Every request needs an organization API key.
 
-To obtain a Wazuh Cloud API key:
+Get an API key
+--------------
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_.
-#. Go to the **Account** section and select **API Keys**.
-#. Click **Generate API Key**.
-#. Provide a name and click **Generate API Key**.
-#. Copy the generated API key and store it in a safe place.
+A key can act on any environment of your organization. You need the **Editor** role. To create and copy one, see :doc:`API keys </cloud-service/organization/api-keys>`.
 
-.. note::
+Send the API key
+----------------
 
-   The API key has no expiration date, so it can be used indefinitely. You might also have multiple API keys for different purposes, and you can revoke them when you no longer need them.
+Send the key in the ``Authorization`` header:
 
-To revoke an API key:
+.. code-block:: none
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_.
-#. Go to the **Account** section and select **API Keys**.
-#. Click the trash icon under the **Revoke** column for any API key you want to delete.
-#. Click **Revoke API key** to confirm the action.
+   Authorization: Bearer <API_KEY>
 
-The revoked API key is removed from the list of API keys.
+For an example request and the error responses, see :ref:`Request temporary credentials <cloud_access_request_temporary_credentials>`.
+
+Keep your API keys secure
+-------------------------
+
+API keys don't expire, and any editor can copy them. Give the **Editor** role only to people you trust.
+
+Keep keys in a secrets manager or environment variables, never in source control. Use one key per script, so you can delete one without breaking the others. Delete a key you no longer use or that might be exposed.

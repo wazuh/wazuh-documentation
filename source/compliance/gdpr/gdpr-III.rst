@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Check out this section to learn more about how to use Wazuh for GDPR III (The General Data Protection Regulation of the European Union).
+   :description: Use Wazuh file integrity monitoring findings to show that no one changed restricted personal data during a GDPR Article 18 restriction period.
 
 GDPR III, Rights of the data subject
 ======================================

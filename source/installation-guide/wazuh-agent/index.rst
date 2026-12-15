@@ -32,7 +32,7 @@ Installing from the Wazuh dashboard
 
 #. Select the package for your endpoint. Under **Server address**, select an address that the Wazuh agents can reach. The list shows the addresses in the agent listener certificate of the Wazuh manager.
 
-#. Click **Generate token**. Optionally, set the agent name and groups. The token is valid for 1 day by default.
+#. Click **Generate token**. Optionally, set the agent name and groups. The token from the Deploy new agent wizard is valid for 1 day by default.
 
 #. Run the commands that the wizard shows on the endpoint. When the Wazuh agent starts, **Agents management** > **Summary** lists it as **Active**.
 
@@ -103,7 +103,7 @@ Complete the following steps on the Wazuh manager master node to generate the en
       credential: yes
       WARNING: the token address '192.168.33.137' is an IP address: the token stops working if the manager's address changes. Use a DNS name if the manager's IP address can change.
 
-   The token is the long line starting with ``eyJ``. The command displays the token only once. By default, tokens are valid for 30 days and can enroll any number of agents. Treat the token like a password.
+   The token is the long line starting with ``eyJ``. The command displays the token only once. By default, tokens created with this command, through the Wazuh manager API, or on the Enrollment tokens page are valid for 30 days and can enroll any number of agents. Treat the token like a password.
 
    To limit a token's lifetime or number of uses, or to list and revoke tokens, see :doc:`Enrollment tokens </user-manual/reference/tools/enrollment-tokens>`.
 

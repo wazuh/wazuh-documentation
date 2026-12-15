@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to view CMMC data on the Wazuh dashboard and how to map custom Wazuh rules to CMMC requirements.
+   :description: View CMMC data on the Wazuh dashboard in the Dashboard, Controls, and Findings tabs, and map custom Sigma rules to CMMC requirements.
 
 Wazuh CMMC dashboard
 ====================

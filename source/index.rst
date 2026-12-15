@@ -32,6 +32,7 @@ Index
    cloud-security/monitoring
    compliance/index
    proof-of-concept-guide/index
+   cloud-service/index
    migration-guide/index
    release-notes/index
 
@@ -39,5 +40,4 @@ Index
    upgrade-guide/index
    Integrations guide <integrations-guide/index>
    backup-guide/index
-   Wazuh Cloud service <cloud-service/index>
    development/index

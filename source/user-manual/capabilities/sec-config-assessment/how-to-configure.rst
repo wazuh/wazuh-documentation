@@ -344,13 +344,13 @@ The variables section defines values that you can reuse across the policy. You c
    | variable_name      | Yes            | String            | Any string             |
    +--------------------+----------------+-------------------+------------------------+
 
-Variable names start with ``$``. The Wazuh agent ignores a variable whose value isn't a string. To use a list, write the values in one string, separated by commas. For example:
+Variable names start with ``$``. The Wazuh agent replaces variables as plain text, so ``$file`` also changes the start of ``$file_list``. Don't give a variable a name that starts with the name of another variable. The Wazuh agent ignores a variable whose value isn't a string. To use a list, write the values in one string, separated by commas. For example:
 
 - ``$list_of_files``: ``/etc/ssh/sshd_config``, ``/etc/sysctl.conf``, ``/var/log/dmesg``
 - ``$list_of_folders``: ``/etc``, ``/var``, ``/tmp``
 - ``$program_name``: ``apache2``
 
-You can place variables anywhere in the left part of a rule. For example, with these variables, you can write the following rules:
+You can use variables in any text of the policy, such as either side of ``->`` in a rule and the title of a check. For example, with these variables, you can write the following rules:
 
 .. code-block:: yaml
 
@@ -475,7 +475,7 @@ A rule starts with a type and a location, followed by the test. Tests are either
    | Registry (Windows only)      | ``r``            |
    +------------------------------+------------------+
 
-The following table lists the content comparison operators.
+The following table lists the content comparison operators. The ``r:`` and ``n:`` operators ignore case. For example, ``r:^permitrootlogin`` matches a line that starts with ``PermitRootLogin``.
 
 .. table:: Content comparison operators
    :widths: auto
@@ -561,7 +561,7 @@ Add ``!`` before a content operator to negate it, for example:
 
 .. warning::
 
-   A negated content operator passes for any line that doesn't match. For example, rule ``f:/etc/ssh_config -> !r:PermitRootLogin`` passes if any line doesn't contain ``PermitRootLogin``.
+   A single negated content operator passes only if no line matches. For example, rule ``f:/etc/ssh_config -> !r:PermitRootLogin`` passes only if no line contains ``PermitRootLogin``, and fails if any line does. It also fails if the file is empty.
 
 Chain content operators with ``&&`` (AND):
 

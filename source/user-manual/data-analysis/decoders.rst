@@ -128,7 +128,7 @@ This example uses:
 
 -  Direct references, such as ``$_json.src_ip``.
 
--  Map helpers like ``to_int()`` to convert a number, such as a float, to an integer. To convert a string, such as a port parsed from text, use ``parse_long()``.
+-  Map helpers like ``to_int()`` to convert a number, such as a float, or a numeric string, such as ``"42"``, to an integer.
 
 Conditional normalize blocks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -168,7 +168,6 @@ The following decoder YAML parses the key-value fields from the log and maps the
      description: "Custom firewall key=value logs"
      title: "Custom firewall key-value decoder"
      author: "Security Team"
-     version: "1.0.0"
 
    check:
      - event.original: starts_with("FW:")

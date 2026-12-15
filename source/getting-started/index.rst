@@ -38,6 +38,16 @@ Install Wazuh on your own infrastructure with one of the following options:
 -  The :doc:`Quickstart </quickstart>` uses the :doc:`Wazuh installation assistant </user-manual/reference/installation-utilities/installation-assistant>` to install all the central components on one endpoint in just a few minutes.
 -  The :doc:`Installation guide </installation-guide/index>` shows how to install each central component on one or more endpoints and how to deploy Wazuh agents.
 
+Wazuh Console
+-------------
+
+`Wazuh Console <https://console.cloud.wazuh.com/login>`__ is the web portal where you manage Wazuh services. It provides access to the following services:
+
+-  :doc:`Wazuh Cloud </cloud-service/wazuh-cloud>`: The software as a service (SaaS) version of Wazuh. The Wazuh team hosts and operates the central components for you. You can start with a `14-day free trial <https://console.cloud.wazuh.com/signup>`__.
+-  :doc:`Wazuh CTI </wazuh-cti/index>`: The Wazuh Cyber Threat Intelligence service, which provides detection content, indicators of compromise (IoCs), and vulnerability intelligence that your deployment synchronizes.
+
+For more information, see the :doc:`Wazuh Console documentation </cloud-service/index>`.
+
 Building with AI and LLMs
 -------------------------
 

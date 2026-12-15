@@ -373,6 +373,8 @@ When the installation output reports that credential resolution is incomplete, f
 | configured client pair is missing.                          | completes them.                                                                              | ``The indexer is reachable; inventory documents can be delivered.`` |
 +-------------------------------------------------------------+----------------------------------------------------------------------------------------------+---------------------------------------------------------------------+
 
+.. _manager_credentials_back_up_credentials:
+
 Back up credentials
 -------------------
 

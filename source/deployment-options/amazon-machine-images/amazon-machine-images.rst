@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The pre-built Wazuh Amazon Machine Image includes all Wazuh components ready to use. Learn more about it in this section of the documentation.
+   :description: The Wazuh AMI is a ready-to-use, all-in-one Wazuh 5.0.0 deployment for Amazon EC2 that configures itself on first boot.
 
 Amazon Machine Images (AMI)
 ===========================
@@ -109,23 +109,30 @@ Configuration files
 
 The Wazuh AMI includes preconfigured Wazuh components. You can customize each component in the same way as in a standard Wazuh installation. The following table lists the configuration file for each component.
 
-+-----------------+-----------------------------------------------------+
-| Component       | Configuration file                                  |
-+=================+=====================================================+
-| Wazuh manager   | ``/etc/wazuh-manager/wazuh-manager.conf``           |
-+-----------------+-----------------------------------------------------+
-| Wazuh indexer   | ``/etc/wazuh-indexer/opensearch.yml``               |
-+-----------------+-----------------------------------------------------+
-| Wazuh dashboard | ``/etc/wazuh-dashboard/opensearch_dashboards.yml``  |
-+-----------------+-----------------------------------------------------+
-| Wazuh agent     | ``/var/ossec/etc/ossec.conf``                       |
-+-----------------+-----------------------------------------------------+
++-----------------+------------------------------------------------------+
+| Component       | Configuration file                                   |
++=================+======================================================+
+| Wazuh manager   | ``/etc/wazuh-manager/wazuh-manager.conf``            |
++-----------------+------------------------------------------------------+
+| Wazuh indexer   | ``/etc/wazuh-indexer/opensearch.yml``                |
++-----------------+------------------------------------------------------+
+| Wazuh indexer   | ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml`` |
+| index templates |                                                      |
+| and ISM         |                                                      |
+| policies        |                                                      |
++-----------------+------------------------------------------------------+
+| Wazuh dashboard | ``/etc/wazuh-dashboard/opensearch_dashboards.yml``   |
++-----------------+------------------------------------------------------+
+| Wazuh agent     | ``/var/ossec/etc/ossec.conf``                        |
++-----------------+------------------------------------------------------+
 
 .. note::
 
    The ``/var/ossec/etc/ossec.conf`` file configures the pre-installed Wazuh agent, not the Wazuh manager.
 
 To learn more about configuring each component, see the :doc:`User manual </user-manual/index>`.
+
+For the ``setup.yml`` keys, see :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>`.
 
 On first boot, the AMI sets the Wazuh indexer heap to a quarter of the instance memory. After that, you can change the heap in ``/etc/wazuh-indexer/jvm.options``.
 
@@ -219,9 +226,13 @@ Pass the token to the Wazuh agent installer in the ``WAZUH_ENROLLMENT_TOKEN`` va
 
    The Wazuh manager and Wazuh dashboard certificates include only the addresses that the instance has at first boot. A stop and start without an Elastic IP address gives the instance a new public IP address. Wazuh agents that connect to a new address fail certificate verification. Creating an enrollment token for it fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In that case, `reissue the Wazuh manager and Wazuh dashboard certificates <https://github.com/wazuh/wazuh-virtual-machines/blob/5.0.0/docs/ref/modules/configurer/post/ami/post-ami.md#certificate-lifecycle-after-first-boot>`__ for the new address.
 
-Upgrading the AMI
------------------
+Migrating from a Wazuh 4.x AMI
+------------------------------
 
-To move from a Wazuh 4.x AMI, launch an instance from this AMI as a new deployment. To keep the Wazuh agents with their IDs, names, keys, and groups, follow `Migrating a Wazuh manager from 4.x to 5.0 <https://github.com/wazuh/wazuh/blob/5.0.0/docs/guide/migration/manager-4x-to-5x.md>`__. Enrolled Wazuh agents then reconnect without enrolling again.
+To move from a Wazuh 4.x AMI, launch an instance from this AMI as a new deployment. Then move your data with the Wazuh migration tool, as :doc:`Migration guide </migration-guide/index>` describes. The Wazuh agents keep their IDs, names, keys, and groups, and reconnect without enrolling again. The following points apply to the AMI:
 
-To upgrade between Wazuh 5.x releases, add the Wazuh package repository first, because the AMI installs its packages from files. Then follow the all-in-one upgrade procedure for the Wazuh packages. When the procedure asks for the Wazuh indexer credentials, use the ``admin`` user and the ``WAZUH_INDEXER_ADMIN_PASSWORD`` value from ``/etc/wazuh-indexer/export/credentials.env``.
+-  Launch the Wazuh |WAZUH_CURRENT_AMI| instance on an address that your Wazuh agents don't use. Keep the Elastic IP address or DNS name on the Wazuh 4.x instance until you switch.
+-  The Wazuh 4.x AMI has no ``wazuh-install-files.tar`` file. The export prompts for the passwords of the Wazuh indexer ``admin`` user and the Server API ``wazuh`` user. Unless you changed them, both are the EC2 instance ID with its first letter in uppercase, for example ``I-07f25f6afe4789342``.
+-  The Wazuh |WAZUH_CURRENT_AMI| AMI enrolls its own Wazuh agent as ID 001. If a migrated Wazuh agent needs that ID, the import enrolls the local Wazuh agent again with the next free ID.
+-  Before you switch, add the Elastic IP address or DNS name to the Wazuh manager certificate. The certificate includes only the addresses that the instance has at first boot.
+-  To switch, move the Elastic IP address or DNS name to the Wazuh |WAZUH_CURRENT_AMI| instance. The Wazuh agents reconnect with their existing IDs and keys.

@@ -11,7 +11,7 @@ Installation guide
 
 This guide installs Wazuh |WAZUH_CURRENT_MINOR| on your own Linux hosts. You install three central components, the :doc:`Wazuh indexer <wazuh-indexer/index>`, :doc:`Wazuh manager <wazuh-manager/index>`, and :doc:`Wazuh dashboard <wazuh-dashboard/index>`, and then a :doc:`Wazuh agent <wazuh-agent/index>` on each endpoint you monitor.
 
-To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the `Wazuh Cloud service <https://documentation.wazuh.com/current/cloud-service/index.html>`__ documentation or start a `free trial <https://console.cloud.wazuh.com/sign-up?landing=trial>`__.
+To use Wazuh without installing anything, try `Wazuh Cloud <https://wazuh.com/cloud/>`__, our SaaS solution: see the :doc:`Wazuh Cloud service documentation </cloud-service/index>` or start a `free trial <https://console.cloud.wazuh.com/signup>`__.
 
 
 Installing the Wazuh central components

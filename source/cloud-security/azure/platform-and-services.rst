@@ -70,6 +70,8 @@ Python
 
 The Wazuh module for Azure supports Python 3.8 to 3.15.
 
+On Amazon Linux 2, the ``python3`` package installs Python 3.7. To install Python 3.8 there, run ``amazon-linux-extras enable python3.8``, ``yum clean metadata``, and ``yum install python38``. Create a virtual environment with ``python3.8 -m venv <PATH_TO_YOUR_VIRTUAL_ENVIRONMENT>``, and install the libraries below with its ``pip3``. Then set the shebang of ``/var/ossec/wodles/azure/azure-logs`` on the Wazuh agent to ``#!<PATH_TO_YOUR_VIRTUAL_ENVIRONMENT>/bin/python3``.
+
 If you don't have Python 3 installed, run the following command on your monitored endpoint.
 
 .. tabs::

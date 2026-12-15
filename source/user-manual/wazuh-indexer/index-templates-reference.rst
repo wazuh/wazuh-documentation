@@ -167,6 +167,8 @@ Rollover conditions
 
 A rollover creates a new backing index and redirects write operations to the new index. The rollover conditions of each default policy are listed in the :ref:`Data stream lifecycle <wazuh_indexer_indices_data_stream_lifecycle>` table.
 
+For example, the write index of the ``wazuh-findings-v5-security`` data stream is ``.ds-wazuh-findings-v5-security-000001``. When it meets a rollover condition, the Wazuh indexer creates ``.ds-wazuh-findings-v5-security-000002`` and makes it the write index. New findings go to the new backing index, and ``.ds-wazuh-findings-v5-security-000001`` stays searchable until its ISM policy deletes it.
+
 Example rollover sequence
 
 .. thumbnail:: /images/manual/wazuh-indexer/index-rollover-sequence.png

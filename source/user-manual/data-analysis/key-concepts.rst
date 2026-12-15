@@ -36,7 +36,7 @@ The following terms are used across the Wazuh 5.0 data analysis documentation:
 
 -  **Discarded event**: An event that a decoder marks as discarded with the ``discard_event`` helper. When the **Index discarded events** setting of the space is on, Wazuh indexes a ``wazuh.space.event_discarded: true`` marker instead of the event content. Events that a filter rejects are always dropped.
 
--  **Rule**: A detection rule in Sigma format with Wazuh extensions. The detection engine evaluates it against indexed events. See :ref:`Rules <data_analysis_rules>`.
+-  **Rule**: A Sigma-based detection rule with Wazuh extensions. The detection engine evaluates it against indexed events. See :ref:`Rules <data_analysis_rules>`.
 
 -  **Detector**: A scheduled job on the Wazuh indexer that evaluates the events of one integration against a set of rules. See :ref:`Detectors <data_analysis_detectors>`.
 
