@@ -11,8 +11,8 @@ Follow these steps to upgrade Wazuh agents locally on macOS endpoints.
 
 .. note:: You need administrator privileges to upgrade the agent.
 
-.. |macOS_intel_64| replace:: `wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg>`__
-.. |macOS_arm64| replace:: `wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.arm64.pkg <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.arm64.pkg>`__
+.. |macOS_intel_64| replace:: `wazuh-agent-|WAZUH_OSX_FILE_VERSION|.intel64.pkg <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_OSX_FILE_VERSION|.intel64.pkg>`__
+.. |macOS_arm64| replace:: `wazuh-agent-|WAZUH_OSX_FILE_VERSION|.arm64.pkg <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_OSX|/macos/wazuh-agent-|WAZUH_OSX_FILE_VERSION|.arm64.pkg>`__
 
 
 #. Download the latest macOS installer:
@@ -35,14 +35,14 @@ Follow these steps to upgrade Wazuh agents locally on macOS endpoints.
          
                .. code-block:: console
 
-                  # sudo installer -pkg wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.intel64.pkg -target /
+                  # sudo installer -pkg wazuh-agent-|WAZUH_OSX_FILE_VERSION|.intel64.pkg -target /
 
 
             .. group-tab:: Apple silicon
          
                .. code-block:: console
 
-                  # sudo installer -pkg wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.arm64.pkg -target /
+                  # sudo installer -pkg wazuh-agent-|WAZUH_OSX_FILE_VERSION|.arm64.pkg -target /
 
                .. note::
                   

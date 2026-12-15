@@ -335,7 +335,7 @@ def newest_version(releases):
 
 def get_readded_paths(newUrls, removedUrls, forward_redirections):
   """
-  Return the paths added again in a release newer than the one where they were
+  Return the paths added again in the same release as, or a newer one than, the one where they were
   last removed or redirected. These paths exist in the current release.
   """
   added = {}
@@ -350,7 +350,7 @@ def get_readded_paths(newUrls, removedUrls, forward_redirections):
 
   readded = set()
   for path in added:
-    if path in gone and compareVersions(newest_version(gone[path]), newest_version(added[path])) == 1:
+    if path in gone and compareVersions(newest_version(gone[path]), newest_version(added[path])) >= 0:
       readded.add(path)
   return readded
 
