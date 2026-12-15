@@ -19,7 +19,7 @@
 
 # The short X.Y version
 version = '4.14'
-is_latest_release = True
+is_latest_release = False
 is_prerelease = False
 
 # The full version, including alpha/beta/rc tags
