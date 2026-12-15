@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Diagnose and resolve issues with Wazuh CTI content synchronization, the Wazuh engine ruleset load, and deployment registration.
+   :description: Diagnose and resolve issues with Wazuh CTI content synchronization, the Wazuh normalization engine ruleset load, and deployment registration.
 
 Troubleshooting Wazuh CTI
 =========================
 
-Use the following procedures to diagnose Wazuh CTI synchronization and Content Manager issues. Start with the synchronization state of the affected content category, then review the Content Manager configuration and the Wazuh indexer logs. You can send the Wazuh indexer API requests in this section with ``curl`` or from the **Dev Tools** console on the Wazuh dashboard.
+Use the following procedures to diagnose Wazuh Cyber Threat Intelligence (CTI) synchronization and Content Manager issues. Start with the synchronization state of the affected content category, then review the Content Manager configuration and the Wazuh indexer logs. You can send the Wazuh indexer API requests in this section with ``curl`` or from the **Dev Tools** console on the Wazuh dashboard.
 
 CTI content is not updating
 ---------------------------
@@ -185,10 +185,10 @@ A non-zero document count confirms that the index contains content, but it doesn
 
 Sometimes the rules are synchronized, but **Ruleset management** > **Detectors** lists no detectors. Search the Wazuh indexer log for ``detector(s) missing from the Security Analytics plugin``. Trigger a synchronization with ``POST /_plugins/_content_manager/update``. Then check the log for the error that stops the detector creation, such as missing ``wazuh-events-v5-*`` indices. Each synchronization checks for missing detectors and creates them again. The check doesn't run while ``plugins.content_manager.catalog.create_detectors`` is ``false``.
 
-The Wazuh engine doesn't load the ruleset content
--------------------------------------------------
+The Wazuh normalization engine doesn't load the ruleset content
+---------------------------------------------------------------
 
-The ruleset content category shows ``ready`` with equal offsets, but ``pending_sync_phases`` lists ``engine_load``. The content is synchronized, but the Wazuh engine of at least one node isn't running it. The Wazuh dashboard shows the ruleset feed as Retry pending. To see which node failed and why, check ``engine_load_error``:
+The ruleset content category shows ``ready`` with equal offsets, but ``pending_sync_phases`` lists ``engine_load``. The content is synchronized, but the engine of at least one node isn't running it. The Wazuh dashboard shows the ruleset feed as Retry pending. To see which node failed and why, check ``engine_load_error``:
 
 .. code-block:: console
 
@@ -197,8 +197,8 @@ The ruleset content category shows ``ready`` with equal offsets, but ``pending_s
 
 The node retries the load by itself, with a delay that grows from 5 seconds to 5 minutes. The ``reason`` field shows the cause:
 
--  ``refused``: The Wazuh engine rejected the content, and ``message`` names the asset that failed. A Wazuh engine version that doesn't match the content is a common cause. Trigger a content synchronization, or align the Wazuh engine and Wazuh indexer versions on that node.
--  ``unreachable``: The Wazuh engine of that node isn't running, or its socket isn't available. Check that the socket file exists and that the Wazuh indexer process can access it:
+-  ``refused``: The engine rejected the content, and ``message`` names the asset that failed. An engine version that doesn't match the content is a common cause. Trigger a content synchronization, or align the Wazuh manager and Wazuh indexer versions on that node.
+-  ``unreachable``: The engine of that node isn't running, or its socket isn't available. Check that the socket file exists and that the Wazuh indexer process can access it:
 
    .. code-block:: console
 
@@ -254,6 +254,8 @@ Deployment registration fails
 -----------------------------
 
 Registration starts on the **Threat intelligence** > **CTI feed** page of the Wazuh dashboard. It completes after you confirm the user code in the Wazuh Console. For the messages in the **Code shown in your Wazuh XDR** field, see :ref:`Registering a deployment <wazuh_cti_registering_deployment>`.
+
+Clearing the registration stored in the Wazuh indexer doesn't cancel billing and doesn't remove the deployment from the Wazuh Console. To clear it, send ``DELETE /_plugins/_content_manager/subscription``. The response is ``Credentials removed``, and the Content Manager then synchronizes only Open Feed content. To register the deployment again, delete it in the Wazuh Console first.
 
 The user code expired
 ^^^^^^^^^^^^^^^^^^^^^
