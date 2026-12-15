@@ -36,6 +36,20 @@ If you used both methods, follow both sections, in that order.
 
 The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages, by default from ``https://packages.wazuh.com/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, copy the packages, with the same folders, to a web server that it can reach. Then give that URL with the ``--packages`` option. You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
 
+The migration tool upgrades only the Wazuh agents that connect over TCP. A Wazuh agent that connects over UDP keeps running Wazuh 4.14. Its upgrade stays pending until it expires. Before you upgrade, check whether any Wazuh agents use UDP:
+
+#. Run the following command on the Wazuh 5.0 manager. If ``legacy.protocol`` doesn't list ``udp``, no Wazuh agent uses UDP, and you can skip the next steps.
+
+   .. code-block:: console
+
+      # /var/wazuh-manager/bin/wazuh-manager-conf get remote
+
+#. Find the Wazuh agents that use UDP. Their ``ossec.conf`` file has ``<protocol>udp</protocol>`` in the ``<client><server>`` section. The protocol is set on each Wazuh agent, and ``agent.conf`` can't change it.
+
+#. Switch each of these Wazuh agents to TCP. Set ``<protocol>tcp</protocol>`` in the ``<client><server>`` section, restart the Wazuh agent, and wait until it shows as active. Port 1514/tcp must be open from the Wazuh agent.
+
+To keep a Wazuh agent on UDP, upgrade it with the Wazuh 5.0 agent package instead. See :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
+
 .. warning::
 
    A Wazuh agent upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. Upgrade the Wazuh agents only after you verify the migration and no longer need to roll back. Wazuh 5.0 analyzes Windows event logs only after you upgrade the Windows Wazuh agents. Keep this period short.
@@ -78,6 +92,8 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
    b. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
 
    c. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
+
+   d. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`.
 
       .. note::
 
