@@ -88,6 +88,10 @@ All notable changes to this project will be documented in this file.
 - Updated the *Wazuh Console* documentation (formerly *Wazuh Cloud service*), renamed its left-bar entry, and described Wazuh Console, covering account creation, environments, the organization, billing, archive data, and the Wazuh Console API, and removed the pages on the command-line tools, email and syslog configuration, agents without internet access, billing and operational contacts, the technical FAQ, archive data configuration, and the API reference. ([#11334](https://github.com/wazuh/wazuh-documentation/pull/11334)) ([#11335](https://github.com/wazuh/wazuh-documentation/pull/11335)) ([#11339](https://github.com/wazuh/wazuh-documentation/pull/11339)) ([#11359](https://github.com/wazuh/wazuh-documentation/pull/11359))
 - Updated the *MITRE ATT&CK* pages and examples to the 15 Enterprise tactics of ATT&CK v19, including the renamed *Stealth* tactic. ([#11164](https://github.com/wazuh/wazuh-documentation/pull/11164))
 
+### Fixed
+
+- **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
+
 ### Removed
 
 - Removed all `agent-auth` references as this tool was replaced by `wazuh-agent-auth`. ([#8718](https://github.com/wazuh/wazuh/pull/8718))
