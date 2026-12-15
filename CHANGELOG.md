@@ -87,6 +87,7 @@ All notable changes to this project will be documented in this file.
 - Shortened the longest left navigation labels in the *Installation alternatives*, *User manual*, *Cloud security*, *Regulatory compliance*, and *Proof of Concept guide* sections. ([#11178](https://github.com/wazuh/wazuh-documentation/pull/11178))
 - Updated the *Wazuh Console* documentation (formerly *Wazuh Cloud service*), renamed its left-bar entry, and described Wazuh Console, covering account creation, environments, the organization, billing, archive data, and the Wazuh Console API, and removed the pages on the command-line tools, email and syslog configuration, agents without internet access, billing and operational contacts, the technical FAQ, archive data configuration, and the API reference. ([#11334](https://github.com/wazuh/wazuh-documentation/pull/11334)) ([#11335](https://github.com/wazuh/wazuh-documentation/pull/11335)) ([#11339](https://github.com/wazuh/wazuh-documentation/pull/11339)) ([#11359](https://github.com/wazuh/wazuh-documentation/pull/11359))
 - Updated the *MITRE ATT&CK* pages and examples to the 15 Enterprise tactics of ATT&CK v19, including the renamed *Stealth* tactic. ([#11164](https://github.com/wazuh/wazuh-documentation/pull/11164))
+- **Post-release**: Updated the *Wazuh CTI* documentation with the Open Feed and Professional Feed wording, the Wazuh Console steps to unregister a deployment, and the Wazuh normalization engine name. ([#11379](https://github.com/wazuh/wazuh-documentation/pull/11379))
 
 ### Removed
 
