@@ -322,7 +322,7 @@ Restore your lab snapshot, or complete these steps.
 
 #. In the Draft space, delete the ``suid_monitoring`` rule from **Ruleset management** > **Rules** and ``decoder/suid-sgid-scan/0`` from **Ruleset management** > **Decoders**.
 
-#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, and then delete the decoder.
+#. If no other use case uses ``decoder/core-wazuh-message/0``, clear the **Root decoder** field in **Space actions** > **Edit**, click **Save anyway** in the **Space still has normalization resources** dialog box, and then delete the decoder.
 
    The Draft space doesn't let you delete its root decoder. If another use case uses the decoder, edit its ``check`` and remove only the ``^suid-sgid-scan$`` alternative and its ``|`` separator. In a combined check, remove the ``regex_match`` condition for ``suid-sgid-scan`` and its OR operator.
 

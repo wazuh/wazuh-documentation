@@ -1,64 +1,136 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Check out how to edit your user settings on the Wazuh Cloud Console. Learn more about it in this section of the documentation. 
+   :description: Edit your personal details, change your password, set up multi-factor authentication, and choose your notifications in Wazuh Console.
 
-Edit user settings
-===================
+User settings
+=============
 
-You can edit your account preferences, such as email address and password from the Wazuh Cloud Console. You can also enable multi-factor authentication to increase security and see login method alternatives.
+Your user settings apply in every organization you belong to.
 
-Configure your user profile
----------------------------
+#. In the header, open the account menu.
 
-You can configure your name, last name, company name, country, phone number, and website.
+#. Select **User Settings**.
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_ and click the upper-right user icon to open the menu.
-#. Go to **User settings**.
-#. Fill in or edit the fields. **Company** and **Country** are required in order to continue.
-#. Click **Save** to complete the action.
+Personal Details
+----------------
 
-Update your email address
--------------------------
+The **Personal Details** tab shows your profile. All fields are required. Wazuh Console sends emails to your **Notifications email**, and organization invitations must go to that address.
 
-Each Wazuh Cloud account has a primary email associated with it. If needed, you can change this primary email address.
+#. Select the **Personal Details** tab.
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_ and click the upper-right user icon to open the menu.
-#. Go to **User settings**.
-#. Click **Email address**.
-#. Enter a new email address and your current password, then click **Save** to confirm the action.
+#. Change the fields.
 
-   An email is sent to the new address with a link to confirm the change.
+#. Select **Save changes**.
 
-Change your Wazuh Cloud Console password
-----------------------------------------
+   .. note::
 
-When you signed up for a Wazuh Cloud account with your email address, you selected a password that you use to log in to the console. If needed, you can change this password.
+      The email address you use to sign in can't be changed. You can change the **Notifications email** to receive emails at a different address.
 
-If you know your current password:
+Changing **Company** doesn't rename your organization.
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_ and click the upper-right user icon to open the menu.
-#. Go to **User settings**.
-#. In **Change password**, enter the current password and provide the new password that you want to use.
-#. Click **Save** to confirm the action.
+Password and Security
+---------------------
 
-If you don’t know your current password:
+Changing your password
+^^^^^^^^^^^^^^^^^^^^^^
 
-#. Click on **Forgot my password** on the login page of the Wazuh Cloud Console.
-#. Enter the primary email address for your account and click **Reset password**.
+#. Select the **Password and Security** tab.
 
-   An email is sent to your address with a link to reset the password.
+#. Enter your **Current password**.
 
-Enable multi-factor authentication
-----------------------------------
+#. Enter the **New password** twice. It must have 12 to 72 characters.
 
-To add an extra layer of security to your Wazuh Cloud account, you can set up a Virtual MFA Device like Google authenticator.
+#. Select **Update password**.
 
-To enable multi-factor authentication:
+   .. thumbnail:: /images/cloud-service/password-and-security-tab.png
+      :title: Password and Security tab
+      :alt: Password and Security tab of the user settings with the password form and the Set up MFA button.
+      :align: center
+      :width: 80%
 
-#. Log in to the `Wazuh Cloud Console <https://console.cloud.wazuh.com/>`_ and click the upper-right user icon to open the menu.
-#. Go to **User settings**.
-#. Under Multi-factor authentication, click **Add MFA** and follow the steps described in the Set up virtual MFA device pane.
-#. Click **Enable MFA** to complete the process.
+If you forgot it, select **Forgot password?** to get a reset link by email. See :ref:`Resetting a forgotten password <cloud_create_account_resetting_a_forgotten_password>`.
 
-   If your device is lost or stolen, contact support through the **Help** section of the Wazuh Cloud Console.
+Setting up multi-factor authentication
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With multi-factor authentication (MFA), you also enter a six-digit code from an authenticator app when you log in.
+
+#. Select the **Password and Security** tab.
+
+#. Select **Set up MFA**.
+
+#. Scan the QR code with your authenticator app. If you can't, select **Can't scan the QR code?** and enter the key.
+
+#. Select **Continue**.
+
+#. Enter the six-digit **Verification code** from the app.
+
+#. Select **Continue**.
+
+#. Copy the recovery code and keep it somewhere safe.
+
+   .. warning::
+
+      Wazuh Console doesn't show this code again. Copy it before you continue.
+
+#. Select **I have saved my recovery code**.
+
+From now on, Wazuh Console asks for a code when you log in.
+
+Using the recovery code
+^^^^^^^^^^^^^^^^^^^^^^^
+
+If you can't use your authenticator app, enter the recovery code instead of the verification code. It works once, so generate a new one right after.
+
+Generating a new recovery code
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Do this after you use your code, or if someone else might know it. The old code stops working.
+
+#. Select the **Password and Security** tab.
+
+#. Select **Generate new recovery code**, then **Generate new code**.
+
+#. Select the eye icon to show the code, and keep it somewhere safe.
+
+#. Select **Ready**. The code isn't shown again.
+
+Disabling multi-factor authentication
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+We don't recommend turning MFA off.
+
+#. Select the **Password and Security** tab.
+
+#. Select **Disable MFA**, then **Disable MFA** again to confirm.
+
+You can set it up again at any time.
+
+If you lose both your authenticator app and your recovery code, contact Wazuh. See :doc:`Support </cloud-service/support>`.
+
+Notifications
+-------------
+
+The **Notifications** tab lists the notifications you received. Unread ones are highlighted.
+
+The bell icon in the header shows the latest ones.
+
+Notification Settings
+---------------------
+
+Choose how you get each type of notification.
+
+#. Select the **Notification Settings** tab.
+
+#. Expand a notification type.
+
+#. Turn **Notification bell** or **Email** on or off.
+
+   .. thumbnail:: /images/cloud-service/notification-settings-tab.png
+      :title: Notification Settings tab
+      :alt: Notification Settings tab of the user settings with the list of notification types.
+      :align: center
+      :width: 80%
+
+Changes save right away. Some notifications are required and can't be turned off.

@@ -11,7 +11,7 @@ Before you configure command monitoring, verify that your environment meets the 
 Supported platforms
 --------------------
 
-Command monitoring works on Linux, Windows, and macOS endpoints with no extra packages. Write each command for the shell of the endpoint: a Linux or macOS shell, or CMD or PowerShell on Windows.
+Command monitoring works on Linux, Windows, and macOS endpoints with no extra packages. The Command module runs each command directly, without a shell. Pipes, redirections, and variables reach the command as literal arguments, so call a shell or a script to use them.
 
 Permissions
 -----------

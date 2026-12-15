@@ -64,7 +64,7 @@ The tool saves each new password in files on the host instead of printing it. It
 -  ``/etc/wazuh-indexer/export/credentials.env``: the Wazuh indexer users.
 -  ``/etc/wazuh-manager/export/credentials.env``: the Wazuh manager API users.
 -  ``/etc/wazuh-indexer/local.env``, ``/etc/wazuh-manager/local.env``, and ``/etc/wazuh-dashboard/local.env``: the passwords that each component uses.
--  ``credentials.env`` in the ``wazuh-ca`` directory, which the installation assistant creates next to ``wazuh-install.sh``. The tool updates this file only when ``wazuh-ca`` is in the tool's directory, or in the directory set in the ``WAZUH_CA_DIR`` environment variable.
+-  ``credentials.env`` in the ``wazuh-ca`` directory, which the installation assistant creates in the same directory as its script. The tool updates this file only when ``wazuh-ca`` is in the tool's directory, or in the directory set in the ``WAZUH_CA_DIR`` environment variable.
 
 Each user has its own key. The following list shows the key and the file to read it from:
 
@@ -89,26 +89,26 @@ Run the following command on the host where you ran the tool. The example reads 
 Change the password for a Wazuh indexer user
 ---------------------------------------------
 
-To change the password for a Wazuh indexer user, run the script with ``-u`` and pass the new password to ``-p`` through standard input.
+To change the password for a Wazuh indexer user, run the script with ``-u`` and ``-p``. The tool asks for the new password twice and doesn't show it, so the password stays out of the shell history.
 
 .. code-block:: console
 
-   # printf '%s\n' '<PASSWORD>' | bash wazuh-passwords-tool.sh -u <USER> -p
+   # bash wazuh-passwords-tool.sh -u <USER> -p
 
 Where:
 
 -  ``<USER>`` is the name of the user whose password you want to change: ``admin``, ``kibanaserver``, or ``wazuh-manager``.
--  ``<PASSWORD>`` is the new password.
+-  Type the new password when the tool prompts for it.
 
 .. note::
 
    In a distributed deployment, run this command on any Wazuh indexer node.
 
-For example, run the following command to change the password of the ``admin`` user to ``Secr3tP4ssw.rd``:
+For example, run the following command to change the password of the ``admin`` user. Enter the new password at each prompt:
 
 .. code-block:: console
 
-   # printf '%s\n' 'Secr3tP4ssw.rd' | bash wazuh-passwords-tool.sh -u admin -p
+   # bash wazuh-passwords-tool.sh -u admin -p
 
 The command output looks similar to this:
 
@@ -126,26 +126,26 @@ The command output looks similar to this:
 Change the password for a Wazuh manager API user
 -------------------------------------------------
 
-The tool runs on the Wazuh manager itself, so you need root access on that node, not Wazuh manager API administrator credentials. To change the password for a Wazuh manager API user, run the script with the ``-u`` option. Pass the new password to the ``-p`` option through standard input:
+The tool runs on the Wazuh manager itself, so you need root access on that node, not Wazuh manager API administrator credentials. To change the password for a Wazuh manager API user, run the script with the ``-u`` and ``-p`` options. The tool asks for the new password twice and doesn't show it:
 
 .. code-block:: console
 
-   # printf '%s\n' '<PASSWORD>' | bash wazuh-passwords-tool.sh -u <USER> -p
+   # bash wazuh-passwords-tool.sh -u <USER> -p
 
 Where:
 
 -  ``<USER>`` is the name of the API user whose password you want to change: ``wazuh`` or ``wazuh-internal-client``.
--  ``<PASSWORD>`` is the new password.
+-  Type the new password when the tool prompts for it.
 
 .. note::
 
    In a distributed deployment, run this command on the Wazuh manager master node. If that node has no Wazuh indexer, copy the tool there first, as described at the start of this page.
 
-For example, run the following command to change the password of the ``wazuh`` user to ``Secr3tP4ssw.rd``:
+For example, run the following command to change the password of the ``wazuh`` user. Enter the new password at each prompt:
 
 .. code-block:: console
 
-   # printf '%s\n' 'Secr3tP4ssw.rd' | bash wazuh-passwords-tool.sh -u wazuh -p
+   # bash wazuh-passwords-tool.sh -u wazuh -p
 
 The command output looks similar to this:
 
@@ -206,6 +206,10 @@ The tool only updates the keystores and credentials files of the host where it r
 -  ``wazuh-internal-client``: Update the ``wazuh_core.hosts.default.password`` entry in the keystore of every Wazuh dashboard node, and restart the Wazuh dashboard.
 
 Read the new password from the ``export/credentials.env`` file of the node where you ran the tool. The files on the other nodes keep the previous values.
+
+The keystore and ``sed`` commands in the following sections contain the new password, and the shell saves each command in its history. To keep them out of it, run ``set +o history`` before these commands and ``set -o history`` after them.
+
+When you change the ``wazuh-manager`` password, each Wazuh manager node loses the events it receives between the change and its restart. To keep them, update the Wazuh manager nodes first. Choose the new password, and follow :ref:`Update the Wazuh manager nodes <update_wazuh_manager_nodes>` with it on every Wazuh manager node. Then run ``wazuh-passwords-tool.sh -u wazuh-manager -p`` on a Wazuh indexer node and enter the same password. Until then, the nodes hold their events, and they send them once the password changes.
 
 .. _update_wazuh_manager_nodes:
 
@@ -314,6 +318,8 @@ Add or reinstall nodes after a password change
 If you kept the installation files bundle, ``wazuh-install-files.tar``, it still holds the passwords it was generated with. After you change a password, a node that you install or reinstall from the bundle gets the previous password and can't connect.
 
 Before you add or reinstall a node, update ``credentials.env`` inside ``wazuh-install-files.tar`` and in the ``wazuh-ca`` directory with the current passwords. Alternatively, install the node and then update its keystores as described in :ref:`Update the Wazuh manager nodes <update_wazuh_manager_nodes>` and :ref:`Update the Wazuh dashboard nodes <update_wazuh_dashboard_configuration>`.
+
+If you removed ``wazuh-install-files.tar``, as :ref:`Securing your Wazuh installation <wazuh_dashboard_assisted_securing_installation>` recommends, update only ``credentials.env`` in the ``wazuh-ca`` directory. A bundle that ``--generate-config-files`` creates later on that host then carries the current passwords. Don't use such a bundle to add a Wazuh manager node, because ``--generate-config-files`` also creates a new cluster key.
 
 To update the bundle, run the following commands from the directory that holds ``wazuh-install-files.tar``. Replace ``<KEY>`` with the key of the user from the list in :ref:`Where the passwords are saved <passwords_where_saved>`, and ``<NEW_PASSWORD>`` with the new password:
 

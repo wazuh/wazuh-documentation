@@ -46,11 +46,11 @@ Beyond basic data retrieval, WQL extends the functionality of the Wazuh dashboar
 
 This guide shows the specifics of operators, values, separators, and the unique syntax of WQL. With WQL, you can filter for specific threat group names or conduct a broad search for related terms. WQL matches values regardless of case, so ``os.name=ubuntu`` and ``os.name=Ubuntu`` return the same agents. Write the ``and`` and ``or`` separators in lowercase.
 
-WQL is available in the search bars of the following pages:
+WQL is available in the **Explore agent** window and in the search bars of the following pages:
 
 -  Agents management > Summary
 -  MITRE ATT&CK > Intelligence
--  Agents management > Groups, and the Agents tab of each group
+-  Agents management > Groups, and the Agents and **Files** tabs and the **Manage agents** view of each group
 
 WQL queries
 ^^^^^^^^^^^

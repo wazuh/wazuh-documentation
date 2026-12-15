@@ -66,7 +66,7 @@ Run these commands before you install the Wazuh manager package. The package rea
 
 Replace ``<AGENT_FACING_NAME>`` with the load balancer name, ``<NODE_NAME>`` with the name of the node, and ``<NODE_IP_ADDRESS>`` with the IP address of the node. An explicit list replaces the discovered addresses, so include the names and addresses of the node itself. The package always adds ``localhost``, ``127.0.0.1``, and ``::1``.
 
-To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key. Such nodes include the all-in-one master node and a node added with the step-by-step variant.
+To change the list later, first check whether ``/etc/wazuh-manager/ca/`` on the node holds ``root-ca.key``. The resolver can issue a new pair only on a node that holds the key. Such nodes include the all-in-one master node and a node added with the step-by-step variant. If the IP address of a node changes, follow :ref:`Changing the IP address of a worker node <wazuh_manager_cluster_changing_the_ip_address_of_a_worker_node>` or :ref:`Changing the IP address of the master node <wazuh_manager_cluster_changing_the_ip_address_of_the_master_node>` instead, because those steps also move the Wazuh agents.
 
 Change the list on a node that holds root-ca.key
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

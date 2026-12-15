@@ -12,8 +12,9 @@ Complete the following tasks after the migration:
 -  **Monitor the Wazuh manager host:** Wazuh 4.14 monitored the Wazuh manager host as agent ``000``. To keep monitoring it on Wazuh 5.0, install a Wazuh agent on it, as described in :ref:`Monitoring the Wazuh manager host <migration_guide_monitoring_the_wazuh_manager_host>`. On the existing hosts, install it only after you no longer need to roll back, because the Wazuh 4.14 reinstall fails while it's installed. Skip this task on the Wazuh 5.0 OVA, which already monitors its own host.
 -  **Delete the copies of the export file:** After you verify the migration, delete the export file on the Wazuh 4.14 and Wazuh 5.0 hosts. It contains your Wazuh agent keys.
 -  **Delete the copy of the Wazuh 4.14 group files:** After you upgrade the Wazuh agents, delete the ``/root/wazuh-migrate/import/groups4/`` folder. The group files can contain secrets, and the migration tool doesn't delete them.
--  **Close the legacy ports:** Once all Wazuh agents run Wazuh 5.0, close ports ``1514`` and ``1515``.
+-  **Close the legacy ports:** Once all Wazuh agents run Wazuh 5.0, set ``<enabled>`` to ``no`` in the ``<remote><legacy>`` section of ``/etc/wazuh-manager/wazuh-manager.conf`` on every Wazuh manager node. Then restart the Wazuh manager. Ports ``1514`` and ``1515`` close, and the Wazuh 5.0 agents keep reporting on port ``1517``. Also close ports ``1514`` and ``1515`` in your firewall rules and security groups. See :ref:`Wazuh 4.x agents <manager_services_wazuh_4_x_agents>`.
 -  **Enroll new Wazuh agents with a token:** Wazuh 5.0 agents enroll with an enrollment token. See the :doc:`Wazuh agent installation guide </installation-guide/wazuh-agent/index>`.
+-  **Update Wazuh manager API scripts that use** ``node_name``: Wazuh 5.0 agents aren't tied to a Wazuh manager node, so ``GET /agents`` drops the ``node_name`` field. A request that selects, filters, or queries by ``node_name`` returns HTTP 400.
 
 .. _migration_guide_monitoring_the_wazuh_manager_host:
 
@@ -41,7 +42,7 @@ Perform the following steps on the Wazuh manager host. On a worker node of a clu
    .. code-block:: console
 
       # umask 077
-      # /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <MANAGER_IP> > /root/own.token
+      # /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address <MANAGER_IP> --embed-ca --max-uses 1 > /root/own.token
       # /var/ossec/bin/wazuh-agent-auth --token-file /root/own.token
       # rm -f /root/own.token
       # systemctl enable --now wazuh-agent
@@ -54,11 +55,14 @@ Perform the following steps on the Wazuh manager host. On a worker node of a clu
 
 The Wazuh agent appears on the Wazuh dashboard with a new agent ID. The Wazuh 4.14 alerts of agent 000 stay with the migrated Wazuh 4.14 alerts.
 
+.. _migration_guide_differences_in_rule_behavior:
+
 Differences in rule behavior
 ----------------------------
 
 The migration tool converts your rules to keep their Wazuh 4.14 results: one finding per event, and none below the Wazuh 4.14 alert level. A few differences remain on Wazuh 5.0. If the import output shows your rules as not switched on, switch them on first, as described in :ref:`Common issues <migration_guide_common_issues>`. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, lists the affected rules and fields:
 
+-  **Rules to set up by hand:** The import doesn't migrate some rules by itself and lists them under **To do later**. For each one, it writes the steps in ``/root/wazuh-migrate/import/reports/recipes/rule-<RULE_ID>.md``. A frequency rule raises nothing until you create its Alerting monitor. In **Dev Tools** on the Wazuh dashboard, run ``POST _plugins/_alerting/monitors`` with the monitor definition that the rule's recipe names. To see your migrated rules, go to **Ruleset management** > **Detection** > **Rules**, in the **Custom** space.
 -  **Rules that generate a finding together:** Your migrated rules keep the Wazuh 4.14 behavior, where an event generates one finding from the deepest matching rule. An event also generates a finding from another matching rule when that rule is a Wazuh 5.0 rule, or when its conditions can't be excluded. Search these events in the ``wazuh-findings-v5-other*`` index pattern with ``wazuh.rule.tags:"wazuh4.rule.<RULE_ID>"``. Replace ``<RULE_ID>`` with the ID of the rule that alerted on Wazuh 4.14.
 -  **Decoder fields without a Wazuh 5.0 field:** Your rules still check these fields, but Wazuh 5.0 doesn't store their values. To keep a field, set ``"action"`` to ``"map"`` and ``"wcs"`` to a Wazuh 5.0 field in the ``"ruleset"`` > ``"fields"`` section of ``/root/wazuh-migrate/import/decisions.json``. The following note describes how to apply the change.
 -  **Rules below the Wazuh 4.14 alert level:** Wazuh 4.14 didn't generate alerts for rules with a level below ``<log_alert_level>``, 3 by default. Your migrated rules don't generate findings for them either. Wazuh 5.0 stores the matching events, and the ruleset report counts these rules under "Events, no finding".
@@ -80,6 +84,6 @@ The import keeps the Wazuh 4.14 retention period and doesn't load older alerts. 
 
    # ./wazuh-migrate.sh import <EXPORT_FILE> --alerts-retention 400d
 
-The retention period is a whole number of days followed by ``d``, with a minimum of ``1d``. It applies to all migrated alerts or archives. If you change the alerts retention period after the first import, the alert indices already loaded keep the earlier retention policy. To apply the new period to them, remove the policy with the Wazuh indexer API endpoint ``POST _plugins/_ism/remove/wazuh-legacy-4x-alerts-*``. Then add it again with ``POST _plugins/_ism/add/wazuh-legacy-4x-alerts-*`` and the body ``{"policy_id":"wazuh-legacy-4x-retention"}``.
+The retention period is a whole number of days followed by ``d``, with a minimum of ``1d``. It applies to all migrated alerts or archives. To change the retention period later, run the import again with the new ``--alerts-retention`` value. The import updates the ``wazuh-legacy-4x-retention`` policy and applies it to the indices that are already loaded.
 
 Top-N tables, such as attackers by source IP, can show different rows or counts after the migration. These tables are estimates on both versions, and Wazuh 5.0 stores the migrated alerts in one index per month instead of one per day. A filter on a single value returns the same count on both versions.

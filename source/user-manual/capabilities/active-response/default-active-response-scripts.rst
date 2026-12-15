@@ -6,7 +6,7 @@
 Default active response scripts
 ================================
 
-Each Wazuh agent includes the scripts for its operating system: ``block-ip`` on every platform, and ``disable-account`` on Linux, Unix, and macOS.
+Each Wazuh agent includes the scripts for its operating system: ``block-ip`` on every platform, and ``disable-account`` on Linux and macOS.
 
 The ``block-ip`` executable attempts to use the available firewall mechanisms in a predefined order. If a firewall method is unavailable or unsupported on the endpoint, the executable automatically proceeds to the next available method.
 
@@ -26,8 +26,10 @@ The table below lists the out-of-the-box active response scripts for Linux/Unix 
 | Name of script       | Description                                                                                                                                     |
 +======================+=================================================================================================================================================+
 | |block-ip|           | Blocks or unblocks an IP address. The order depends on the platform. On Linux: ``firewalld``, ``iptables`` or ``ip6tables``,                    |
-|                      | ``/etc/hosts.deny``, then a null route. On FreeBSD: ``ipfw``, ``pf``, ``/etc/hosts.deny``, then a null route. On OpenBSD: ``pf``,               |
-|                      | ``/etc/hosts.deny``, then a null route. On NetBSD: ``npf``, ``/etc/hosts.deny``, then a null route.                                             |
+|                      | ``/etc/hosts.deny``, then a null route. On FreeBSD: ``ipfw``, ``pf``, ``/etc/hosts.allow``, then a null route. On OpenBSD: ``pf``,              |
+|                      | ``/etc/hosts.deny``, then a null route. On NetBSD: ``npf``, ``/etc/hosts.deny``, then a null route. ``block-ip`` uses ``pf`` only when ``pf`` is|
+|                      | enabled, and ``npf`` only when filtering is active and the ``wazuh_blacklist`` table exists. For ``pf``, add rules that block the addresses in  |
+|                      | the ``wazuh_fwtable`` table.                                                                                                                    |
 +----------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
 | |disable-account|    | Disables or re-enables a user account, using ``passwd -l/passwd -u`` on Linux.                                                                  |
 +----------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+

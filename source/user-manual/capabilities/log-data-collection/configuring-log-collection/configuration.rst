@@ -20,6 +20,8 @@ Windows log sources
 
 By default, the Wazuh agent collects the Application, Security, and System event channels. To collect another channel, such as Sysmon or PowerShell, add a ``<localfile>`` block with ``log_format`` set to ``eventchannel``. See :ref:`Monitoring Sysmon events on a Windows endpoint <monitoring_sysmon_events_windows>` for an example. To collect only some events from a channel, add a :ref:`<query> <reference_ossec_localfile_query>` element to the block.
 
+The default ``<localfile>`` block for the Security channel has a ``<query>`` element that leaves out 13 event IDs: 5145, 5156, 5447, 4656, 4658, 4663, 4660, 4670, 4690, 4703, 4907, 5152, and 5157. To collect them, remove their conditions from that ``<query>`` element in the ``C:\Program Files (x86)\ossec-agent\ossec.conf`` file on the Windows endpoint. Then restart the Wazuh agent.
+
 The table below lists common channels and providers. Sources in the Application, Security, and System channels are collected by default.
 
 +-------------------+------------------------------------------------------------------------+------------------------------------------------------------+--------------------------------------------------------------+

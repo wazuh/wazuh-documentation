@@ -105,12 +105,12 @@ The Notifications module loads default configuration values from the following f
 Settings configured in ``/etc/wazuh-indexer/opensearch.yml`` or through the cluster settings API override the values defined in these files.
 
 Core settings
--------------
+^^^^^^^^^^^^^
 
 Core settings control how the Notifications module delivers messages and manages HTTP and email communications.
 
 Email settings
-^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~
 
 The following settings control email message size limits and email header validation.
 
@@ -123,7 +123,7 @@ The following settings control email message size limits and email header valida
 +---------------------------------------------------------------+---------------------------------------------------------------------+---------+------------------+
 
 HTTP connection settings
-^^^^^^^^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 The following settings control HTTP communication used by Slack, Microsoft Teams, Chime, and custom webhook destinations. They don't apply to email. The module builds its HTTP client the first time it sends a notification after the node starts, so changes to ``max_connections``, ``max_connection_per_route``, ``connection_timeout``, and ``socket_timeout`` take effect only after you restart the Wazuh indexer, even when you make them through the cluster settings API.
 
@@ -144,7 +144,7 @@ The following settings control HTTP communication used by Slack, Microsoft Teams
 +-----------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 General core settings
-^^^^^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~~~~~
 
 The following settings control supported channel types and general module behavior.
 
@@ -157,7 +157,7 @@ The following settings control supported channel types and general module behavi
 +--------------------------------------------------------+----------------------------------------------------------------------------------------------------------------+---------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Module settings
----------------
+^^^^^^^^^^^^^^^
 
 Module settings control the general behavior of the Notifications module.
 

@@ -8,13 +8,11 @@
 Using Wazuh for NIST 800-53 compliance
 ======================================
 
-NIST SP 800-53 is a National Institute of Standards and Technology publication providing a catalog of security and privacy controls for information systems and organizations. Federal agencies use these controls to protect federal information and information systems. Organizations that process federal information may be required to meet applicable NIST requirements depending on their contractual or regulatory obligations.
+NIST Special Publication 800-53, from the National Institute of Standards and Technology, is a catalog of security and privacy controls for information systems. U.S. federal agencies use these controls to protect federal information, and many other organizations use them as a reference.
 
-Although NIST publications primarily target U.S. federal agencies, organizations in other sectors and countries also use NIST guidance to establish and assess cybersecurity practices. NIST SP 800-53 is commonly used as a reference for implementing and evaluating security and privacy controls.
+This document outlines use cases that show how Wazuh helps you meet NIST SP 800-53 controls. Each section names the controls a Wazuh capability supports and shows one or more use cases with step-by-step instructions.
 
-Wazuh provides capabilities such as log analysis, file integrity monitoring, configuration assessment, vulnerability detection, threat detection, and automated response. These capabilities can help organizations implement and monitor security controls related to NIST SP 800-53.
-
-Wazuh includes default rules and decoders for detecting security incidents, system errors, security misconfigurations, and policy violations. These rules include mappings to applicable NIST SP 800-53 controls. You can also map custom rules to one or more NIST SP 800-53 controls. In Wazuh 5.0, rules use the :doc:`Sigma format </user-manual/data-analysis/rules>`. To map a custom rule to a NIST SP 800-53 control, add the control identifier to the ``nist_800_53`` list under the ``compliance`` field of the rule. For example:
+Wazuh rules and Security Configuration Assessment (SCA) policies map findings to NIST SP 800-53 controls. You can also map custom rules to one or more NIST SP 800-53 controls. In Wazuh 5.0, rules use the :doc:`Sigma format </user-manual/data-analysis/rules>`. To map a custom rule to a NIST SP 800-53 control, add the control identifier to the ``nist_800_53`` list under the ``compliance`` field of the rule. For example:
 
 .. code-block:: yaml
 
@@ -30,9 +28,9 @@ Refer to the :doc:`Rules </user-manual/data-analysis/rules>` section for more in
 
    These rules and control mappings are indicative and do not by themselves certify compliance. See :doc:`Regulatory compliance </compliance/index>` for more details.
 
-In the `Wazuh for NIST 800-53 revision 5 guide (PDF) <https://wazuh.com/resources/Wazuh-NIST-800-53-guide.pdf>`__, we explain how Wazuh modules assist in meeting and implementing NIST 800-53 controls.
+The `Wazuh for NIST 800-53 revision 5 guide (PDF) <https://wazuh.com/resources/Wazuh-NIST-800-53-guide.pdf>`__ explains how Wazuh capabilities help you meet NIST 800-53 controls.
 
-We have use cases in the following sections that show how to use Wazuh capabilities and modules to comply with NIST 800-53 controls:
+The use cases are in the following sections:
 
 .. toctree::
    :maxdepth: 1

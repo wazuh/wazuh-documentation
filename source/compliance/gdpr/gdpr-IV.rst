@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Check out this section to learn more about how to use Wazuh for GDPR IV (The General Data Protection Regulation of the European Union).
+   :description: Use Wazuh for GDPR Articles 30, 32, 33, and 35 with log storage, SSH login detection, email alerts, and FIM severity rules.
 
 GDPR IV, Controller and processor
 ===================================
@@ -15,21 +15,21 @@ Chapter IV, Article 30, Head 1 (g)
 
 This article requires that organizations document, inventory, and audit data processing activities. This helps keep a record of all data processing activities.
 
-Wazuh stores information about system events. Decoded events are indexed whether or not a rule matches.
+Wazuh stores every event that an integration decodes, whether or not a rule matches it. An event is unclassified when the decoder that matched it belongs to an integration in the **Unclassified** category, such as ``wazuh-core``.
 
-You can enable the **Index unclassified events** and **Index discarded events** settings of a space to store these events. A :doc:`space </user-manual/data-analysis/space>` is where Wazuh keeps its detection content, such as decoders, rules, and integrations. Unclassified events are events that no decoder accepts. Discarded events are events that a decoder marks as discarded. When **Index discarded events** is on, Wazuh replaces the content of each discarded event with the ``wazuh.space.event_discarded: true`` marker before indexing it. Events that a filter rejects are always dropped. When this is configured, Wazuh indexes unclassified events into the ``wazuh-events-v5-unclassified`` index. This gives you a record of events that no integration processes, including those that do not trigger a finding. These records help with activities such as data audits and threat hunting.
+You can enable the **Index unclassified events** and **Index discarded events** settings of a space to store these events. A :doc:`space </user-manual/data-analysis/space>` is where Wazuh keeps its detection content, such as decoders, rules, and integrations. Discarded events are events that a decoder marks as discarded. When **Index discarded events** is on, Wazuh replaces the content of each discarded event with the ``wazuh.space.event_discarded: true`` marker before indexing it. Events that a filter rejects are always dropped. When this is configured, Wazuh indexes unclassified events into the ``wazuh-events-v5-unclassified`` index. This gives you a record of events that no integration processes, including those that do not trigger a finding. These records help with activities such as data audits and threat hunting.
 
 Use case: Store all logs generated from an endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In this use case, you store all events from monitored endpoints whether they generate a finding or not.
+In this use case, you also store unclassified events, so you keep a record of every event from your endpoints.
 
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
 #. Click the menu icon, then navigate to **Ruleset Management** > **Overview**.
 
-#. Select **Standard** in **Space**, then select **Space actions** > **Edit** at the top-right section.
+#. Select **Standard** in **Space**, then select **Space actions** > **Edit** at the top-right section. The **Standard** space processes the events of every Wazuh agent, also after you promote custom content.
 
 #. Under **Settings**, toggle on **Index unclassified events** and **Index discarded events**.
 

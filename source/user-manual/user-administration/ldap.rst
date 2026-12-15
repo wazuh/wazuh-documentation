@@ -225,7 +225,7 @@ In these steps, you add the directory to ``/etc/wazuh-indexer/wazuh-indexer-secu
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Copy the ``ldapcacert.pem`` file to the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory of every Wazuh indexer node. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
@@ -372,7 +372,7 @@ Follow these steps to give members of the ``wazuh-admins`` group the administrat
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Configure the ``roles_mapping.yml`` file to map the role in the LDAP server to the appropriate Wazuh indexer role. In our case, we map users in the ``wazuh-admins`` group in LDAP to the ``all_access`` role on the Wazuh indexer.

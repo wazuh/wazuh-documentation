@@ -121,7 +121,7 @@ Wazuh dashboard
 
 Perform the steps below to create a rule to analyze the event received from the monitored Windows and Linux endpoints. If you haven't already done so, perform step 1 of the :ref:`Wazuh dashboard <command_monitoring_configuration_example_wazuh_dashboard>` section under :ref:`Example configuration <command_monitoring_example_configuration>`.
 
-#. Navigate to **Ruleset management** > **Detection** > **Rules** and perform the following to create a detection rule.
+#. Navigate to **Ruleset management** > **Rules** and perform the following to create a detection rule.
 
    -  Select the space **Draft**
    -  Click **Actions** > **Create**, select the **YAML Editor**, choose the integration ``command-integration``, paste the detection rule shown below, and click **Create rule**:
@@ -175,7 +175,7 @@ Perform the steps below to create a rule to analyze the event received from the 
       :align: center
       :width: 80%
 
-#. Navigate to **Ruleset management** > **Detection** > **Detectors** to create a detector that applies the detection rule and generates findings. A detector applies only the Custom-space rules that exist when you create it. To use an existing command-integration detector instead, edit it and add this rule under **Selected rules** > **Manage**.
+#. Navigate to **Ruleset management** > **Detectors** to create a detector that applies the detection rule and generates findings. A detector applies only the Custom-space rules that exist when you create it. To use an existing command-integration detector instead, edit it and add this rule under **Selected rules** > **Manage**.
 
    -  Click **Create detector**, fill the required fields, and click **Create detector**:
 
@@ -212,4 +212,4 @@ Clean up
 
 After you view the findings, close Notepad on the Windows endpoint and stop the netcat listener on the Linux endpoint.
 
-To stop the monitoring, remove the ``<wodle name="command">`` block you added to the Wazuh agent ``ossec.conf`` file on each endpoint, delete the ``process-check.bat`` and ``process-check.sh`` scripts, and restart the Wazuh agent. Then delete ``wazuh-process-detector`` in **Ruleset management** > **Detection** > **Detectors**.
+To stop the monitoring, remove the ``<wodle name="command">`` block you added to the Wazuh agent ``ossec.conf`` file on each endpoint, delete the ``process-check.bat`` and ``process-check.sh`` scripts, and restart the Wazuh agent. Then delete ``wazuh-process-detector`` in **Ruleset management** > **Detectors**.

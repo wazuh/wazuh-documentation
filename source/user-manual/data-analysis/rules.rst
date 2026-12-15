@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh rules define the detection logic used to identify security activity in normalized events. Learn how to write Sigma-format rules in this section.
+   :description: Wazuh rules define the detection logic used to identify security activity in normalized events. Learn how to write Sigma-based rules in this section.
 
 .. _data_analysis_rules:
 
@@ -101,7 +101,7 @@ The following example shows a complete Wazuh detection rule using all supported 
      pci_dss:
        - "6.5.1"
      gdpr:
-       - Art. 32
+       - II_5.1.f
 
 .. note::
 
@@ -297,10 +297,9 @@ Multiple modifiers can be chained: ``field|modifier1|modifier2: value``.
 |                  | chain because the intermediate representation contains   |                                                             |
 |                  | null bytes.                                              |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
-| ``windash``      | Expands command-line flag prefixes to match all Windows  | ``process.command_line|windash|contains: " -enc "``         |
-|                  | dash variants: ``-``, ``/``, ``–`` (en dash), ``—`` (em  |                                                             |
-|                  | dash), and ``―`` (horizontal bar). Useful for detecting  |                                                             |
-|                  | invocations where attackers swap dash characters to      |                                                             |
+| ``windash``      | Expands command-line flag prefixes to match both Windows | ``process.command_line|windash|contains: " -enc "``         |
+|                  | dash variants: ``-`` and ``/``. Useful for detecting     |                                                             |
+|                  | invocations where attackers swap the flag prefix to      |                                                             |
 |                  | evade signatures.                                        |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
 | ``re``           | Matches against a PCRE regular expression. Submodifiers  | ``process.thread.name|re: "^Repair"``                       |
@@ -500,7 +499,7 @@ Follow these steps to review findings by MITRE ATT&CK tactic and technique:
       :align: center
       :width: 80%
 
-#. Click **Framework** to see the tactics and techniques with the number of findings for each. Turn on **Hide techniques with no findings** to show only the techniques seen in your environment.
+#. Click **Framework** to see the tactics and techniques with the number of findings for each. Turn on **Only with findings** to show only the techniques seen in your environment. Turn on **Show deprecated and revoked** to include deprecated and revoked techniques.
 
    .. thumbnail:: /images/manual/data-analysis/mitre-attack-framework.png
       :title: MITRE ATT&CK framework
@@ -537,8 +536,8 @@ The ``compliance`` block maps a rule to one or more compliance frameworks. Each 
 | ``gdpr``         | GDPR         | .. code-block:: yaml         |
 |                  |              |                              |
 |                  |              |    gdpr:                     |
-|                  |              |      - Art. 32               |
-|                  |              |      - Art. 25               |
+|                  |              |      - II_5.1.f              |
+|                  |              |      - IV_25.1               |
 +------------------+--------------+------------------------------+
 | ``pci_dss``      | PCI DSS      | .. code-block:: yaml         |
 |                  |              |                              |
@@ -549,7 +548,7 @@ The ``compliance`` block maps a rule to one or more compliance frameworks. Each 
 | ``cmmc``         | CMMC         | .. code-block:: yaml         |
 |                  |              |                              |
 |                  |              |    cmmc:                     |
-|                  |              |      - AC.1.001              |
+|                  |              |      - AC.L2-3.1.1           |
 +------------------+--------------+------------------------------+
 | ``nist_800_53``  | NIST 800-53  | .. code-block:: yaml         |
 |                  |              |                              |

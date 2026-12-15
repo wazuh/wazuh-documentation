@@ -430,7 +430,7 @@ Configuring the Wazuh indexer
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_1_NAME>"
          - "C=US,L=California,O=Wazuh,OU=Wazuh,CN=<NODE_2_NAME>"
 
-#. Set the heap size in ``/etc/wazuh-indexer/jvm.options`` before you start the service. The package default is 1 GB. With 1 GB, the Wazuh dashboard can fail its first start with ``circuit_breaking_exception``. Use half of the system RAM when the Wazuh indexer runs alone on the host. Use a quarter when the Wazuh manager or Wazuh dashboard also runs there. For example, use ``-Xms4g`` and ``-Xmx4g`` on a dedicated node with 8 GB of RAM or a shared host with 16 GB. On an all-in-one host with 8 GB, use ``-Xms2g`` and ``-Xmx2g``. For a size that is not a whole number of gigabytes, use megabytes, for example ``1536m``. Replace ``<HEAP>`` with that value and run the following command. It sets both ``-Xms`` and ``-Xmx``:
+#. Set the heap size in ``/etc/wazuh-indexer/jvm.options`` before you start the service. The package default is 1 GB. With 1 GB, the Wazuh dashboard can fail its first start with ``circuit_breaking_exception``. Use half of the system RAM when the Wazuh indexer runs alone on the host. Use a quarter when the Wazuh manager or Wazuh dashboard also runs there. For example, use ``-Xms4g`` and ``-Xmx4g`` on a dedicated node with 8 GB of RAM or a shared host with 16 GB. On an all-in-one host with 8 GB, use ``-Xms2g`` and ``-Xmx2g``. For a size that is not a whole number of gigabytes, use megabytes, for example ``1536m``. Replace ``<HEAP>`` with the size only, for example ``4g`` or ``1536m``, and run the following command. It sets both ``-Xms`` and ``-Xmx``:
 
    .. code-block:: console
 
