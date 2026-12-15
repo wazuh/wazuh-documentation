@@ -77,8 +77,8 @@ Use case: Detecting new local user accounts
 
 This use case shows how Wazuh detects a new local account on an Ubuntu 24.04 endpoint and records the account creation as a finding.
 
-Ubuntu endpoint
-"""""""""""""""
+Creating a local user on the Ubuntu endpoint
+""""""""""""""""""""""""""""""""""""""""""""
 
 #. Create a local user on the Ubuntu endpoint:
 
@@ -86,8 +86,8 @@ Ubuntu endpoint
 
       $ sudo useradd -m -s /bin/bash -c "Contractor account" contractor01
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the new local user finding
+""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, switch to the **Findings** tab, and enter the following query:
 
@@ -137,8 +137,8 @@ Use case: Detecting privileged commands run with sudo
 
 This use case shows how Wazuh detects a user who reads the ``/etc/shadow`` file with ``sudo`` on an Ubuntu 24.04 endpoint. This file stores the password hashes of the local accounts.
 
-Ubuntu endpoint
-"""""""""""""""
+Running a privileged command with sudo on the Ubuntu endpoint
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Run the following command on the Ubuntu endpoint as a user with ``sudo`` rights:
 
@@ -146,8 +146,8 @@ Ubuntu endpoint
 
       $ sudo head -1 /etc/shadow
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the sudo command findings
+"""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, then switch to the **Findings** tab.
 
@@ -195,8 +195,8 @@ This use case shows how Wazuh locks a local account on a monitored Ubuntu 24.04 
 
    The ``disable-account`` active response locks the account of each matching finding, for any account on any Linux or macOS endpoint. Test this use case with a dedicated account in a test environment, and delete the monitor when you finish. You also need a second endpoint with SSH access to the Ubuntu endpoint to simulate the attack.
 
-Ubuntu endpoint
-"""""""""""""""
+Creating a test account on the Ubuntu endpoint
+""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Create a test account named ``contractor02`` and set a password for it:
 
@@ -234,7 +234,7 @@ Wazuh dashboard
 
 #. Go to **Explore** > **Alerting**, switch to the **Monitors** tab, and then click **Create monitor**.
 
-#. Fill in the following parameters. The **Active Response monitor** type runs the active response that you select in the **Actions** subsection when a finding matches the query. This filter selects failed login findings, such as those of the ``Failed authentication attempt - <USERNAME>`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh CTI ruleset is updated.
+#. Fill in the following parameters. The **Active Response monitor** type runs the active response that you select in the **Actions** subsection when a finding matches the query. This filter selects failed login findings, such as those of the ``Failed authentication attempt - <USERNAME>`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh Cyber Threat Intelligence (CTI) ruleset is updated.
 
    +-----------------------------+---------------------------------------+
    | **Field**                   | **Value**                             |
@@ -296,8 +296,8 @@ Wazuh dashboard
 
 #. Click **Create** to save the monitor.
 
-Attacker endpoint
-"""""""""""""""""
+Running a password-guessing attack from the attacker endpoint
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Replace ``<UBUNTU_IP_ADDRESS>`` with the IP address of the Ubuntu endpoint and run the following command on the attacker endpoint. Enter a wrong password at each of the three prompts:
 
@@ -320,8 +320,8 @@ Attacker endpoint
 
    The ``L`` in the second field means that the password of the account is locked, so nobody can log in to the account with its password.
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the account lock findings
+"""""""""""""""""""""""""""""""""
 
 Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, then switch to the **Findings** tab. Enter the following query in the search bar to see all the findings for the account, including the failed logins:
 
@@ -364,8 +364,8 @@ Use case: Detecting changes to the sudo configuration
 
 This use case shows how to configure the Wazuh agent on an Ubuntu 24.04 endpoint to report changes to the files in the ``/etc/sudoers.d`` directory. Changes to these files grant or remove privileged access.
 
-Ubuntu endpoint
-"""""""""""""""
+Monitoring the sudo configuration on the Ubuntu endpoint
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Add the following configuration to the ``<syscheck>`` block of the Wazuh agent configuration file ``/var/ossec/etc/ossec.conf``:
 
@@ -392,8 +392,8 @@ Ubuntu endpoint
 
       $ sudo sed -i 's#NOPASSWD: ALL#/usr/bin/systemctl restart nginx#' /etc/sudoers.d/90-contractor
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the sudo configuration change findings
+""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰), go to **Endpoint security** > **File Integrity Monitoring**, switch to the **Findings** tab, and enter the following query:
 
@@ -446,8 +446,8 @@ Use case: Detecting a new service on a Windows endpoint
 
 This use case shows how Wazuh detects a new service on a Windows 11 endpoint.
 
-Windows endpoint
-""""""""""""""""
+Creating a service on the Windows endpoint
+""""""""""""""""""""""""""""""""""""""""""
 
 #. Run the following command in PowerShell as an administrator to create a service named ``RemoteSupportAgent``:
 
@@ -455,8 +455,8 @@ Windows endpoint
 
       > sc.exe create RemoteSupportAgent binPath= "C:\Windows\System32\notepad.exe" start= demand DisplayName= "Remote Support Agent"
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the new service finding
+"""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, click **Explore agent**, and select the Windows endpoint. Then switch to the **Findings** tab and enter the following query:
 
@@ -527,8 +527,8 @@ This use case shows how to block the source IP address of failed SSH logins on a
 
    You need a second endpoint with SSH access to the Ubuntu endpoint to simulate the attack. Don't use the Wazuh manager or the computer you manage the Ubuntu endpoint from, because the active response blocks the attacker's IP address.
 
-Wazuh dashboard
-"""""""""""""""
+Configuring the IP block active response
+""""""""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Explore** > **Active Responses**.
 
@@ -618,8 +618,8 @@ Wazuh dashboard
 
 #. Click **Create** to save the monitor.
 
-Attacker endpoint
-"""""""""""""""""
+Running an SSH brute-force attack from the attacker endpoint
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Make sure that the ``testuser`` account doesn't exist on the Ubuntu endpoint. Replace ``<UBUNTU_IP_ADDRESS>`` with the IP address of the Ubuntu endpoint and run the following command. Enter a wrong password at each of the three prompts:
 
@@ -640,8 +640,8 @@ Attacker endpoint
 
       ssh: connect to host <UBUNTU_IP_ADDRESS> port 22: Connection timed out
 
-Ubuntu endpoint
-"""""""""""""""
+Checking the block on the Ubuntu endpoint
+"""""""""""""""""""""""""""""""""""""""""
 
 #. Run the following command to check the block. Replace ``<ATTACKER_IP>`` with the IP address of the attacker endpoint. The output shows one DROP rule for each blocked SSH connection:
 
@@ -656,8 +656,8 @@ Ubuntu endpoint
 
       -A INPUT -s <ATTACKER_IP>/32 -j DROP
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the SSH brute-force findings
+""""""""""""""""""""""""""""""""""""
 
 Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, then switch to the **Findings** tab. Enter the following query in the search bar to see the findings that triggered the active response:
 
@@ -700,8 +700,8 @@ Use case: Exporting the findings of an incident for a report
 
 This use case shows how to export the high and critical findings of an Ubuntu endpoint to attach them to an incident report.
 
-Wazuh dashboard
-"""""""""""""""
+Exporting the incident findings
+"""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, click **Explore agent**, and select the endpoint. Then switch to the **Findings** tab.
 
@@ -744,8 +744,8 @@ Use case: Prioritizing critical vulnerabilities that have a fix
 
 This use case shows how to find the critical vulnerabilities of an Ubuntu endpoint that a package upgrade fixes.
 
-Wazuh dashboard
-"""""""""""""""
+Listing critical vulnerabilities that have a fix
+""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Vulnerability Detection**.
 
@@ -767,8 +767,8 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-Ubuntu endpoint
-"""""""""""""""
+Upgrading the vulnerable package on the Ubuntu endpoint
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Upgrade the vulnerable package on the endpoint. For example, for a Debian package:
 
@@ -795,8 +795,8 @@ Use case: Enabling the host firewall on an Ubuntu endpoint
 
 This use case shows how to find and fix the failed CIS Ubuntu Linux 24.04 LTS Benchmark check 35622, **Ensure ufw service is enabled.**, on an Ubuntu 24.04 endpoint. When you enable UFW, it denies incoming connections by default and allows only the connections that you permit.
 
-Wazuh dashboard
-"""""""""""""""
+Finding the failed firewall check
+"""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Endpoint security** > **Configuration Assessment**.
 
@@ -818,8 +818,8 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-Ubuntu endpoint
-"""""""""""""""
+Enabling UFW on the Ubuntu endpoint
+"""""""""""""""""""""""""""""""""""
 
 #. Run the following commands on the Ubuntu endpoint to allow SSH connections and enable UFW. Allow SSH first, so that enabling UFW doesn't close your SSH session:
 
@@ -836,8 +836,8 @@ Ubuntu endpoint
 
       $ sudo systemctl restart wazuh-agent
 
-Wazuh dashboard
-"""""""""""""""
+Confirming that the firewall check passes
+"""""""""""""""""""""""""""""""""""""""""
 
 #. In **Configuration Assessment**, switch to the **Findings** tab and enter the following query:
 
@@ -868,8 +868,8 @@ Use case: Tracking the remediation of vulnerabilities
 
 This use case shows how Wazuh records each vulnerability that you remediate. You remove an old Linux kernel from an Ubuntu 24.04 endpoint. Ubuntu keeps the previous kernel after a kernel upgrade, and its vulnerabilities stay on the endpoint until you remove it.
 
-Ubuntu endpoint
-"""""""""""""""
+Checking the kernel packages on the Ubuntu endpoint
+"""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Check the running kernel and the installed kernel packages on the Ubuntu endpoint:
 
@@ -896,8 +896,8 @@ Ubuntu endpoint
 
    The new inventory scan can take a few minutes.
 
-Wazuh dashboard
-"""""""""""""""
+Tracking the kernel vulnerabilities
+"""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰), go to **Threat intelligence** > **Vulnerability Detection**, click **Explore agent**, and select the Ubuntu endpoint. Then switch to the **Findings** tab and enter the following query:
 
@@ -933,13 +933,13 @@ Use case: Detecting malware with ClamAV
 
 This use case shows how Wazuh generates findings from the detections of ClamAV, an open source antivirus engine, on an Ubuntu 24.04 endpoint. ClamAV scans a file of the ``clamav-testfiles`` package. The ClamAV project provides these harmless files to test detection.
 
-Wazuh dashboard
-"""""""""""""""
+Enabling the ClamAV integration
+"""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Ruleset management** > **Overview**, and select the **Standard** space. Search for ``clamav`` in the **Integrations** table and click the integration title. Then click **Actions** and select **Enable**. The ``clamav`` integration decodes the ClamAV logs, and it's disabled by default.
 
-Ubuntu endpoint
-"""""""""""""""
+Installing ClamAV on the Ubuntu endpoint
+""""""""""""""""""""""""""""""""""""""""
 
 #. Install ClamAV and its test files on the Ubuntu 24.04 endpoint:
 
@@ -975,8 +975,8 @@ Ubuntu endpoint
 
       /usr/share/clamav-testfiles/clam.exe: Clamav.Test.File-6 FOUND
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the ClamAV malware findings
+"""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, switch to the **Findings** tab, and enter the following query:
 
@@ -1020,8 +1020,8 @@ Use case: Detecting kernel module loading on an Ubuntu endpoint
 
 This use case shows how Wazuh detects a user who loads a kernel module with ``insmod`` or ``modprobe`` on an Ubuntu 24.04 endpoint. The detection uses the process creation events of Sysmon for Linux. You load the ``dummy`` network driver, a harmless module that ships with the Ubuntu kernel.
 
-Ubuntu endpoint
-"""""""""""""""
+Installing Sysmon for Linux on the Ubuntu endpoint
+""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Add the Microsoft package repository to the Ubuntu 24.04 endpoint and install the ``sysmonforlinux`` package:
 
@@ -1059,8 +1059,8 @@ Ubuntu endpoint
       $ sudo modprobe dummy
       $ lsmod | grep dummy
 
-Wazuh dashboard
-"""""""""""""""
+Viewing the kernel module findings
+""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **Threat Hunting**, switch to the **Findings** tab, and enter the following query:
 
@@ -1110,8 +1110,8 @@ Use case: Confirming that threat intelligence feeds are up to date
 
 This use case shows how to check that the Wazuh CTI feeds are current.
 
-Wazuh dashboard
-"""""""""""""""
+Checking the status of the threat intelligence feeds
+""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **CTI Feed**.
 
@@ -1123,7 +1123,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Scroll down to **Feed content** to see how many rules, decoders, integrations, KVDBs, IOCs, and CVE records the feed delivered to your environment.
+#. Scroll down to **Feed content** to see how many rules, decoders, integrations, key-value databases (KVDBs), IOCs, and CVE records the feed delivered to your environment.
 
    .. thumbnail:: /images/compliance/fedramp/cti-feed-content.png
       :title: Content of the CTI feeds
@@ -1136,8 +1136,8 @@ Use case: Assessing a vulnerability advisory with Wazuh CTI
 
 This use case shows how to look up a CVE in the CTI Explorer when you receive a new advisory.
 
-Wazuh dashboard
-"""""""""""""""
+Assessing the advisory in CTI Explorer
+""""""""""""""""""""""""""""""""""""""
 
 #. Open the menu (☰) and go to **Threat intelligence** > **CTI Explorer**.
 

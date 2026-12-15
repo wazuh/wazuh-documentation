@@ -6,7 +6,7 @@
 How it works
 ============
 
-Wazuh CTI content powers event enrichment, threat detection, and vulnerability detection. The :ref:`Wazuh Content Manager <wazuh_cti_content_manager>` retrieves this content from the :ref:`Wazuh CTI service <wazuh_cti_service>` and stores it in the Wazuh indexer, where the Wazuh normalization engine, the Wazuh detection engine, and the Vulnerability Scanner module use it.
+Wazuh Cyber Threat Intelligence (CTI) content powers event enrichment, threat detection, and vulnerability detection. The :ref:`Wazuh Content Manager <wazuh_cti_content_manager>` retrieves this content from the :ref:`Wazuh CTI service <wazuh_cti_service>` and stores it in the Wazuh indexer, where the Wazuh normalization engine, the Wazuh detection engine, and the Vulnerability Scanner module use it.
 
 The following diagram shows how Wazuh CTI content flows through Wazuh.
 
