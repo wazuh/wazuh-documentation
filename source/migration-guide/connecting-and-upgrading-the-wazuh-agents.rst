@@ -95,11 +95,11 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
    d. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`.
 
-      .. note::
+   .. note::
 
-         -  The migration tool upgrades Linux, Windows, and macOS Wazuh agents, first to 4.14 if they're earlier versions.
-         -  Wazuh agents on other systems, such as Solaris, AIX, HP-UX, or BSD, keep running Wazuh 4.14.
-         -  After the upgrade, each Wazuh agent reloads its group configuration once and can lose the events of those few seconds.
+      -  The migration tool upgrades Linux, Windows, and macOS Wazuh agents, first to 4.14 if they're earlier versions.
+      -  Wazuh agents on other systems, such as Solaris, AIX, HP-UX, or BSD, keep running Wazuh 4.14.
+      -  After the upgrade, each Wazuh agent reloads its group configuration once and can lose the events of those few seconds.
 
 .. _migration_guide_after_updating_the_wazuh_agent_configuration:
 
