@@ -275,6 +275,7 @@ custom_replacements["|WAZUH_INSTALLER_VERSION|"] = installer_version("|WAZUH_MAN
 custom_replacements["|WAZUH_OFFLINE_INSTALLER_VERSION|"] = installer_version("|WAZUH_CURRENT_OFFLINE_INSTALL_REV|")
 custom_replacements["|WAZUH_INSTALLER_VERSION_PLACEHOLDER|"] = '<VERSION>-<REVISION>' if is_prerelease else '<VERSION>'
 custom_replacements["|WAZUH_INSTALL_PRERELEASE_OPTION|"] = ' -d pre-release' if is_prerelease else ''
+custom_replacements["|WAZUH_ANSIBLE_PRERELEASE_OPTION|"] = ' -e "source=prerelease"' if is_prerelease else ''
 
 # === Package file names
 # While this version is a prerelease, package file names carry the stage, such as
@@ -292,4 +293,3 @@ custom_replacements["|WAZUH_INDEXER_FILE_VERSION|"] = file_version("|WAZUH_CURRE
 custom_replacements["|WAZUH_DASHBOARD_FILE_VERSION|"] = file_version("|WAZUH_CURRENT|", "|WAZUH_DASHBOARD_CURRENT_REV|")
 custom_replacements["|WAZUH_WINDOWS_FILE_VERSION|"] = file_version("|WAZUH_CURRENT_WINDOWS|", "|WAZUH_REVISION_WINDOWS|")
 custom_replacements["|WAZUH_OSX_FILE_VERSION|"] = file_version("|WAZUH_CURRENT_OSX|", "|WAZUH_REVISION_OSX|")
-custom_replacements["|WAZUH_ANSIBLE_PRERELEASE_OPTION|"] = ' -e "source=prerelease"' if is_prerelease else ''

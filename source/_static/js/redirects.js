@@ -39,7 +39,7 @@ const versions = [
 ];
 
 betaVersions.push(
-  /* [ LABEL , BETA_FOLDER, FILE_PATH ] */
+  /* [ LABEL , BETA_FOLDER, FILE_PATH ], such as ['5.0 (RC 3)', '5.0-rc', '/index.html'] */
 );
 
 /* Data structure for every release

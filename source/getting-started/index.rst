@@ -60,8 +60,8 @@ Every page of the Wazuh documentation has a plain text Markdown version. To get 
 
 For example:
 
--  **HTML page**: https://documentation.wazuh.com/5.0-rc/quickstart.html
--  **Markdown version**: https://documentation.wazuh.com/5.0-rc/quickstart.md
+-  **HTML page**: https://documentation.wazuh.com/current/quickstart.html
+-  **Markdown version**: https://documentation.wazuh.com/current/quickstart.md
 
 Use the Markdown version when you work with LLMs because it offers:
 
@@ -72,8 +72,8 @@ Use the Markdown version when you work with LLMs because it offers:
 
 Start with the Markdown versions of these pages:
 
--  `Quickstart <https://documentation.wazuh.com/5.0-rc/quickstart.md>`__
--  `User manual <https://documentation.wazuh.com/5.0-rc/user-manual/index.md>`__
+-  `Quickstart <https://documentation.wazuh.com/current/quickstart.md>`__
+-  `User manual <https://documentation.wazuh.com/current/user-manual/index.md>`__
 
 Guidance file for AI tools and agents
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
