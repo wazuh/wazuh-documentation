@@ -42,21 +42,33 @@ Run the commands below as root, or as a user in the ``docker`` group.
 
       # cd wazuh-docker/build-docker-images
 
-#. Run the build script. Choose one of the following commands:
+#. .. only:: prerelease
 
-   -  To tag the images ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|``, as the ``docker-compose.yml`` files of Wazuh |WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| expect, add the release stage with the ``-d`` option:
+      Run the build script. Choose one of the following commands:
 
-      .. code-block:: console
+      -  To tag the images ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|``, as the ``docker-compose.yml`` files of Wazuh |WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV| expect, add the release stage with the ``-d`` option:
 
-         # ./build-images.sh -d |WAZUH_CURRENT_DOCKER_REV|
+         .. code-block:: console
 
-   -  To tag the images ``|WAZUH_CURRENT_DOCKER|``:
+            # ./build-images.sh -d |WAZUH_CURRENT_DOCKER_REV|
+
+      -  To tag the images ``|WAZUH_CURRENT_DOCKER|``:
+
+         .. code-block:: console
+
+            # ./build-images.sh
+
+      Each command builds the ``wazuh/wazuh-manager``, ``wazuh/wazuh-indexer``, ``wazuh/wazuh-dashboard``, and ``wazuh/wazuh-agent`` images. The script prints the image names and tags under ``Image tags:`` before it starts building. Run only one of them, because a second build adds about 9 GB more build cache.
+
+   .. only:: not prerelease
+
+      Run the build script:
 
       .. code-block:: console
 
          # ./build-images.sh
 
-   Each command builds the ``wazuh/wazuh-manager``, ``wazuh/wazuh-indexer``, ``wazuh/wazuh-dashboard``, and ``wazuh/wazuh-agent`` images. The script prints the image names and tags under ``Image tags:`` before it starts building. Run only one of them, because a second build adds about 9 GB more build cache.
+      The command builds the ``wazuh/wazuh-manager``, ``wazuh/wazuh-indexer``, ``wazuh/wazuh-dashboard``, and ``wazuh/wazuh-agent`` images and tags them ``|WAZUH_CURRENT_DOCKER|``. The script prints the image names and tags under ``Image tags:`` before it starts building.
 
    When the script finishes, it prints Image build process completed!. To check the images, run the following command:
 
@@ -85,7 +97,13 @@ Next steps
 
 To deploy the images you built:
 
-#. In every ``image:`` line of ``wazuh-docker/single-node/docker-compose.yml``, ``wazuh-docker/multi-node/docker-compose.yml``, and ``wazuh-docker/wazuh-agent/docker-compose.yml``, set the tag you built: ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|`` with ``-d |WAZUH_CURRENT_DOCKER_REV|``, ``|WAZUH_CURRENT_DOCKER|`` without it, or ``|WAZUH_CURRENT_DOCKER|-latest`` with ``--dev``.
+#. .. only:: prerelease
+
+      In every ``image:`` line of ``wazuh-docker/single-node/docker-compose.yml``, ``wazuh-docker/multi-node/docker-compose.yml``, and ``wazuh-docker/wazuh-agent/docker-compose.yml``, set the tag you built: ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|`` with ``-d |WAZUH_CURRENT_DOCKER_REV|``, ``|WAZUH_CURRENT_DOCKER|`` without it, or ``|WAZUH_CURRENT_DOCKER|-latest`` with ``--dev``.
+
+   .. only:: not prerelease
+
+      In every ``image:`` line of ``wazuh-docker/single-node/docker-compose.yml``, ``wazuh-docker/multi-node/docker-compose.yml``, and ``wazuh-docker/wazuh-agent/docker-compose.yml``, set the tag you built: ``|WAZUH_CURRENT_DOCKER|``, or ``|WAZUH_CURRENT_DOCKER|-latest`` with ``--dev``.
 
 #. If this Docker host already runs a Wazuh Docker deployment, remove its containers: run ``docker compose down`` in its deployment directory. Don't add ``-v``, so its volumes are kept. Both stacks use the same container names and host ports, so only one of them can run at a time. Then set another project name in the deployment directory, because the stacks of both clones use the same volume names. For example, run ``echo COMPOSE_PROJECT_NAME=wazuh-custom > .env``.
 
