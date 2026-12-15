@@ -87,7 +87,14 @@ All notable changes to this project will be documented in this file.
 - Shortened the longest left navigation labels in the *Installation alternatives*, *User manual*, *Cloud security*, *Regulatory compliance*, and *Proof of Concept guide* sections. ([#11178](https://github.com/wazuh/wazuh-documentation/pull/11178))
 - Updated the *Wazuh Console* documentation (formerly *Wazuh Cloud service*), renamed its left-bar entry, and described Wazuh Console, covering account creation, environments, the organization, billing, archive data, and the Wazuh Console API, and removed the pages on the command-line tools, email and syslog configuration, agents without internet access, billing and operational contacts, the technical FAQ, archive data configuration, and the API reference. ([#11334](https://github.com/wazuh/wazuh-documentation/pull/11334)) ([#11335](https://github.com/wazuh/wazuh-documentation/pull/11335)) ([#11339](https://github.com/wazuh/wazuh-documentation/pull/11339)) ([#11359](https://github.com/wazuh/wazuh-documentation/pull/11359))
 - Updated the *MITRE ATT&CK* pages and examples to the 15 Enterprise tactics of ATT&CK v19, including the renamed *Stealth* tactic. ([#11164](https://github.com/wazuh/wazuh-documentation/pull/11164))
+- **Post-release**: Updated the *Wazuh CTI* documentation with the Open Feed and Professional Feed wording, the Wazuh Console steps to unregister a deployment, and the Wazuh normalization engine name. ([#11379](https://github.com/wazuh/wazuh-documentation/pull/11379))
+- **Post-release**: Updated the *Wazuh indexer* documentation in *User manual* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use, and to state where the Wazuh manager stores the `wazuh-manager` user password. ([#11380](https://github.com/wazuh/wazuh-documentation/pull/11380))
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
+
+### Fixed
+
+- **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
+- **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
 
 ### Removed
 

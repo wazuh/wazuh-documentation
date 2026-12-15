@@ -213,7 +213,7 @@ During synchronization, the Content Manager determines whether a content categor
 Detection content
 ^^^^^^^^^^^^^^^^^
 
-Wazuh CTI provides the detection content that Wazuh uses to analyze security events. The Wazuh normalization engine on the Wazuh manager uses the decoders, integrations, KVDBs, routing policies, and filters to normalize events. The Wazuh detection engine in the Wazuh indexer evaluates normalized events against the rules and generates findings. This content provides the logic and supporting data required to normalize incoming events, detect security threats, and route events through the analysis pipeline.
+Wazuh CTI provides the detection content that Wazuh uses to analyze security events. The Wazuh normalization engine on the Wazuh manager uses the decoders, integrations, key-value databases (KVDBs), routing policies, and filters to normalize events. The Wazuh detection engine in the Wazuh indexer evaluates normalized events against the rules and generates findings. This content provides the logic and supporting data required to normalize incoming events, detect security threats, and route events through the analysis pipeline.
 
 The detection content includes the following:
 
