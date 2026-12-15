@@ -12,7 +12,7 @@ Before you start, make sure you have:
 -  An endpoint that reaches the Wazuh manager on port 1517/TCP and runs a supported Windows version. See :doc:`Requirements </user-manual/agent/agent-enrollment/requirements>`.
 -  Administrator privileges on the endpoint.
 
-#. Download the `Windows installer <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`__ to start the installation process.
+#. Download the `Windows installer <|WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi>`__ to start the installation process.
 
 #. Select the installation method you want to follow: Command Line Interface (CLI) or Graphical User Interface (GUI).
 
@@ -26,13 +26,13 @@ Before you start, make sure you have:
 
                .. code-block:: doscon
 
-                  > start /wait wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi /q WAZUH_ENROLLMENT_TOKEN="<ENROLLMENT_TOKEN>" WAZUH_AGENT_NAME="<AGENT_NAME>"
+                  > start /wait wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi /q WAZUH_ENROLLMENT_TOKEN="<ENROLLMENT_TOKEN>" WAZUH_AGENT_NAME="<AGENT_NAME>"
 
             -  Using PowerShell:
 
                .. code-block:: ps1con
 
-                  > Start-Process -FilePath ".\wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi" -ArgumentList '/q WAZUH_ENROLLMENT_TOKEN="<ENROLLMENT_TOKEN>" WAZUH_AGENT_NAME="<AGENT_NAME>"' -Wait
+                  > Start-Process -FilePath ".\wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi" -ArgumentList '/q WAZUH_ENROLLMENT_TOKEN="<ENROLLMENT_TOKEN>" WAZUH_AGENT_NAME="<AGENT_NAME>"' -Wait
 
             Replace ``<ENROLLMENT_TOKEN>`` with the token you created in :ref:`Generate the enrollment token <generate_enrollment_token>`. Replace ``<AGENT_NAME>`` with a name that no other agent uses, for example, the endpoint's host name. If you omit ``WAZUH_AGENT_NAME``, the agent enrolls under the endpoint's host name.
 

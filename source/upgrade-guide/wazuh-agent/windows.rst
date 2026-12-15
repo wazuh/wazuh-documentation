@@ -11,7 +11,7 @@ Follow these steps to upgrade Wazuh agents locally on Windows endpoints.
 
 .. note:: You need administrator privileges to upgrade the agent.
 
-#. Download the latest `Windows installer <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi>`_. 
+#. Download the latest `Windows installer <https://packages.wazuh.com/|WAZUH_CURRENT_MAJOR_WINDOWS|/windows/wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi>`_. 
 
 #. Run the Windows installer by using the command line interface (CLI) or the graphical user interface (GUI).
 
@@ -24,7 +24,7 @@ Follow these steps to upgrade Wazuh agents locally on Windows endpoints.
 
             .. code-block:: pwsh-session
 
-               > .\wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi /q
+               > .\wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi /q
 
 
       .. group-tab:: GUI

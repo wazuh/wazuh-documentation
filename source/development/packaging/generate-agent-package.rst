@@ -415,13 +415,13 @@ The following steps demonstrate the build process for an intel64 architecture, b
 
    .. code-block:: console
 
-      # curl -O https://packages.wazuh.com/4.x/macos/wazuh-agent-|WAZUH_CURRENT|-|WAZUH_REVISION_OSX|.intel64.pkg
+      # curl -O https://packages.wazuh.com/4.x/macos/wazuh-agent-|WAZUH_OSX_FILE_VERSION|.intel64.pkg
 
 #. Run the ``generate_wpk_package.sh`` script to build the macOS WPK package:
 
    .. code-block:: console
 
-      # ./generate_wpk_package.sh -t macos -b v|WAZUH_CURRENT| -d /tmp/wpk -k /PATH/TO/KEYS -o macOSAgent.wpk -pn wazuh-agent-|WAZUH_CURRENT|-|WAZUH_REVISION_OSX|.intel64.pkg
+      # ./generate_wpk_package.sh -t macos -b v|WAZUH_CURRENT| -d /tmp/wpk -k /PATH/TO/KEYS -o macOSAgent.wpk -pn wazuh-agent-|WAZUH_OSX_FILE_VERSION|.intel64.pkg
 
    Replace ``/PATH/TO/KEYS`` with the full path to where the X509 certificate and root CA are stored.
 
@@ -438,7 +438,7 @@ To build a WPK for Windows, you need to first download an MSI package of the des
 
    .. code-block:: console
 
-      # curl -O https://packages.wazuh.com/4.x/windows/wazuh-agent-|WAZUH_CURRENT|-|WAZUH_REVISION_WINDOWS|.msi
+      # curl -O https://packages.wazuh.com/4.x/windows/wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi
 
 #. Run the ``generate_wpk_package.sh`` script to build the Windows WPK package:
 
