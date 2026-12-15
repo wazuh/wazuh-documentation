@@ -523,11 +523,11 @@ Connecting the Wazuh agents to Wazuh 5.0
 
 Make the Wazuh 5.0 deployment available to the Wazuh agents. The Wazuh agents reconnect with their existing keys. Perform the following steps:
 
-#. Restart the Wazuh 5.0 master pod. With ``--with-rbac``, the Wazuh manager API loads the imported users when it starts. On ``local-env``, the restart also stops every ``kubectl port-forward`` to the master pod. Start them again with ``-n wazuh-5``, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. The restart also empties ``/tmp``:
+#. Restart the Wazuh 5.0 master pod. With ``--with-rbac``, the Wazuh manager API loads the imported users when it starts. On ``local-env``, the restart also stops every ``kubectl port-forward`` to the master pod. Start them again with ``-n wazuh-5``, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. The Wazuh manager saves the imported group memberships only when it stops cleanly, which can take about a minute. By default, Kubernetes stops a pod 30 seconds after asking it to stop. The ``--grace-period=120`` option gives the Wazuh manager up to 120 seconds. The restart also empties ``/tmp``:
 
    .. code-block:: console
 
-      $ kubectl -n wazuh-5 delete pod wazuh-manager-master-0
+      $ kubectl -n wazuh-5 delete pod wazuh-manager-master-0 --grace-period=120
       $ kubectl -n wazuh-5 wait --for=condition=Ready pod/wazuh-manager-master-0 --timeout=600s
 
 #. Set the ``wazuh`` and ``wazuh-internal-client`` passwords back to the Wazuh 5.0 values if you used ``--with-rbac``. After the import, both users have their Wazuh 4.14 passwords, and the Wazuh dashboard can't connect to the Wazuh manager API:
@@ -570,7 +570,7 @@ Check that the Wazuh 5.0 manager has the exported registrations and that the Waz
         "sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /run/secrets/wazuh-credentials | \
          $PY /tmp/wazuh-migrate-identity.py check /tmp/identity --api-password-file -"
 
-   The output ends with ``The target matches the bundle.``
+   The output ends with ``The target matches the bundle.`` If it reports ``agent <ID> is not in <GROUP>``, the Wazuh manager didn't stop cleanly in step 1 of :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0_2>`, or the import refused that membership. Assign the group with the Wazuh manager API endpoint ``PUT /agents/<ID>/group/<GROUP>``.
 
 #. Check that the Wazuh manager loaded the imported Wazuh agent keys. The last line shows ``Loaded <N> agent key(s)``, where ``<N>`` is the number of exported Wazuh agents. Earlier lines with ``0`` are from before the import:
 
