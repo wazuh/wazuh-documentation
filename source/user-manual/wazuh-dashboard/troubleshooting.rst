@@ -134,7 +134,7 @@ The same error appears when ``<WAZUH_MANAGER_ADDRESS>`` is outside the host sett
 No findings on the Wazuh dashboard
 ----------------------------------
 
-In Wazuh 5.0, alerts are called findings. The first step is to check if there are findings in the Wazuh indexer. On an all-in-one deployment from the installation assistant, use ``localhost`` as ``<WAZUH_INDEXER_IP>``:
+The first step is to check if there are findings in the Wazuh indexer. On an all-in-one deployment from the installation assistant, use ``localhost`` as ``<WAZUH_INDEXER_IP>``:
 
 .. code-block:: console
 
