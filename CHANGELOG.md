@@ -104,6 +104,10 @@ All notable changes to this project will be documented in this file.
 - Removed Osquery references as this capability is now deprecated. ([#8958](https://github.com/wazuh/wazuh-documentation/pull/8958))
 - Removed the *Migrating a Wazuh Docker deployment from Wazuh 4.x to 5.x* page from the *Deployment on Docker* documentation. Its URL now redirects to the *Docker deployments* section of the *Migration guide* documentation. ([#10839](https://github.com/wazuh/wazuh-documentation/pull/10839))
 
+### Fixed
+
+- **Post-release**: Updated the *Wazuh Console*, *Data analysis*, *Regulatory compliance*, and *Malware detection* documentation to use "findings" instead of "alerts" and one name for policies, and linked the first mention of a space to the *Space* page. ([#11359](https://github.com/wazuh/wazuh-documentation/pull/11359))
+
 ## [v4.14.11]
 
 ### Added
