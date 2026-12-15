@@ -254,7 +254,7 @@ Recreating the configuration
 Recreate the Wazuh 4.14 settings that you need in the Wazuh 5.0 files. Read the running configuration from the ``wazuh_etc`` volume, because the mounted ``config/wazuh_cluster/`` file isn't always the one Wazuh 4.14 applied. While Wazuh 4.14 is stopped, read the volumes with a one-off container, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14>`. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
 
 -  ``ossec.conf`` and ``local_internal_options.conf`` (``wazuh_etc`` volume): recreate them as ``wazuh-manager.conf`` and ``wazuh-manager-internal-options.conf``, and mount ``wazuh-manager.conf`` at ``/wazuh-config-mount/etc/wazuh-manager.conf``.
--  Rules, decoders, and CDB lists (``wazuh_etc`` volume): recreate them as detection rules, decoders, and KVDBs.
+-  Rules, decoders, and CDB lists (``wazuh_etc`` volume): recreate them as detection rules, decoders, and key-value databases (KVDBs).
 -  Group files in ``/var/ossec/etc/shared/<GROUP>/`` (``wazuh_etc`` volume): ``wazuh-migrate-identity.py`` carries them over. Each ``agent.conf`` file must be valid for Wazuh 5.0.
 -  ``api.yaml`` (``wazuh_api_configuration`` volume): mount the Wazuh 5.0 file at ``/wazuh-config-mount/api/configuration/api.yaml``.
 -  ``config/wazuh_indexer/wazuh.indexer.yml``: set the settings as environment variables of the indexer service, or mount a Wazuh 5.0 ``opensearch.yml``. Don't reuse the Wazuh 4.14 file, because it names other certificate files.
