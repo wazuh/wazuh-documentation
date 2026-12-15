@@ -121,7 +121,7 @@ The following example shows the structure of the ``internal_users.yml`` configur
 
 .. note::
 
-   The password hashes are generated for each installation. The passwords are stored in ``/etc/wazuh-indexer/export/credentials.env``.
+   The password hashes are generated for each installation. The passwords are stored in ``/etc/wazuh-indexer/export/credentials.env``. On the Wazuh manager, the password of the ``wazuh-manager`` user is stored in the keystore, in the ``/var/wazuh-manager/queue/keystore/`` directory.
 
 The following table describes the main elements of the configuration file:
 
@@ -370,7 +370,7 @@ Content Manager module permissions
 
 -  ``plugin:content_manager/<RESOURCE>/create``, ``/update``, and ``/delete``, and the ``plugin:content_manager/<RESOURCE>/*`` group of all three, where ``<RESOURCE>`` is ``integration``, ``decoder``, ``rule``, ``kvdb``, or ``filter``.
 -  ``plugin:content_manager/policy/update``: create or update a space policy. ``plugin:content_manager/policy/resources/get``: list the resources of a space.
--  ``plugin:content_manager/update``: trigger an on-demand CTI synchronization.
+-  ``plugin:content_manager/update``: trigger an on-demand Wazuh Cyber Threat Intelligence (CTI) synchronization.
 -  ``plugin:content_manager/subscription/get``, ``/post``, and ``/delete``: read, create or update, and delete the CTI subscription.
 -  ``plugin:content_manager/promote/get`` and ``/post``: preview and run a promotion. ``plugin:content_manager/promote/*`` groups both.
 -  ``plugin:content_manager/logtest``: run the combined log test. ``plugin:content_manager/logtest/detection`` and ``/normalization`` run each phase on its own.
