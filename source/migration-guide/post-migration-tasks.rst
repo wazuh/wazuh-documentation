@@ -29,13 +29,13 @@ Perform the following steps on the Wazuh manager host. On a worker node of a clu
 
       .. code-block:: console
 
-         # dnf install -y ./wazuh-agent-|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|.x86_64.rpm
+         # dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
 
    -  Linux (DEB-based)
 
       .. code-block:: console
 
-         # apt-get install -y ./wazuh-agent_|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|_amd64.deb
+         # apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
 
 #. Enroll the Wazuh agent with an enrollment token and start it. Replace ``<MANAGER_IP>`` with the Wazuh 5.0 manager IP address:
 

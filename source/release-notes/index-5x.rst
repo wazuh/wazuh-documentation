@@ -12,7 +12,7 @@ This section summarizes the most important features of each Wazuh 5.x release.
 Wazuh version                                  Release date
 =============================================  ====================
 :doc:`5.0.1 </release-notes/release-5-0-1>`    TBD
-:doc:`5.0.0 </release-notes/release-5-0-0>`    TBD
+:doc:`5.0.0 </release-notes/release-5-0-0>`    15 December 2026
 =============================================  ====================
 
 .. rst-class:: d-none

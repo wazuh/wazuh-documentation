@@ -240,19 +240,19 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
       .. code-block:: console
 
-         # dnf install -y ./wazuh-agent-|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|.x86_64.rpm
+         # dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
 
    -  Linux (DEB-based)
 
       .. code-block:: console
 
-         # apt-get install -y ./wazuh-agent_|WAZUH_CURRENT|-|WAZUH_AGENT_CURRENT_REV|_amd64.deb
+         # apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
 
    -  macOS.
 
       .. code-block:: console
 
-         # installer -pkg wazuh-agent-|WAZUH_CURRENT_OSX|-|WAZUH_REVISION_OSX|.<ARCH>.pkg -target /
+         # installer -pkg wazuh-agent-|WAZUH_OSX_FILE_VERSION|.<ARCH>.pkg -target /
 
       Replace ``<ARCH>`` with ``intel64`` or ``arm64``.
 
@@ -260,7 +260,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
       .. code-block:: ps1con
 
-         > Start-Process msiexec.exe -ArgumentList '/i C:\wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi /qn' -Wait
+         > Start-Process msiexec.exe -ArgumentList '/i C:\wazuh-agent-|WAZUH_WINDOWS_FILE_VERSION|.msi /qn' -Wait
 
 #. Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` to the address that the Wazuh agents use to reach the Wazuh 5.0 manager. If the address doesn't change, skip this step. On Amazon EKS, this is the Traefik load balancer hostname. The file is at ``/var/ossec/etc/ossec.conf`` on Linux, ``/Library/Ossec/etc/ossec.conf`` on macOS, and ``C:\Program Files (x86)\ossec-agent\ossec.conf`` on Windows.
 

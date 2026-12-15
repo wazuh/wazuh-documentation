@@ -242,7 +242,7 @@ Installing the Wazuh agent
 
          The script signs the installer with ``signtool`` after it generates the MSI file. Without a code-signing certificate, the signing step fails, but the MSI file is still generated.
 
-      #. Specify the version and the revision number when prompted. The script names the installer wazuh-agent-<VERSION>-<REVISION>.msi. In the following output, the version is set to ``|WAZUH_CURRENT_WIN_FROM_SOURCES|`` and the revision to |WAZUH_REVISION_WINDOWS|, which generates ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi``. Use this file name in the install and uninstall commands.
+      #. Specify the version and the revision number when prompted. The script names the installer wazuh-agent-<VERSION>-<REVISION>.msi. In the following output, the version is set to ``|WAZUH_CURRENT_WIN_FROM_SOURCES|`` and the revision to |WAZUH_CURRENT_WIN_FROM_SOURCES_REV|, which generates ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|.msi``. Use this file name in the install and uninstall commands.
 
          .. code-block:: doscon
 
@@ -252,17 +252,17 @@ Installing the Wazuh agent
             Enter the version of the Wazuh agent (x.y.z):|WAZUH_CURRENT_WIN_FROM_SOURCES|
 
             C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>IF [] == [] set /p REVISION=Enter the revision of the Wazuh agent:
-            Enter the revision of the Wazuh agent:|WAZUH_REVISION_WINDOWS|
+            Enter the revision of the Wazuh agent:|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|
 
-            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>SET MSI_NAME=wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi
+            C:\wazuh\wazuh-|WAZUH_CURRENT_WIN_FROM_SOURCES_TAG|\src\win32>SET MSI_NAME=wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|.msi
 
       #. Create an enrollment token on the Wazuh manager, as described in :ref:`Generate the enrollment token <generate_enrollment_token>`. You can also create it in the Wazuh dashboard, under **Agents management > Enrollment tokens**.
 
-      #. Install the ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi`` package with an enrollment token created on the Wazuh manager. Replace ``<TOKEN>`` with the token:
+      #. Install the ``wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|.msi`` package with an enrollment token created on the Wazuh manager. Replace ``<TOKEN>`` with the token:
 
          .. code-block:: doscon
 
-            > start /wait msiexec.exe /i wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /q WAZUH_ENROLLMENT_TOKEN="<TOKEN>"
+            > start /wait msiexec.exe /i wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|.msi /q WAZUH_ENROLLMENT_TOKEN="<TOKEN>"
 
       #. Run the following commands to start the Wazuh agent and, after a few seconds, check that it's connected. The output must be ``status='connected'``:
 
@@ -407,7 +407,7 @@ Uninstall
 
       .. code-block:: doscon
 
-         > msiexec.exe /x wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_REVISION_WINDOWS|.msi /qn
+         > msiexec.exe /x wazuh-agent-|WAZUH_CURRENT_WIN_FROM_SOURCES|-|WAZUH_CURRENT_WIN_FROM_SOURCES_REV|.msi /qn
 
       The uninstall keeps ``C:\Program Files (x86)\ossec-agent`` with copies of the agent key and configuration as .save files.
 

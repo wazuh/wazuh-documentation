@@ -244,7 +244,7 @@ else:
 # v5.0.0-rc3. Once it's released and settings.py sets is_prerelease to False,
 # every tag drops the stage, such as v5.0.0, with no page changes. If a release's
 # tags ever carry a suffix, such as v5.0.0-1, set it here once.
-# Package file names keep using the revision variables above.
+# Package file names drop the stage the same way (see "Package file names" below).
 GA_TAG_SUFFIX = ''
 
 def tag_name(version_key, revision_key):
@@ -276,3 +276,20 @@ custom_replacements["|WAZUH_OFFLINE_INSTALLER_VERSION|"] = installer_version("|W
 custom_replacements["|WAZUH_INSTALLER_VERSION_PLACEHOLDER|"] = '<VERSION>-<REVISION>' if is_prerelease else '<VERSION>'
 custom_replacements["|WAZUH_INSTALL_PRERELEASE_OPTION|"] = ' -d pre-release' if is_prerelease else ''
 custom_replacements["|WAZUH_ANSIBLE_PRERELEASE_OPTION|"] = ' -e "source=prerelease"' if is_prerelease else ''
+
+# === Package file names
+# While this version is a prerelease, package file names carry the stage, such as
+# wazuh-manager-5.0.0-rc3.x86_64.rpm. Once settings.py sets is_prerelease to
+# False, they drop it, such as wazuh-manager-5.0.0.x86_64.rpm and
+# wazuh-agent-5.0.0.msi, as the GA repository names them, with no page changes.
+def file_version(version_key, revision_key):
+    if is_prerelease:
+        return custom_replacements[version_key] + '-' + custom_replacements[revision_key]
+    return custom_replacements[version_key]
+
+custom_replacements["|WAZUH_MANAGER_FILE_VERSION|"] = file_version("|WAZUH_CURRENT|", "|WAZUH_MANAGER_CURRENT_REV|")
+custom_replacements["|WAZUH_AGENT_FILE_VERSION|"] = file_version("|WAZUH_CURRENT|", "|WAZUH_AGENT_CURRENT_REV|")
+custom_replacements["|WAZUH_INDEXER_FILE_VERSION|"] = file_version("|WAZUH_CURRENT|", "|WAZUH_INDEXER_CURRENT_REV|")
+custom_replacements["|WAZUH_DASHBOARD_FILE_VERSION|"] = file_version("|WAZUH_CURRENT|", "|WAZUH_DASHBOARD_CURRENT_REV|")
+custom_replacements["|WAZUH_WINDOWS_FILE_VERSION|"] = file_version("|WAZUH_CURRENT_WINDOWS|", "|WAZUH_REVISION_WINDOWS|")
+custom_replacements["|WAZUH_OSX_FILE_VERSION|"] = file_version("|WAZUH_CURRENT_OSX|", "|WAZUH_REVISION_OSX|")
