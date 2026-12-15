@@ -22,6 +22,11 @@ Wazuh manager
 -  `#41840 <https://github.com/wazuh/wazuh/pull/41840>`__ The Azure Storage ``<container>`` block now has the ``<path_lookback>`` and ``<path_max_folders>`` options to limit the date folders listed.
 -  `#41840 <https://github.com/wazuh/wazuh/pull/41840>`__ An existing Azure Storage ``<path>`` with a literal ``%`` before ``Y``, ``y``, ``m``, ``d``, ``j``, ``H`` or ``%`` now needs it written as ``%%``.
 
+Ruleset
+^^^^^^^
+
+-  `#42490 <https://github.com/wazuh/wazuh/pull/42490>`__ Added rules for the exploitation of NemesIIS (CVE-2026-142748) in IIS and ASP.NET and for the activity after it: NemesIIS URL markers in the IIS W3C log, ``w3wp.exe`` starting a shell, discovery tool or ``vbc.exe`` (Sysmon event 1 and event 4688), and reads of the ASP.NET machine keys.
+
 Other
 ^^^^^
 
