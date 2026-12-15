@@ -30,8 +30,8 @@ The ``wazuh-aio.yml`` playbook installs the Wazuh indexer, Wazuh manager, and Wa
 
 Perform the following to deploy the Wazuh manager, indexer, and dashboard:
 
-Access the wazuh-ansible directory
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Access the wazuh-ansible directory for the all-in-one deployment
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #. Change to the directory where you cloned the Wazuh Ansible repository:
 
@@ -140,8 +140,8 @@ Distributed deployment
 
 The ``wazuh-distributed.yml`` playbook builds the Wazuh cluster from the ``indexers``, ``managers``, and ``dashboards`` groups of the inventory, with any number of hosts in each group. The example in this guide installs three Wazuh indexer nodes, a Wazuh manager master node and worker node, and a Wazuh dashboard, each on its own host.
 
-Access the wazuh-ansible directory
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Access the wazuh-ansible directory for the distributed deployment
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Each clone of the Wazuh Ansible repository holds one deployment. If you already deployed Wazuh from ``/etc/ansible/roles/wazuh-ansible/``, for example the all-in-one deployment, clone the repository into another directory and use it instead. Otherwise, the distributed deployment reuses the passwords of the first one. Change to the directory where you cloned the Wazuh Ansible repository:
 

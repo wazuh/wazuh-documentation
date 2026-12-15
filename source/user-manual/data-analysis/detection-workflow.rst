@@ -28,7 +28,7 @@ The example used throughout is based on Apache HTTP Server error logs. A few con
 
 .. note::
 
-   **Ruleset management** organizes content into three spaces: draft, test, and custom. Content is created in Draft, validated in Test, and promoted to Custom for production use. Each space serves as a controlled step in the promotion flow, ensuring changes are validated before affecting live data. Use the space selector in the top-right corner to confirm you are working in the correct space.
+   **Ruleset management** organizes content into four spaces: draft, test, custom, and standard. Content is created in Draft, validated in Test, and promoted to Custom for production use. Each space serves as a controlled step in the promotion flow, ensuring changes are validated before affecting live data. Use the space selector in the top-right corner to confirm you are working in the correct space.
 
 You will complete the following steps in order:
 
@@ -104,7 +104,7 @@ Configure two decoders: a root decoder that processes all incoming events before
 
 Make sure the space selector reads **Draft** and follow the steps below to create custom decoders using the **Ruleset management** dashboard.
 
-#. Go to **Ruleset management > Normalization > Decoders > Actions > Create**.
+#. Go to **Ruleset management > Decoders > Actions > Create**.
 
 #. Select **YAML Editor**, select ``custom-core``, paste the root decoder below, and click **Create decoder**. Repeat for the child decoder with ``custom-integration`` selected. Use the YAML Editor: the parse patterns below are YAML strings folded with ``\``, and the Visual Editor rejects them.
 
@@ -228,7 +228,7 @@ Create a custom rule
 
 Make sure the space selector reads **Draft** and follow these steps to create a rule that flags Apache error events classified as failures.
 
-#. Go to **Ruleset management > Detection > Rules > Actions > Create**.
+#. Go to **Ruleset management > Rules > Actions > Create**.
 
 #. Select **YAML Editor**, choose the ``custom-integration`` integration and paste the rule:
 
@@ -475,7 +475,7 @@ A detector runs your rule on a schedule. It scans the indexed events, applies th
 
 Follow these steps to create a detector.
 
-#. Go to **Ruleset management > Detection > Detectors > Create detector**.
+#. Go to **Ruleset management > Detectors > Create detector**.
 
    .. thumbnail:: /images/manual/data-analysis/security-analytics-detectors-list.png
       :title: Detectors list

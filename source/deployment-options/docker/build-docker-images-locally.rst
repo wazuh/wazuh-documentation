@@ -87,6 +87,6 @@ To deploy the images you built:
 
 #. In every ``image:`` line of ``wazuh-docker/single-node/docker-compose.yml``, ``wazuh-docker/multi-node/docker-compose.yml``, and ``wazuh-docker/wazuh-agent/docker-compose.yml``, set the tag you built: ``|WAZUH_CURRENT_DOCKER|-|WAZUH_CURRENT_DOCKER_REV|`` with ``-d |WAZUH_CURRENT_DOCKER_REV|``, ``|WAZUH_CURRENT_DOCKER|`` without it, or ``|WAZUH_CURRENT_DOCKER|-latest`` with ``--dev``.
 
-#. If this Docker host already runs a Wazuh Docker deployment, stop it. Then set another project name in the deployment directory, because the stacks of both clones use the same volume names. For example, run ``echo COMPOSE_PROJECT_NAME=wazuh-custom > .env``.
+#. If this Docker host already runs a Wazuh Docker deployment, remove its containers: run ``docker compose down`` in its deployment directory. Don't add ``-v``, so its volumes are kept. Both stacks use the same container names and host ports, so only one of them can run at a time. Then set another project name in the deployment directory, because the stacks of both clones use the same volume names. For example, run ``echo COMPOSE_PROJECT_NAME=wazuh-custom > .env``.
 
 #. Follow the :doc:`Wazuh Docker deployment <wazuh-container>` from the same clone.

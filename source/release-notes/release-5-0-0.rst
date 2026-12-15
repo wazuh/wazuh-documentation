@@ -33,7 +33,7 @@ Highlights
 Breaking changes
 ----------------
 
-Review these changes before moving a Wazuh 4.x deployment to 5.0. To move the deployment, see the :doc:`Migration guide </migration-guide/index>`.
+Review these changes before moving a Wazuh 4.x deployment to 5.0. The Wazuh indexer, Wazuh manager, and Wazuh dashboard of a Wazuh 4.x deployment aren't upgraded in place: you install Wazuh 5.0 as a new deployment and move your data to it. To move the deployment, see the :doc:`Migration guide </migration-guide/index>`.
 
 -  **New installation paths**: The Wazuh manager is installed in ``/var/wazuh-manager`` instead of ``/var/ossec``, and its configuration is in ``/etc/wazuh-manager``. Update any scripts, integrations, or tools that use the old paths.
 -  **No agent 000**: The Wazuh manager no longer monitors its own host as agent ``000``. To keep monitoring that host, install a Wazuh agent on it.
@@ -41,7 +41,7 @@ Review these changes before moving a Wazuh 4.x deployment to 5.0. To move the de
 -  **OpenSearch 3**: The Wazuh indexer and Wazuh dashboard are based on OpenSearch 3. Check custom plugins, index templates, ingest pipelines, and dashboard objects for compatibility.
 -  **New ruleset and detection**: The new normalization engine and Security Analytics replace the 4.x decoders and rules. Custom 4.x decoders and rules are not loaded and must be rewritten for the new format.
 -  **Cluster by default**: Every Wazuh server runs as a cluster node. The ``cluster.disabled`` option has been removed.
--  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from ``ossec.conf`` before upgrading.
+-  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from any Wazuh 4.x configuration that you copy to a Wazuh 5.0 manager.
 -  **Removed platforms**: Wazuh 5.0 agents no longer support HP-UX, Solaris, AIX, CentOS 5, RHEL 5 derivatives, SLES 11, Windows XP, Windows Vista, or Windows Server 2003.
 
 What's new
@@ -184,9 +184,9 @@ Wazuh agent
 -  `#31582 <https://github.com/wazuh/wazuh/issues/31582>`__ Removed NSIS-based Windows agent installer; Windows agent now ships exclusively as an MSI package.
 -  `#38091 <https://github.com/wazuh/wazuh/issues/38091>`__ `#38465 <https://github.com/wazuh/wazuh/issues/38465>`__ Removed the ``<enrollment><auto_method>`` option; enrollment now always requires TLS 1.3, so there is nothing left for it to negotiate down to.
 
-   .. Corrected from the upstream changelog: #38465 removed the enrollment ssl_cipher option, which the agent now ignores, so the entry no longer says that the option expects a TLS 1.3 ciphersuite list.
+   .. Corrected from the upstream changelog: #38465 removed the enrollment ssl_cipher option, which the agent now ignores, so the entry no longer says that the option expects a TLS 1.3 ciphersuite list. It also names server_ca_path, not server_certificate_path, as the removed option, as wazuh/wazuh 5.0.0 src/config/src/client-config.c lists it.
 
--  `#38465 <https://github.com/wazuh/wazuh/issues/38465>`__ Removed the ``<enrollment>`` ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_certificate_path``, ``agent_certificate_path``, and ``agent_key_path`` options; enrollment now always targets the same manager and TLS configuration as the rest of the agent's HTTPS traffic. A 4.x ``ossec.conf`` carrying them still parses without error after an in-place upgrade.
+-  `#38465 <https://github.com/wazuh/wazuh/issues/38465>`__ Removed the ``<enrollment>`` ``manager_address``, ``port``, ``interface_index``, ``ssl_cipher``, ``server_ca_path``, ``agent_certificate_path``, and ``agent_key_path`` options; enrollment now always targets the same manager and TLS configuration as the rest of the agent's HTTPS traffic. A 4.x ``ossec.conf`` carrying them still parses without error after an in-place upgrade.
 -  `#39674 <https://github.com/wazuh/wazuh/issues/39674>`__ Deprecated the 4.x FIM, Syscollector, SCA and agent options that no longer have any effect; an upgraded ``ossec.conf`` that still sets them loads with a deprecation warning.
 -  `#38600 <https://github.com/wazuh/wazuh/issues/38600>`__ Removed the default ``netstat`` and ``last`` command monitoring entries, which depend on binaries not present on every supported platform (e.g. minimal container images), causing repeated failed executions every ``frequency`` cycle.
 -  `#39279 <https://github.com/wazuh/wazuh/issues/39279>`__ Removed the default ``df -P`` command monitoring entry, which reported disk usage/capacity with no security relevance every ``frequency`` cycle. Also removed the stale ``df -P``, ``netstat``, and ``last`` entries from ``etc/ossec-agent.conf``, the fallback configuration installed by ``install.sh`` when template generation fails on a source install.

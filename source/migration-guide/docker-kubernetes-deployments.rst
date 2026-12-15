@@ -38,9 +38,9 @@ You need root privileges to run the commands in this section. If you use Docker 
 
 Replace the following placeholders in the commands of this section:
 
--  ``<WAZUH_4X_DIRECTORY>``: the directory where you cloned the Wazuh Docker repository for Wazuh 4.14, for example, ``/root/wazuh-4x``.
+-  ``<WAZUH_4X_DIRECTORY>``: the absolute path of the directory where you cloned the Wazuh Docker repository for Wazuh 4.14, for example, ``/root/wazuh-4x``. Relative paths don't work in the ``docker run -v`` commands.
 -  ``<WAZUH_4X_TAG>``: the image tag of your Wazuh 4.14 deployment, from the ``image`` field in ``<WAZUH_4X_DIRECTORY>/wazuh-docker/single-node/docker-compose.yml``, for example, ``4.14.10``.
--  ``<WAZUH_5X_DIRECTORY>``: a new directory for the Wazuh 5.0 clone, for example, ``/root/wazuh-5``.
+-  ``<WAZUH_5X_DIRECTORY>``: the absolute path of a new directory for the Wazuh 5.0 clone, for example, ``/root/wazuh-5``.
 -  ``<DOCKER_HOST_IP>``: the address that the Wazuh 4.14 agents connect to, which is the address in the ``<client><server><address>`` section of their ``ossec.conf`` file.
 
 .. note::
@@ -60,15 +60,22 @@ Exporting the Wazuh agent registrations from Wazuh 4.14
 
 Stop the Wazuh 4.14 deployment and export the Wazuh agent registrations from its volumes. Perform the following steps:
 
-#. Stop the Wazuh 4.14 deployment and list its volumes:
+#. Stop the Wazuh 4.14 deployment:
+
+   .. warning::
+
+      Don't add the ``-v`` flag to ``docker compose down``. It deletes the Wazuh 4.14 volumes, including the Wazuh agent registrations and indexed data.
 
    .. code-block:: console
 
       # cd <WAZUH_4X_DIRECTORY>/wazuh-docker/single-node/
       # docker compose down
-      # docker volume ls --filter name=single-node_
 
-   Don't add the ``-v`` flag to ``docker compose down``. It deletes the Wazuh 4.14 volumes, including the Wazuh agent registrations and indexed data. Docker Compose names the volumes after the deployment directory. If your volumes don't start with ``single-node_``, use their prefix in the following steps.
+   List the Wazuh 4.14 volumes. Docker Compose names them after the deployment directory, for example ``single-node_wazuh_etc``. If your volume names don't start with ``single-node_``, use their prefix in the following steps:
+
+   .. code-block:: console
+
+      # docker volume ls --filter name=wazuh
 
    The Wazuh 4.14 agents keep running. Until you connect them to Wazuh 5.0, they log ``(1216): Unable to connect`` and keep retrying.
 

@@ -25,7 +25,7 @@ Creating custom detectors
 
 Follow the steps below to create a custom detector:
 
-#. Navigate to **Ruleset management > Detection > Detectors** and click **Create detector**.
+#. Navigate to **Ruleset management > Detectors** and click **Create detector**.
 
 #. Enter a name for the detector and select a data source.
 
@@ -35,7 +35,7 @@ Follow the steps below to create a custom detector:
       :align: center
       :width: 80%
 
-#. In **Data source**, select the ``wazuh-events-v5-<category>`` index that matches the category of the integration, for example ``wazuh-events-v5-system-activity``. Select the **Space** and the **Integration**. The Integration list shows only the integrations in the selected space, so promote your own integration to the custom space first. You can include or exclude the rules the detector covers.
+#. In **Data source**, select the ``wazuh-events-v5-<category>`` index that matches the category of the integration, for example ``wazuh-events-v5-system-activity``. Under **Rules**, select the **Space** and the **Integration**. The Integration list shows only the integrations in the selected space, so promote your own integration to the custom space first. You can include or exclude the rules the detector covers.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-create-detectors-2.png
       :title: Configure the detector
@@ -60,9 +60,9 @@ Standard content is read-only because Wazuh continuously syncs it from the CTI f
 
 To silence a specific Standard rule:
 
-#. Go to **Ruleset management > Detection > Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its **Integration** field. The standard space can have more than one similarly named integration, such as ``windows`` and ``windows-rules``, so confirm you have the right one.
+#. Go to **Ruleset management > Rules**, set the space selector to **Standard**, and open the rule you want to silence. Note its **Integration** field. The standard space can have more than one similarly named integration, such as ``windows`` and ``windows-rules``, so confirm you have the right one.
 
-#. Go to **Ruleset management > Detection > Detectors**, apply a filter for content in the standard space, and open the detector that covers that integration.
+#. Go to **Ruleset management > Detectors**, apply a filter for content in the standard space, and open the detector that covers that integration.
 
 #. From the detector's **Actions** menu, select **Stop detector**.
 
@@ -83,7 +83,7 @@ Example: Silencing a rule that is generating false positives
 
 Suppose the standard ``windows`` integration's "Windows event log cleared - {{user.name}}" rule is generating false positives in your environment. You cannot disable it, so you replace the detector that runs it:
 
-#. Go to **Ruleset management > Detection > Detectors** and set the space selector to **Standard**. Search and select the ``windows`` detector, then select **Stop detector** from its **Actions** menu.
+#. Go to **Ruleset management > Detectors** and apply a filter for content in the standard space. Search and select the ``windows`` detector, then select **Stop detector** from its **Actions** menu.
 
    .. thumbnail:: /images/manual/data-analysis/ruleset-management-stop-detector.png
       :title: Stop the Standard detector

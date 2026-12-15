@@ -266,7 +266,7 @@ A TLS error that persists is a certificate fault to fix.
 
       # openssl verify -CAfile /etc/wazuh-manager/certs/root-ca.pem /etc/wazuh-manager/certs/remoted.pem
 
-#. If the SAN lacks the agent-facing address, issue the certificate again. Use ``--agent-san`` for passthrough, or a ``load_balancer`` entry in ``config.yml`` for termination.
+#. If the SAN lacks the agent-facing address, issue the certificate again. Use ``--agent-san`` for passthrough, or a ``load_balancer`` entry in ``config.yml`` for termination. If the IP address of a node changed, follow :ref:`Changing the IP address of a worker node <wazuh_manager_cluster_changing_the_ip_address_of_a_worker_node>` or :ref:`Changing the IP address of the master node <wazuh_manager_cluster_changing_the_ip_address_of_the_master_node>` to update its certificates and move its Wazuh agents.
 
 The TLS metrics of the Wazuh manager do not detect a SAN mismatch. The ``remoted.server.tls.ca_matches_leaf`` metric reports a wrong CA, and the ``remoted.server.tls.cert_expiry_days`` metric reports an expired certificate.
 

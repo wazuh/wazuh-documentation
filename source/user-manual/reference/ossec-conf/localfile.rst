@@ -527,7 +527,7 @@ Defines the interval of reconnection attempts when the Windows Event Channel ser
 multiline_regex
 ^^^^^^^^^^^^^^^^
 
-This specifies a regular expression, match criteria and replace option for logs with a variable amount of lines. It's required when ``log_format`` is ``multi-line-regex``: without it, the Wazuh agent rejects the ``<localfile>`` block.
+This specifies a regular expression, match criteria and replace option for logs with a variable amount of lines. It's required when ``log_format`` is ``multi-line-regex``: without it, the configuration is invalid. The Wazuh agent doesn't start with that ``ossec.conf``, and it rejects the whole centralized ``agent.conf`` when the block is in it.
 
 +----------------------+--------------------------------+
 | **Default value**    | n/a                            |

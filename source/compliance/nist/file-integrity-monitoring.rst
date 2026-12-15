@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The FIM module monitors an endpoint filesystem to detect file changes in specified files and directories. Learn more about it in this section.
+   :description: Use Wazuh FIM for NIST 800-53 CM-6 and SI-4 to detect changes to files, directories, and Windows registry keys.
 
-File integrity monitoring
-=========================
+Wazuh file integrity monitoring for NIST 800-53
+===============================================
 
-The Wazuh File Integrity Monitoring (FIM) module monitors an endpoint filesystem to detect file changes in specified files and directories. It triggers findings on file creation, modification, or deletion from the monitored paths. The FIM module compares the cryptographic checksum and other attributes of the monitored files and folders when a change occurs.
+The Wazuh File Integrity Monitoring (FIM) module watches the files and directories that you choose on your endpoints. It generates a finding when a file is created, modified, or deleted, and records what changed.
 
 The Wazuh File Integrity Monitoring module assists you in meeting the following NIST 800-53 controls:
 
@@ -14,7 +14,7 @@ The Wazuh File Integrity Monitoring module assists you in meeting the following 
 
 -  **SI-4 System monitoring:** Monitor your systems at their boundaries and internally to detect attacks, signs of attacks, and unauthorized use.
 
-The Wazuh FIM module helps you monitor the creation, modification, and deletion of files, directories, and Windows registry keys. This helps you meet the NIST 800-53 controls that require monitoring changes to files and folders.
+Wazuh helps meet CM-6 and SI-4 by monitoring changes to files, directories, and Windows registry keys.
 
 Use cases
 ---------
@@ -55,7 +55,7 @@ In this scenario, the Wazuh FIM module monitors the ``/etc/ssh`` directory, whic
 
 #. Click the upper-left menu icon (**☰**) and go to **Endpoint security > File Integrity Monitoring**.
 
-   The finding details show that ``/etc/ssh/sshd_config`` changed, including the file checksum differences, the modification made, the modification time, and other information. The first change after the Wazuh agent restarts can show ``Unable to calculate diff due to no previous data stored for this file.`` in the ``file.diff`` field. Later changes show the modified lines. The ``sed`` command also saves a copy of the original file as ``/etc/ssh/sshd_config.<YYYY-MM-DD>``. Because the Wazuh FIM module monitors the whole ``/etc/ssh`` directory, you also see a finding for this new backup file.
+   Switch to the **Findings** tab and search for ``file.path:"/etc/ssh/sshd_config"``. Expand the ``Wazuh FIM - File modified - /etc/ssh/sshd_config`` finding. The ``file.diff`` field shows the changed line, and the ``wazuh.rule.compliance.nist_800_53`` field shows AU-6, CM-6, and SI-4. For the first change after the Wazuh agent restarts, ``file.diff`` can show ``Unable to calculate diff due to no previous data stored for this file.`` The ``sed`` command also saves a copy of the original file as ``/etc/ssh/sshd_config.<YYYY-MM-DD>``, so you also see a finding for this backup file. After you finish this use case, restore the original file with ``mv /etc/ssh/sshd_config.<YYYY-MM-DD> /etc/ssh/sshd_config``.
 
    .. thumbnail:: /images/compliance/nist/fim-sshd-config-finding.png
       :title: FIM finding for the sshd_config file
@@ -68,7 +68,7 @@ Detect change actors to UFW rules using who-data
 
 Wazuh helps meet SI-4 System monitoring by detecting system configuration changes and providing additional audit data on triggered events.
 
-In this scenario, the Wazuh FIM monitors the Uncomplicated Firewall (UFW) rule files in the ``/etc/ufw/`` directory on an Ubuntu 24.04 endpoint. Using who-data, you can get more information like the user, program, or process that made changes to a monitored file or folder. Perform the steps below to monitor and detect changes to the UFW rule files:
+In this scenario, the Wazuh FIM monitors the Uncomplicated Firewall (UFW) rule files in the ``/etc/ufw/`` directory on an Ubuntu 24.04 endpoint. Using who-data, you can get more information, such as the user, program, or process that changed a monitored file or folder. Perform the steps below to monitor and detect changes to the UFW rule files:
 
 #. Switch to the root user, then install the Audit daemon (``auditd``) and restart the Audit service. Who-data monitoring uses ``auditd`` to find out who made each change. On Ubuntu 24.04, the ``auditd`` package already includes the ``af_unix`` plugin that who-data monitoring needs:
 
@@ -102,7 +102,7 @@ In this scenario, the Wazuh FIM monitors the Uncomplicated Firewall (UFW) rule f
 
 #. Click the upper-left menu icon (**☰**) and go to **Endpoint security > File Integrity Monitoring**.
 
-#. Check the FIM finding regarding the ``/etc/ufw/user.rules`` file which shows permissions for the ``/etc/ufw/user.rules`` file have changed.
+#. Switch to the **Findings** tab and search for ``file.path:"/etc/ufw/user.rules"``. The finding shows that the file permissions changed.
 
 #. Expand the finding. The ``user.name`` and ``process.name`` fields show the user and the process that changed the file, and the ``event.original`` field shows an overview of the event.
 

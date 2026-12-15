@@ -181,7 +181,13 @@ Perform the following steps from the second endpoint.
 
       curl: (28) Failed to connect to <WEBSERVER_IP_ADDRESS> port 80 after 134781 ms: Couldn't connect to server
 
-   On the Ubuntu endpoint, run ``sudo iptables -S INPUT | grep <ATTACKER_IP>`` to check the block. Replace ``<ATTACKER_IP>`` with the IP address of the attacker endpoint. The output shows the DROP rule that the active response added.
+#. On the Ubuntu endpoint, replace ``<ATTACKER_IP>`` with the IP address of the attacker endpoint and run the following command to check the block:
+
+   .. code-block:: console
+
+      $ sudo iptables -S INPUT | grep <ATTACKER_IP>
+
+   The output shows the DROP rule that the active response added.
 
 Visualize the findings
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -202,7 +208,7 @@ To see the triggered active response, go to **Security operations** > **Incident
    :align: center
    :width: 80%
 
-After the test, remove the firewall rules on the Ubuntu endpoint. The active response is stateless, so it never removes them:
+After the test, delete ``web_attack_ar_monitor`` in **Explore** > **Alerting** and ``web_attack_ar`` in **Explore** > **Active Responses**, so that later web attack findings don't block their source. Then remove the firewall rules on the Ubuntu endpoint. The active response is stateless, so it never removes them:
 
 .. code-block:: console
 

@@ -70,7 +70,7 @@ Options list
 Root CA
 ---------
 
-The root CA lives in the ``wazuh-ca`` directory next to the tool, or in the directory set in the ``WAZUH_CA_DIR`` environment variable (an absolute path). The ``--generate-config-files`` option of the installation assistant uses the ``wazuh-ca`` directory next to ``wazuh-install.sh`` in the same way:
+The root CA lives in the ``wazuh-ca`` directory next to the tool, or in the directory set in the ``WAZUH_CA_DIR`` environment variable (an absolute path). The ``--generate-config-files`` option of the installation assistant uses the ``wazuh-ca`` directory next to its script in the same way:
 
 -  ``root-ca.pem`` (mode ``0644``) is copied to the ``wazuh-certificates`` directory with the new certificates.
 -  ``root-ca.key`` (mode ``0400``) stays in the CA directory. It's never copied to ``wazuh-certificates``, so it doesn't travel to the other nodes.

@@ -38,7 +38,7 @@ Choose safe commands
 
 -  Use read-only commands that report state. A command that modifies the system turns a monitoring task into an administrative action.
 -  Use fixed command strings. Building a command from untrusted input, such as file contents or user-supplied data, exposes the endpoint to command injection.
--  Filter the output at the source with utilities such as ``grep`` or ``awk`` to keep events small and relevant.
+-  Filter the output at the source to keep events small and relevant. The Command module doesn't use a shell, so put a pipe to ``grep`` or ``awk`` in a script, or run it with ``/bin/sh -c``.
 
 Limit sensitive data in command output
 ------------------------------------------

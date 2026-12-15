@@ -296,7 +296,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
@@ -307,15 +307,13 @@ Edit the Wazuh indexer security configuration files.
 
    The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``idp-metadata.xml`` and ``sp-metadata.xml`` files within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``idp-metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
       # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
 
-      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
       # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
 
 #. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
@@ -323,7 +321,7 @@ Edit the Wazuh indexer security configuration files.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
 
    .. code-block:: yaml
-      :emphasize-lines: 7,10,22,23,25,26,27,28,29
+      :emphasize-lines: 7,10,22,23,25,26,27,28
 
           authc:
             # ... other existing auth domains ...
@@ -350,7 +348,6 @@ Edit the Wazuh indexer security configuration files.
                     entity_id: 'http://<KEYCLOAK_URL>:<KEYCLOAK_PORT>/realms/Wazuh'
                   sp:
                     entity_id: wazuh-saml
-                    metadata_file: /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
                   exchange_key: 'b1d6dd32753374557dcf92e241.......'
@@ -362,7 +359,6 @@ Edit the Wazuh indexer security configuration files.
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
    -  ``sp.entity_id``
-   -  ``sp.metadata_file``
    -  ``kibana_url``
    -  ``roles_key``
    -  ``exchange_key``
@@ -491,7 +487,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 
@@ -786,7 +782,7 @@ Edit the Wazuh indexer security configuration files.
 
    .. code-block:: console
 
-      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/opensearch-security-backup-$(date +%Y%m%d%H%M%S)
+      # cp -a /etc/wazuh-indexer/wazuh-indexer-security /root/wazuh-indexer-security-backup-$(date +%Y%m%d%H%M%S)
       # /usr/share/wazuh-indexer/bin/indexer-security-init.sh --options "-backup /etc/wazuh-indexer/wazuh-indexer-security -icl -nhnv"
 
 #. Generate a 64-character long random key using the following command.
@@ -797,14 +793,12 @@ Edit the Wazuh indexer security configuration files.
 
    The output will be used as the ``exchange_key`` in the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file.
 
-#. Place the ``idp-metadata.xml`` and ``sp-metadata.xml`` files within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
+#. Place the ``idp-metadata.xml`` file within the ``/etc/wazuh-indexer/wazuh-indexer-security/`` directory. Set the file ownership to root:wazuh-indexer and the permissions to 640 using the following commands:
 
    .. code-block:: console
 
       # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
-      # chown root:wazuh-indexer /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
       # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/idp-metadata.xml
-      # chmod 640 /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
 
 #. Edit the ``/etc/wazuh-indexer/wazuh-indexer-security/config.yml`` file and change the following values:
 
@@ -812,7 +806,7 @@ Edit the Wazuh indexer security configuration files.
    -  Include a ``saml_auth_domain`` configuration under the ``authc`` section similar to the following:
 
    .. code-block:: yaml
-      :emphasize-lines: 7,10,22,23,25,26,27,28,29
+      :emphasize-lines: 7,10,22,23,25,26,27,28
 
           authc:
             # ... other existing auth domains ...
@@ -839,7 +833,6 @@ Edit the Wazuh indexer security configuration files.
                     entity_id: 'http://<KEYCLOAK_URL>:<KEYCLOAK_PORT>/realms/Wazuh'
                   sp:
                     entity_id: wazuh-saml
-                    metadata_file: /etc/wazuh-indexer/wazuh-indexer-security/sp-metadata.xml
                   kibana_url: https://<WAZUH_DASHBOARD_URL>
                   roles_key: Roles
                   exchange_key: 'b1d6dd32753374557dcf92e241.......'
@@ -851,7 +844,6 @@ Edit the Wazuh indexer security configuration files.
    -  ``idp.metadata_file``
    -  ``idp.entity_id``
    -  ``sp.entity_id``
-   -  ``sp.metadata_file``
    -  ``kibana_url``
    -  ``roles_key``
    -  ``exchange_key``
@@ -952,7 +944,7 @@ Wazuh dashboard configuration
 
       opensearch_security.auth.multiple_auth_enabled: true
       opensearch_security.auth.type: ["basicauth","saml"]
-      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/logout", "/_opendistro/_security/saml/acs/idpinitiated"]
+      server.xsrf.allowlist: ["/_opendistro/_security/saml/acs", "/_opendistro/_security/saml/acs/idpinitiated"]
 
 #. Restart the Wazuh dashboard service using this command:
 

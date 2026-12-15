@@ -49,7 +49,8 @@ The ``wazuh-migrate.sh`` tool migrates the following data by default. To migrate
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``ruleset``    | Custom rules, decoders, and CDB lists, converted to the Wazuh 5.0 format. The import lists a custom rule that builds on a Wazuh 4.14 default rule with ``if_sid`` under **To do later**. Set up these rules again in Wazuh 5.0. |
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dashboards`` | Custom dashboards, visualizations, and saved searches. Dashboard advanced settings, such as ``dateFormat`` and ``theme:darkMode``, aren't migrated. The export lists them under **To do**.                                      |
+| ``dashboards`` | Custom dashboards, visualizations, and saved searches. Dashboard advanced settings, such as ``dateFormat`` and ``theme:darkMode``, aren't migrated. The export lists them under **To do**. Update checks are off after the      |
+|                | migration. If you had them on in Wazuh 4.14, turn on **Check for updates** in **Advanced settings**.                                                                                                                            |
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Limitation
@@ -66,6 +67,7 @@ The migration tool leaves out the following Wazuh 4.14 features and settings, wh
 -  Receiving syslog messages on the Wazuh manager. To keep collecting them, send them to a syslog server, such as ``rsyslog``, that writes them to a file. Then monitor that file with a Wazuh agent.
 -  Modules that ran on the Wazuh 4.14 manager, such as ``aws-s3``, ``docker-listener``, ``osquery``, or ``command``. Wazuh 5.0 runs these modules only on Wazuh agents.
 -  Monitoring of the Wazuh manager host as agent 000. To keep monitoring it, install a Wazuh agent on the host, as described in :ref:`Monitoring the Wazuh manager host <migration_guide_monitoring_the_wazuh_manager_host>`.
+-  Archiving of all events (``logall``). Wazuh 5.0 keeps raw events instead. Raw events are off by default and stay off after the import. The To do later list gives the command that switches them on.
 -  A setting that appears twice in the same section of ``ossec.conf``. Wazuh 5.0 keeps its own value.
 
 .. note::

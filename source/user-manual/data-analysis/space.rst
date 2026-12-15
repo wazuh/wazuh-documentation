@@ -23,8 +23,8 @@ A space is a storage location for detection content: integrations, decoders, KVD
 |              | space is used by the Wazuh data analysis capability to actively decode |
 |              | and process logs.                                                      |
 +--------------+------------------------------------------------------------------------+
-| **Standard** | Read-only content synced from the CTI API. This is the baseline        |
-|              | detection content.                                                     |
+| **Standard** | Content synced from the CTI API. This is the baseline detection        |
+|              | content. Its rules are read-only.                                      |
 +--------------+------------------------------------------------------------------------+
 
 The draft, test, and custom spaces hold your custom content, but you create and edit content only in the draft space. The test and custom spaces are read-only: their content changes only when you promote content into them, as described in the promotion workflow below.
@@ -33,7 +33,7 @@ The standard space holds the content Wazuh ships and updates from CTI. The custo
 
 .. note::
 
-   Content in the standard space is read-only, so you cannot disable or edit a standard rule directly. To turn off or replace a standard rule's findings, create a detector that excludes that rule (see :ref:`Detectors <data_analysis_detectors>`), or promote a copy of the rule through draft > test > custom if you need to change its logic.
+   The rules in the standard space are read-only, so you cannot disable or edit a standard rule directly. To turn off or replace a standard rule's findings, create a detector that excludes that rule (see :ref:`Detectors <data_analysis_detectors>`), or promote a copy of the rule through draft > test > custom if you need to change its logic.
 
 .. thumbnail:: /images/manual/data-analysis/ruleset-management-spaces.png
    :title: Ruleset Management spaces

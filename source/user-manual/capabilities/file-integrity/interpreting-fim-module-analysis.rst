@@ -79,12 +79,6 @@ On Windows endpoints, the file path in a finding is in lowercase, for example ``
 
 In addition, you can expand each finding entry to display additional information about the event that triggered the finding.
 
-.. thumbnail:: /images/manual/fim/expanded-findings.png
-   :title: Expanded findings
-   :alt: Expanded findings
-   :align: center
-   :width: 80%
-
 Troubleshooting missing findings
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -95,3 +89,11 @@ If a change to a monitored file doesn't appear in the **Findings** tab, check th
 #. Who-data started, if the directory uses ``whodata="yes"``. On Linux with the eBPF provider, the log contains ``(6048)``. On Linux with the audit provider and on Windows, it contains ``(6019)``. If the log contains ``(6913)`` instead, who-data didn't start, and the FIM module monitors the directory in real time. On Linux, install and start the audit daemon as described in :ref:`Requirements <who_data_audit_requirements>`.
 #. The filter matches the finding. On Windows endpoints, the ``file.path`` value in a finding is in lowercase.
 #. The ``wazuh-fim`` integration is enabled in **Ruleset management** → **Overview**.
+
+When these checks pass, the finding appears in the **Findings** tab. The images below show the details of a finding for a modified file and the Findings tab filtered by ``file.path``.
+
+.. thumbnail:: /images/manual/fim/modified-file-finding-details.png
+   :title: Details of a finding for a modified file
+   :alt: Document Details flyout of a modified finding on a RHEL 9 endpoint, with event.action and event.reason highlighted
+   :align: center
+   :width: 80%

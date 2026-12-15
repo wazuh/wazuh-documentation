@@ -116,3 +116,5 @@ In this use case, you configure the Wazuh agent to detect file deletion in a mon
       :alt: FIM file deletion finding details
       :align: center
       :width: 80%
+
+To clean up, remove the two ``<directories>`` lines you added from ``/var/ossec/etc/ossec.conf``, restart the Wazuh agent, and delete the test directories with ``rm -rf /root/health_data /root/health_records``.

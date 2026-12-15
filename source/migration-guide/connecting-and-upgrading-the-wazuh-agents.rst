@@ -34,6 +34,8 @@ Upgrade the Wazuh agents to Wazuh 5.0 with the migration tool after you verify t
 
 If you used both methods, follow both sections, in that order.
 
+The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages, by default from ``https://packages.wazuh.com/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, copy the packages, with the same folders, to a web server that it can reach. Then give that URL with the ``--packages`` option. You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
+
 .. warning::
 
    A Wazuh agent upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. Upgrade the Wazuh agents only after you verify the migration and no longer need to roll back. Wazuh 5.0 analyzes Windows event logs only after you upgrade the Windows Wazuh agents. Keep this period short.
@@ -60,6 +62,8 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
          # nc -z <WAZUH_MANAGER_ADDRESS> 1517
 
       If ``nc`` isn't installed, as on Red Hat Enterprise Linux 9, run ``timeout 5 bash -c '</dev/tcp/<WAZUH_MANAGER_ADDRESS>/1517' && echo open``. It prints ``open`` when the port is reachable.
+
+   On a Windows endpoint, run ``Test-NetConnection -ComputerName <WAZUH_MANAGER_ADDRESS> -Port 1517`` in PowerShell. It shows ``TcpTestSucceeded : True`` when the port is reachable.
 
 #. Upgrade the Wazuh agents that you pointed by changing the address they resolve:
 
@@ -88,7 +92,7 @@ After updating the Wazuh agent configuration
 
 Use this procedure to upgrade the Wazuh agents that you pointed to Wazuh 5.0 by changing the ``<address>`` value in ``ossec.conf``.
 
-Before an upgrade, the migration tool checks that the Wazuh manager certificate includes the address that the Wazuh agent used to reach Wazuh 4.14. A Wazuh 5.0 agent connects only to an address in this certificate. The migration tool can't detect that you changed the address in ``ossec.conf``, so it skips these Wazuh agents. The ``--agents-moved`` option tells it that these Wazuh agents now use a Wazuh 5.0 address, so it upgrades them.
+Before an upgrade, the migration tool checks that the Wazuh manager certificate includes the address that the Wazuh agent used to reach Wazuh 4.14. Once it has the Wazuh manager CA, a Wazuh 5.0 agent connects only to an address in this certificate. The upgrade with the migration tool installs the CA. After a package upgrade without an enrollment token, install the CA as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`. The migration tool can't detect that you changed the address in ``ossec.conf``, so it skips these Wazuh agents. The ``--agents-moved`` option tells it that these Wazuh agents now use a Wazuh 5.0 address, so it upgrades them.
 
 Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manager master node on a cluster:
 
@@ -107,6 +111,8 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
          # nc -z <WAZUH_MANAGER_ADDRESS> 1517
 
       If ``nc`` isn't installed, as on Red Hat Enterprise Linux 9, run ``timeout 5 bash -c '</dev/tcp/<WAZUH_MANAGER_ADDRESS>/1517' && echo open``. It prints ``open`` when the port is reachable.
+
+   On a Windows endpoint, run ``Test-NetConnection -ComputerName <WAZUH_MANAGER_ADDRESS> -Port 1517`` in PowerShell. It shows ``TcpTestSucceeded : True`` when the port is reachable.
 
 #. Get the IDs of the Wazuh agents whose ``ossec.conf`` file you changed. The IDs are in **Agents management** > **Summary** on the Wazuh dashboard.
 
@@ -256,7 +262,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
          > Start-Process msiexec.exe -ArgumentList '/i C:\wazuh-agent-|WAZUH_CURRENT_WINDOWS|-|WAZUH_REVISION_WINDOWS|.msi /qn' -Wait
 
-#. Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` to the address that the Wazuh agents use to reach the Wazuh 5.0 manager. On Amazon EKS, this is the Traefik load balancer hostname. The file is at ``/var/ossec/etc/ossec.conf`` on Linux, ``/Library/Ossec/etc/ossec.conf`` on macOS, and ``C:\Program Files (x86)\ossec-agent\ossec.conf`` on Windows.
+#. Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` to the address that the Wazuh agents use to reach the Wazuh 5.0 manager. If the address doesn't change, skip this step. On Amazon EKS, this is the Traefik load balancer hostname. The file is at ``/var/ossec/etc/ossec.conf`` on Linux, ``/Library/Ossec/etc/ossec.conf`` on macOS, and ``C:\Program Files (x86)\ossec-agent\ossec.conf`` on Windows.
 
 #. Create a token on the Wazuh 5.0 manager, or on the master node of a cluster. The Wazuh agent uses the token only to install the Wazuh manager CA, and keeps its ID and key. Replace ``<MANAGER_IP>`` with the address that the Wazuh agents use to reach the Wazuh 5.0 manager. On Docker, run the second command from the deployment folder, starting with ``docker compose exec -T wazuh.manager``. On a multi-node deployment, start it with ``docker compose exec -T wazuh.master``. On Kubernetes, start it with ``kubectl -n <NAMESPACE> exec wazuh-manager-master-0 -c wazuh-manager --``, where ``<NAMESPACE>`` is the Wazuh 5.0 namespace. The redirect writes the token on your kubectl host, so write it to ``agent.token`` in your working folder instead of ``/root/agent.token``. On a package installation, run the commands as shown:
 
@@ -292,5 +298,7 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
          > Start-Service WazuhSvc
 
    The output includes ``anchor installed``. On a Wazuh agent upgraded from 4.14, the output also says that ``<agent><manager><endpoint>`` isn't configured. The Wazuh agent then uses the ``<address>`` value with the default port 1517, so start it as shown. After it starts, it logs which Wazuh 4.14 settings it ignores. These messages are expected.
+
+   The master node mints a token for a worker node address only when its agent listener certificate lists that address. Otherwise, the command fails with ``ERROR 9025`` and leaves an empty token file. For a Wazuh agent that reports to such a worker node, use the master node address instead. ``wazuh-agent-auth`` then installs the CA and exits with status 6, asking you to point ``<endpoint>`` at the master node. Every node uses the same CA, so skip that edit and start the Wazuh agent, which keeps reporting to the worker node. Until this step, the Wazuh agent connects with TLS verification disabled.
 
 #. Delete the token file from the Wazuh agent and from the host where you created it.

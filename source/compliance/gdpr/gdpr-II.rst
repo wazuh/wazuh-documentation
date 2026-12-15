@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Check out this section to learn more about how to use Wazuh for GDPR II (The General Data Protection Regulation of the European Union).
+   :description: Use Wazuh file integrity monitoring for GDPR Article 5 to detect file changes, file deletion, and changes to file attributes.
 
 GDPR II, Principles
 ====================
@@ -13,7 +13,7 @@ Chapter II, Article 5, Head 1 (f)
 
 **Principles relating to the processing of personal data, Head 1 (f)**: *“Personal data shall be processed in a manner that ensures appropriate security of the personal data, including protection against unauthorized or unlawful processing and against accidental loss, destruction or damage, using appropriate technical or organizational measures (integrity and confidentiality).”*
 
-This article requires confidentiality and integrity in the processing of user data. The Wazuh File Integrity Monitoring (FIM) module helps with this requirement by monitoring files and folders. The FIM module generates a finding when it detects a file creation, modification, or deletion event. The module stores the cryptographic checksums and other attributes of a file and compares them against the current values. The FIM detections are :doc:`Sigma rules </user-manual/data-analysis/rules>`. The file modification and deletion rules map to ``II_5.1.f`` through the ``compliance.gdpr`` field.
+This article requires confidentiality and integrity in the processing of user data. The Wazuh File Integrity Monitoring (FIM) module helps with this requirement by monitoring files and folders. The FIM module generates a finding when it detects a file creation, modification, or deletion event. The module stores the cryptographic checksums and other attributes of a file and compares them against the current values. The FIM detections are :doc:`Sigma rules </user-manual/data-analysis/rules>`. The file modification and deletion rules map to ``II_5.1.f`` through the ``wazuh.rule.compliance.gdpr`` field.
 
 Use case: Detect file changes
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

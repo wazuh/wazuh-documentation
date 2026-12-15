@@ -20,7 +20,7 @@ Follow the steps below to configure password authentication on different operati
 Prerequisites
 -------------
 
-Before a Wazuh agent can be enrolled in the Wazuh manager using the password authentication method, you must complete the following on the Wazuh manager:
+Before a Wazuh agent can be enrolled in the Wazuh manager with password authentication, you must complete the following on the Wazuh manager:
 
 #. Check that the ``<auth>`` section of the Wazuh manager configuration file ``/etc/wazuh-manager/wazuh-manager.conf`` includes the following setting. The installer adds it. If ``<use_password>`` is absent, the default value is ``yes``:
 

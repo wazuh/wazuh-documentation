@@ -6,17 +6,17 @@
 Security configuration assessment
 =================================
 
-The Wazuh Security Configuration Assessment (SCA) module performs scans to determine if monitored endpoints meet secure configuration and hardening policies. These scans assess the endpoint configuration using policy files. These policy files contain rules that serve as a benchmark for the configurations that exist on the monitored endpoint.
+The Wazuh Security Configuration Assessment (SCA) module checks the configuration of your endpoints against hardening policies, such as the Center for Internet Security (CIS) benchmarks.
 
 The Wazuh SCA helps to comply with the following NIST 800-53 controls:
 
--  **SC-7 Boundary protection:** Control traffic at system boundaries with managed interfaces such as gateways and firewalls, and deny connections that aren't explicitly needed.
+-  **SC-7 Boundary protection:** Monitor and control communications at the external and key internal boundaries of your systems.
 
--  **IA-5 Authenticator management:** Manage passwords, certificates, and other authenticators securely, including changing default credentials before a system goes into use.
+-  **IA-5 Authenticator management:** Manage passwords, certificates, keys, and other authenticators, and change default credentials before first use.
 
 -  **CM-6 Configuration settings:** Define secure configuration settings for the hardware, software, and firmware in your systems, and keep every component set to those values.
 
-Wazuh has out-of-the-box SCA policies to check if endpoints meet authentication, network, and boundary policies, among other security policies. The Wazuh SCA module scans endpoints regularly to determine if they comply with specific security policies.
+Wazuh includes SCA policies that check authentication, network, and firewall settings, supporting these controls.
 
 Use case
 --------
@@ -24,7 +24,7 @@ Use case
 Check the default deny firewall policy
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Wazuh helps meet the SC-7 Boundary protection requirement by checking endpoint compliance with the CIS configuration benchmark. In this scenario, Wazuh runs default SCA checks to determine the default firewall deny policy status on an Ubuntu 24.04 LTS endpoint. SCA scans are enabled by default, so you don't need further configuration.
+Wazuh helps meet SC-7 Boundary protection by checking your endpoints against the CIS benchmarks. In this use case, you review CIS Ubuntu Linux 24.04 LTS Benchmark check 35624 (Ensure ufw default deny firewall policy) on an Ubuntu 24.04 endpoint. SCA scans are enabled by default, so you don't need further configuration.
 
 #. Restart the Wazuh agent to trigger a new SCA scan:
 
@@ -70,7 +70,7 @@ Wazuh helps meet the SC-7 Boundary protection requirement by checking endpoint c
       :align: center
       :width: 80%
 
-   This SCA check returns **Failed** when the endpoint has no default deny firewall policy configured. Additionally, each SCA check contains the reason for performing the check, a description, and possible remediation for the failed SCA check.
+   This SCA check returns **Failed** when the endpoint has no default deny firewall policy configured. Each SCA check also shows the rationale, a description, and the remediation. The ``check.compliance.nist_800_53`` field shows SC-7.
 
    .. thumbnail:: /images/compliance/nist/sca-check-details.png
       :title: SCA check details
