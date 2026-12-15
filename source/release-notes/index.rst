@@ -11,7 +11,7 @@ This section summarizes the most important features of each Wazuh release.
 ===============================================   ====================
 Wazuh version                                     Release date
 ===============================================   ====================
-:doc:`5.0.0 </release-notes/release-5-0-0>`       TBD
+:doc:`5.0.0 </release-notes/release-5-0-0>`       15 December 2026
 :doc:`4.14.11 </release-notes/release-4-14-11>`   25 November 2026
 :doc:`4.14.10 </release-notes/release-4-14-10>`   5 November 2026
 :doc:`4.14.9 </release-notes/release-4-14-9>`     14 October 2026

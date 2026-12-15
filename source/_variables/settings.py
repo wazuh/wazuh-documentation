@@ -19,14 +19,14 @@
 
 # The short X.Y version
 version = '5.0'
-is_latest_release = False
-is_prerelease = True
+is_latest_release = True
+is_prerelease = False
 
 # The full version, including alpha/beta/rc tags
 # Important: use a valid branch (4.0) or, preferably, tag name (v4.0.0)
 
 release = '5.0.0'
-api_tag = '5.0.0'
+api_tag = 'v5.0.0'
 
 apiURL = 'https://raw.githubusercontent.com/wazuh/wazuh/'+api_tag+'/api/api/spec/spec.yaml'
 apiURL_server = '../../_static/server-api-spec/spec-'+api_tag+'.yaml'
