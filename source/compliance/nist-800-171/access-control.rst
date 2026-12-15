@@ -186,7 +186,7 @@ Wazuh dashboard
 
 #. Go to **Explore** > **Alerting**, switch to the **Monitors** tab, and then click **Create monitor**.
 
-#. Fill in the following parameters. The **Active Response monitor** type runs the active response that you select in the **Actions** subsection when a finding matches the query. This filter selects failed login findings, such as those of the ``Failed authentication attempt - <USERNAME>`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh CTI ruleset is updated.
+#. Fill in the following parameters. The **Active Response monitor** type runs the active response that you select in the **Actions** subsection when a finding matches the query. This filter selects failed login findings, such as those of the ``Failed authentication attempt - <USERNAME>`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh Cyber Threat Intelligence (CTI) ruleset is updated.
 
    +-----------------------------+---------------------------------------+
    | **Field**                   | **Value**                             |

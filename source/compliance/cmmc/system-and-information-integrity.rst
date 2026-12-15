@@ -88,7 +88,7 @@ SI.L2-3.14.3 Security Alerts & Advisories
 
 SI.L2-3.14.3 requires you to monitor system security alerts and advisories and take action in response.
 
-Wazuh helps meet SI.L2-3.14.3 with Wazuh CTI. The CTI Feed page shows the sync state of each feed, and the CTI Explorer shows the details of each indicator of compromise (IOC) and vulnerability record.
+Wazuh helps meet SI.L2-3.14.3 with Wazuh Cyber Threat Intelligence (CTI). The CTI Feed page shows the sync state of each feed, and the CTI Explorer shows the details of each indicator of compromise (IOC) and vulnerability record.
 
 Use case: Confirming that threat intelligence feeds are up to date
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
