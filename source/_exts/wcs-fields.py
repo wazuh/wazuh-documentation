@@ -87,7 +87,7 @@ def resolve_ref(app):
         return app.config.wcs_fields_ref
     release = app.config.release
     revision = app.config.custom_replacements.get('|WAZUH_INDEXER_CURRENT_REV|', '')
-    stage = revision if re.fullmatch(r'(alpha|beta|rc)\d+', revision) else ''
+    stage = revision if app.tags.has('prerelease') and re.fullmatch(r'(alpha|beta|rc)\d+', revision) else ''
     tag = 'v%s%s' % (release, '-' + stage if stage else '')
     try:
         if ref_exists('tags', tag):

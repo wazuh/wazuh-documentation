@@ -13,7 +13,7 @@ Wazuh version                                  Release date
 =============================================  ====================
 :doc:`5.1.0 </release-notes/release-5-1-0>`    TBD
 :doc:`5.0.1 </release-notes/release-5-0-1>`    TBD
-:doc:`5.0.0 </release-notes/release-5-0-0>`    TBD
+:doc:`5.0.0 </release-notes/release-5-0-0>`    15 December 2026
 =============================================  ====================
 
 .. rst-class:: d-none

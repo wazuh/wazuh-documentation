@@ -5,8 +5,8 @@ const betaVersions = []; // Important: betaVersions won't redirect between simil
 
 /* Note: new release versions must always be inserted in the first position of the array "versions" */
 const versions = [
-  '4.14',
   '5.0',
+  '4.14',
   '4.13',
   '4.12',
   '4.11',
@@ -39,8 +39,7 @@ const versions = [
 ];
 
 betaVersions.push(
-  /* [ LABEL , BETA_FOLDER, FILE_PATH ] */
-  ['5.0 (RC 3)', '5.0-rc', '/index.html']
+  /* [ LABEL , BETA_FOLDER, FILE_PATH ], such as ['5.0 (RC 3)', '5.0-rc', '/index.html'] */
 );
 
 /* Data structure for every release
