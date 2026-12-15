@@ -49,7 +49,8 @@ The ``wazuh-migrate.sh`` tool migrates the following data by default. To migrate
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``ruleset``    | Custom rules, decoders, and CDB lists, converted to the Wazuh 5.0 format. The import lists a custom rule that builds on a Wazuh 4.14 default rule with ``if_sid`` under **To do later**. Set up these rules again in Wazuh 5.0. |
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dashboards`` | Custom dashboards, visualizations, and saved searches. Dashboard advanced settings, such as ``dateFormat`` and ``theme:darkMode``, aren't migrated. The export lists them under **To do**.                                      |
+| ``dashboards`` | Custom dashboards, visualizations, and saved searches. Dashboard advanced settings, such as ``dateFormat`` and ``theme:darkMode``, aren't migrated. The export lists them under **To do**. Update checks are off after the      |
+|                | migration. If you had them on in Wazuh 4.14, turn on **Check for updates** in **Advanced settings**.                                                                                                                            |
 +----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 Limitation

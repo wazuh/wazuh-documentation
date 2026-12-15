@@ -363,7 +363,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 Migrating on the existing hosts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On the existing hosts, you remove Wazuh 4.14 from every node before you install Wazuh 5.0. Each host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, you reinstall Wazuh 4.14 and restore your backup as described in the `Wazuh 4.14 backup guide <https://documentation.wazuh.com/4.14/migration-guide/creating/wazuh-central-components.html>`__.
+On the existing hosts, you remove Wazuh 4.14 from every node before you install Wazuh 5.0. Each host must already run an operating system that Wazuh 5.0 supports. After the removal, the export file and your backup are the only copies of the Wazuh 4.14 data. To roll back, remove Wazuh 5.0 from every node with ``bash wazuh-install.sh -u``. Then reinstall Wazuh 4.14 and restore your backup as described in the `Wazuh 4.14 restore guide <https://documentation.wazuh.com/4.14/migration-guide/restoring/wazuh-central-components.html>`__. The backup doesn't hold the data that Wazuh 4.14 stored after you made it, so a rollback loses that data.
 
 Perform the following steps:
 
