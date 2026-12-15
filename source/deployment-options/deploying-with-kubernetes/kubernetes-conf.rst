@@ -177,7 +177,7 @@ The following network policies are included:
 -  ``default-deny-all``: Blocks all incoming and outgoing traffic that is not explicitly allowed by another network policy.
 -  ``indexer-egress``: Allows outgoing traffic from Wazuh indexer pods to ports ``9200`` and ``9300`` of other indexer nodes for cluster communication.
 -  ``indexer-ingress``: Allows incoming traffic to Wazuh indexer pods from the dashboard (port ``9200``), manager (port ``9200``), and other indexer nodes (port ``9300``).
--  ``manager-egress-external``: Allows outgoing HTTPS traffic (TCP port ``443``) from Wazuh manager pods to any address. This is required for downloading CTI updates and other external resources.
+-  ``manager-egress-external``: Allows outgoing HTTPS traffic (TCP port ``443``) from Wazuh manager pods to any address. This is required for downloading Wazuh Cyber Threat Intelligence (CTI) updates and other external resources.
 -  ``manager-egress``: Allows outgoing traffic from Wazuh manager pods to the Wazuh indexer on port ``9200``.
 -  ``wazuh-api-ingress``: Allows incoming traffic to the Wazuh manager master from the Wazuh dashboard on port ``55000`` (Wazuh manager API) and from other Wazuh manager pods on port ``1516`` (Wazuh cluster communication).
 -  ``wazuh-worker-egress``: Allows outgoing traffic from Wazuh manager worker pods to manager ports ``1516`` and ``55000`` for cluster coordination.
