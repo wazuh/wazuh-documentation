@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Updated the *Task manager* reference and the *Upgrade agents* page to document the WPK file download window, the download errors, and how to relaunch a failed upgrade. ([#11148](https://github.com/wazuh/wazuh-documentation/pull/11148))
+- Updated the *agent_upgrade* reference to document the default WPK repository of the `-r` option for 5.x and 4.x targets. ([#11389](https://github.com/wazuh/wazuh-documentation/pull/11389))
 
 ## [v5.0.0]
 
