@@ -18,6 +18,7 @@
 
 redirectSameRelease = {
   '5.0': {
+    # Temporary: remove this entry in the same PR that publishes an Upgrade guide again, or it overwrites the page.
     '/upgrade-guide/index.html':
       '/migration-guide/index.html',
   },
