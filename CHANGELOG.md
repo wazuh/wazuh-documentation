@@ -96,6 +96,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
 - **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
 - **Post-release**: Updated the WPK repository address in the *Connecting and upgrading the Wazuh agents* page of the *Migration guide* documentation to the folder where the packages are published. ([#11383](https://github.com/wazuh/wazuh-documentation/pull/11383))
+- **Post-release**: Added a redirect from the *Upgrade guide* address to the *Migration guide*, so that the link in the update notification of the Wazuh dashboard of 4.14 no longer leads to a missing page. ([#11385](https://github.com/wazuh/wazuh-documentation/pull/11385))
 
 ### Removed
 
