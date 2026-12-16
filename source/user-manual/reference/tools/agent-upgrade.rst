@@ -46,8 +46,9 @@ Options
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -r <repository>, --repository <repository>                           | Specifies the repository URL used to download upgrade packages. The default is the value   |
 |                                                                      | of ``task-manager.wpk_repository`` when set, otherwise                                     |
-|                                                                      | ``packages.wazuh.com/<major>.x/wpk/``. Any other value fails the upgrade. To use another   |
-|                                                                      | repository, set ``task-manager.wpk_repository`` instead.                                   |
+|                                                                      | ``packages.wazuh.com/production/<major>.x/wpk/`` (``packages.wazuh.com/4.x/wpk/`` for a    |
+|                                                                      | 4.x target). Any other value fails the upgrade. To use another repository, set             |
+|                                                                      | ``task-manager.wpk_repository`` instead.                                                   |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
 | -s, --silent                                                         | Suppresses command output.                                                                 |
 +----------------------------------------------------------------------+--------------------------------------------------------------------------------------------+
