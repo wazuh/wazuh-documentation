@@ -34,7 +34,7 @@ Upgrade the Wazuh agents to Wazuh 5.0 with the migration tool after you verify t
 
 If you used both methods, follow both sections, in that order.
 
-The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages, by default from ``https://packages.wazuh.com/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, copy the packages, with the same folders, to a web server that it can reach. Then give that URL with the ``--packages`` option. You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
+The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages from packages.wazuh.com, where they are published under ``https://packages.wazuh.com/production/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, copy the packages, with the same folders, to a web server that it can reach. Then give that URL with the ``--packages`` option. You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
 
 The migration tool upgrades only the Wazuh agents that connect over TCP. A Wazuh agent that connects over UDP keeps running Wazuh 4.14. Its upgrade stays pending until it expires. Before you upgrade, check whether any Wazuh agents use UDP:
 
