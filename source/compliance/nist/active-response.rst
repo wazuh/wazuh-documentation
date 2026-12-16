@@ -102,7 +102,7 @@ Follow these steps to configure an active response that blocks the source IP add
 
 #. Switch to the **Monitors** tab, then click **Create Monitor**.
 
-   Fill in the following parameters. The ``Active Response monitor`` type runs the active response that you select in the **Actions** subsection when the trigger condition is met. This filter selects findings tagged attack.t1189, the MITRE ATT&CK technique of the ``Cross site scripting strings`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh CTI ruleset is updated.
+   Fill in the following parameters. The ``Active Response monitor`` type runs the active response that you select in the **Actions** subsection when the trigger condition is met. This filter selects findings tagged attack.t1189, the MITRE ATT&CK technique of the ``Cross site scripting strings`` rule. Don't filter on ``wazuh.rule.id``: rule IDs change when the Wazuh Cyber Threat Intelligence (CTI) ruleset is updated.
 
    +-----------------------------+-----------------------------------------------------------+
    | **Field**                   | **Value**                                                 |

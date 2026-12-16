@@ -15,8 +15,8 @@ Use case: Collecting and analyzing logs across multiple endpoints
 
 The use case below shows how log data analysis can detect specific events on monitored endpoints.
 
-Wazuh dashboard
-^^^^^^^^^^^^^^^^
+Viewing the sudo command findings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Open the menu (**☰**) and go to **Threat intelligence** > **Threat Hunting**:
 
@@ -100,8 +100,8 @@ Ubuntu endpoint
 
       A change has occurred
 
-Wazuh dashboard
-^^^^^^^^^^^^^^^^
+Viewing the file change findings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Open the menu (**☰**) and go to **Security operations** > **Regulatory Compliance**, then click **TSC**.
 

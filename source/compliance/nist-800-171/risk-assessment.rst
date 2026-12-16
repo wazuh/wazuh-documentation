@@ -11,7 +11,7 @@ Risk Assessment (3.11)
 
 Requirement 3.11.2 states, "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified."
 
-Wazuh helps meet requirement 3.11.2 with the Vulnerability Detection module. It correlates each endpoint's software inventory with Wazuh CTI vulnerability content. It updates the results when the inventory or the vulnerability content changes.
+Wazuh helps meet requirement 3.11.2 with the Vulnerability Detection module. It correlates each endpoint's software inventory with Wazuh Cyber Threat Intelligence (CTI) vulnerability content. It updates the results when the inventory or the vulnerability content changes.
 
 Use case: Prioritizing critical vulnerabilities that have a fix
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

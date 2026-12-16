@@ -114,7 +114,7 @@ Wazuh removes indexed data when it reaches either limit, whichever comes first: 
 What happens if the EPS limit is exceeded?
 ------------------------------------------
 
-If incoming events per second exceed the **EPS** setting of your environment, Wazuh holds the extra events in a queue. When the queue is full, Wazuh drops new events, and they don't generate alerts. The environment details page shows **Limit exceeded** in the **Events per second (EPS)** chart when this happens.
+If incoming events per second exceed the **EPS** setting of your environment, Wazuh holds the extra events in a queue. When the queue is full, Wazuh drops new events, and they don't generate findings. The environment details page shows **Limit exceeded** in the **Events per second (EPS)** chart when this happens.
 
 Can I increase my settings?
 ---------------------------

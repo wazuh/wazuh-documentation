@@ -235,4 +235,4 @@ On the **Rules** page, click the **View rule details** icon in the **Actions** c
      tsc:
        - CC6.8
 
-You can create custom integrations that include decoders, KVDBs, and rules to analyze logs not covered by standard policies. To learn how to create custom rules and decoders, refer to :doc:`create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>`.
+You can create custom integrations that include decoders, KVDBs, and rules to analyze logs not covered by the :doc:`standard policy </user-manual/data-analysis/key-concepts>`. To learn how to create custom rules and decoders, refer to :doc:`create a security analytics detection workflow </user-manual/data-analysis/detection-workflow>`.

@@ -452,7 +452,7 @@ Upgrading the Wazuh agents
 To upgrade a Wazuh agent, use the :api-ref:`/agents/upgrade <operation/api.controllers.agent_controller.put_upgrade_agents>` endpoint. The upgrade has the following requirements:
 
 -  The Wazuh agent runs an older version than the Wazuh manager. Otherwise, the request returns error ``1820``.
--  The Wazuh manager reaches the WPK package repository.
+-  The Wazuh manager reaches the Wazuh signed package (WPK) repository.
 -  The Wazuh agent reaches port 1517 on the Wazuh manager. Otherwise, the upgrade stops before installing, and a Wazuh 4.x agent stays on 4.x.
 
 For the minimum 4.x version and error ``1819``, see :doc:`Upgrade agents remotely </user-manual/agent/agent-management/upgrade-agents-remotely>`.

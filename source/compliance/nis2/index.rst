@@ -109,7 +109,7 @@ Wazuh dashboard
       :align: center
       :width: 80%
 
-#. Scroll down to **Feed content** to see how many rules, decoders, integrations, KVDBs, IOCs, and CVE records the feed delivered to your environment.
+#. Scroll down to **Feed content** to see how many rules, decoders, integrations, key-value databases (KVDBs), IOCs, and CVE records the feed delivered to your environment.
 
    .. thumbnail:: /images/compliance/nis2/cti-feed-content.png
       :title: CTI feed content

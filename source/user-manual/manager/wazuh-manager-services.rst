@@ -188,7 +188,7 @@ For the ``<legacy>`` options, see :ref:`Wazuh 4.x agents <manager_services_wazuh
 Vulnerability detection service
 -------------------------------
 
-The vulnerability detection service :doc:`detects known security vulnerabilities </user-manual/capabilities/vulnerability-detection/index>` on monitored endpoints. Each Wazuh agent sends its operating system, package, and hotfix inventory to the Wazuh manager. A scan runs when new inventory data arrives. The service correlates the inventory with CVE data from `Wazuh CTI <https://cti.wazuh.com/vulnerabilities/cves>`__, which the Wazuh manager reads from the Wazuh indexer.
+The vulnerability detection service :doc:`detects known security vulnerabilities </user-manual/capabilities/vulnerability-detection/index>` on monitored endpoints. Each Wazuh agent sends its operating system, package, and hotfix inventory to the Wazuh manager. A scan runs when new inventory data arrives. The service correlates the inventory with CVE data from `Wazuh Cyber Threat Intelligence (CTI) <https://cti.wazuh.com/vulnerabilities/cves>`__, which the Wazuh manager reads from the Wazuh indexer.
 
 Configuration
 ^^^^^^^^^^^^^

@@ -20,6 +20,7 @@ Make sure your environment meets the following requirements:
 -  **Installation files:** The ``wazuh-install-files.tar`` file that the Wazuh 4.14 installation assistant created. Deployments installed another way, for example with Ansible or from the Wazuh AMI, don't have it. The export then prompts for the Wazuh 4.14 passwords it can't read.
 -  **Disk space:** The Wazuh 4.14 host needs free space of about the size of its alerts and archives, without replicas, plus 200 MB. The Wazuh 5.0 indexer nodes need room for the migrated alerts and archives. The import loads the alerts only if three times their uncompressed size is free.
 -  **SSH access (distributed deployments only):** OpenSSH 7.6 or later on the Wazuh manager master node, and an SSH user and key that reach the other nodes. The migration tool uses the same SSH user, key, and port for every node. The user must exist on every node and be ``root`` or a user with passwordless ``sudo``.
+-  **Remote agent upgrade:** The migration tool upgrades only the Wazuh agents that connect over TCP. Switch Wazuh agents that use UDP to TCP, or upgrade them with the Wazuh 5.0 agent package. See :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`.
 
 Network ports
 -------------

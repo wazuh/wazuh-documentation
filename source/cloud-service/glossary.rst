@@ -61,7 +61,7 @@ Wazuh Cloud
    The software as a service (SaaS) edition of Wazuh.
 
 Wazuh Console
-   The web application where you manage your organization, environments, CTI feeds, and billing.
+   The web application where you manage your organization, environments, Wazuh Cyber Threat Intelligence (CTI) feeds, and billing.
 
 Wazuh Console API
    The API of Wazuh Console, which gives you credentials to download archive data. See :doc:`Wazuh Console API </cloud-service/apis/index>`.

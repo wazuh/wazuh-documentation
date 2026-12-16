@@ -71,7 +71,7 @@ Decoders form a tree. An event that a decoder accepts moves on to that decoder's
 Security enrichment process
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The security enrichment process is divided into two consecutive stages in the policy pipeline, which run between decoding and post-filtering.
+The security enrichment process is divided into two consecutive stages in the :ref:`policy <data_analysis_key_concepts>`, which run between decoding and post-filtering.
 
 -  The :ref:`pre-enrichment <pre_enrichment>` stage performs preliminary event adjustments and filtering before the enrichment stage is executed. It takes care of event control decisions.
 -  The :ref:`enrichment <enrichment>` stage applies the enrichments configured in the policy, such as geolocation and autonomous system number (Geo/ASN) or IOC enrichments.
@@ -179,11 +179,11 @@ Conceptually, the event is enriched with the following threat context:
          "enrichments": [
            {
              "indicator": {
-               "type": "ipv4-addr",
-               "ip": "203.0.113.10"
+               "type": "connection",
+               "name": "203.0.113.10:8010"
              },
              "matched": {
-               "field": "destination.ip"
+               "field": "source.ip, source.port"
              }
            }
          ]
@@ -244,7 +244,7 @@ An event is unclassified when its ``wazuh.integration.category`` field has the v
 
 The ``/etc/wazuh-manager/outputs/default/indexer.yml`` output sends unclassified events to the ``wazuh-events-v5-unclassified`` index only when the policy's ``index_unclassified_events`` setting is enabled. Otherwise, the Wazuh normalization engine does not index these events. The output sends other events to the ``wazuh-events-v5-<CATEGORY>`` index, where ``<CATEGORY>`` is the value of the ``wazuh.integration.category`` field.
 
-The ``index_unclassified_events`` setting of the space policy is ``false`` by default. To turn it on, follow :ref:`Enabling unclassified events storage <wazuh_indexer_indices_enabling_unclassified_events_storage>` in the Wazuh indexer manual.
+The ``index_unclassified_events`` setting of the policy is ``false`` by default. To turn it on, follow :ref:`Enabling unclassified events storage <wazuh_indexer_indices_enabling_unclassified_events_storage>` in the Wazuh indexer manual.
 
 To view these events in **Discover**, select an index pattern that matches ``wazuh-events-v5-unclassified*`` to view unclassified events, or ``wazuh-events-v5-*`` to view all indexed events.
 
@@ -519,7 +519,7 @@ A :doc:`space </user-manual/data-analysis/space>` is a content organization conc
 
 The Wazuh normalization engine manages the following spaces:
 
--  **Standard**: Contains the default integrations curated and maintained by the `Wazuh CTI <https://cti.wazuh.com/>`__. The Wazuh indexer is responsible for downloading and hosting this content from the CTI feed.
+-  **Standard**: Contains the default integrations curated and maintained by `Wazuh Cyber Threat Intelligence (CTI) <https://cti.wazuh.com/>`__. The Wazuh indexer is responsible for downloading and hosting this content from the CTI feed.
 -  **Custom**: An independent space for user-defined or user-modified content. Users manage this space through the Wazuh indexer, and the Wazuh normalization engine pulls the changes.
 
 When Wazuh starts, the normalization engine triggers an initial synchronization to pull both spaces from the Wazuh indexer. After this initial load, subsequent synchronization cycles run periodically to keep the local state up to date.

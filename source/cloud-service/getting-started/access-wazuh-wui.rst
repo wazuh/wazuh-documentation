@@ -6,7 +6,7 @@
 Accessing the Wazuh dashboard
 =============================
 
-Each Wazuh Cloud environment includes a Wazuh dashboard, the web interface where you monitor your endpoints, investigate alerts, and configure Wazuh.
+Each Wazuh Cloud environment includes a Wazuh dashboard, the web interface where you monitor your endpoints, investigate findings, and configure Wazuh.
 
 Opening the Wazuh dashboard
 ---------------------------
