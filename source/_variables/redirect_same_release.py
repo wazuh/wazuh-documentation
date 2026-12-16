@@ -17,4 +17,8 @@
 # }
 
 redirectSameRelease = {
+  '5.0': {
+    '/upgrade-guide/index.html':
+      '/migration-guide/index.html',
+  },
 }
