@@ -6,9 +6,24 @@ paths:
       description: |
         Stores the provided CTI access token used to authenticate against the CTI API.
         The token is persisted in a hidden internal index and loaded into memory.
+
+        With `perform_permission_check=true` the endpoint instead answers *"may the current
+        user register a subscription?"* without registering anything: no request body is
+        read, no access token is required and the operation has no side effects. The
+        permission evaluated is the same one a real registration needs,
+        `cluster:admin/content_manager/subscription/create` (action group
+        `plugin:content_manager/subscription/post`, held by no default role in the stock
+        role set — out of the box only `all_access` has it).
+
+        In that mode the response is **always `200`** — permitted and denied differ only in
+        the body — so clients must branch on `accessAllowed`, never on the HTTP status.
+        `missingPrivileges` carries raw transport action names, useful for logs and support;
+        do not render it to end users.
       operationId: storeCredentials
       tags:
         - Subscription Management
+      parameters:
+        - $ref: "#/components/parameters/PerformPermissionCheck"
       requestBody:
         required: true
         content:
@@ -21,6 +36,8 @@ paths:
                 value:
                   access_token: "GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS"
       responses:
+        "200":
+          $ref: "#/components/responses/SubscriptionPermissionCheck"
         "201":
           $ref: "#/components/responses/SubscriptionCreated"
         "400":
@@ -73,7 +90,27 @@ paths:
       description: |
         Returns the subscription status and active plan. For registered instances,
         the plan is fetched from the authenticated CTI endpoint. Otherwise, the
-        public free plan is returned.
+        public plan is returned.
+
+        For registered instances, `message.environment` holds the whole answer of the
+        CTI Console environment endpoint (`GET /api/v1/platform/environments/me`),
+        passed through as received: fields are not renamed, filtered or reordered,
+        `null` values are kept, and fields the CTI Console adds later appear without a
+        plugin change. Values are kept as parsed JSON: strings, booleans, integers and
+        `null` are returned exactly as received, while a decimal number is re-emitted
+        from its parsed value, so `1.50` is returned as `1.5`. The field is omitted for
+        unregistered instances. It comes from the same CTI Console request as the plan
+        and is not stored.
+
+        The stored credentials are deleted only when the CTI Console rejects the token
+        with `401` (expired or revoked); the response then falls back to the public plan.
+        Any other failure to fetch the plan (network error, timeout, `429`, `5xx`, an
+        unusable response) keeps the token and returns `502`.
+
+        For unregistered instances, a failure to fetch the public plan also returns `502`.
+        This is the answer of an installation without Internet access. The plan lookup
+        waits at most `plugins.content_manager.cti.console.timeout` seconds to connect to
+        each address of the CTI host.
       operationId: getSubscription
       tags:
         - Subscription Management
@@ -84,6 +121,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/SubscriptionPlanUnavailable"
 
       security:
         - basicAuth: []
@@ -94,12 +133,27 @@ paths:
         Clears the stored CTI access token document from the credentials index and clears
         the in-memory plugin variable. The index itself is preserved. After this operation
         the instance is unregistered.
+
+        With `perform_permission_check=true` the endpoint instead answers *"may the current
+        user delete the subscription?"* without deleting anything: the stored token is kept,
+        also when the security plugin is disabled, in which case the answer is
+        `accessAllowed: true`. The permission evaluated is the same one a real deletion
+        needs, `cluster:admin/content_manager/subscription/delete` (action group
+        `plugin:content_manager/subscription/delete`, held by no default role in the stock
+        role set — out of the box only `all_access` has it).
+
+        In that mode the response is **always `200`** — permitted and denied differ only in
+        the body — so clients must branch on `accessAllowed`, never on the HTTP status.
+        `missingPrivileges` carries raw transport action names, useful for logs and support;
+        do not render it to end users.
       operationId: deleteSubscription
       tags:
         - Subscription Management
+      parameters:
+        - $ref: "#/components/parameters/PerformPermissionCheck"
       responses:
         "200":
-          $ref: "#/components/responses/CredentialsRemoved"
+          $ref: "#/components/responses/SubscriptionDeleted"
         "403":
           $ref: "#/components/responses/Forbidden"
         "500":
@@ -118,12 +172,42 @@ paths:
         The update process runs in the background and may take several minutes to complete
         depending on the volume of new threat intelligence data.
         If a content update is already in progress, the request is rejected with a 409 response.
+
+        With `offline=true`, the update does not contact Wazuh CTI. Every consumer that has a
+        snapshot file (`ruleset.zip`, `iocs.zip` or `vulnerabilities.zip`) in the
+        `plugins/wazuh-indexer-content-manager/snapshots` directory of the node that receives the
+        request is reloaded from that file, whatever its current offset. Consumers without one are
+        left as they are. This is how an air-gapped deployment is updated with newer snapshots.
       operationId: updateContent
       tags:
         - Content Updates
+      parameters:
+        - name: offline
+          in: query
+          required: false
+          description: |
+            Load the snapshot files placed in the snapshots directory of the node instead of
+            synchronizing with Wazuh CTI. Defaults to `false`.
+          schema:
+            type: boolean
+            default: false
       responses:
         "202":
           $ref: "#/components/responses/UpdateAccepted"
+        "400":
+          description: |
+            Bad Request - `offline=true` was requested but the node has no snapshot file to load,
+            or the `offline` value is not a boolean.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestResponse"
+              examples:
+                no_snapshot_files:
+                  summary: No snapshot file on the node
+                  value:
+                    message: "No snapshot file to load in [plugins/wazuh-indexer-content-manager/snapshots] on node [node-1]. Place the new snapshot files in that directory, on every node, before requesting an offline update."
+                    status: 400
         "403":
           $ref: "#/components/responses/Forbidden"
         "409":
@@ -143,6 +227,12 @@ paths:
         The check is performed by reading the current installed version from `VERSION.json`
         and querying the CTI API for available updates. The response includes the latest
         available major, minor, and patch updates when available.
+
+        Every call queries CTI; nothing is cached. Calls that arrive while a check is in
+        progress share its result. Each node rate limits its CTI queries with a token
+        bucket. Once the bucket is empty, the endpoint answers `429` with a `Retry-After` header.
+        A call rejected by the node's single-thread version check pool is also answered with
+        `429`, with no `Retry-After` header and the rate-limit token credited back.
       operationId: getVersionCheck
       tags:
         - Version Check
@@ -151,6 +241,8 @@ paths:
           $ref: "#/components/responses/VersionCheckSuccess"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/VersionCheckRateLimited"
         "500":
           $ref: "#/components/responses/InternalServerError"
         "502":
@@ -217,6 +309,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/ResourceLockTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -397,6 +491,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/ResourceLockTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -593,6 +689,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/ResourceLockTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -665,6 +763,7 @@ paths:
                     name: filter/prefilter/0
                     enabled: true
                     metadata:
+                      title: Default Prefilter
                       description: Updated filter description
                       author: Wazuh, Inc.
                     check: "$host.os.platform == 'ubuntu'"
@@ -715,8 +814,8 @@ paths:
 
         The rule is also synchronized to the Security Analytics Plugin (SAP), where a separate
         SAP document is created with its own auto-generated UUID. The SAP document stores the
-        CTI document UUID in a `document.id` field and the space in a `source` field for
-        cross-reference.
+        CTI document UUID in a `document.id` field and the space in a `space` field (e.g.,
+        `draft`) for cross-reference.
         The rule is validated against the Wazuh engine before being stored.
         The rule is automatically linked to the specified integration.
 
@@ -757,7 +856,7 @@ paths:
                     status: "experimental"
                     level: "low"
                     logsource:
-                      product: "system"
+                      product: "azure-functions"
                       category: "system"
                     detection:
                       condition: "selection"
@@ -765,9 +864,12 @@ paths:
                         event.action:
                           - "hash_test_event"
                     mitre:
-                      tactic: ["TA0001"]
-                      technique: ["T1190"]
-                      subtechnique: []
+                      tactic:
+                        id: ["TA0001"]
+                        name: ["Initial Access"]
+                      technique:
+                        id: ["T1190"]
+                        name: ["Exploit Public-Facing Application"]
                     compliance:
                       pci_dss: ["6.5.1"]
       responses:
@@ -777,6 +879,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/ResourceLockTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -819,7 +923,7 @@ paths:
                     status: "stable"
                     level: "medium"
                     logsource:
-                      product: "system"
+                      product: "azure-functions"
                       category: "system"
                     detection:
                       condition: "selection"
@@ -827,9 +931,12 @@ paths:
                         event.action:
                           - "hash_test_event"
                     mitre:
-                      tactic: ["TA0001"]
-                      technique: ["T1190"]
-                      subtechnique: []
+                      tactic:
+                        id: ["TA0001"]
+                        name: ["Initial Access"]
+                      technique:
+                        id: ["T1190"]
+                        name: ["Exploit Public-Facing Application"]
       responses:
         "200":
           $ref: "#/components/responses/OkResponse"
@@ -876,8 +983,8 @@ paths:
 
         The integration is also synchronized to the Security Analytics Plugin (SAP), where a
         separate SAP document is created with its own auto-generated UUID. The SAP document
-        stores the CTI document UUID in a `document.id` field and the space in the `source`
-        field (e.g., "Draft") for cross-reference.
+        stores the CTI document UUID in a `document.id` field and the space in the `space`
+        field (e.g., `draft`) for cross-reference.
         The integration is validated against the Wazuh engine before being stored.
 
         **Required fields in resource:**
@@ -889,6 +996,8 @@ paths:
 
         **Note:** Integrations created through this endpoint are always stored with `mode: user-managed`.
         The `mode` field is set server-side and must NOT be included in the request body.
+
+        **Note:** The `detector` field is server-managed: it is ignored if included in the request body.
       operationId: createIntegration
       requestBody:
         required: true
@@ -923,6 +1032,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/ResourceLockTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -943,6 +1054,8 @@ paths:
         - `mode: user-managed` in the `standard` space — only the `enabled` field can change; every other field is preserved from the stored document.
 
         The `mode` field is server-managed: it must NOT be included in the request body and is preserved from the stored document.
+        The `detector` field is server-managed too: it is ignored if included in the request body, and
+        preserved from the stored document.
 
         **Required fields in resource:**
         - `author` - Integration author name
@@ -984,9 +1097,6 @@ paths:
                         - "https://azure.microsoft.com"
                     category: "cloud-services"
                     enabled: true
-                    rules: []
-                    decoders: []
-                    kvdbs: []
       responses:
         "200":
           $ref: "#/components/responses/OkResponse"
@@ -1082,6 +1192,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/LogtestBusy"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -1123,6 +1237,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/LogtestBusy"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -1180,6 +1298,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/LogtestBusy"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -1225,14 +1347,35 @@ paths:
 
         For the `policy` resource type specifically, only the `update` operation is accepted in
         `changes.policy` — `add`/`remove` are rejected with `400 Bad Request`, unlike other
-        resource types where all three operations are valid.
+        resource types where all three operations are valid. The operation's `id` must be the
+        source space policy's `document.id`, as returned by the promotion preview; any other
+        value is rejected with `400 Bad Request` naming the expected id. A space holds exactly
+        one policy, and the promotion updates the target space's policy in place.
+
+        Before anything is written, every change is checked against the spaces: `add` and `update`
+        need the id in the source space, and `update` and `remove` need it in the target space (an
+        `update` never creates a resource; use `add`). If any change does not fit, usually because
+        the promotion preview is stale, nothing is promoted and the answer is a single
+        `400 Bad Request` naming every offending change and asking to refresh the preview with
+        `GET /promote`. An `add` of an id the target space already holds answers `409 Conflict`,
+        but only when no change is missing from its space. Two rejections are answered on their
+        own, before this check: a policy `id` that does not match the source space policy (the
+        policy is not part of this check), and a promotion into `custom` that would leave a
+        detector without enabled rules. If a lookup fails during the check (for example, a shard
+        is unavailable), the promotion answers an error instead of the `400` or `409`, usually
+        `500`, and nothing is promoted. Once the check passes, a promotion that changes the title
+        of an integration while its current title is still in use in the target space is refused
+        with a `400` before anything is written: the title is the name of the integration's
+        Security Analytics log type, which is renamed only while no rule of the space is filed
+        under it (rules the same promotion removes do not count) and no detector of `custom`,
+        enabled or not, runs on it.
 
         In addition to copying documents across CTI indices, this endpoint synchronizes
         promoted **integrations** and **rules** with the Security Analytics Plugin (SAP).
         For each promoted resource, a new SAP document is created in the target space with:
         - A newly generated UUID as the SAP document ID.
         - A `document.id` field storing the original CTI document UUID.
-        - A `source` field indicating the target space (e.g., "Draft", "Test", "Custom").
+        - A `space` field indicating the target space (e.g., `test`, `custom`).
 
         **Rollback on failure**: If any Content Manager index mutation fails during the
         consolidation phase, the endpoint automatically initiates a LIFO (Last-In, First-Out)
@@ -1248,11 +1391,28 @@ paths:
            - DELETEs are re-indexed from the snapshot.
         3. **SAP reconciliation** (best-effort): After CM rollback completes, SAP resources
            are reconciled in dependency order — rules are reverted before integrations, then
-           deleted resources are restored. SAP reconciliation failures are logged but do not
-           cause the overall rollback to fail.
+           the resources SAP deleted are restored. A rule restored in `custom` is also added
+           back to the detectors it was removed from, read before the delete, and so is a rule
+           whose delete did not complete after it had removed it from some detectors. The reconciliation
+           runs with the plugin's permissions, since the user may lack one an undo needs. SAP
+           reconciliation failures are logged but do not cause the overall rollback to fail.
+        4. **Engine reload**: if the promotion had already loaded the new content into the
+           Engine of the node that handled the request, that Engine is loaded again with the
+           restored space.
 
         If the rollback itself encounters errors on individual steps, those steps are logged
         and skipped so that remaining steps can still proceed.
+
+        The same rollback runs when SAP refuses a promoted rule or integration: the user lacks one
+        of the SAP actions the promotion runs (granted by `plugin:content_manager/promote/post`),
+        or SAP answers `403` itself, for example because a detector the change updates reads event
+        indices the user cannot read. Every rule and integration is still sent, and the endpoint
+        answers `403` with a message naming each refused resource. The space hash is not updated,
+        and the Engine is left with, or loaded again with, the restored space. Any other SAP
+        failure is logged and the promotion completes.
+
+        A space can be promoted regardless of its policy's `enabled` value — promoting a space
+        whose policy has `enabled: false` is expected behavior, not an error condition.
       operationId: promote
       requestBody:
         required: true
@@ -1266,6 +1426,113 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/OkResponse"
+        "400":
+          description: |
+            Bad Request - invalid request body (including a missing or unpromotable `space`), a
+            policy `id` that is not the source space policy's `document.id`, changes that do not
+            match the spaces (an `add` or `update` of an id missing from the source space, an
+            `update` or `remove` of an id missing from the target space), a promotion into
+            `custom` that would leave a detector without enabled rules, a promotion that changes
+            the title of an integration whose current title rules or detectors of the target
+            space still use, or Engine validation failure. Nothing is promoted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestResponse"
+              examples:
+                stale_changes:
+                  summary: Changes that do not match the spaces
+                  value:
+                    message: "The promotion does not match the content of the spaces: [kvdbs] add [00000000-0000-4000-8000-000000000000] is not in the 'draft' space; [rules] update [9f3b5c1e-2d4a-4b8e-9c6f-7a1d2e3f4b5c] is not in the 'test' space, use add. Refresh the promotion preview (GET /promote) and try again."
+                    status: 400
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: |
+            Conflict - an `add` names a resource that already exists in the target space; use an
+            `update` operation instead. Answered only when no change is missing from its space,
+            and it names the first such resource in processing order (`integrations`, `kvdbs`,
+            `decoders`, `filters`, `rules`, then the order of the request). Nothing is promoted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestResponse"
+              examples:
+                already_in_target:
+                  summary: Resource already in the target space
+                  value:
+                    message: "Resource 'f16f33ec-a5ea-4dc4-bf33-616b1562323a' already exists in target space 'test', use UPDATE operation instead"
+                    status: 409
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+      security:
+        - basicAuth: []
+        - jwtAuth: []
+  /_plugins/_content_manager/policy/resources:
+    get:
+      tags: [Policy]
+      summary: List space resources
+      description: |
+        Lists the resources of a space grouped by pipeline phase. `normalization` holds the ids of
+        the space's decoders, filters and kvdbs — the resources that make the Engine require a root
+        decoder — and `detection` holds its rules. A resource type with no documents in the space
+        returns an empty array.
+
+        Use it to find what a space still holds when a promotion fails with `Missing root decoder`:
+        the decoders, kvdbs or filters left in the space must be deleted (or a new root decoder set)
+        before the space can be promoted.
+
+        The `standard` space is not supported: it holds the Wazuh base content and cannot be
+        promoted.
+      operationId: listPolicyResources
+      parameters:
+        - name: space
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [draft, test, custom]
+      responses:
+        "200":
+          description: The resources of the space, grouped by pipeline phase.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  normalization:
+                    type: object
+                    properties:
+                      decoders:
+                        type: array
+                        items:
+                          type: string
+                      filters:
+                        type: array
+                        items:
+                          type: string
+                      kvdbs:
+                        type: array
+                        items:
+                          type: string
+                  detection:
+                    type: object
+                    properties:
+                      rules:
+                        type: array
+                        items:
+                          type: string
+                  status:
+                    type: integer
+              example:
+                normalization:
+                  decoders: ["5d1f34c6-7b8d-466f-9027-820ed0ead71d"]
+                  filters: ["6e2a45d7-8c9e-4a1b-9138-931fe1fbe82e"]
+                  kvdbs: ["7f3b56e8-9daf-4b2c-a249-a42af2fcf93f"]
+                detection:
+                  rules: []
+                status: 200
         "400":
           $ref: "#/components/responses/BadRequest"
         "403":
@@ -1292,6 +1559,16 @@ paths:
         `index_unclassified_events`, and `index_discarded_events` can be modified.
         All other fields are preserved from the existing standard policy document.
         The `filters` array allows reordering but not addition or removal.
+
+        **Omitted arrays**: `integrations`, `filters` and `enrichments` keep their current value
+        when the request leaves them out or sends `null`. An empty `enrichments` array removes
+        every enrichment.
+
+        **Standard space enrichments across content updates**: the request carries the
+        enrichments that are on, and the indexer records the published types it leaves out as
+        turned off. After each content update the policy gets every published enrichment except
+        those, so a type published after the save is on until a request turns it off, and a type
+        turned off stays off until a request sends it again.
 
         **Stored document format**: Policy metadata is stored only under
         `document.metadata` in the indexed document.
@@ -1325,14 +1602,14 @@ paths:
         - jwtAuth: []
   /_plugins/_content_manager/space/{space}:
     delete:
-      tags: [Spaces]
+      tags: [ Spaces ]
       summary: Reset a user space
       description: |
-        Resets a user space (draft) to its initial state.
+        Resets a user space (draft): removes its content and resets the policy's settings to default, while keeping the space's metadata (title, author, description, ...).
 
         This operation will:
-        - Remove all documents (integrations, rules, decoders, kvdbs) belonging to the given space.
-        - Re-generate the default policy for the given space.
+        - Remove all documents (integrations, rules, decoders, kvdbs, filters, and the space's policy document) belonging to the given space.
+        - Re-generate the policy for the given space with default settings, preserving its metadata.
 
       operationId: deleteSpace
       parameters:
@@ -1351,6 +1628,81 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/SpaceBusy"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+      security:
+        - basicAuth: []
+        - jwtAuth: []
+  /_plugins/_content_manager/space/{space}/normalization:
+    delete:
+      tags: [ Spaces ]
+      summary: Clear a space's normalization resources
+      description: |
+        Clears only the normalization resources (decoders, kvdbs, filters and the policy root
+        decoder) of the draft space, leaving the detection resources (rules) untouched. Integrations
+        left empty are removed; protected integrations are kept. Reuses the Reset space permission
+        (cluster:admin/content_manager/space/delete), so no new role grant is required.
+        Unlike a full reset, the policy's own settings (enrichments, enabled, the index_* flags and
+        metadata) are preserved; only resource references (root decoder, integrations, filters) are
+        cleared. Clearing normalization then detection empties the draft of every resource but keeps
+        those policy settings, which a full reset would reset.
+      operationId: clearSpaceNormalization
+      parameters:
+        - name: space
+          in: path
+          required: true
+          description: The name of the user space to clear.
+          schema:
+            type: string
+            enum:
+              - draft
+      responses:
+        "200":
+          $ref: "#/components/responses/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/SpaceBusy"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+      security:
+        - basicAuth: []
+        - jwtAuth: []
+  /_plugins/_content_manager/space/{space}/detection:
+    delete:
+      tags: [ Spaces ]
+      summary: Clear a space's detection resources
+      description: |
+        Clears only the detection resources (rules) of the draft space, leaving the normalization
+        resources untouched. Integrations left empty are removed; protected integrations are kept.
+        Reuses the Reset space permission (cluster:admin/content_manager/space/delete), so no new
+        role grant is required. Unlike a full reset, the policy's own settings (enrichments, enabled,
+        the index_* flags and metadata) are preserved; only resource references are cleared.
+      operationId: clearSpaceDetection
+      parameters:
+        - name: space
+          in: path
+          required: true
+          description: The name of the user space to clear.
+          schema:
+            type: string
+            enum:
+              - draft
+      responses:
+        "200":
+          $ref: "#/components/responses/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/SpaceBusy"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -1358,8 +1710,8 @@ paths:
         - basicAuth: []
         - jwtAuth: []
 components:
-  # Shared path parameters for resource identifiers (UUIDs)
   parameters:
+    # Shared path parameter for resource identifiers (UUIDs)
     id:
       name: id
       in: path
@@ -1367,6 +1719,23 @@ components:
       schema:
         type: string
         format: uuid
+
+    PerformPermissionCheck:
+      name: perform_permission_check
+      in: query
+      required: false
+      description: |
+        Answer whether the caller holds the permission this endpoint requires, instead of
+        executing it. Implemented generically by the OpenSearch security plugin for any
+        REST endpoint (available since OpenSearch 3.2), not by the Content Manager. An
+        empty value means `true`.
+      schema:
+        type: boolean
+        default: false
+      examples:
+        check:
+          summary: Ask for the authorization decision only
+          value: true
 
   # --- Data Schemas ---
   schemas:
@@ -1380,6 +1749,28 @@ components:
           type: string
           description: The CTI access token used to authenticate against the CTI API.
           example: "GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS"
+
+    PermissionCheckResponse:
+      type: object
+      description: |
+        Authorization decision returned when `perform_permission_check=true`. Produced by the
+        OpenSearch security plugin (`PermissionCheckResponse`), so the field names are
+        camelCase and identical on every endpoint of the cluster that supports the parameter.
+      required:
+        - accessAllowed
+        - missingPrivileges
+      properties:
+        accessAllowed:
+          type: boolean
+          description: Whether the caller holds every permission the operation requires.
+          example: true
+        missingPrivileges:
+          type: array
+          description: |
+            Transport action names the caller lacks. Empty when `accessAllowed` is `true`.
+          items:
+            type: string
+          example: ["cluster:admin/content_manager/subscription/create"]
 
     # Version check response models
     VersionCheckData:
@@ -1408,11 +1799,28 @@ components:
           description: The currently installed Wazuh version tag.
           example: "v5.0.0"
         last_available_major:
-          $ref: "#/components/schemas/Release"
+          allOf:
+            - $ref: "#/components/schemas/ReleaseSlot"
+          description: Latest available major release, or `{}` when none is available.
         last_available_minor:
-          $ref: "#/components/schemas/Release"
+          allOf:
+            - $ref: "#/components/schemas/ReleaseSlot"
+          description: Latest available minor release, or `{}` when none is available.
         last_available_patch:
-          $ref: "#/components/schemas/Release"
+          allOf:
+            - $ref: "#/components/schemas/ReleaseSlot"
+          description: Latest available patch release, or `{}` when none is available.
+
+    ReleaseSlot:
+      description: |
+        One release slot of the version-check response: either a full `Release` entry, or
+        an empty object when the CTI API reports no release for that slot. The endpoint
+        always emits all three slots, using `{}` for the empty ones.
+      oneOf:
+        - $ref: "#/components/schemas/Release"
+        - type: object
+          title: No release available
+          maxProperties: 0
 
     Release:
       type: object
@@ -1472,9 +1880,10 @@ components:
     LogtestRequest:
       type: object
       description: |
-        Only `space` is validated by the Content Manager plugin itself; `queue`,
-        `location`, `event`, and `trace_level` are forwarded as-is to the Wazuh Engine,
-        which rejects missing/invalid values (e.g. an empty `trace_level`) with its own
+        Only `space` is validated by the Content Manager plugin itself, and a missing
+        or null `trace_level` defaults to `NONE`; `queue`, `location`, `event`, and
+        `trace_level` are forwarded as-is to the Wazuh Engine,
+        which rejects missing/invalid values (e.g. an unknown `trace_level`) with its own
         `400 Bad Request` message format, not the plugin's standard `"Missing [x] field."`
         format. Fields not listed below are also forwarded to the Engine rather than
         rejected by the plugin.
@@ -1483,7 +1892,6 @@ components:
         - queue
         - location
         - event
-        - trace_level
       properties:
         integration:
           type: string
@@ -1530,16 +1938,18 @@ components:
             - NONE
             - ASSET_ONLY
             - ALL
-          description: Trace verbosity level
+          default: "NONE"
+          description: Trace verbosity level. Defaults to `NONE` when omitted or null.
           example: "NONE"
 
     # Request body for normalization-only logtest
     LogtestNormalizationRequest:
       type: object
       description: |
-        Only `space` is validated by the Content Manager plugin itself; `queue`,
-        `location`, `event`, and `trace_level` are forwarded as-is to the Wazuh Engine,
-        which rejects missing/invalid values (e.g. an empty `trace_level`) with its own
+        Only `space` is validated by the Content Manager plugin itself, and a missing
+        or null `trace_level` defaults to `NONE`; `queue`, `location`, `event`, and
+        `trace_level` are forwarded as-is to the Wazuh Engine,
+        which rejects missing/invalid values (e.g. an unknown `trace_level`) with its own
         `400 Bad Request` message format, not the plugin's standard `"Missing [x] field."`
         format. Fields not listed below are also forwarded to the Engine rather than
         rejected by the plugin.
@@ -1547,7 +1957,6 @@ components:
         - space
         - queue
         - event
-        - trace_level
       properties:
         space:
           type: string
@@ -1586,7 +1995,8 @@ components:
             - NONE
             - ASSET_ONLY
             - ALL
-          description: Trace verbosity level
+          default: "NONE"
+          description: Trace verbosity level. Defaults to `NONE` when omitted or null.
           example: "NONE"
 
     # Request body for detection-only logtest
@@ -1791,12 +2201,27 @@ components:
                 - author
           description: |
             `metadata.title` is passed to the Wazuh Engine as this integration's resource
-            name and must not contain spaces or special characters (e.g. `azure-functions`,
-            not `Azure Functions (test)`) — otherwise the request fails with `400 Bad Request`.
+            name, so it cannot contain a space or any of `\ / : * ? " < > |`
+            (e.g. `azure-functions`, not `Azure Functions (test)`). It is also the value
+            every rule in this integration must repeat in `logsource.product`.
 
         category:
           type: string
-          description: Integration category (e.g., cloud-services)
+          enum:
+            - access-management
+            - applications
+            - cloud-services
+            - network-activity
+            - other
+            - security
+            - system-activity
+            - unclassified
+          description: |
+            Integration category. The Wazuh Engine accepts only the values listed above
+            and the match is case-sensitive, so `Security` is rejected while `security`
+            is accepted. Any other value fails with
+            `400 Bad Request` — `Integration category is not valid: <value>`.
+          example: "cloud-services"
 
         enabled:
           type: boolean
@@ -1822,12 +2247,27 @@ components:
                 - author
           description: |
             `metadata.title` is passed to the Wazuh Engine as this integration's resource
-            name and must not contain spaces or special characters (e.g. `azure-functions`,
-            not `Azure Functions (test)`) — otherwise the request fails with `400 Bad Request`.
+            name, so it cannot contain a space or any of `\ / : * ? " < > |`
+            (e.g. `azure-functions`, not `Azure Functions (test)`). It is also the value
+            every rule in this integration must repeat in `logsource.product`.
 
         category:
           type: string
-          description: Integration category
+          enum:
+            - access-management
+            - applications
+            - cloud-services
+            - network-activity
+            - other
+            - security
+            - system-activity
+            - unclassified
+          description: |
+            Integration category. The Wazuh Engine accepts only the values listed above
+            and the match is case-sensitive, so `Security` is rejected while `security`
+            is accepted. Any other value fails with
+            `400 Bad Request` — `Integration category is not valid: <value>`.
+          example: "cloud-services"
 
         enabled:
           type: boolean
@@ -1858,15 +2298,23 @@ components:
       # Decoders also carry engine "parse|<field>" keys (e.g. parse|event.original),
       # so additional properties beyond those listed below are permitted.
       additionalProperties: true
-      # No required fields (None is mandatory)
+      required:
+        - name
       properties:
         enabled:
           type: boolean
-          description: Whether the decoder is enabled
+          description: |
+            Whether the decoder is enabled. Optional on create: defaults to `true` when
+            omitted.
 
         name:
           type: string
-          description: Decoder name identifier
+          pattern: "^decoder/[^/]+/[^/]+$"
+          description: |
+            Decoder name, given as the three-part Wazuh Engine asset name
+            `decoder/<name>/<version>` (e.g. `decoder/netflow-default/0`). The first part
+            must be `decoder`; any other shape is rejected with `400 Bad Request`.
+          example: "decoder/netflow-default/0"
 
         check:
           type: array
@@ -1926,14 +2374,23 @@ components:
       # Decoders also carry engine "parse|<field>" keys (e.g. parse|event.original),
       # so additional properties beyond those listed below are permitted.
       additionalProperties: true
+      required:
+        - name
       properties:
         enabled:
           type: boolean
-          description: Whether the decoder is enabled
+          description: |
+            Whether the decoder is enabled. Optional on update: the stored value is kept
+            when omitted.
 
         name:
           type: string
-          description: Decoder name identifier
+          pattern: "^decoder/[^/]+/[^/]+$"
+          description: |
+            Decoder name, given as the three-part Wazuh Engine asset name
+            `decoder/<name>/<version>` (e.g. `decoder/netflow-default/0`). The first part
+            must be `decoder`; any other shape is rejected with `400 Bad Request`.
+          example: "decoder/netflow-default/0"
 
         check:
           type: array
@@ -1993,14 +2450,23 @@ components:
       additionalProperties: false
       required:
         - name
+        - type
+        - metadata
       properties:
         name:
           type: string
-          description: Filter name identifier (e.g., filter/prefilter/0)
+          pattern: "^filter/[^/]+/[^/]+$"
+          description: |
+            Filter name, given as the three-part Wazuh Engine asset name
+            `filter/<name>/<version>` (e.g. `filter/prefilter/0`). The first part must be
+            `filter`; any other shape is rejected with `400 Bad Request`.
+          example: "filter/prefilter/0"
 
         enabled:
           type: boolean
-          description: Whether the filter is enabled
+          description: |
+            Whether the filter is enabled. Optional on create: defaults to `true` when
+            omitted.
 
         check:
           type: string
@@ -2008,7 +2474,14 @@ components:
 
         type:
           type: string
-          description: Filter type (e.g., pre-filter)
+          enum:
+            - pre-filter
+            - post-filter
+          description: |
+            Stage at which the filter is evaluated: `pre-filter` runs before decoding,
+            `post-filter` before output. Required — the Engine rejects a filter with no
+            `type` (`Filter document /type is not a string or does not exist`).
+          example: "pre-filter"
 
         metadata:
           type: object
@@ -2036,10 +2509,17 @@ components:
       required:
         - name
         - enabled
+        - type
+        - metadata
       properties:
         name:
           type: string
-          description: Filter name identifier (e.g., filter/prefilter/0)
+          pattern: "^filter/[^/]+/[^/]+$"
+          description: |
+            Filter name, given as the three-part Wazuh Engine asset name
+            `filter/<name>/<version>` (e.g. `filter/prefilter/0`). The first part must be
+            `filter`; any other shape is rejected with `400 Bad Request`.
+          example: "filter/prefilter/0"
 
         enabled:
           type: boolean
@@ -2051,7 +2531,14 @@ components:
 
         type:
           type: string
-          description: Filter type (e.g., pre-filter)
+          enum:
+            - pre-filter
+            - post-filter
+          description: |
+            Stage at which the filter is evaluated: `pre-filter` runs before decoding,
+            `post-filter` before output. Required — the Engine rejects a filter with no
+            `type` (`Filter document /type is not a string or does not exist`).
+          example: "pre-filter"
 
         metadata:
           type: object
@@ -2099,9 +2586,12 @@ components:
                     - title
                     - author
               description: |
-                `metadata.title` is passed to the Wazuh Engine as this KVDB's resource name
-                and must not contain spaces or special characters (e.g. `azure-functions`,
-                not `Azure Functions (test)`) — otherwise the request fails with `400 Bad Request`.
+                `metadata.title` is passed to the Wazuh Engine as this KVDB's resource name,
+                so it cannot contain a space or any of `\ / : * ? " < > |`
+                (e.g. `non_standard_timezones`, not `Non standard timezones (test)`).
+                A request that omits it fails with `Failed to validate resource of type
+                'kvdb': KVDB JSON must have a valid name` — that message names this field;
+                a KVDB resource has no top-level `name`.
 
             enabled:
               type: boolean
@@ -2123,6 +2613,7 @@ components:
           required:
             - metadata
             - content
+            - enabled
           properties:
             metadata:
               allOf:
@@ -2131,9 +2622,12 @@ components:
                     - title
                     - author
               description: |
-                `metadata.title` is passed to the Wazuh Engine as this KVDB's resource name
-                and must not contain spaces or special characters (e.g. `azure-functions`,
-                not `Azure Functions (test)`) — otherwise the request fails with `400 Bad Request`.
+                `metadata.title` is passed to the Wazuh Engine as this KVDB's resource name,
+                so it cannot contain a space or any of `\ / : * ? " < > |`
+                (e.g. `non_standard_timezones`, not `Non standard timezones (test)`).
+                A request that omits it fails with `Failed to validate resource of type
+                'kvdb': KVDB JSON must have a valid name` — that message names this field;
+                a KVDB resource has no top-level `name`.
 
             enabled:
               type: boolean
@@ -2149,6 +2643,10 @@ components:
       additionalProperties: false
       required:
         - metadata
+        - status
+        - level
+        - logsource
+        - detection
       properties:
         metadata:
           allOf:
@@ -2162,25 +2660,60 @@ components:
 
         enabled:
           type: boolean
-          description: Whether the rule is enabled
+          description: |
+            Whether the rule is enabled. Optional on create: defaults to `true` when
+            omitted.
 
         status:
           type: string
-          description: Rule status (e.g., experimental, stable)
+          enum:
+            - stable
+            - experimental
+            - test
+            - deprecated
+            - unsupported
+          description: |
+            Rule status. Required — Ruleset Management rejects a rule with no `status`
+            (`Sigma rule status cannot be null`), and any value outside the list above
+            with `Value of status not correct`. Matched case-insensitively.
+          example: "experimental"
 
         level:
           type: string
-          description: Alert level (e.g., low, medium, high)
+          enum:
+            - informational
+            - low
+            - medium
+            - high
+            - critical
+          description: |
+            Alert level. Required — Ruleset Management rejects a rule with no `level`
+            (`Sigma rule level cannot be null`), and any value outside the list above
+            with `Value of level not correct`. Matched case-insensitively.
+          example: "medium"
 
         logsource:
           type: object
           additionalProperties: false
+          required:
+            - product
+          description: |
+            Log source definition. Required. A rule with no `logsource` is rejected with
+            `Rule logsource.product ('null') must match the integration's metadata.title`.
           properties:
             product:
               type: string
-              description: Must exactly match the metadata.title of the associated integration.
+              description: |
+                Must exactly match the `metadata.title` of the integration named in the
+                request's `integration` field; otherwise the request fails with
+                `400 Bad Request`.
             category:
               type: string
+            service:
+              type: string
+            definition:
+              type: string
+              description: Free-form description of the log source and how to collect it.
 
         detection:
           type: object
@@ -2196,6 +2729,23 @@ components:
             Detection fields are validated against the Wazuh Common Schema (WCS).
             IPv6 addresses are supported in standard, compressed, and CIDR notation.
 
+        tags:
+          type: array
+          items:
+            type: string
+          description: |
+            Sigma tags. Each tag must be a dotted `namespace.name` pair
+            (e.g. `attack.credential-access`, `attack.t1110.001`); a tag with no dot is
+            not a valid Sigma tag.
+          example: ["attack.credential-access", "attack.t1110.001"]
+
+        falsepositives:
+          type: array
+          items:
+            type: string
+          description: Known sources of false positives.
+          example: ["Application bugs"]
+
         mitre:
           $ref: "#/components/schemas/MitreMapping"
 
@@ -2210,6 +2760,8 @@ components:
         - detection
         - logsource
         - enabled
+        - status
+        - level
       properties:
         metadata:
           allOf:
@@ -2228,21 +2780,49 @@ components:
 
         status:
           type: string
-          description: Rule status (e.g., experimental, stable)
+          enum:
+            - stable
+            - experimental
+            - test
+            - deprecated
+            - unsupported
+          description: |
+            Rule status. Required — Ruleset Management rejects a rule with no `status`
+            (`Sigma rule status cannot be null`), and any value outside the list above
+            with `Value of status not correct`. Matched case-insensitively.
+          example: "experimental"
 
         level:
           type: string
-          description: Alert level (e.g., low, medium, high)
+          enum:
+            - informational
+            - low
+            - medium
+            - high
+            - critical
+          description: |
+            Alert level. Required — Ruleset Management rejects a rule with no `level`
+            (`Sigma rule level cannot be null`), and any value outside the list above
+            with `Value of level not correct`. Matched case-insensitively.
+          example: "medium"
 
         logsource:
           type: object
           additionalProperties: false
+          description: |
+            Log source definition. Required. A rule with no `logsource` is rejected with
+            `Rule logsource.product ('null') must match the integration's metadata.title`.           
           properties:
             product:
               type: string
               description: Must exactly match the metadata.title of the associated integration.
             category:
               type: string
+            service:
+              type: string
+            definition:
+              type: string
+              description: Free-form description of the log source and how to collect it.
 
         detection:
           type: object
@@ -2258,6 +2838,23 @@ components:
             Detection fields are validated against the Wazuh Common Schema (WCS).
             IPv6 addresses are supported in standard, compressed, and CIDR notation.
 
+        tags:
+          type: array
+          items:
+            type: string
+          description: |
+            Sigma tags. Each tag must be a dotted `namespace.name` pair
+            (e.g. `attack.credential-access`, `attack.t1110.001`); a tag with no dot is
+            not a valid Sigma tag.
+          example: ["attack.credential-access", "attack.t1110.001"]
+
+        falsepositives:
+          type: array
+          items:
+            type: string
+          description: Known sources of false positives.
+          example: ["Application bugs"]
+
         mitre:
           $ref: "#/components/schemas/MitreMapping"
 
@@ -2269,24 +2866,82 @@ components:
       type: object
       additionalProperties: false
       description: |
-        MITRE ATT&CK mapping. During indexing, the ID arrays are extracted into
-        the flat WCS mitre format (mitre.tactic, mitre.technique, mitre.subtechnique).
+        MITRE ATT&CK mapping. Each category is stored on the rule as parallel id and
+        name arrays (mitre.tactic.id, mitre.tactic.name, mitre.technique.id,
+        mitre.technique.name, mitre.subtechnique.id, mitre.subtechnique.name), and is
+        copied onto every finding the rule produces under wazuh.rule.mitre.*.
       properties:
         tactic:
-          type: array
-          items:
-            type: string
-          description: MITRE tactic IDs (e.g., TA0002, TA0112)
+          allOf:
+            - $ref: "#/components/schemas/MitreCategory"
+          description: |
+            ATT&CK tactics. `id` holds tactic IDs (e.g., TA0002, TA0112); `name` holds
+            the matching tactic names (e.g., Execution, Defense Impairment).
         technique:
-          type: array
-          items:
-            type: string
-          description: MITRE technique IDs (e.g., T1059, T1685)
+          allOf:
+            - $ref: "#/components/schemas/MitreCategory"
+          description: |
+            ATT&CK techniques. `id` holds technique IDs (e.g., T1059, T1685); `name`
+            holds the matching technique names (e.g., Command and Scripting
+            Interpreter, Disable or Modify Tools).
         subtechnique:
+          allOf:
+            - $ref: "#/components/schemas/MitreCategory"
+          description: |
+            ATT&CK sub-techniques. `id` holds sub-technique IDs (e.g., T1059.001);
+            `name` holds the matching sub-technique names (e.g., Command and Scripting
+            Interpreter: PowerShell).
+
+    # A single MITRE ATT&CK category (tactic, technique or subtechnique)
+    MitreCategory:
+      description: |
+        One ATT&CK category. Three shapes are accepted and produce identical indexed
+        fields; anything else is rejected with `400 Bad Request`.
+
+        1. Parallel `id` and `name` arrays (recommended). The arrays are positional —
+           the n-th name describes the n-th ID — so `name` must be supplied for every
+           entry of a category or for none of them.
+        2. An array holding one `{ id, name }` object per ATT&CK entry. The two element
+           kinds may not be mixed in one array, and `name` must again be given for every
+           entry or for none.
+        3. A plain array of ID strings. Deprecated: it cannot carry ATT&CK names, so the
+           `name` arrays are left empty. Accepted only for rules authored against the
+           older documentation.
+      oneOf:
+        - title: Parallel id/name arrays
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              type: array
+              items:
+                type: string
+              description: ATT&CK IDs (e.g., TA0002, T1059, T1059.001)
+            name:
+              type: array
+              items:
+                type: string
+              description: ATT&CK names, positionally matching `id`
+        - title: One object per ATT&CK entry
           type: array
           items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+            properties:
+              id:
+                type: string
+                description: ATT&CK ID (e.g., TA0002, T1059, T1059.001)
+              name:
+                type: string
+                description: ATT&CK name for this ID
+        - title: Plain ID array (deprecated)
+          type: array
+          deprecated: true
+          items:
             type: string
-          description: MITRE subtechnique IDs (e.g., T1059.001)
+          description: ATT&CK IDs only; carries no names.
 
     # Compliance framework mapping block for rules
     ComplianceMapping:
@@ -2451,6 +3106,27 @@ components:
                 message: "Access token received successfully."
                 status: 201
 
+    SubscriptionPermissionCheck:
+      description: |
+        OK - Authorization decision for `perform_permission_check=true`. Returned for both the
+        permitted and the denied case; branch on `accessAllowed`, not on the status code.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PermissionCheckResponse"
+          examples:
+            allowed:
+              summary: Caller holds the permission (e.g. all_access)
+              value:
+                accessAllowed: true
+                missingPrivileges: []
+            denied:
+              summary: Caller lacks the permission (e.g. a custom role without it)
+              value:
+                accessAllowed: false
+                missingPrivileges:
+                  - "cluster:admin/content_manager/subscription/create"
+
     SubscriptionStatus:
       description: OK - Subscription status and active plan details.
       content:
@@ -2470,6 +3146,14 @@ components:
                         type: boolean
                   is_registered:
                     type: boolean
+                  environment:
+                    type: object
+                    additionalProperties: true
+                    description: |
+                      Registered instances only. The answer of the CTI Console to
+                      `GET /api/v1/platform/environments/me`, passed through as received
+                      and not validated against a fixed schema. Omitted for unregistered
+                      instances.
               status:
                 type: integer
           examples:
@@ -2478,32 +3162,90 @@ components:
               value:
                 message:
                   plan:
-                    name: "Premium Plan"
+                    name: "Pro"
                     is_public: false
                   is_registered: true
+                  environment:
+                    name: "environment-01"
+                    registered_at: "2026-02-14T09:30:00Z"
+                    organization:
+                      name: "Acme Corp"
+                    plans:
+                      - name: "Pro"
+                        is_public: false
+                        features:
+                          - name: "Vulnerability CVE Stream"
+                            description: "Delta updates for vulnerability entries in the Wazuh CTI catalog."
+                            resource: "https://cti.dev.cloud.wazuh.com/api/v1/catalog/contexts/vulnerabilities_vdp/consumers/vdp_v1"
+                            type: "cti:catalog:consumer:vulnerabilities"
+                    subscriptions:
+                      - plan: "Pro"
+                        interval: "year"
+                        started_at: "2026-03-01T10:00:00Z"
+                        renews_at: "2027-03-01T10:00:00Z"
+                        expires_at: null
+                        past_due_ends_at: null
                 status: 200
             unregistered:
               summary: Unregistered instance
               value:
                 message:
                   plan:
-                    name: "Free"
+                    name: "Open"
                     is_public: true
                   is_registered: false
                 status: 200
 
-    CredentialsRemoved:
-      description: OK - Credentials removed successfully.
+    SubscriptionPlanUnavailable:
+      description: |
+        Bad Gateway - The plan could not be fetched from the CTI Console (network error,
+        timeout, `429`, `5xx`, or an unusable response). A registered instance keeps its
+        stored token and stays registered; retry later.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/RestResponse"
+          examples:
+            plan_unavailable:
+              summary: CTI Console unreachable
+              value:
+                message: "Unable to retrieve the subscription plan from the CTI Console. The registration is unchanged; try again later."
+                status: 502
+
+    SubscriptionDeleted:
+      description: |
+        OK - Credentials removed successfully, no credentials stored to remove (for example, on an
+        environment that was never registered) or, with `perform_permission_check=true`, the
+        authorization decision. In that mode this status is returned for both the permitted
+        and the denied case; branch on `accessAllowed`, not on the status code.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/RestResponse"
+              - $ref: "#/components/schemas/PermissionCheckResponse"
           examples:
             success:
               summary: Credentials removed
               value:
                 message: "Credentials removed"
                 status: 200
+            nothing_to_remove:
+              summary: No credentials stored
+              value:
+                message: "No credentials to remove"
+                status: 200
+            allowed:
+              summary: Permission check - caller holds the permission (e.g. all_access)
+              value:
+                accessAllowed: true
+                missingPrivileges: []
+            denied:
+              summary: Permission check - caller lacks the permission (e.g. a custom role without it)
+              value:
+                accessAllowed: false
+                missingPrivileges:
+                  - "cluster:admin/content_manager/subscription/delete"
 
     UpdateAccepted:
       description: Accepted - The update request has been accepted for processing.
@@ -2547,6 +3289,21 @@ components:
                 status: 201
 
     # --- Error Responses ---
+    SpaceBusy:
+      description: |
+        Too Many Requests - another reset or scoped clear is already running on this space. The full
+        reset and the two scoped clears run one at a time per space (a space lock); retry shortly.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestResponse"
+          examples:
+            busy:
+              summary: The space is being cleared concurrently
+              value:
+                message: "Too many concurrent requests clearing this space. Please retry."
+                status: 429
+
     BadRequest:
       description: |
         Bad Request - The request could not be processed due to invalid input.
@@ -2559,7 +3316,7 @@ components:
         - Resource not in draft space (only draft resources can be modified)
         - Resource has dependent resources that must be deleted first
         - Cannot remove decoder as it is set as root decoder
-        - Resource creation limit reached (configurable via `plugins.content_manager.max_<type>` settings; default 100 per type)
+        - Resource creation limit reached (configurable via `plugins.content_manager.max_<type>` settings; default 200 for rules and decoders, 100 for integrations, KVDBs and filters)
       content:
         application/json:
           schema:
@@ -2630,9 +3387,9 @@ components:
                 error:
                   root_cause:
                     - type: "security_exception"
-                      reason: "no permissions for [cluster:admin/content_manager/integration/create] and User [name=wazuh-readonly, backend_roles=[], requestedTenant=null]"
+                      reason: "no permissions for [cluster:admin/content_manager/integration/create] and User [name=custom-user, backend_roles=[], requestedTenant=null]"
                   type: "security_exception"
-                  reason: "no permissions for [cluster:admin/content_manager/integration/create] and User [name=wazuh-readonly, backend_roles=[], requestedTenant=null]"
+                  reason: "no permissions for [cluster:admin/content_manager/integration/create] and User [name=custom-user, backend_roles=[], requestedTenant=null]"
                 status: 403
             feature_disabled:
               summary: Feature disabled via plugin setting
@@ -2718,6 +3475,26 @@ components:
                 message: "Registration is disabled because the credentials index is not configured as a system index. Add it to plugins.security.system_indices.indices in opensearch.yml and restart."
                 status: 412
 
+    PayloadTooLarge:
+      description: |
+        Payload Too Large - The logtest request body exceeds the maximum allowed
+        size and is rejected at the REST layer before it is parsed or dispatched.
+
+        The limit is controlled by the `plugins.content_manager.logtest.max_body_bytes`
+        setting (default 1 MiB). A log line is at most a few kilobytes; this bound
+        prevents an oversized event from being amplified into the response and
+        exhausting the indexer's heap.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestResponse"
+          examples:
+            event_too_large:
+              summary: logtest body over the size limit
+              value:
+                message: "logtest payload exceeds the maximum allowed size of 1048576 bytes."
+                status: 413
+
     InternalServerError:
       description: |
         Internal Server Error - The server encountered an unexpected error.
@@ -2800,6 +3577,65 @@ components:
                   last_available_minor: {}
                   last_available_patch: {}
                 status: 200
+
+    ResourceLockTimeout:
+      description: |
+        Too Many Requests - The resource-creation lock could not be acquired within
+        `plugins.content_manager.resource_lock.max_retries` attempts. Retry.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestResponse"
+          examples:
+            lock_timeout:
+              summary: Resource-creation lock busy
+              value:
+                message: "Too many concurrent requests creating this resource. Please retry."
+                status: 429
+
+    LogtestBusy:
+      description: |
+        Too Many Requests - The logtest thread pool is saturated. Retry later.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestResponse"
+          examples:
+            logtest_busy:
+              summary: Logtest thread pool saturated
+              value:
+                message: "logtest is busy: too many concurrent requests. Please retry later."
+                status: 429
+
+    VersionCheckRateLimited:
+      description: |
+        Too Many Requests - This node's version-check rate limit is exhausted, and the response
+        carries the seconds to wait in the `Retry-After` header; or the node's single-thread
+        version check pool rejected the call, and then the header is absent and the call can be
+        repeated at once.
+      headers:
+        Retry-After:
+          description: |
+            Seconds until the next version check is allowed. Sent only when the rate limit is
+            the cause.
+          schema:
+            type: integer
+            example: 12
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestResponse"
+          examples:
+            rate_limited:
+              summary: Version-check rate limit exhausted
+              value:
+                message: "Too many version checks. Please retry in 12 seconds."
+                status: 429
+            pool_busy:
+              summary: Version check pool saturated
+              value:
+                message: "The version check is busy. Please retry later."
+                status: 429
 
     BadGateway:
       description: Bad Gateway - The CTI API returned an error while checking for updates.
@@ -3076,9 +3912,9 @@ components:
                             - "aws"
                             - "cloudtrail"
                         matched_conditions:
-                          - "event.category == 'authentication'"
-                          - "event.outcome == 'failure'"
-                          - "cloud.provider == 'aws'"
+                          - "event.category matched 'authentication'"
+                          - "event.outcome matched 'failure'"
+                          - "cloud.provider matched 'aws'"
                       - rule:
                           id: "uuid-rule-2"
                           title: "rule/suspicious-console-login/0"
@@ -3120,7 +3956,7 @@ components:
                       errors: []
                   detection:
                     status: "skipped"
-                    reason: "No integration provided"
+                    reason: "'integration' field not provided"
             with_errors:
               summary: Response with engine processing failure
               description: >
@@ -3145,4 +3981,3 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/PolicyDiff"
-
