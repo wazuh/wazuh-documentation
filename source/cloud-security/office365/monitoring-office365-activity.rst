@@ -196,7 +196,7 @@ Perform the following steps to configure the Wazuh agent to pull audit logs from
    Where:
 
    -  ``<enabled>`` enables the Wazuh module for Office 365. The allowed values for this option are ``yes`` and ``no``.
-   -  ``<interval>`` defines the time interval between each execution of the Wazuh module for Office 365. The allowed value is any positive number with an optional unit suffix: ``s`` (seconds), ``m`` (minutes), ``h`` (hours), or ``d`` (days). Without a suffix, the value is in seconds. The default is ``1m``, and the maximum is ``1d``.
+   -  ``<interval>`` defines the time interval between each execution of the Wazuh module for Office 365. The allowed value is 0 or a positive number with an optional unit suffix: ``s`` (seconds), ``m`` (minutes), ``h`` (hours), or ``d`` (days). Without a suffix, the value is in seconds. The default is ``1m``, and the maximum is ``1d``.
    -  ``<curl_max_size>`` specifies the maximum size allowed for the Microsoft API response. The default is ``1M``, and the minimum is ``1K``.
    -  ``<only_future_events>`` set to ``yes`` skips the events generated while the Wazuh agent was stopped. Set it to ``no`` to collect those events when the Wazuh agent starts again. The default is ``yes``.
    -  The ``<api_auth>`` block configures the credentials for authentication with the Office 365 REST API.

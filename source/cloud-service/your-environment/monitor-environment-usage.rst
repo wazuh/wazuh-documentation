@@ -54,4 +54,4 @@ To keep data searchable for the whole retention period, raise **Indexed Data Cap
 Events per second
 ^^^^^^^^^^^^^^^^^
 
-Events queue, and when the queue is full, Wazuh drops them. Dropped events don't generate alerts. If the **Events per second (EPS)** chart often shows **Limit exceeded**, raise **EPS** or reduce the events your agents send.
+Events queue, and when the queue is full, Wazuh drops them. Dropped events don't generate findings. If the **Events per second (EPS)** chart often shows **Limit exceeded**, raise **EPS** or reduce the events your agents send.

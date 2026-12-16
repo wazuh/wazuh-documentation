@@ -6,7 +6,7 @@
 Account and billing
 ===================
 
-Manage your own account, and how your organization pays for Wazuh Cloud and Wazuh CTI feeds:
+Manage your own account, and how your organization pays for Wazuh Cloud and Wazuh Cyber Threat Intelligence (CTI) feeds:
 
 -  :doc:`User settings </cloud-service/account-billing/user-settings>`: Edit your personal details, change your password, set up multi-factor authentication, and choose which notifications you receive.
 

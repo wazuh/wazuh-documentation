@@ -27,7 +27,7 @@ A detector evaluates events against a set of Sigma rules for a specific log cate
 
 .. warning::
 
-   Requests that violate either constraint are rejected with ``400 Bad Request``. Both constraints apply to detector creation and update operations. These constraints don't apply to the standard detectors that the Content Manager creates from CTI content. A standard detector accepts only a change to ``enabled`` and can't be deleted. Any other change, and any ``DELETE`` request, returns ``400 Bad Request``.
+   Requests that violate either constraint are rejected with ``400 Bad Request``. Both constraints apply to detector creation and update operations. These constraints don't apply to the standard detectors that the Content Manager creates from Wazuh Cyber Threat Intelligence (CTI) content. A standard detector accepts only a change to ``enabled`` and can't be deleted. Any other change, and any ``DELETE`` request, returns ``400 Bad Request``.
 
 .. _wazuh_indexer_security_analytics_findings:
 

@@ -153,7 +153,7 @@ The Content Manager module stores detection content and threat intelligence data
 +-------------------------------------------+-----------------------------------------------------------------------------------+
 | ``.opendistro-ism-config``                | ISM policies and their state.                                                     |
 +-------------------------------------------+-----------------------------------------------------------------------------------+
-| ``.wazuh-internal-state``                 | Hidden AI Assistant settings and plugin state.                                    |
+| ``.wazuh-internal-state``                 | Hidden AI Assistant settings, plugin state, and the Wazuh CTI access token.       |
 +-------------------------------------------+-----------------------------------------------------------------------------------+
 | ``.wazuh-content-manager-jobs``           | Job Scheduler metadata of the synchronization and telemetry jobs.                 |
 +-------------------------------------------+-----------------------------------------------------------------------------------+

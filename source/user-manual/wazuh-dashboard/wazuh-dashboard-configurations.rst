@@ -10,7 +10,7 @@ The Wazuh dashboard provides a centralized interface for configuring and managin
 
 The following sections cover these configuration and management capabilities:
 
--  :ref:`Ruleset management <dashboard_configurations_ruleset_management>`: Manage the integrations, decoders, KVDBs, rules, and detectors that normalize logs and detect events.
+-  :ref:`Ruleset management <dashboard_configurations_ruleset_management>`: Manage the integrations, decoders, key-value databases (KVDBs), rules, and detectors that normalize logs and detect events.
 -  :ref:`Active response <dashboard_configurations_active_response>`: Configure automated response actions that run when security events match a monitor.
 -  :ref:`Notifications and alerts <dashboard_configurations_notifications>`: Send alerts to Slack, PagerDuty, Jira, Shuffle, and email through notification channels and alerting monitors.
 -  :ref:`AI Assistant <dashboard_configurations_ai_assistant>`: Explore security data with natural language questions in a conversational interface.
@@ -47,7 +47,7 @@ Space
 
 Ruleset management organizes content across four :doc:`spaces </user-manual/data-analysis/space>`. Rules and detectors run on the Wazuh indexer.
 
-Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle. The Standard space contains default integrations, decoders, and rules maintained by the Wazuh CTI.
+Wazuh uses four spaces: **Draft**, **Test**, **Custom**, and **Standard**. The Draft, Test, and Custom spaces are user-managed and represent different stages of the content lifecycle. The Standard space contains default integrations, decoders, and rules maintained by Wazuh Cyber Threat Intelligence (CTI).
 
 +-------------+-----------+-------------------------------------------------------------------+
 | Space       | Managed by| Purpose                                                           |
@@ -92,7 +92,7 @@ The Normalization section manages the following components:
 Integration
 ~~~~~~~~~~~
 
-An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a space policy, the settings that apply to all the content of that space. The space policy sets the root decoder, the first decoder that the Wazuh normalization engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
+An integration is the top-level organizational unit in the **Ruleset management** section of the Wazuh dashboard. It groups related decoders and rules that provide support for a specific log source or use case. Each space has a :doc:`policy </user-manual/data-analysis/key-concepts>`, the settings that apply to all the content of that space. The policy sets the root decoder, the first decoder that the Wazuh normalization engine runs on each event in the Test and Custom spaces. Its **Status** setting is on by default and turns event processing for the space on or off.
 
 In the **Ruleset management** section of the Wazuh dashboard, click **Overview** to display the integrations in the space you select in **Space** (Draft, Test, Custom, or Standard), along with their status and associated metadata.
 
@@ -120,7 +120,7 @@ Perform the following steps to create an integration and make it active:
 
 #. Create the decoders of the integration. In the **Ruleset management** section of the Wazuh dashboard, navigate to **Decoders** > **Draft** > **Actions** > **Create**. Select the **Integration**, then define the decoder in the **Visual Editor** or the **YAML Editor**. Enter a **Name** in the pattern ``decoder/<NAME>/<VERSION>``, and a **Title**, **Author**, and **Description**. Leave **Parents** empty for the root decoder, and click **Create decoder**.
 
-#. A promotion requires a root decoder in the space. Set it in the space policy. On the **Overview** page, select **Draft** in **Space**, click **Space actions** at the top-right corner, and select **Edit**. In the **Edit Draft** flyout, under **Settings**, select the decoder in **Root decoder**, keep **Status** on, and click **Save**.
+#. A promotion requires a root decoder in the space. Set it in the policy. On the **Overview** page, select **Draft** in **Space**, click **Space actions** at the top-right corner, and select **Edit**. In the **Edit Draft** flyout, under **Settings**, select the decoder in **Root decoder**, keep **Status** on, and click **Save**.
 
 #. To promote the space, click **Space actions** > **Promote**, review the changes on the **Promote** page, and click **Promote**. Type ``promote`` to confirm, then click **Promote**. User-managed content is promoted sequentially from Draft to Test and from Test to Custom after validation.
 

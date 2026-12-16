@@ -8,15 +8,15 @@ Common criteria 6.8
 
 The TSC common criteria CC6.8 states, “The entity implements controls to prevent or detect and act upon the introduction of unauthorized or malicious software to meet the entity's objectives.” This means the entity should be able to detect malicious software on its systems and act on it.
 
-Wazuh helps meet the CC6.8 requirement by detecting malicious files on monitored endpoints. Wazuh compares the SHA256 hash of each new or changed file with the Wazuh CTI IOC list and with your own hash blocklists and raises a finding when it finds a match. Security personnel can view these findings on the Wazuh dashboard.
+Wazuh helps meet the CC6.8 requirement by detecting malicious files on monitored endpoints. Wazuh compares the SHA256 hash of each new or changed file with the Wazuh Cyber Threat Intelligence (CTI) IOC list and with your own hash blocklists and raises a finding when it finds a match. Security personnel can view these findings on the Wazuh dashboard.
 
 Use case: Detecting a malicious file download on a monitored Ubuntu endpoint
 --------------------------------------------------------------------------------
 
 Follow the steps below to identify a malicious file downloaded to a monitored Ubuntu 24.04 endpoint. Wazuh matches the file hash against the Wazuh CTI IOC list.
 
-Ubuntu endpoint
-^^^^^^^^^^^^^^^^
+Monitoring the Downloads directory on the Ubuntu endpoint
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Create the directory to monitor. Real-time monitoring only attaches to a directory that exists when the Wazuh agent starts, so create it before you restart the agent:
 
@@ -45,8 +45,8 @@ Ubuntu endpoint
       $ cd /home/<USER>/Downloads
       $ curl -fL -o eicar.com.txt https://secure.eicar.org/eicar.com.txt
 
-Wazuh dashboard
-^^^^^^^^^^^^^^^^
+Viewing the malicious file download findings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Open the menu (**☰**) and go to **Threat intelligence** > **Threat Hunting**, and switch to the **Findings** tab.
 
@@ -77,10 +77,10 @@ Use case: Detecting a known malicious file on a monitored Ubuntu endpoint
 
 In this use case, you add the SHA256 hash of a test file to a custom blocklist. Wazuh then raises a finding when the file appears in a monitored directory of an Ubuntu 24.04 endpoint. The test file is harmless and stands in for a malware sample.
 
-On the Wazuh dashboard, you create five items in the **Draft** space: an integration, a :doc:`key-value database (KVDB) </user-manual/data-analysis/key-value-databases>` that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
+On the Wazuh dashboard, you create five items in the **Draft** :ref:`space <data_analysis_space>`: an integration, a :doc:`key-value database (KVDB) </user-manual/data-analysis/key-value-databases>` that stores the hashes, two decoders, and a detection rule. Then you promote them to the **Custom** space and create a detector that runs the rule.
 
-Ubuntu endpoint
-^^^^^^^^^^^^^^^^
+Preparing the monitored directory on the Ubuntu endpoint
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 #. Get the SHA256 hash of the test file content. You add this hash to the blocklist later:
 
@@ -110,8 +110,8 @@ Ubuntu endpoint
 
       $ sudo systemctl restart wazuh-agent
 
-Wazuh dashboard
-^^^^^^^^^^^^^^^^
+Creating the hash blocklist integration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Make sure the space selector reads **Draft**, then perform the following steps.
 

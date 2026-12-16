@@ -6,7 +6,7 @@
 Content Manager module
 ======================
 
-The Content Manager module keeps the detection content of your deployment up to date. It downloads Wazuh CTI content every 60 minutes, stores the content you create, and serves both to the Wazuh manager and the Security Analytics module. You manage content in the Wazuh dashboard under **Ruleset management**.
+The Content Manager module keeps the detection content of your deployment up to date. It downloads Wazuh Cyber Threat Intelligence (CTI) content every 60 minutes and stores the content you create. It serves both to the Wazuh manager and the Security Analytics module. You manage content in the Wazuh dashboard under **Ruleset management**.
 
 .. _wazuh_indexer_content_manager_content_spaces:
 
@@ -72,7 +72,7 @@ The Content Manager module skips detector synchronization if the ``wazuh-events-
 Content management
 ------------------
 
-The Content Manager module also provides APIs to create, update, and delete rules, decoders, integrations, KVDBs, policies, and filters.
+The Content Manager module also provides APIs to create, update, and delete rules, decoders, integrations, key-value databases (KVDBs), policies, and filters.
 
 User-created content is stored in the Draft space and can be promoted through the standard content workflow.
 
@@ -232,7 +232,7 @@ The Content Manager module settings are configured in the ``/etc/wazuh-indexer/o
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``bulk.retry.topology.max_backoff_millis``      | Long    | ``30000``                                                        | Maximum delay, in milliseconds, between resubmissions of a deferred bulk operation. Valid range: 100-60000. Dynamic.                        |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
-| ``resource_lock.max_retries``                   | Integer | ``20``                                                           | Number of attempts to acquire the resource-creation lock before the request is rejected with ``503``. Valid range: 1-100. Dynamic.          |
+| ``resource_lock.max_retries``                   | Integer | ``20``                                                           | Number of attempts to acquire the resource-creation lock before the request is rejected with ``429``. Valid range: 1-100. Dynamic.          |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
 | ``resource_lock.retry_backoff_millis``          | Long    | ``100``                                                          | Delay, in milliseconds, between attempts to acquire the resource-creation lock. Valid range: 10-10000. Dynamic.                             |
 +-------------------------------------------------+---------+------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+
