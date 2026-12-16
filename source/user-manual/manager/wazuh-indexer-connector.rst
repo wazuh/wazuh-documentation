@@ -6,7 +6,7 @@
 Wazuh indexer connector
 =======================
 
-The Wazuh indexer connector sends events, vulnerability results, and Wazuh agent state to the Wazuh indexer. It also pulls the decoders, policies, and threat intelligence that the Wazuh normalization engine uses.
+The Wazuh indexer connector sends events, vulnerability results, and Wazuh agent state to the Wazuh indexer. It also pulls the decoders, policies, and threat intelligence that the Wazuh normalization engine uses. The ``wazuh-manager-clusterd`` daemon also reads the ``<indexer>`` block of the Wazuh manager configuration and connects to the Wazuh indexer through its own client.
 
 The connector uses TLS and checks the Wazuh indexer certificate against the Wazuh indexer CA. It logs in as the ``wazuh-manager`` user, with the password stored in the :doc:`Wazuh manager keystore </user-manual/reference/tools/wazuh-manager-keystore>`. Without these credentials, the Wazuh manager doesn't start, and ``wazuh-manager-control`` prints :ref:`Unresolved credentials. Exiting <manager_credentials_start_refusals_and_troubleshooting>`.
 

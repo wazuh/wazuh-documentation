@@ -64,7 +64,7 @@ This dashboard shows file activity over time, monitored file inventory, and even
 Threat intelligence
 ^^^^^^^^^^^^^^^^^^^
 
-This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, and vulnerability detection. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh CTI delivers and its synchronization state.
+This section of the Wazuh dashboard provides dashboards for threat intelligence capabilities, including threat hunting, MITRE ATT\&CK analysis, and vulnerability detection. The **CTI Explorer** and **CTI Feed** pages show the content that Wazuh Cyber Threat Intelligence (CTI) delivers and its synchronization state.
 
 .. _wazuh_dashboard_navigating_the_wazuh_dashboard_threat_hunting:
 
@@ -121,7 +121,7 @@ This page shows your Wazuh CTI subscription, the synchronization state of the ru
 CTI Explorer
 ~~~~~~~~~~~~
 
-This page shows the threat intelligence content that Wazuh CTI delivers to the Wazuh indexer. The **Overview** tab shows counts of indicator of compromise (IOC) records, providers, and CVE records, plus the number of rules, decoders, integrations, and KVDBs. The **IOCs** tab breaks down the IOC catalog by malware family, tag, provider, and type. The **Vulnerabilities** tab lists the CVE records.
+This page shows the threat intelligence content that Wazuh CTI delivers to the Wazuh indexer. The **Overview** tab shows counts of indicator of compromise (IOC) records, providers, and CVE records. It also shows the number of rules, decoders, integrations, and key-value databases (KVDBs). The **IOCs** tab breaks down the IOC catalog by malware family, tag, provider, and type. The **Vulnerabilities** tab lists the CVE records.
 
 .. thumbnail:: /images/wazuh-dashboard/navigating/threat-intelligence-cti-explorer.png
    :align: center

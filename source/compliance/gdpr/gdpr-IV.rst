@@ -29,7 +29,7 @@ Wazuh dashboard
 
 #. Click the menu icon, then navigate to **Ruleset Management** > **Overview**.
 
-#. Select **Standard** in **Space**, then select **Space actions** > **Edit** at the top-right section. The **Standard** space processes the events of every Wazuh agent, also after you promote custom content.
+#. Select **Standard** in :ref:`Space <data_analysis_space>`, then select **Space actions** > **Edit** at the top-right section. The **Standard** space processes the events of every Wazuh agent, also after you promote custom content.
 
 #. Under **Settings**, toggle on **Index unclassified events** and **Index discarded events**.
 

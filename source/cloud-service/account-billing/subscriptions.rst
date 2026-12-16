@@ -12,7 +12,7 @@ You need the **Editor** role to open this page.
 
 #. In the sidebar, under **Billing**, select **Subscriptions**.
 
-**Deployment Subscriptions** lists the Wazuh CTI feed subscriptions of your self-hosted Wazuh deployments. Every organization has a free **Open** subscription.
+**Deployment Subscriptions** lists the Wazuh Cyber Threat Intelligence (CTI) feed subscriptions of your self-hosted Wazuh deployments. Every organization has a free **Open** subscription.
 
 **Cloud Subscriptions** lists your Wazuh Cloud environments. **Payment Methods** lists your cards.
 
