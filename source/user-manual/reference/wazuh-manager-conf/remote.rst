@@ -96,6 +96,8 @@ Network protocol used for agent communication. Specify one protocol or a comma-s
 
 The order of the values does not affect the configuration.
 
+The Wazuh manager delivers a remote upgrade to a Wazuh 4.x agent only over TCP. A Wazuh 4.x agent that connects over UDP keeps sending events, but its remote upgrade tasks stay pending until they expire.
+
 ipv6
 ^^^^
 

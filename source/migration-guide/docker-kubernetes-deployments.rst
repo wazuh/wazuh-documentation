@@ -254,7 +254,7 @@ Recreating the configuration
 Recreate the Wazuh 4.14 settings that you need in the Wazuh 5.0 files. Read the running configuration from the ``wazuh_etc`` volume, because the mounted ``config/wazuh_cluster/`` file isn't always the one Wazuh 4.14 applied. While Wazuh 4.14 is stopped, read the volumes with a one-off container, as in step 3 of :ref:`Exporting the Wazuh agent registrations from Wazuh 4.14 <migration_guide_exporting_the_wazuh_agent_registrations_from_wazuh_4_14>`. The Wazuh 4.14 files go to the following places in Wazuh 5.0:
 
 -  ``ossec.conf`` and ``local_internal_options.conf`` (``wazuh_etc`` volume): recreate them as ``wazuh-manager.conf`` and ``wazuh-manager-internal-options.conf``, and mount ``wazuh-manager.conf`` at ``/wazuh-config-mount/etc/wazuh-manager.conf``.
--  Rules, decoders, and CDB lists (``wazuh_etc`` volume): recreate them as detection rules, decoders, and KVDBs.
+-  Rules, decoders, and CDB lists (``wazuh_etc`` volume): recreate them as detection rules, decoders, and key-value databases (KVDBs).
 -  Group files in ``/var/ossec/etc/shared/<GROUP>/`` (``wazuh_etc`` volume): ``wazuh-migrate-identity.py`` carries them over. Each ``agent.conf`` file must be valid for Wazuh 5.0.
 -  ``api.yaml`` (``wazuh_api_configuration`` volume): mount the Wazuh 5.0 file at ``/wazuh-config-mount/api/configuration/api.yaml``.
 -  ``config/wazuh_indexer/wazuh.indexer.yml``: set the settings as environment variables of the indexer service, or mount a Wazuh 5.0 ``opensearch.yml``. Don't reuse the Wazuh 4.14 file, because it names other certificate files.
@@ -523,11 +523,11 @@ Connecting the Wazuh agents to Wazuh 5.0
 
 Make the Wazuh 5.0 deployment available to the Wazuh agents. The Wazuh agents reconnect with their existing keys. Perform the following steps:
 
-#. Restart the Wazuh 5.0 master pod. With ``--with-rbac``, the Wazuh manager API loads the imported users when it starts. On ``local-env``, the restart also stops every ``kubectl port-forward`` to the master pod. Start them again with ``-n wazuh-5``, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. The restart also empties ``/tmp``:
+#. Restart the Wazuh 5.0 master pod. With ``--with-rbac``, the Wazuh manager API loads the imported users when it starts. On ``local-env``, the restart also stops every ``kubectl port-forward`` to the master pod. Start them again with ``-n wazuh-5``, as described in :doc:`Deploying Wazuh on Kubernetes </deployment-options/deploying-with-kubernetes/kubernetes-deployment>`. The Wazuh manager saves the imported group memberships only when it stops cleanly, which can take about a minute. By default, Kubernetes stops a pod 30 seconds after asking it to stop. The ``--grace-period=120`` option gives the Wazuh manager up to 120 seconds. The restart also empties ``/tmp``:
 
    .. code-block:: console
 
-      $ kubectl -n wazuh-5 delete pod wazuh-manager-master-0
+      $ kubectl -n wazuh-5 delete pod wazuh-manager-master-0 --grace-period=120
       $ kubectl -n wazuh-5 wait --for=condition=Ready pod/wazuh-manager-master-0 --timeout=600s
 
 #. Set the ``wazuh`` and ``wazuh-internal-client`` passwords back to the Wazuh 5.0 values if you used ``--with-rbac``. After the import, both users have their Wazuh 4.14 passwords, and the Wazuh dashboard can't connect to the Wazuh manager API:
@@ -570,7 +570,7 @@ Check that the Wazuh 5.0 manager has the exported registrations and that the Waz
         "sed -n 's/^WAZUH_MANAGER_API_PASSWORD=//p' /run/secrets/wazuh-credentials | \
          $PY /tmp/wazuh-migrate-identity.py check /tmp/identity --api-password-file -"
 
-   The output ends with ``The target matches the bundle.``
+   The output ends with ``The target matches the bundle.`` If it reports ``agent <ID> is not in <GROUP>``, the Wazuh manager didn't stop cleanly in step 1 of :ref:`Connecting the Wazuh agents to Wazuh 5.0 <migration_guide_connecting_the_wazuh_agents_to_wazuh_5_0_2>`, or the import refused that membership. Assign the group with the Wazuh manager API endpoint ``PUT /agents/<ID>/group/<GROUP>``.
 
 #. Check that the Wazuh manager loaded the imported Wazuh agent keys. The last line shows ``Loaded <N> agent key(s)``, where ``<N>`` is the number of exported Wazuh agents. Earlier lines with ``0`` are from before the import:
 

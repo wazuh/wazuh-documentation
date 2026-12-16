@@ -75,8 +75,7 @@ The Wazuh manager provides a set of command-line interface (CLI) tools for manag
 +---------------------------------------+----------------------------------------------------------------------------------------------+
 | |TOOL_AGENT_GROUPS|                   | Manage Wazuh agent group assignments.                                                        |
 +---------------------------------------+----------------------------------------------------------------------------------------------+
-| |TOOL_AGENT_UPGRADE|                  | Orchestrate agent upgrades with WPK (Wazuh Package Kit)                                      |
-|                                       | files.                                                                                       |
+| |TOOL_AGENT_UPGRADE|                  | Orchestrate agent upgrades with Wazuh signed package (WPK) files.                            |
 +---------------------------------------+----------------------------------------------------------------------------------------------+
 | |TOOL_CLUSTER_CONTROL|                | Query cluster status and node health.                                                        |
 +---------------------------------------+----------------------------------------------------------------------------------------------+

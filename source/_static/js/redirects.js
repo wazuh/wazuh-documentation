@@ -957,6 +957,511 @@ redirections.push(
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/index.html',
     '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-security/gcp/posture-management.html',
+    '5.0': '/getting-started/use-cases/posture-management.html#google-cloud-platform',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-security/gcp/prerequisites/gcloud-python-script.html',
+    '5.0': '/cloud-security/gcp/prerequisites/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/account-billing/update-billing.html',
+    '5.0': '/cloud-service/account-billing/user-settings.html#notification-settings',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/cli/index.html',
+    '5.0': '/cloud-service/apis/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/your-environment/agents-without-internet.html',
+    '5.0': '/cloud-service/getting-started/enroll-agents.html#requirements',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/your-environment/configure-email.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#email',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/cloud-service/your-environment/send-syslog-data.html',
+    '5.0': '/user-manual/capabilities/log-data-collection/use-cases.html#configuring-rsyslog-on-a-linux-endpoint',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/index.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/setup-puppet/index.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/setup-puppet/install-puppet-agent.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/setup-puppet/install-puppet-master.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/setup-puppet/setup-puppet-certificates.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/wazuh-puppet-module/index.html',
+    '5.0': '/deployment-options/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/wazuh-puppet-module/reference-wazuh-puppet/wazuh-agent-class.html',
+    '5.0': '/deployment-options/index.html#installing-the-wazuh-agent',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/deployment-options/deploying-with-puppet/wazuh-puppet-module/reference-wazuh-puppet/wazuh-manager-class.html',
+    '5.0': '/deployment-options/index.html#installing-the-wazuh-central-components',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/client-keys.html',
+    '5.0': '/user-manual/agent/agent-enrollment/troubleshooting.html#authentication-error',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/coredump.html',
+    '5.0': '/deployment-options/wazuh-from-sources/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/index.html',
+    '5.0': '/deployment-options/wazuh-from-sources/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/makefile.html',
+    '5.0': '/deployment-options/wazuh-from-sources/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/message-format.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#event-format',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/generate-agent-package.html',
+    '5.0': '/deployment-options/wazuh-from-sources/wazuh-agent/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/generate-dashboard-package.html',
+    '5.0': '/installation-guide/packages-list.html#wazuh-dashboard',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/generate-indexer-package.html',
+    '5.0': '/installation-guide/packages-list.html#wazuh-indexer',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/generate-ova.html',
+    '5.0': '/deployment-options/virtual-machine/virtual-machine.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/generate-server-package.html',
+    '5.0': '/deployment-options/wazuh-from-sources/wazuh-server/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/packaging/index.html',
+    '5.0': '/installation-guide/packages-list.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/rbac-database-integrity.html',
+    '5.0': '/user-manual/reference/tools/rbac-control.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/wazuh-cluster.html',
+    '5.0': '/user-manual/wazuh-server-cluster/how-server-cluster-works.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/development/wazuh-logtest.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#log-test',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/integrations-guide/amazon-security-lake/index.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/integrations-guide/elastic-stack/index.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/integrations-guide/index.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/integrations-guide/opensearch/index.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/integrations-guide/splunk/index.html',
+    '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/creating/index.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/creating/wazuh-agent.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/creating/wazuh-central-components.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/restoring/index.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/restoring/wazuh-agent.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/migration-guide/restoring/wazuh-central-components.html',
+    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/proof-of-concept-guide/detect-remove-malware-virustotal.html',
+    '5.0': '/proof-of-concept-guide/detect-known-malicious-file.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/proof-of-concept-guide/poc-detect-trojan.html',
+    '5.0': '/user-manual/capabilities/malware-detection/rootkit-detection.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/index.html',
+    '5.0': '/migration-guide/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/troubleshooting.html',
+    '5.0': '/migration-guide/troubleshooting.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/upgrading-central-components.html',
+    '5.0': '/migration-guide/migrating-wazuh.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/index.html',
+    '5.0': '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/linux.html',
+    '5.0': '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html#upgrading-a-wazuh-agent-manually',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/macos.html',
+    '5.0': '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html#upgrading-a-wazuh-agent-manually',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/upgrade-guide/wazuh-agent/windows.html',
+    '5.0': '/migration-guide/connecting-and-upgrading-the-wazuh-agents.html#upgrading-a-wazuh-agent-manually',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/antiflooding.html',
+    '5.0': '/user-manual/reference/ossec-conf/agent.html#batch',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/key-request.html',
+    '5.0': '/user-manual/reference/wazuh-manager-conf/auth.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/labels.html',
+    '5.0': '/user-manual/reference/ossec-conf/localfile.html#label',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/agent-upgrade-module.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/wpk-files/create-custom-wpk.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html#using-a-wazuh-signed-package-wpk-file',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/wpk-files/index.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html#using-a-wazuh-signed-package-wpk-file',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/wpk-files/install-custom-wpk.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html#upgrade-the-wazuh-agent-using-a-wpk-file',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/agent/agent-management/remote-upgrading/wpk-files/wpk-list.html',
+    '5.0': '/user-manual/agent/agent-management/upgrade-agents-remotely.html#wpk-files',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/agentless-configuration.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/connection.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/how-it-works.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/index.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/use-cases.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/agentless-monitoring/visualization.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/log-data-collection/journald.html',
+    '5.0': '/user-manual/capabilities/log-data-collection/configuring-log-collection/configuration.html#linux-log-sources',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/capabilities/system-inventory/osquery.html',
+    '5.0': '/release-notes/release-5-0-0.html#breaking-changes',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-agentlessd.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-csyslogd.html',
+    '5.0': '/migration-guide/index.html#limitation',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-integratord.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#notifications-and-alerts',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-maild.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#email',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-monitord.html',
+    '5.0': '/user-manual/reference/internal-options.html#recurring-manager-tasks-wazuh-modules-manager-task',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/daemons/wazuh-reportd.html',
+    '5.0': '/user-manual/wazuh-indexer/modules/reporting.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/agentless.html',
+    '5.0': '/getting-started/components/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/alerts.html',
+    '5.0': '/migration-guide/post-migration-tasks.html#differences-in-rule-behavior',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/email-alerts.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#email',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/integration.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#notifications-and-alerts',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/labels.html',
+    '5.0': '/user-manual/reference/ossec-conf/localfile.html#label',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/reports.html',
+    '5.0': '/user-manual/wazuh-indexer/modules/reporting.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/rule-test.html',
+    '5.0': '/user-manual/wazuh-dashboard/wazuh-dashboard-configurations.html#log-test',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/syslog-output.html',
+    '5.0': '/migration-guide/index.html#limitation',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/reference/ossec-conf/wodle-osquery.html',
+    '5.0': '/release-notes/release-5-0-0.html#breaking-changes',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/cdb-list.html',
+    '5.0': '/user-manual/data-analysis/key-value-databases.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/decoders/custom.html',
+    '5.0': '/user-manual/data-analysis/decoders.html#custom-decoders',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/decoders/dynamic-fields.html',
+    '5.0': '/user-manual/data-analysis/decoders.html#normalizing-parsed-data-into-wcs-fields',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/decoders/index.html',
+    '5.0': '/user-manual/data-analysis/decoders.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/decoders/json-decoder.html',
+    '5.0': '/user-manual/data-analysis/decoders.html#identifying-the-input-field-and-format',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/decoders/sibling-decoders.html',
+    '5.0': '/user-manual/data-analysis/decoders.html#conditional-normalize-blocks',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/index.html',
+    '5.0': '/user-manual/data-analysis/index.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/mitre.html',
+    '5.0': '/user-manual/data-analysis/rules.html#mitre-att-ck',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/rules/custom.html',
+    '5.0': '/user-manual/data-analysis/detection-workflow.html#create-a-custom-rule',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/rules/default.html',
+    '5.0': '/user-manual/data-analysis/content-management.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/rules/index.html',
+    '5.0': '/user-manual/data-analysis/rules.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/rules/rules-classification.html',
+    '5.0': '/user-manual/data-analysis/rules.html#top-level-fields',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/ruleset-xml-syntax/decoders.html',
+    '5.0': '/user-manual/data-analysis/decoders.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/ruleset-xml-syntax/index.html',
+    '5.0': '/user-manual/data-analysis/data-analysis-components.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/ruleset-xml-syntax/pcre2.html',
+    '5.0': '/user-manual/data-analysis/rules.html#modifiers',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/ruleset-xml-syntax/regex.html',
+    '5.0': '/user-manual/data-analysis/decoders.html#parser-expressions',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/ruleset-xml-syntax/rules.html',
+    '5.0': '/user-manual/data-analysis/rules.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/ruleset/testing.html',
+    '5.0': '/user-manual/capabilities/log-data-collection/log-data-analysis.html#log-test',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/wazuh-indexer-cluster/index-lifecycle-management.html',
+    '5.0': '/user-manual/wazuh-indexer/wazuh-indexer-indices.html#managing-data-retention',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/wazuh-indexer/re-indexing.html',
+    '5.0': '/user-manual/wazuh-indexer/index-templates-reference.html',
+  },
+  {
+    'target': ['4.14=>5.0'],
+    '4.14': '/user-manual/wazuh-indexer/wazuh-indexer-on-hardened-endpoints.html',
+    '5.0': '/user-manual/wazuh-indexer/wazuh-indexer-tuning.html',
   }
 );
 

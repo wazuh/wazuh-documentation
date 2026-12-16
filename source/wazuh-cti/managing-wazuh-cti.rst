@@ -6,7 +6,7 @@
 Managing Wazuh CTI
 ==================
 
-This section describes how to configure CTI synchronization, run administrative operations through the Wazuh indexer API, and manage your Wazuh CTI subscription.
+This section describes how to configure Wazuh Cyber Threat Intelligence (CTI) synchronization, run administrative operations through the Wazuh indexer API, and manage your CTI subscription.
 
 .. _configuring_wazuh_cti:
 
@@ -67,8 +67,8 @@ The following table shows the Content Manager settings related to Wazuh CTI sync
 |                                                               |         |                                                                  | each retry. The allowed range is ``1``   |
 |                                                               |         |                                                                  | to ``300``.                              |
 +---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
-| ``plugins.content_manager.engine.socket_path``                | String  | ``/usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock`` | Defines the path of the Wazuh engine API |
-|                                                               |         |                                                                  | socket.                                  |
+| ``plugins.content_manager.engine.socket_path``                | String  | ``/usr/share/wazuh-indexer/engine/sockets/engine-api-http.sock`` | Defines the path of the Wazuh            |
+|                                                               |         |                                                                  | normalization engine API socket.         |
 +---------------------------------------------------------------+---------+------------------------------------------------------------------+------------------------------------------+
 | ``plugins.content_manager.max_items_per_bulk``                | Integer | ``1000``                                                         | Defines the maximum number of documents  |
 |                                                               |         |                                                                  | included in each bulk indexing operation |
@@ -623,17 +623,17 @@ Follow these steps to assign or change the subscription of a deployment.
 
 #. Click **Confirm**.
 
-When the plan changes, the Content Manager downloads the content of the new plan. For several minutes, every content category whose content changes shows the ``running`` status, with ``local_offset`` at ``0``. The new content downloads alongside the current content, which stays in use. The update needs free disk space for a second copy. To see how much space the CTI indices use, run ``GET _cat/indices/*threatintel*?v&expand_wildcards=all&s=store.size:desc`` in **Indexer management** > **Dev Tools**. If scheduled synchronization is disabled, trigger a content synchronization to apply the plan.
+When the feed changes, the Content Manager downloads that feed. For several minutes, every content category whose content changes shows the ``running`` status, with ``local_offset`` at ``0``. The new content downloads alongside the current content, which stays in use. The update needs free disk space for a second copy. To see how much space the CTI indices use, run ``GET _cat/indices/*threatintel*?v&expand_wildcards=all&s=store.size:desc`` in **Indexer management** > **Dev Tools**. If scheduled synchronization is disabled, trigger a content synchronization to apply the new feed.
 
 Checking registration status
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can check a deployment's registration status and plan on the Wazuh dashboard or through the Wazuh indexer API.
+You can check a deployment's registration status and feed on the Wazuh dashboard or through the Wazuh indexer API.
 
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-On the Wazuh dashboard, navigate to **Threat intelligence** > **CTI feed**. The **Subscription** panel shows **Registered**, the subscription plan, the environment ID, and **Manage in Wazuh Console**.
+On the Wazuh dashboard, navigate to **Threat intelligence** > **CTI feed**. The **Subscription** panel shows the feed (Open Feed or Professional Feed), the deployment ID, and **Manage in the Wazuh Console**.
 
 .. thumbnail:: /images/wazuh-cti/wazuh-cloud-registration-status.png
    :title: Registration status on the Wazuh dashboard
@@ -695,7 +695,7 @@ For a registered deployment, the response shows the registration and the active 
 
 The ``environment`` object shows the deployment details from the Wazuh Console, including the deployment name, organization, plans, and subscriptions.
 
-If the deployment isn't registered, the Content Manager reports the Open plan:
+If the deployment isn't registered, the Content Manager reports the Open Feed, which the Wazuh indexer API calls the Open plan:
 
 .. code-block:: json
    :class: output
@@ -716,36 +716,8 @@ The Content Manager validates the deployment's registration when you check its s
 Unregistering a deployment
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-When you unregister a deployment, the Content Manager removes its registration and then synchronizes only Open Feed content.
+Use the Wazuh Console to move a deployment off the Professional Feed or to remove it from your organization:
 
-The Wazuh Console keeps its records unchanged:
-
--  The deployment stays listed at https://console.cloud.wazuh.com/cti/deployments. To remove it from your organization, click **Delete** on the deployment and **Confirm**.
--  If the deployment has a Professional Feed subscription, the subscription stays active, and you're still billed for it. To stop billing, cancel the subscription as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
-
-To connect the deployment again later, delete it in the Wazuh Console first, and then register it again from the Wazuh dashboard. Until you delete it, the Wazuh Console rejects the code with the **Deployment already exists** message.
-
-Wazuh dashboard
-~~~~~~~~~~~~~~~
-
-Navigate to **Threat intelligence** > **CTI feed**. In the **Subscription** panel, open the options menu and click **Clear local registration**. Click **Clear local registration** again to confirm.
-
-Terminal
-~~~~~~~~
-
-Run the following request on the Wazuh indexer to unregister the deployment:
-
-.. code-block:: console
-
-   $ curl -k -u <WAZUH_INDEXER_USERNAME>:<WAZUH_INDEXER_PASSWORD> \
-     -X DELETE "https://<WAZUH_INDEXER_IP>:9200/_plugins/_content_manager/subscription"
-
-The command output looks similar to this:
-
-.. code-block:: json
-   :class: output
-
-   {
-     "message": "Credentials removed",
-     "status": 200
-   }
+-  To move the deployment back to the Open Feed, assign it the free subscription, as described in :ref:`Assigning a subscription plan <wazuh_cti_assigning_subscription>`.
+-  To stop billing, cancel the Professional Feed subscription, as described in :ref:`Buying a Professional Feed subscription <wazuh_cti_buying_subscription>`.
+-  To remove the deployment from your organization, click **Delete** on the deployment at https://console.cloud.wazuh.com/cti/deployments, and then click **Confirm**.

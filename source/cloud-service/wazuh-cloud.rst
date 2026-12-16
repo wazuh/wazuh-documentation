@@ -17,7 +17,7 @@ You start without provisioning hardware or installing the Wazuh central componen
 
 As your requirements grow, you can increase the capacity of your environment from Wazuh Console. You also have access to Wazuh technical support.
 
-Paid environments get a weekly report from the Wazuh AI Analyst, which sums up your security posture and recommends actions. Each Wazuh Cloud environment also includes a Professional Feed seat with access to Wazuh CTI content.
+Paid environments get a weekly report from the Wazuh AI Analyst, which sums up your security posture and recommends actions. Each Wazuh Cloud environment also includes a Professional Feed seat with access to Wazuh Cyber Threat Intelligence (CTI) content.
 
 For security and regulatory compliance, Wazuh Cloud benefits from security hardening and regular security updates. It supports compliance efforts for standards such as PCI DSS and SOC 2.
 
