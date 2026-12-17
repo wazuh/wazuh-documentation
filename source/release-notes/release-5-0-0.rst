@@ -40,7 +40,7 @@ Review these changes before moving a Wazuh 4.x deployment to 5.0. The Wazuh inde
 -  **Filebeat removed**: The Wazuh manager sends alerts and events to the Wazuh indexer through its own indexer connector. Remove Filebeat and any Filebeat-based customizations, such as custom pipelines or index templates.
 -  **OpenSearch 3**: The Wazuh indexer and Wazuh dashboard are based on OpenSearch 3. Check custom plugins, index templates, ingest pipelines, and dashboard objects for compatibility.
 -  **New ruleset and detection**: The new normalization engine and Security Analytics replace the 4.x decoders and rules. Custom 4.x decoders and rules are not loaded and must be rewritten for the new format.
--  **Cluster by default**: Every Wazuh server runs as a cluster node. The ``cluster.disabled`` option has been removed.
+-  **Cluster by default**: Every Wazuh manager runs as a cluster node. The ``cluster.disabled`` option has been removed.
 -  **Stricter configuration**: The Wazuh manager doesn't start if its configuration contains removed options or modules, such as CIS-CAT, OpenSCAP, and Osquery. Wazuh agents ignore them and log an informational message. Remove them from any Wazuh 4.x configuration that you copy to a Wazuh 5.0 manager.
 -  **Removed platforms**: Wazuh 5.0 agents no longer support HP-UX, Solaris, AIX, CentOS 5, RHEL 5 derivatives, SLES 11, Windows XP, Windows Vista, or Windows Server 2003.
 
@@ -58,7 +58,7 @@ Wazuh manager
    .. Corrected from the upstream changelog: #35244 removed the alerts.json/archives.json output before 5.0.0-rc1, so the entry no longer lists it.
 
 -  `#30292 <https://github.com/wazuh/wazuh/issues/30292>`__ Added the server-side Inventory Sync module in ``wazuh-manager-modulesd``, which receives the agents' stateful inventory sessions (FIM, System Inventory, SCA) over HTTPS and propagates them to the Wazuh Indexer transactionally, replacing the legacy ``rsync``/``wazuh-db`` synchronization path.
--  `#31295 <https://github.com/wazuh/wazuh/issues/31295>`__ Added cluster-by-default deployment model: all Wazuh Server installations now run as a cluster node, removing the distinction between clustered and non-clustered deployments. The ``cluster.disabled`` configuration option has been removed.
+-  `#31295 <https://github.com/wazuh/wazuh/issues/31295>`__ Added cluster-by-default deployment model: all Wazuh manager installations now run as a cluster node, removing the distinction between clustered and non-clustered deployments. The ``cluster.disabled`` configuration option has been removed.
 -  `#35623 <https://github.com/wazuh/wazuh/issues/35623>`__ Added CVSS v4.0 support to the Vulnerability Scanner.
 -  `#36000 <https://github.com/wazuh/wazuh/issues/36000>`__ Added new CVE 5.0 schema fields to the Vulnerability Detector content model.
 -  `#35579 <https://github.com/wazuh/wazuh/issues/35579>`__ Added manager watermarks.
@@ -89,12 +89,12 @@ Wazuh manager
 -  `#38816 <https://github.com/wazuh/wazuh/issues/38816>`__ Replaced the manager's pseudo-XML configuration parser with a schema-validated strict-XML loader (``shared_modules/manager_config``): every consumer — the C daemons, the engine, the control script, the Python framework and the API — reads the same effective document; any daemon's ``-t`` and the new ``/var/wazuh-manager/bin/wazuh-manager-conf validate|get|dump`` CLI validate the whole file (including the installed schema copy ``/etc/wazuh-manager/wazuh-manager.schema.json``) with JSON-pointer diagnostics (error 1244); ``GET /cluster/{node_id}/configuration`` serves the canonical schema shape with native types, and ``cluster.key`` becomes mandatory. Constructs the old parser tolerated (multiple roots, raw ``&``, legacy comments, unknown options) are now rejected at startup — see the migration guide.
 -  `#33377 <https://github.com/wazuh/wazuh/issues/33377>`__ `#33570 <https://github.com/wazuh/wazuh/issues/33570>`__ Upgraded embedded Python interpreter from 3.10 to 3.12.
 -  `#30535 <https://github.com/wazuh/wazuh/issues/30535>`__ Adapted Vulnerability Detector input pipeline to the new Wazuh 5.0 synchronization algorithm, covering first-scan, inventory-change, and feed-update scenarios.
--  `#34608 <https://github.com/wazuh/wazuh/issues/34608>`__ Removed legacy configuration surfaces, database schemas, build targets, and compatibility layers in the second server cleanup phase.
+-  `#34608 <https://github.com/wazuh/wazuh/issues/34608>`__ Removed legacy configuration surfaces, database schemas, build targets, and compatibility layers in the second Wazuh manager cleanup phase.
 -  `#35881 <https://github.com/wazuh/wazuh/issues/35881>`__ Reduced ``wazuh-manager`` Debian package dependencies, removing ``adduser``, ``lsb-release``, ``debconf``, and ``libc6``.
 -  `#29734 <https://github.com/wazuh/wazuh/issues/29734>`__ Upgraded external dependencies: ``curl``, ``sqlite``, ``xz``, and ``libarchive``.
 -  `#34479 <https://github.com/wazuh/wazuh/issues/34479>`__ Implemented cooperative-cancellation graceful termination for ``wmodules``.
 -  `#35478 <https://github.com/wazuh/wazuh/issues/35478>`__ Preserved manager configuration files during package upgrades.
--  `#35479 <https://github.com/wazuh/wazuh/issues/35479>`__ Improved Wazuh server directory layout.
+-  `#35479 <https://github.com/wazuh/wazuh/issues/35479>`__ Improved Wazuh manager directory layout.
 -  `#35525 <https://github.com/wazuh/wazuh/issues/35525>`__ Updated manager index names to align with the new sync model.
 -  `#36805 <https://github.com/wazuh/wazuh/issues/36805>`__ Randomized the cluster key generated during manager installation instead of using a hardcoded default.
 -  `#36311 <https://github.com/wazuh/wazuh/issues/36311>`__ Changed the default Indexer user used by the Manager from ``admin`` to the restricted ``wazuh-server`` user, aligning with the Indexer RBAC least-privilege model.
@@ -120,7 +120,7 @@ Wazuh manager
 
 -  `#33378 <https://github.com/wazuh/wazuh/issues/33378>`__ Changed the Wazuh Manager installation path to ``/var/wazuh-manager`` (replacing ``/var/ossec``) and removed agent ID ``000``, fully decoupling agent and manager processes on shared hosts.
 -  `#40684 <https://github.com/wazuh/wazuh/issues/40684>`__ Changed the Server API login lockout to count failed attempts per client IP and user instead of per client IP, so failures for one user no longer block the others logging in from the same address, such as the dashboard on an all-in-one host. A client is still blocked for every user after ten times ``max_login_attempts`` failures across all of them.
--  `#33124 <https://github.com/wazuh/wazuh/pull/33124>`__ Removed Filebeat as the log-shipping component; event forwarding now uses native Wazuh server connectivity to the Wazuh Indexer via ``indexer-connector``.
+-  `#33124 <https://github.com/wazuh/wazuh/pull/33124>`__ Removed Filebeat as the log-shipping component; event forwarding now uses native Wazuh manager connectivity to the Wazuh Indexer via ``indexer-connector``.
 -  `#30922 <https://github.com/wazuh/wazuh/issues/30922>`__ Removed deprecated manager daemons: ``ossec-authd``, ``wazuh-agentlessd``, ``wazuh-maild``, ``wazuh-dbd``.
 -  `#30924 <https://github.com/wazuh/wazuh/issues/30924>`__ Removed deprecated C CLI tools: ``manage_agents``, ``agent-auth``.
 -  `#31028 <https://github.com/wazuh/wazuh/issues/31028>`__ Removed OpenSCAP server-side module.
@@ -136,7 +136,7 @@ Wazuh manager
 Wazuh agent
 ^^^^^^^^^^^
 
--  `#29533 <https://github.com/wazuh/wazuh/issues/29533>`__ `#31838 <https://github.com/wazuh/wazuh/issues/31838>`__ Added local state persistence for agent modules (FIM, System Inventory, SCA), removing the dependency on ``rsync`` with the Wazuh Server and reducing network traffic and server-side processing overhead.
+-  `#29533 <https://github.com/wazuh/wazuh/issues/29533>`__ `#31838 <https://github.com/wazuh/wazuh/issues/31838>`__ Added local state persistence for agent modules (FIM, System Inventory, SCA), removing the dependency on ``rsync`` with the Wazuh manager and reducing network traffic and server-side processing overhead.
 -  `#37828 <https://github.com/wazuh/wazuh/issues/37828>`__ `#37830 <https://github.com/wazuh/wazuh/issues/37830>`__ `#37832 <https://github.com/wazuh/wazuh/issues/37832>`__ `#37833 <https://github.com/wazuh/wazuh/issues/37833>`__ `#37834 <https://github.com/wazuh/wazuh/issues/37834>`__ `#37835 <https://github.com/wazuh/wazuh/issues/37835>`__ `#37836 <https://github.com/wazuh/wazuh/issues/37836>`__ Added an agent HTTPS client covering the ``/control`` lifecycle, the ``/stateless`` and ``/stateful`` data planes, ``/download`` for centralized configuration and WPK packages, task dispatch with durable deduplication, and remote upgrade, with AES-CMAC request signing and fail-closed TLS validation.
 -  `#32152 <https://github.com/wazuh/wazuh/issues/32152>`__ Added the ``agent_info`` module, the agent's single source of truth for its own metadata (id, name, version, OS, groups, cluster), persisted locally and attached to every module's events.
 -  `#37843 <https://github.com/wazuh/wazuh/issues/37843>`__ Added periodic ``/stats`` and ``/config`` push, reporting every module's statistics and configuration in a single aggregated document per endpoint, behind two ``ossec.conf`` toggles that are off by default.
@@ -677,7 +677,7 @@ Plugins
 -  `#8305 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8305>`__ Removed the GPG13 option in the Compliance panel in the agent overview.
 -  `#8836 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8836>`__ Removed the agents table ``Synced`` column and the agent configuration synchronization badge, deprecated with the ``group_config_status`` and ``mergedSum`` properties of the ``/agents`` endpoint.
 -  `#8840 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8840>`__ Removed the usage of the deprecated agent configuration synchronization properties: ``data.configuration`` from ``agents/summary/status``, and ``agent_status.configuration`` and ``last_registered_agent.mergedSum`` from ``/overview/agents``.
--  `#8856 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8856>`__ Removed the upgrade task tracking (in-progress panel, task details modal and ``task_id`` from upgrade responses) from Agent management > Summary, as the Wazuh Server API no longer exposes ``/tasks/status``; replaced by polling the agent's own version (see Added).
+-  `#8856 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8856>`__ Removed the upgrade task tracking (in-progress panel, task details modal and ``task_id`` from upgrade responses) from Agent management > Summary, as the Wazuh manager API no longer exposes ``/tasks/status``; replaced by polling the agent's own version (see Added).
 -  `#8956 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/8956>`__ Removed the usage of the deprecated agent ``node_name`` property (the ``Cluster node`` column of the agents table, the ``Cluster node`` field of the agent details, the ``node_name`` search bar suggestion and CSV column, and the ``node_name`` field requested to the ``/agents`` endpoint) and the deprecated ``GET /agents/{agent_id}/daemons/stats`` endpoint from the API reference and the security actions metadata.
 -  `#9115 <https://github.com/wazuh/wazuh-dashboard-plugins/issues/9115>`__ Removed the unused dashboard and visualization definition files, and the panel builders they replaced, left over after the dashboards moved to saved objects (see #7815). The dashboards are unaffected: they are built from the ``.ndjson`` definitions.
 
