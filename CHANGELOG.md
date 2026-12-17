@@ -93,6 +93,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
+- **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, with a link to its customization section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
 
 ### Fixed
 
