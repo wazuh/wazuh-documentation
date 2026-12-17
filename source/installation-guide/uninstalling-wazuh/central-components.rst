@@ -115,7 +115,7 @@ Then follow these sections:
 .. _uninstall_dashboard:
 
 Uninstalling the Wazuh dashboard
---------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Run the following commands to stop the Wazuh dashboard, remove its package, and delete its files:
 
@@ -155,7 +155,7 @@ Run the following commands to stop the Wazuh dashboard, remove its package, and 
 .. _uninstall_server:
 
 Uninstalling the Wazuh manager
-------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Run the following commands to stop the Wazuh manager, remove its package, and delete its directories, including the CA private key:
 
@@ -190,7 +190,7 @@ Run the following commands to stop the Wazuh manager, remove its package, and de
 .. _uninstall_indexer:
 
 Uninstalling the Wazuh indexer
-------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Run the following commands to stop the Wazuh indexer, remove its package, and delete its data, logs, and configuration. To keep the configuration and data for a reinstall on a DEB system, run ``apt-get remove wazuh-indexer -y`` instead.
 
@@ -235,7 +235,7 @@ On RPM systems, ``yum`` and ``dnf`` may also warn that files were saved as ``.rp
 .. _uninstall_leftover_directories:
 
 Checking for leftover directories
----------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Each Wazuh central component keeps its configuration, certificates, and passwords in its own directory: ``/etc/wazuh-indexer``, ``/etc/wazuh-manager``, or ``/etc/wazuh-dashboard``. A package removal can leave that directory behind. After you uninstall the last Wazuh central component on a host, check which of these directories remain:
 

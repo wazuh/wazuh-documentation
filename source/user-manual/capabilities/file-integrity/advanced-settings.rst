@@ -413,8 +413,8 @@ On the Run dialog box (**Win** + **R**), open the *Local Group Policy Editor* us
 
 Configure the **Audit Events** field to **Success** for the following policies:
 
-#. **Computer Configuration → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Object Access → Audit File System**
-#. **Computer Configuration → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Object Access → Audit Handle Manipulation**
+#. **Computer Configuration** > **Windows Settings** > **Security Settings** > **Advanced Audit Policy Configuration** > **Object Access** > **Audit File System**
+#. **Computer Configuration** > **Windows Settings** > **Security Settings** > **Advanced Audit Policy Configuration** > **Object Access** > **Audit Handle Manipulation**
 
    .. thumbnail:: ../../../images/manual/fim/advanced-audit-policy-configuration-section.png
      :title: Advanced Audit Policy Configuration section
@@ -424,7 +424,7 @@ Configure the **Audit Events** field to **Success** for the following policies:
 
 If your system does not allow configuring subcategories through Advanced Audit Policy Configuration, configure the **Security Setting** field to **Success** for the following policy:
 
-**Computer Configuration → Windows Settings → Security Settings → Local Policies → Audit Policy → Audit object access**
+**Computer Configuration** > **Windows Settings** > **Security Settings** > **Local Policies** > **Audit Policy** > **Audit object access**
 
 .. thumbnail:: ../../../images/manual/fim/audit-policy-section.png
   :title: Audit Policy section

@@ -179,7 +179,7 @@ At every start, the Wazuh manager container sets the Wazuh indexer hosts, the cl
 
 +------------------------------+--------------------------------------------------------------+------------------------------------------+
 | **Variable**                 | **Setting in** ``wazuh-manager.conf``                        | **When the variable isn't set**          |
-+------------------------------+--------------------------------------------------------------+------------------------------------------+
++==============================+==============================================================+==========================================+
 | ``WAZUH_INDEXER_HOSTS``      | ``<indexer><hosts>``: a comma-separated list of Wazuh        | The file keeps its value.                |
 |                              | indexer nodes, such as                                       |                                          |
 |                              | ``wazuh1.indexer:9200,wazuh2.indexer:9200``. The scheme      |                                          |
