@@ -27,14 +27,44 @@ Check that the Wazuh agents show as active in **Agents management** > **Summary*
 Upgrading the Wazuh 4.14 agents to 5.0
 --------------------------------------
 
-Upgrade the Wazuh agents to Wazuh 5.0 with the migration tool after you verify the migration. Follow the section that matches how you redirected the Wazuh agents to Wazuh 5.0:
+Upgrade the Wazuh agents to Wazuh 5.0 with the migration tool after you verify the migration. Before you upgrade, check for Wazuh agents that use UDP and check the connection to port 1517/tcp. Then follow the section that matches how you redirected the Wazuh agents to Wazuh 5.0:
 
 -  You changed the address that the Wazuh agents resolve, or you migrated on the existing hosts: See :ref:`After redirecting Wazuh agent connections <migration_guide_after_redirecting_wazuh_agent_connections>`.
 -  You changed the ``<address>`` value in ``ossec.conf``: See :ref:`After updating the Wazuh agent configuration <migration_guide_after_updating_the_wazuh_agent_configuration>`.
 
 If you used both methods, follow both sections, in that order.
 
-The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages from ``packages.wazuh.com``, where they are published under ``https://packages.wazuh.com/production/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, copy the packages, with the same folders, to a web server that it can reach. Then give that URL with the ``--packages`` option. You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
+You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
+
+.. warning::
+
+   A Wazuh agent upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. Upgrade the Wazuh agents only after you verify the migration and no longer need to roll back. Wazuh 5.0 analyzes Windows event logs only after you upgrade the Windows Wazuh agents. Keep this period short.
+
+.. note::
+
+   -  The migration tool upgrades Linux, Windows, and macOS Wazuh agents, first to 4.14 if they're earlier versions.
+   -  Wazuh agents on other systems, such as Solaris, AIX, HP-UX, or BSD, keep running Wazuh 4.14.
+   -  After the upgrade, each Wazuh agent reloads its group configuration once and can lose the events of those few seconds.
+
+.. _migration_guide_using_your_own_copy_of_the_wpk_packages:
+
+Using your own copy of the WPK packages
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages from ``packages.wazuh.com``, where they are published under ``https://packages.wazuh.com/production/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, follow these steps to serve the packages from a web server that it can reach:
+
+#. Copy the WPK packages to the web server. Use the same folder structure as ``https://packages.wazuh.com/production/5.x/wpk/``, for example ``linux/deb/amd64/``.
+
+#. Add a file named ``versions`` to each folder. List each package on its own line, with its version and the SHA-1 checksum of the WPK file, for example ``v5.0.0 <SHA1>``.
+
+#. Add the 4.14 packages of ``https://packages.wazuh.com/4.x/wpk/`` if any Wazuh agent runs a version older than 4.14. Copy them to the same folders and add their versions to the same ``versions`` files. The Wazuh manager upgrades these Wazuh agents to 4.14 first.
+
+#. Add ``--packages <URL>`` to the ``wazuh-migrate.sh import --upgrade-agents`` commands in the following sections. Replace ``<URL>`` with the base URL of your copy.
+
+.. _migration_guide_checking_for_wazuh_agents_that_use_udp:
+
+Checking for Wazuh agents that use UDP
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The migration tool upgrades only the Wazuh agents that connect over TCP. A Wazuh agent that connects over UDP keeps running Wazuh 4.14. Its upgrade stays pending until it expires. Before you upgrade, check whether any Wazuh agents use UDP:
 
@@ -50,9 +80,28 @@ The migration tool upgrades only the Wazuh agents that connect over TCP. A Wazuh
 
 To keep a Wazuh agent on UDP, upgrade it with the Wazuh 5.0 agent package instead. See :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`.
 
-.. warning::
+.. _migration_guide_checking_the_connection_to_port_1517_tcp:
 
-   A Wazuh agent upgraded to Wazuh 5.0 can't connect to Wazuh 4.14 again. Upgrade the Wazuh agents only after you verify the migration and no longer need to roll back. Wazuh 5.0 analyzes Windows event logs only after you upgrade the Windows Wazuh agents. Keep this period short.
+Checking the connection to port 1517/tcp
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The upgraded Wazuh agents connect to the Wazuh manager on port 1517/tcp. Check that this port is open on each Wazuh manager node:
+
+#. Run the following command on each Wazuh manager node to confirm that it's listening on port 1517/tcp:
+
+   .. code-block:: console
+
+      # ss -ltn 'sport = :1517'
+
+#. Run the following command on a Linux or macOS endpoint to check that it can connect to the Wazuh manager node on port 1517/tcp:
+
+   .. code-block:: console
+
+      # nc -z <WAZUH_MANAGER_ADDRESS> 1517
+
+   If ``nc`` isn't installed, as on Red Hat Enterprise Linux 9, run ``timeout 5 bash -c '</dev/tcp/<WAZUH_MANAGER_ADDRESS>/1517' && echo open``. It prints ``open`` when the port is reachable.
+
+   On a Windows endpoint, run ``Test-NetConnection -ComputerName <WAZUH_MANAGER_ADDRESS> -Port 1517`` in PowerShell. It shows ``TcpTestSucceeded : True`` when the port is reachable.
 
 .. _migration_guide_after_redirecting_wazuh_agent_connections:
 
@@ -60,24 +109,6 @@ After redirecting Wazuh agent connections
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manager master node on a cluster:
-
-#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port.
-
-   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp``
-
-      .. code-block:: console
-
-         # ss -ltn 'sport = :1517'
-
-   b. Run the command below to check if your Linux or macOS endpoint can connect to the Wazuh manager node on port ``1517/tcp``.
-
-      .. code-block:: console
-
-         # nc -z <WAZUH_MANAGER_ADDRESS> 1517
-
-      If ``nc`` isn't installed, as on Red Hat Enterprise Linux 9, run ``timeout 5 bash -c '</dev/tcp/<WAZUH_MANAGER_ADDRESS>/1517' && echo open``. It prints ``open`` when the port is reachable.
-
-   On a Windows endpoint, run ``Test-NetConnection -ComputerName <WAZUH_MANAGER_ADDRESS> -Port 1517`` in PowerShell. It shows ``TcpTestSucceeded : True`` when the port is reachable.
 
 #. Upgrade the Wazuh agents that you pointed by changing the address they resolve:
 
@@ -87,19 +118,13 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
 #. Check the output. It shows how many Wazuh agents upgraded. The ``/root/wazuh-migrate/import/report.md`` file shows the result for each Wazuh agent. Each Wazuh agent upgrades at its next check-in, every 15 minutes by default. If a Wazuh agent didn't upgrade, do the following:
 
-   a. The Wazuh agent wasn't connected: Run the command again later.
+   #. The Wazuh agent wasn't connected: Run the command again later.
 
-   b. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
+   #. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
 
-   c. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
+   #. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
-   d. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Upgrading the Wazuh 4.14 agents to 5.0 <migration_guide_upgrading_the_wazuh_4_14_agents_to_5_0>`.
-
-   .. note::
-
-      -  The migration tool upgrades Linux, Windows, and macOS Wazuh agents, first to 4.14 if they're earlier versions.
-      -  Wazuh agents on other systems, such as Solaris, AIX, HP-UX, or BSD, keep running Wazuh 4.14.
-      -  After the upgrade, each Wazuh agent reloads its group configuration once and can lose the events of those few seconds.
+   #. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Checking for Wazuh agents that use UDP <migration_guide_checking_for_wazuh_agents_that_use_udp>`.
 
 .. _migration_guide_after_updating_the_wazuh_agent_configuration:
 
@@ -108,27 +133,9 @@ After updating the Wazuh agent configuration
 
 Use this procedure to upgrade the Wazuh agents that you pointed to Wazuh 5.0 by changing the ``<address>`` value in ``ossec.conf``.
 
-Before an upgrade, the migration tool checks that the Wazuh manager certificate includes the address that the Wazuh agent used to reach Wazuh 4.14. Once it has the Wazuh manager CA, a Wazuh 5.0 agent connects only to an address in this certificate. The upgrade with the migration tool installs the CA. After a package upgrade without an enrollment token, install the CA as described in :ref:`Upgrading a Wazuh agent manually <migration_guide_upgrading_a_wazuh_agent_manually>`. The migration tool can't detect that you changed the address in ``ossec.conf``, so it skips these Wazuh agents. The ``--agents-moved`` option tells it that these Wazuh agents now use a Wazuh 5.0 address, so it upgrades them.
+The migration tool can't detect that you changed the address in ``ossec.conf``. As a result, it skips these Wazuh agents unless you list them with the ``--agents-moved`` option. Before an upgrade, the migration tool also checks that the Wazuh manager certificate includes the address that the Wazuh agent used to reach Wazuh 4.14. Once it has the Wazuh manager CA, a Wazuh 5.0 agent connects only to an address in this certificate. The upgrade with the migration tool installs the CA.
 
 Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manager master node on a cluster:
-
-#. Check that port ``1517/tcp`` is open on each Wazuh manager node. The upgraded Wazuh agents connect to this port.
-
-   a. Run the command below to confirm the Wazuh manager node is listening on port ``1517/tcp``
-
-      .. code-block:: console
-
-         # ss -ltn 'sport = :1517'
-
-   b. Run the command below to check if your Linux or macOS endpoint can connect to the Wazuh manager node on port ``1517/tcp``.
-
-      .. code-block:: console
-
-         # nc -z <WAZUH_MANAGER_ADDRESS> 1517
-
-      If ``nc`` isn't installed, as on Red Hat Enterprise Linux 9, run ``timeout 5 bash -c '</dev/tcp/<WAZUH_MANAGER_ADDRESS>/1517' && echo open``. It prints ``open`` when the port is reachable.
-
-   On a Windows endpoint, run ``Test-NetConnection -ComputerName <WAZUH_MANAGER_ADDRESS> -Port 1517`` in PowerShell. It shows ``TcpTestSucceeded : True`` when the port is reachable.
 
 #. Get the IDs of the Wazuh agents whose ``ossec.conf`` file you changed. The IDs are in **Agents management** > **Summary** on the Wazuh dashboard.
 
@@ -139,6 +146,8 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
       # ./wazuh-migrate.sh import --upgrade-agents --agents-moved <AGENT_ID1>,<AGENT_ID2>
 
    The command waits until the Wazuh agents check in, every 15 minutes by default, and can take about 20 minutes. The output shows how many Wazuh agents upgraded, and ``/root/wazuh-migrate/import/report.md`` shows the result for each Wazuh agent.
+
+If a Wazuh agent didn't upgrade, see the causes in :ref:`After redirecting Wazuh agent connections <migration_guide_after_redirecting_wazuh_agent_connections>`.
 
 .. _migration_guide_adding_an_address_to_the_wazuh_manager_certificate:
 
