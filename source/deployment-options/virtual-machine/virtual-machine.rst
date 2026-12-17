@@ -145,6 +145,7 @@ The Wazuh components on the VM use these configuration files:
 
 -  Wazuh manager: ``/etc/wazuh-manager/wazuh-manager.conf``
 -  Wazuh indexer: ``/etc/wazuh-indexer/opensearch.yml``
+-  Wazuh indexer index templates and ISM policies: ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml``. See :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>` for more information.
 -  Wazuh dashboard: ``/etc/wazuh-dashboard/opensearch_dashboards.yml``
 -  Wazuh agent: ``/var/ossec/etc/ossec.conf``
 
