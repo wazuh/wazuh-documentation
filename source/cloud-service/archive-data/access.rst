@@ -29,6 +29,7 @@ Getting your API key and the AWS token
 
    .. code-block:: console
       :class: output
+      :emphasize-lines: 3-6
 
       {
         "data": {
