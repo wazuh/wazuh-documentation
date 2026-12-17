@@ -16,10 +16,10 @@ During each scheduled scan, the FIM module compares the monitored entries with t
 The Wazuh agent also synchronizes the current state of the monitored Windows Registry entries with the Wazuh manager, which stores it in the ``wazuh-states-fim-registry-keys`` and ``wazuh-states-fim-registry-values`` indices of the Wazuh indexer.
 
 .. thumbnail:: /images/manual/fim/registry-how-it-works.png
-  :title: Registry how it works
-  :alt: Registry how it works
-  :align: center
-  :width: 80%
+   :title: Registry how it works
+   :alt: Diagram of Windows Registry monitoring in Wazuh: the Wazuh agent sends state synchronization to State sync on the Wazuh manager, which sends events and registry state through the indexer connector to the Wazuh indexer and the Wazuh dashboard
+   :align: center
+   :width: 80%
 
 Configuration
 -------------

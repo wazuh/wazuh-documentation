@@ -145,10 +145,13 @@ The Wazuh components on the VM use these configuration files:
 
 -  Wazuh manager: ``/etc/wazuh-manager/wazuh-manager.conf``
 -  Wazuh indexer: ``/etc/wazuh-indexer/opensearch.yml``
+-  Wazuh indexer index templates and ISM policies: ``/etc/wazuh-indexer/wazuh-indexer-setup/setup.yml``
 -  Wazuh dashboard: ``/etc/wazuh-dashboard/opensearch_dashboards.yml``
 -  Wazuh agent: ``/var/ossec/etc/ossec.conf``
 
 To configure a component, see the :doc:`User manual </user-manual/index>`.
+
+For the ``setup.yml`` keys, see :ref:`Customizing index templates and ISM policies <wazuh_indexer_setup_customizing_templates>`.
 
 The VM sets the Wazuh indexer heap to a quarter of its RAM at its first start. If you change the RAM of the VM later, edit the ``-Xms`` and ``-Xmx`` values in ``/etc/wazuh-indexer/jvm.options``, then restart the Wazuh indexer. Your values are kept after a reboot because the VM sets the heap only at its first start.
 
