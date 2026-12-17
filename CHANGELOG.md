@@ -94,6 +94,8 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 - **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
+- **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
+- **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
 
 ### Fixed
 
@@ -105,6 +107,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the heading levels in the *Uninstalling the Wazuh central components* page of the *Installation guide* documentation. ([#11402](https://github.com/wazuh/wazuh-documentation/pull/11402))
 - **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
+- **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
 - **Post-release**: Added a redirect from the *Upgrade guide* address to the *Migration guide*, so that the link in the update notification of the Wazuh dashboard of 4.14 no longer leads to a missing page. ([#11385](https://github.com/wazuh/wazuh-documentation/pull/11385))
 
 ### Removed
