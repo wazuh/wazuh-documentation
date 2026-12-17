@@ -90,7 +90,7 @@ The Wazuh agent collects information about running processes and services on mon
 
 Security teams can use this inventory to identify unauthorized applications and investigate services configured to start automatically. They can also detect software outside the approved software baseline of the organization. The process inventory provides details such as the process name, command line, process identifier (PID), parent PID, and start time. These details help analysts investigate suspicious processes and determine their potential impact on the endpoint.
 
-Wazuh generates findings when a service is installed, started, stopped, or deleted on a monitored endpoint. To detect malicious processes and persistence or privilege escalation activity, detection rules analyze system logs, Linux Audit events, and Sysmon events.
+Detection rules generate findings from the system logs of a monitored endpoint when a service is installed, started, stopped, or deleted. To detect malicious processes and persistence or privilege escalation activity, detection rules analyze system logs, Linux Audit events, and Sysmon events.
 
 The **Services** tab of the :doc:`IT Hygiene </user-manual/capabilities/system-inventory/viewing-system-inventory-data>` section displays the services installed on monitored endpoints, including their startup state and operational status.
 

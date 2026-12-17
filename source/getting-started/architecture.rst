@@ -116,8 +116,8 @@ Wazuh CTI content, GeoIP updates, remote agent upgrades, and package installatio
 +------------------------+-----------------------------+---------+-------------------------------------------------+
 | Wazuh dashboard        | ``api.cloud.wazuh.com``     | 443/TCP | Wazuh CTI registration of the environment       |
 +------------------------+-----------------------------+---------+-------------------------------------------------+
-| Wazuh manager          | ``packages.wazuh.com``      | 443/TCP | Wazuh Package Kit (WPK) files for remote Wazuh  |
-|                        |                             |         | agent upgrades                                  |
+| Wazuh manager          | ``packages.wazuh.com``      | 443/TCP | Wazuh signed package (WPK) files for remote     |
+|                        |                             |         | Wazuh agent upgrades                            |
 +------------------------+-----------------------------+---------+-------------------------------------------------+
 | All central components | ``packages.wazuh.com``      | 443/TCP | Installation and upgrade of the Wazuh central   |
 |                        |                             |         | components                                      |
