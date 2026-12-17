@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the descriptions of the agent name rules in the *client* reference and the *agent-auth* tool, the PowerShell execution policy in the *Command module* reference, the wildcard characters in the *syscheck* reference, and the `path` prefix and examples in the *AWS S3 module* reference. ([#11253](https://github.com/wazuh/wazuh-documentation/pull/11253))
 - **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, added the stop step and made removing `/var/ossec` a numbered step in the AIX section of *Uninstalling the Wazuh agent*, and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254))
 - **Post-release**: Updated the *Upgrading the Wazuh agent* documentation with a paragraph on importing the Wazuh GPG key into the RPM keyring before a remote upgrade of Wazuh agents on RPM endpoints that enforce signatures. ([#11343](https://github.com/wazuh/wazuh-documentation/pull/11343))
+- **Post-release**: Marked the first row of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11400](https://github.com/wazuh/wazuh-documentation/pull/11400))
 
 ## [v4.14.10]
 
