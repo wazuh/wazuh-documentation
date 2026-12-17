@@ -94,6 +94,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 - **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
+- **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
 
 ### Fixed
 
