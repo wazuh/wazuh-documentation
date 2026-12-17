@@ -92,6 +92,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
 - **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
+- **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 
 ### Fixed
 
