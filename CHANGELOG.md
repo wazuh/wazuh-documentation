@@ -93,6 +93,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
+- **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
 - **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
 
 ### Fixed
@@ -102,6 +103,9 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Connecting and upgrading the Wazuh agents* page of the *Migration guide* documentation with the WPK repository address of the folder where the packages are published, a section on using your own copy of the WPK packages, and the warning, note, and connection checks placed before the upgrade steps. ([#11383](https://github.com/wazuh/wazuh-documentation/pull/11383)) ([#11396](https://github.com/wazuh/wazuh-documentation/pull/11396))
 - **Post-release**: Updated the `re` modifier description in the *Rules* page and the `kvdb_decode_bitmask` example in the *Key-Value Databases (KVDBs)* page of the *Data analysis* documentation. ([#11395](https://github.com/wazuh/wazuh-documentation/pull/11395))
 - **Post-release**: Marked the first row of the environment variables table in the *Wazuh Docker utilities* page and of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11399](https://github.com/wazuh/wazuh-documentation/pull/11399))
+- **Post-release**: Updated the heading levels in the *Uninstalling the Wazuh central components* page of the *Installation guide* documentation. ([#11402](https://github.com/wazuh/wazuh-documentation/pull/11402))
+- **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
+- **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 
 ### Removed
 
