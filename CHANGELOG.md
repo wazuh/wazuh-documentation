@@ -92,12 +92,14 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
 - **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
+- **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 
 ### Fixed
 
 - **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
 - **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
 - **Post-release**: Updated the *Connecting and upgrading the Wazuh agents* page of the *Migration guide* documentation with the WPK repository address of the folder where the packages are published, a section on using your own copy of the WPK packages, and the warning, note, and connection checks placed before the upgrade steps. ([#11383](https://github.com/wazuh/wazuh-documentation/pull/11383)) ([#11396](https://github.com/wazuh/wazuh-documentation/pull/11396))
+- **Post-release**: Updated the `re` modifier description in the *Rules* page and the `kvdb_decode_bitmask` example in the *Key-Value Databases (KVDBs)* page of the *Data analysis* documentation. ([#11395](https://github.com/wazuh/wazuh-documentation/pull/11395))
 
 ### Removed
 
