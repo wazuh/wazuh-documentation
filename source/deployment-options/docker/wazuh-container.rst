@@ -108,7 +108,7 @@ In the multi-node stack, the Nginx container publishes ports 1517 and 1514, and 
 
 +----------+-------------------------------------------+
 | **Port** | **Component**                             |
-+----------+-------------------------------------------+
++==========+===========================================+
 | 1517     | Wazuh 5.x agent connection and enrollment |
 +----------+-------------------------------------------+
 | 1514     | Wazuh 4.x agent connection                |
