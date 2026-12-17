@@ -126,7 +126,7 @@ Create custom integration
 
 An integration is a logical grouping of decoders, key-value databases (KVDBs), and rules that belong to a common log source or product. Perform the following steps on the Wazuh dashboard in **Ruleset management**.
 
-#. Go to **Ruleset management** → **Overview** → **Integrations** → **Actions** → **Create**. Make sure the :doc:`space </user-manual/data-analysis/space>` selector reads Draft.
+#. Go to **Ruleset management** > **Overview** > **Integrations** > **Actions** > **Create**. Make sure the :doc:`space </user-manual/data-analysis/space>` selector reads Draft.
 
 #. In the form, enter the following values. Make sure the integration is **Enabled**, then click **Create integration**:
 
@@ -145,7 +145,7 @@ Create a custom rule
 
 Wazuh rules define the detection logic for identifying relevant security activity in decoded events. Make sure the space selector reads **Draft** and then follow these steps to create a custom rule.
 
-#. Go to **Ruleset management** → **Detection** → **Rules**, and click **Actions** → **Create**.
+#. Go to **Ruleset management** > **Detection** > **Rules**, and click **Actions** > **Create**.
 
 #. Select **YAML Editor**, choose the integration ``wazuh-fim-custom``, and paste the rule below:
 
@@ -197,7 +197,7 @@ Promote the rule from the draft to the test space
 
 In the draft space, you create and refine your integrations, decoders, and rules. Promoting this rule to the test space allows you to validate it before introducing it to production. Make sure the space selector reads **Draft**, then follow these steps to promote the content.
 
-#. Go to **Ruleset management** → **Overview**, and click **Space actions** → **Promote**. The **Promote** page lists every pending change in the Draft space, not only this rule.
+#. Go to **Ruleset management** > **Overview**, and click **Space actions** > **Promote**. The **Promote** page lists every pending change in the Draft space, not only this rule.
 
    .. thumbnail:: /images/manual/fim/space-actions-promote.png
       :title: Space actions
@@ -224,9 +224,9 @@ Promote the rule from test to custom
 
 Promoting your rule makes it available in production, where detectors can use it to analyze incoming events. Make sure the space selector reads **Test**, then follow these steps to promote the rule.
 
-#. Go to **Ruleset management → Overview**.
+#. Go to **Ruleset management** > **Overview**.
 
-#. Click **Space actions** → **Promote**, then click **Promote**. Type ``promote`` in the confirmation dialog, and click **Promote** again.
+#. Click **Space actions** > **Promote**, then click **Promote**. Type ``promote`` in the confirmation dialog, and click **Promote** again.
 
    .. thumbnail:: /images/manual/fim/promote-test.png
      :title: Promote test
@@ -247,7 +247,7 @@ Create a detector
 
 A detector is the scheduled job that executes your rule. It scans indexed events from monitored endpoints at a defined interval, applies the selected rules, and generates findings when matches occur. Follow these steps to create a detector. Create the detector before you run the test. The detector checks only the events indexed after it starts.
 
-#. Go to **Ruleset management** → **Detection** → **Detectors** → **Create detector**.
+#. Go to **Ruleset management** > **Detection** > **Detectors** > **Create detector**.
 
    .. thumbnail:: /images/manual/fim/detector-list.png
      :title: Detector list
