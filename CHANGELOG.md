@@ -104,6 +104,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Marked the first row of the environment variables table in the *Wazuh Docker utilities* page and of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11399](https://github.com/wazuh/wazuh-documentation/pull/11399))
 - **Post-release**: Updated the heading levels in the *Uninstalling the Wazuh central components* page of the *Installation guide* documentation. ([#11402](https://github.com/wazuh/wazuh-documentation/pull/11402))
 - **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
+- **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 
 ### Removed
 
