@@ -17,7 +17,7 @@ Getting your API key and the AWS token
 --------------------------------------
 
 #. Obtain your Wazuh Cloud API key by following the steps outlined in the API :doc:`Authentication </cloud-service/apis/authentication>` section.
-#. Use the POST /platform/environments/<CLOUD_ID>/storage/credentials API endpoint with your key to get temporary AWS credentials. For example, the following request generates credentials valid for ``3600`` seconds that grant access to the archive data of the environment with Cloud ID ``012345678ab``.
+#. Use the ``POST /platform/environments/<CLOUD_ID>/storage/credentials`` API endpoint with your key to get temporary AWS credentials. For example, the following request generates credentials valid for ``3600`` seconds that grant access to the archive data of the environment with Cloud ID ``012345678ab``.
 
    .. code-block:: bash
       :emphasize-lines: 1
