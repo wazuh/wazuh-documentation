@@ -103,6 +103,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the `re` modifier description in the *Rules* page and the `kvdb_decode_bitmask` example in the *Key-Value Databases (KVDBs)* page of the *Data analysis* documentation. ([#11395](https://github.com/wazuh/wazuh-documentation/pull/11395))
 - **Post-release**: Marked the first row of the environment variables table in the *Wazuh Docker utilities* page and of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11399](https://github.com/wazuh/wazuh-documentation/pull/11399))
 - **Post-release**: Updated the heading levels in the *Uninstalling the Wazuh central components* page of the *Installation guide* documentation. ([#11402](https://github.com/wazuh/wazuh-documentation/pull/11402))
+- **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
 
 ### Removed
 
