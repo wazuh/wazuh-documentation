@@ -118,13 +118,13 @@ Perform the following steps on the Wazuh 5.0 manager, or on the Wazuh 5.0 manage
 
 #. Check the output. It shows how many Wazuh agents upgraded. The ``/root/wazuh-migrate/import/report.md`` file shows the result for each Wazuh agent. Each Wazuh agent upgrades at its next check-in, every 15 minutes by default. If a Wazuh agent didn't upgrade, do the following:
 
-   a. The Wazuh agent wasn't connected: Run the command again later.
+   #. The Wazuh agent wasn't connected: Run the command again later.
 
-   b. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
+   #. The Wazuh agent failed to upgrade: It keeps working as a Wazuh 4.14 agent. See ``/var/ossec/logs/upgrade.log`` on the Wazuh agent for the cause.
 
-   c. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
+   #. The migration tool skipped it because its address isn't in the Wazuh manager certificate: See :ref:`Adding an address to the Wazuh manager certificate <migration_guide_adding_an_address_to_the_wazuh_manager_certificate>`.
 
-   d. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Checking for Wazuh agents that use UDP <migration_guide_checking_for_wazuh_agents_that_use_udp>`.
+   #. The Wazuh agent connects over UDP: Switch it to TCP, and run the command again. See :ref:`Checking for Wazuh agents that use UDP <migration_guide_checking_for_wazuh_agents_that_use_udp>`.
 
 .. _migration_guide_after_updating_the_wazuh_agent_configuration:
 
