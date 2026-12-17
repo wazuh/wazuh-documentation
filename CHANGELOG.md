@@ -98,7 +98,7 @@ All notable changes to this project will be documented in this file.
 
 - **Post-release**: Updated the custom integrations sentence in the *Log data analysis* page of the *Log data collection* documentation to refer to the standard policy and link it to the *Key concepts* page. ([#11378](https://github.com/wazuh/wazuh-documentation/pull/11378))
 - **Post-release**: Added the `sha512` checksum link to each WPK in the *Upgrade agents* documentation, and expanded WPK on its first use in the *Wazuh agent identity verification* documentation. ([#11382](https://github.com/wazuh/wazuh-documentation/pull/11382))
-- **Post-release**: Updated the WPK repository address in the *Connecting and upgrading the Wazuh agents* page of the *Migration guide* documentation to the folder where the packages are published. ([#11383](https://github.com/wazuh/wazuh-documentation/pull/11383))
+- **Post-release**: Updated the *Connecting and upgrading the Wazuh agents* page of the *Migration guide* documentation with the WPK repository address of the folder where the packages are published, a section on using your own copy of the WPK packages, and the warning, note, and connection checks placed before the upgrade steps. ([#11383](https://github.com/wazuh/wazuh-documentation/pull/11383)) ([#11396](https://github.com/wazuh/wazuh-documentation/pull/11396))
 - **Post-release**: Updated the `re` modifier description in the *Rules* page and the `kvdb_decode_bitmask` example in the *Key-Value Databases (KVDBs)* page of the *Data analysis* documentation. ([#11395](https://github.com/wazuh/wazuh-documentation/pull/11395))
 
 ### Removed
