@@ -624,11 +624,20 @@ paths:
   /_plugins/_content_manager/promote:
     $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1promote'
 
+  /_plugins/_content_manager/policy/resources:
+    $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1policy~1resources'
+
   /_plugins/_content_manager/policy/{space}:
     $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1policy~1{space}'
 
   /_plugins/_content_manager/space/{space}:
     $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1space~1{space}'
+
+  /_plugins/_content_manager/space/{space}/normalization:
+    $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1space~1{space}~1normalization'
+
+  /_plugins/_content_manager/space/{space}/detection:
+    $ref: 'content_manager_api.yml#/paths/~1_plugins~1_content_manager~1space~1{space}~1detection'
 
   /_plugins/_alerting/monitors:
     $ref: 'alerting_api.yml#/paths/~1_plugins~1_alerting~1monitors'
