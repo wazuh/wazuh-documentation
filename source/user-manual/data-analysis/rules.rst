@@ -302,14 +302,9 @@ Multiple modifiers can be chained: ``field|modifier1|modifier2: value``.
 |                  | invocations where attackers swap the flag prefix to      |                                                             |
 |                  | evade signatures.                                        |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
-| ``re``           | Matches against a PCRE regular expression. Submodifiers  | ``process.thread.name|re: "^Repair"``                       |
-|                  | can be chained with ``re|<flag>``:                       |                                                             |
-|                  |                                                          |                                                             |
-|                  | - ``i``: case-insensitive matching.                      |                                                             |
-|                  | - ``m``: multi-line mode (``^``/``$`` match the          |                                                             |
-|                  |   start/end of each line).                               |                                                             |
-|                  | - ``s``: single-line mode (``.`` also matches newline    |                                                             |
-|                  |   characters).                                           |                                                             |
+| ``re``           | Matches against a PCRE regular expression. It takes no   | ``process.thread.name|re: "^Repair"``                       |
+|                  | flags, such as i, m, or s, and it can't follow another   |                                                             |
+|                  | modifier.                                                |                                                             |
 +------------------+----------------------------------------------------------+-------------------------------------------------------------+
 | ``cidr``         | Matches when the field value (an IPv4 or IPv6 address)   | ``source.ip|cidr: 10.42.0.0/16``                            |
 |                  | falls within the specified CIDR subnet. IPv6 addresses   |                                                             |
