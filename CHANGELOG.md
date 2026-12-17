@@ -90,6 +90,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Wazuh CTI* documentation with the Open Feed and Professional Feed wording, the Wazuh Console steps to unregister a deployment, and the Wazuh normalization engine name. ([#11379](https://github.com/wazuh/wazuh-documentation/pull/11379))
 - **Post-release**: Updated the *Wazuh indexer* documentation in *User manual* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use, and to state where the Wazuh manager stores the `wazuh-manager` user password. ([#11380](https://github.com/wazuh/wazuh-documentation/pull/11380))
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
+- **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 
 ### Fixed
 
