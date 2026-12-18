@@ -53,7 +53,7 @@ When the specified retention period has passed, Wazuh removes any archived files
 Support plan
 ^^^^^^^^^^^^
 
-This setting indicates whether the support level is premium or standard.
+This basic setting indicates whether the support level is premium or standard.
 
 .. _cloud_settings_data_ingestion_rate:
 
