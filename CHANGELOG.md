@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 
 - **Post-release**: Updated the *Backup guide* documentation to back up and restore the Wazuh indexer data, using a snapshot, and the Wazuh indexer security configuration, and updated its restore steps. ([#11211](https://github.com/wazuh/wazuh-documentation/pull/11211))
 - **Post-release**: Updated the *Settings*, *Limits* and *Limitations* pages of the *Wazuh Cloud service* documentation to label the Support plan as a basic setting, to say that Wazuh Support gives the limit values of an environment, and to remove the statement that only read operations are supported from the Restricted API access limitation, so it names just write operations through the Wazuh indexer API. ([#11417](https://github.com/wazuh/wazuh-documentation/pull/11417))
+- **Post-release**: Updated the *Wazuh server*, *Wazuh server API* and *Wazuh server cluster* documentation to say that each node of a cluster runs its own integrations and forwards only its own alerts, that worker nodes don't load synchronized decoders, rules and CDB lists on their own, that `max_login_attempts` counts failed logins, and that `PUT /security/config` resets the settings left out of the request, and to run `apt-get update` before the first APT install when adding a Wazuh server node. ([#11423](https://github.com/wazuh/wazuh-documentation/pull/11423))
 
 ### Fixed
 
