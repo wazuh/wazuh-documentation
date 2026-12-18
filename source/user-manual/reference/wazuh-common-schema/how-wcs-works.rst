@@ -61,16 +61,14 @@ Categories
 
 Categories group integrations by the type of activity they monitor. Every integration belongs to a category, and the category selects the data streams its events and findings are written to: ``wazuh-events-v5-<CATEGORY>`` and ``wazuh-findings-v5-<CATEGORY>``. The category of an event is in the ``wazuh.integration.category`` field. Wazuh uses the following categories:
 
--  ``access-management``: Identity and access management services, such as Okta, Keycloak, and JumpCloud.
--  ``applications``: Web servers and business applications, such as Apache HTTP Server, NGINX, and Google Workspace.
--  ``cloud-services``: Cloud platforms and services, such as AWS, Microsoft Azure, Google Cloud, and GitHub.
--  ``network-activity``: Network devices and network traffic, such as Cisco ASA, Fortinet, and pfSense firewalls, and NetFlow.
--  ``security``: Security tools, such as Suricata, Microsoft 365 Defender, and SentinelOne.
--  ``system-activity``: Operating systems and system auditing, such as Linux, Windows, macOS, and auditd.
--  ``other``: Sources that don't fit any other category.
--  ``unclassified``: Events that no integration recognizes. Wazuh indexes them only when the policy enables unclassified events.
-
-You can find example log types for each category in the :doc:`Wazuh Common Schema (WCS) </user-manual/wazuh-indexer/wazuh-common-schema>` section of the Wazuh indexer documentation.
+-  ``access-management``: Identity and access management services, such as Okta, Keycloak, and JumpCloud. Example log types: ``okta``, ``keycloak``, and ``jumpcloud``.
+-  ``applications``: Web servers and business applications, such as Apache HTTP Server, NGINX, and Google Workspace. Example log types: ``apache-http``, ``nginx``, and ``google-workspace``.
+-  ``cloud-services``: Cloud platforms and services, such as AWS, Microsoft Azure, Google Cloud, and GitHub. Example log types: ``aws``, ``azure``, ``gcp``, and ``github``.
+-  ``network-activity``: Network devices and network traffic, such as Cisco ASA, Fortinet, and pfSense firewalls, and NetFlow. Example log types: ``cisco-asa``, ``fortinet``, ``pfsense``, and ``netflow``.
+-  ``security``: Security tools, such as Suricata, Microsoft 365 Defender, and SentinelOne. Example log types: ``crowdstrike``, ``suricata``, ``m365-defender``, and ``sentinel-one``.
+-  ``system-activity``: Operating systems and system auditing, such as Linux, Windows, macOS, and auditd. Example log types: ``linux``, ``windows``, ``macos``, and ``auditd``.
+-  ``other``: Sources that don't fit any other category. Example log types: ``mysql``, ``postgresql``, and ``mongodb``.
+-  ``unclassified``: Events that no integration recognizes. Wazuh indexes them only when the policy enables unclassified events. The pipeline assigns this category automatically. Don't use it as the category of new integrations or rules, even though the API accepts it.
 
 Index templates and mappings
 ----------------------------

@@ -40,7 +40,7 @@ Wazuh stores security events and findings in :doc:`dedicated data streams </user
    :align: center
    :width: 80%
 
-Wazuh normalizes collected logs into the :ref:`Wazuh Common Schema (WCS) <wazuh_common_schema>`, extracting fields such as timestamps, source and destination IP addresses, usernames, processes, and event types. This consistent data model allows threat hunters to search and correlate activity across multiple data streams in the **Discover** section of the Wazuh dashboard. For the query syntax of the **Discover** and **Threat Hunting** search bars, see :ref:`Searching findings and events with DQL <wazuh_dashboard_global_queries_searching_findings_and_events_with_dql>`.
+Wazuh normalizes collected logs into the :ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>`, extracting fields such as timestamps, source and destination IP addresses, usernames, processes, and event types. This consistent data model allows threat hunters to search and correlate activity across multiple data streams in the **Discover** section of the Wazuh dashboard. For the query syntax of the **Discover** and **Threat Hunting** search bars, see :ref:`Searching findings and events with DQL <wazuh_dashboard_global_queries_searching_findings_and_events_with_dql>`.
 
 The **Discover** section of the Wazuh dashboard lets security teams search and correlate data across Wazuh security events, inventory, vulnerability, and other telemetry.
 

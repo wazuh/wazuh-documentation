@@ -8,7 +8,7 @@ Integrations guide: Elastic, OpenSearch, Splunk
 
 Use the Wazuh integrations to analyze Wazuh 5.0 findings and events in Elasticsearch, OpenSearch, or Splunk,
 alongside your other security data. A Logstash pipeline reads the events and findings data streams of the
-:doc:`Wazuh Common Schema (WCS) </user-manual/wazuh-indexer/wazuh-common-schema>` from the Wazuh indexer. It
+:ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>` from the Wazuh indexer. It
 delivers them to the following platforms:
 
 -  :doc:`Elasticsearch <elastic-stack/index>`
