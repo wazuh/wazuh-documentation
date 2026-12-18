@@ -33,4 +33,4 @@ You choose the region when you create the environment. You can't change it after
 Platform limits
 ---------------
 
-Wazuh Cloud has fixed limits on dashboards and queries that run at the same time, and on API request rates. Most environments never reach them. Contact Wazuh support if they affect you.
+Wazuh Cloud has fixed limits on dashboards and queries that run at the same time, and on API request rates. Most environments never reach them. Contact Wazuh support if they affect you, or to learn the limit values for your environment.
