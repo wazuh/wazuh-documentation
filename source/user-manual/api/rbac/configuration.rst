@@ -15,11 +15,11 @@ Set RBAC mode
 
 As explained in the :doc:`how it works <how-it-works>` section, you can modify the RBAC mode and change it to ``white`` or ``black`` using the :api-ref:`PUT /security/config <operation/api.controllers.security_controller.put_security_config>` endpoint. You can also restore it to default with the :api-ref:`DELETE /security/config <operation/api.controllers.security_controller.delete_security_config>` endpoint.
 
-Below is an example of how to change RBAC mode using a cURL command. Replace ``<DESIRED_RBAC_MODE>`` with the mode to enable (``white`` or ``black``):
+Below is an example of how to change RBAC mode using a cURL command. Replace ``<DESIRED_RBAC_MODE>`` with the mode to enable (``white`` or ``black``), and ``<AUTH_TOKEN_EXP_TIMEOUT>`` with the current token expiration time in seconds. The request replaces the whole security configuration, so a setting left out of it goes back to its default value:
 
 .. code-block:: console
 
-   # curl -k -X PUT "https://localhost:55000/security/config?pretty=true" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"rbac_mode\":\"<DESIRED_RBAC_MODE>\"}"
+   # curl -k -X PUT "https://localhost:55000/security/config?pretty=true" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"auth_token_exp_timeout\":<AUTH_TOKEN_EXP_TIMEOUT>,\"rbac_mode\":\"<DESIRED_RBAC_MODE>\"}"
 
 .. code-block:: none
    :class: output

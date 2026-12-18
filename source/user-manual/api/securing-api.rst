@@ -114,8 +114,8 @@ The default limit is 300 requests per minute. Adjust this by changing the ``max_
 5. Limit login attempts
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-To protect against brute force attacks, you can limit login attempts from the same IP address within a specific timeframe. Exceeding this limit blocks the IP address for the duration of that period.
+To protect against brute force attacks, you can limit failed login attempts from the same IP address within a specific timeframe. Exceeding this limit blocks the IP address for the duration of that period.
 
-By default, you're allowed 50 login attempts per 300-second period. To adjust these limits, edit the ``max_login_attempts`` and/or ``block_time`` settings in ``/var/ossec/api/configuration/api.yaml``.
+By default, you're allowed 50 failed login attempts per 300-second period. To adjust these limits, edit the ``max_login_attempts`` and/or ``block_time`` settings in ``/var/ossec/api/configuration/api.yaml``.
 
 For a complete guide, see :doc:`Wazuh server API configuration <configuration>`.
