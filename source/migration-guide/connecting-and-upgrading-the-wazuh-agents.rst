@@ -51,7 +51,7 @@ You can also upgrade each Wazuh agent as described in :ref:`Upgrading a Wazuh ag
 Using your own copy of the WPK packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Wazuh manager downloads the Wazuh agent upgrade (WPK) packages from ``packages.wazuh.com``, where they are published under ``https://packages.wazuh.com/production/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, follow these steps to serve the packages from a web server that it can reach:
+The Wazuh manager downloads the Wazuh signed package (WPK) files from ``packages.wazuh.com``, where they are published under ``https://packages.wazuh.com/production/5.x/wpk/``, and serves them to the Wazuh agents. If the Wazuh 5.0 manager can't reach that address, follow these steps to serve the packages from a web server that it can reach:
 
 #. Copy the WPK packages to the web server. Use the same folder structure as ``https://packages.wazuh.com/production/5.x/wpk/``, for example ``linux/deb/amd64/``.
 
