@@ -63,6 +63,10 @@ The ``location`` field specifies where the log data comes from. It includes the 
 .. note::
    With ``log_format`` set to ``journald``, the Wazuh agent ignores ``age``, ``reconnect_time``, ``ignore``, ``restrict``, ``multiline_regex``, ``frequency``, ``alias``, ``label``, ``ignore_binaries``, and ``exclude``. It logs warning 8004 for each one it finds. With ``log_format`` set to ``macos``, it ignores the same options except ``ignore`` and ``restrict``.
 
+.. note::
+
+   On Linux and macOS, do not set ``location`` to a named pipe or a device. The Wazuh agent does not collect events from them, and while a named pipe has no data, it can stop the collection from the other log sources of the Wazuh agent.
+
 For log file names, you can use ``strftime`` format strings. For example, you can reference a log file named ``file.log-2024-04-26`` by ``file.log-%Y-%m-%d``.
 
 Wildcards can be used on Linux and Windows systems, if the log file doesn't exist at ``wazuh-logcollector`` start time, such log will be re-scanned after ``logcollector.vcheck_files`` seconds.
@@ -376,7 +380,7 @@ Default value: n/a. Allowed values are listed below:
 +--------------------+----------------------------------------------------------------------------------------------+
 | syslog             | Used for plain text files in syslog-like format (one entry per line).                        |
 +--------------------+----------------------------------------------------------------------------------------------+
-| syslog-pipe        | Used for reading from named pipes in syslog format.                                          |
+| syslog-pipe        | Read exactly like ``syslog``, one entry per line. Kept for compatibility.                    |
 +--------------------+----------------------------------------------------------------------------------------------+
 
 .. note::
