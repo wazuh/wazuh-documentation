@@ -8,7 +8,7 @@
 Wazuh Common Schema (WCS)
 =========================
 
-The Wazuh Common Schema (WCS) defines the fields the Wazuh indexer uses to store events. WCS is based on the Elastic Common Schema (ECS) 9.1.0 and includes all ECS fields. Data from every source is normalized to the same field names and types, so you can search and correlate events from different integrations in the same way. To learn how the Wazuh indexer applies WCS templates and event categories, see :doc:`Wazuh Common Schema (WCS) </user-manual/wazuh-indexer/wazuh-common-schema>`.
+The Wazuh Common Schema (WCS) defines the fields the Wazuh indexer uses to store events. WCS is based on the Elastic Common Schema (ECS) 9.1.0 and includes all ECS fields. Data from every source is normalized to the same field names and types, so you can search and correlate events from different integrations in the same way. To learn how WCS is organized, including its event categories and index templates, see :doc:`How the Wazuh Common Schema works </user-manual/reference/wazuh-common-schema/how-wcs-works>`.
 
 WCS extends ECS with field sets specific to Wazuh security monitoring:
 
