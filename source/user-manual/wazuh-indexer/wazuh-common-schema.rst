@@ -6,7 +6,7 @@
 Event categories and data streams
 =================================
 
-Every Wazuh event belongs to one category. The Wazuh indexer stores the events of each category in the ``wazuh-events-v5-<CATEGORY>`` data stream, and detectors write the findings for those events to ``wazuh-findings-v5-<CATEGORY>``. To learn what the Wazuh Common Schema (WCS) is, which fields it defines, and what each category covers, see :ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>` in the reference documentation.
+Every Wazuh event belongs to one category. The Wazuh indexer stores the events of each category in the ``wazuh-events-v5-<CATEGORY>`` data stream, and detectors write the findings for those events to ``wazuh-findings-v5-<CATEGORY>``. To learn what the Wazuh Common Schema (WCS) is, which fields it defines, and what each category covers, see :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>` in the reference documentation.
 
 Category keys
 -------------

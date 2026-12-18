@@ -36,7 +36,7 @@ The diagram below shows how an incoming event moves through the Wazuh normalizat
 Policies consist of an ordered set of stages that perform pre-filtering, decoding, enrichment, post-filtering, and output delivery. The pre-filtering, enrichment, and post-filtering stages are optional, and each policy configuration can omit or disable them. Each event passes through the following ordered stages inside a policy:
 
 -  **Pre-filtering** *(optional)*: Evaluated before decoding. If configured, events that do not satisfy the filter conditions are discarded immediately, avoiding unnecessary decoding work. If no pre-filter is configured, all events proceed to the decoding stage unconditionally.
--  :ref:`Decoding <decoding_process>`: Normalizes and extracts fields from the raw event, mapping them to the :ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>`. This stage is mandatory as every event must traverse the decoder tree.
+-  :ref:`Decoding <decoding_process>`: Normalizes and extracts fields from the raw event, mapping them to the :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>`. This stage is mandatory as every event must traverse the decoder tree.
 -  :ref:`Enrichment <enrichment>` *(optional)*: This stage involves plugins that augment the normalized event with additional context after decoding. Built-in plugins include GeoIP geolocation and indicator of compromise (IOC) matching. Enrichment can be fully disabled at the policy level. When disabled, the normalized event is passed directly to the next stage.
 -  **Post-filtering** *(optional)*: Evaluated after enrichment (or after decoding if enrichment is disabled). If configured, events that do not satisfy the filter conditions are discarded before reaching the outputs. If no post-filter is configured, all events are forwarded unconditionally.
 -  :ref:`Outputs <output_process>`: Sends the final processed events to the Wazuh indexer or other downstream components.
@@ -56,7 +56,7 @@ Wazuh provides a built-in ``standard`` policy that covers all supported :ref:`lo
 Decoding process
 ^^^^^^^^^^^^^^^^
 
-The decoding process converts the unstructured or semi-structured raw event received by the Wazuh normalization engine into a schema-based JSON document aligned with the :ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>`.
+The decoding process converts the unstructured or semi-structured raw event received by the Wazuh normalization engine into a schema-based JSON document aligned with the :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>`.
 
 All events enter the decoder stage through the ``root`` decoder, which acts as the entry point of the decoder tree. The root decoder evaluates the event and, upon matching, passes it down to the appropriate child decoders for progressively more specialized processing. Each decoder in the tree applies its own field mappings and transformations.
 
@@ -251,7 +251,7 @@ To view these events in **Discover**, select an index pattern that matches ``waz
 Event format
 ------------
 
-The Wazuh agent collects raw logs and forwards them to the Wazuh manager with added agent and cluster metadata. The Wazuh normalization engine then decodes, normalizes, and enriches each log into a JSON document that follows the Wazuh Common Schema (WCS). WCS is the set of field names and types that every Wazuh event uses, whatever its source, so one query or dashboard covers events from all your sources. For the field sets, event categories, and the complete field list, see :ref:`Wazuh Common Schema (WCS) <reference_wazuh_common_schema>` in the reference documentation.
+The Wazuh agent collects raw logs and forwards them to the Wazuh manager with added agent and cluster metadata. The Wazuh normalization engine then decodes, normalizes, and enriches each log into a JSON document that follows the Wazuh Common Schema (WCS). WCS is the set of field names and types that every Wazuh event uses, whatever its source, so one query or dashboard covers events from all your sources. For the field sets, event categories, and the complete field list, see :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>` in the reference documentation.
 
 The following sample logs illustrate the transformation process:
 
