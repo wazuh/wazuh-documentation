@@ -26,6 +26,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Upgrading the Wazuh agent* documentation with a paragraph on importing the Wazuh GPG key into the RPM keyring before a remote upgrade of Wazuh agents on RPM endpoints that enforce signatures. ([#11343](https://github.com/wazuh/wazuh-documentation/pull/11343))
 - **Post-release**: Marked the first row of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11400](https://github.com/wazuh/wazuh-documentation/pull/11400))
 - **Post-release**: Fixed the *Access* page of the *Archive data* documentation in the *Wazuh Cloud service* section, which used the `POST /storage/token` endpoint that no longer works, to use `POST /platform/environments/<CLOUD_ID>/storage/credentials` with its new request, response and AWS profile examples. ([#11401](https://github.com/wazuh/wazuh-documentation/pull/11401))
+- **Post-release**: Added a note on named pipes and devices to the `location` option, and reworded the `syslog-pipe` value of `log_format`, in the *localfile* reference documentation. ([#11418](https://github.com/wazuh/wazuh-documentation/pull/11418))
 
 ## [v4.14.10]
 
