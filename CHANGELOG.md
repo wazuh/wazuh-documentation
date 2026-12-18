@@ -110,6 +110,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 - **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
+- **Post-release**: Updated the *Limitations* page of the *Wazuh Cloud service* documentation to point readers to Wazuh support for the limit values of their environment. ([#11420](https://github.com/wazuh/wazuh-documentation/pull/11420))
 
 ### Removed
 
