@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Post-release**: Updated the *Backup guide* documentation to back up and restore the Wazuh indexer data, using a snapshot, and the Wazuh indexer security configuration, and updated its restore steps. ([#11211](https://github.com/wazuh/wazuh-documentation/pull/11211))
+- **Post-release**: Updated the *Settings*, *Limits* and *Limitations* pages of the *Wazuh Cloud service* documentation to label the Support plan as a basic setting, to say that Wazuh Support gives the limit values of an environment, and to state that write operations through the Wazuh indexer API aren't permitted. ([#11417](https://github.com/wazuh/wazuh-documentation/pull/11417))
 
 ### Fixed
 
