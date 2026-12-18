@@ -96,6 +96,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
 - **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
 - **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
+- **Post-release**: Updated the *Amazon Machine Images (AMI)* documentation to link the Wazuh 5.0 AWS Marketplace listings for the x86_64 and aarch64 architectures. ([#11413](https://github.com/wazuh/wazuh-documentation/pull/11413))
 
 ### Fixed
 

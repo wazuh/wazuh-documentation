@@ -18,15 +18,19 @@ All Wazuh central components run on one instance, in an all-in-one configuration
 Packages list
 -------------
 
-.. |AMI_PRODUCT_PAGE| replace:: `Wazuh All-In-One Deployment <https://aws.amazon.com/marketplace/pp/prodview-eju4flv5eqmgq>`__
+.. |AMI_PRODUCT_PAGE_AMD64| replace:: `Wazuh All-In-One Deployment AMD64 <https://aws.amazon.com/marketplace/pp/prodview-tuhyxrynag6l6>`__
+
+.. |AMI_PRODUCT_PAGE_ARM64| replace:: `Wazuh All-In-One Deployment ARM64 <https://aws.amazon.com/marketplace/pp/prodview-ngu4erxiympla>`__
 
 .. |var_WAZUH_CURRENT_AMI| replace:: ``|WAZUH_CURRENT_AMI|``
 
-+---------------------+-------------------------------+-------------+-------------------------+---------------------+
-| Distribution        | Architecture                  | VM format   | Wazuh release           | Product page        |
-+=====================+===============================+=============+=========================+=====================+
-| Amazon Linux 2023   | ``x86_64``, ``aarch64``       | AWS AMI     | |var_WAZUH_CURRENT_AMI| | |AMI_PRODUCT_PAGE|  |
-+---------------------+-------------------------------+-------------+-------------------------+---------------------+
++---------------------+-------------------------------+-------------+-------------------------+------------------------------------+
+| Distribution        | Architecture                  | VM format   | Wazuh release           | Product page                       |
++=====================+===============================+=============+=========================+====================================+
+| Amazon Linux 2023   | ``x86_64``                    | AWS AMI     | |var_WAZUH_CURRENT_AMI| | |AMI_PRODUCT_PAGE_AMD64|           |
++---------------------+-------------------------------+-------------+-------------------------+------------------------------------+
+| Amazon Linux 2023   | ``aarch64``                   | AWS AMI     | |var_WAZUH_CURRENT_AMI| | |AMI_PRODUCT_PAGE_ARM64|           |
++---------------------+-------------------------------+-------------+-------------------------+------------------------------------+
 
 Deployment alternatives
 -----------------------
@@ -45,7 +49,7 @@ Launch an instance from the AWS Marketplace
 
 Launch the pre-built Wazuh AMI to deploy the Wazuh components on an Amazon EC2 instance.
 
-#. Open `Wazuh All-In-One Deployment <https://aws.amazon.com/marketplace/pp/prodview-eju4flv5eqmgq>`__ in the AWS Marketplace and click **View purchase options**.
+#. Open `Wazuh All-In-One Deployment AMD64 <https://aws.amazon.com/marketplace/pp/prodview-tuhyxrynag6l6>`__ for x86_64, or `Wazuh All-In-One Deployment ARM64 <https://aws.amazon.com/marketplace/pp/prodview-ngu4erxiympla>`__ for aarch64, in the AWS Marketplace. Then click **View purchase options**.
 
 #. Review the information and the terms for the software, then click **Subscribe**.
 
@@ -82,7 +86,7 @@ Use the Amazon EC2 launch wizard to configure an instance from the pre-built Waz
 
 #. Click **Browse more AMIs** in **Application and OS Images**.
 
-#. Search for **Wazuh All-In-One Deployment** by Wazuh Inc. in the **AWS Marketplace AMIs** tab and click **Select**.
+#. Search for **Wazuh All-In-One Deployment** by Wazuh Inc. in the **AWS Marketplace AMIs** tab. Click **Select** on **Wazuh All-In-One Deployment AMD64** for x86_64 or **Wazuh All-In-One Deployment ARM64** for aarch64. Don't select **Wazuh 4.x All-In-One Deployment**, which launches Wazuh 4.14. The instance type in step 5 must match this architecture.
 
    Click **Subscribe on instance launch** or **Subscribe now** to subscribe to the product.
 
