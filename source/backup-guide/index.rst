@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to back up a Wazuh deployment and restore it on the same system or on a new one, keeping the identity, passwords, and registered agents of each component.
+   :description: Learn how to back up a Wazuh deployment and restore it on the same system or on a new one, keeping each component's identity, passwords, and registered agents.
 
 Wazuh backup guide
 ==================
