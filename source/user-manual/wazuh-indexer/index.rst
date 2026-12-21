@@ -25,7 +25,7 @@ Run the Wazuh indexer as a single node, or as a cluster of three or more nodes s
 
       Indices <wazuh-indexer-indices>
       Modules <modules/index>
-      Common Schema (WCS) <wazuh-common-schema>
+      wazuh-common-schema
       wazuh-sigma-rules
       Index templates <index-templates-reference>
       Tuning <wazuh-indexer-tuning>

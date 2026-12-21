@@ -138,7 +138,6 @@ exclude_patterns = [
     'proof-of-concept-guide/detect-web-attack-shellshock.rst',
     'upgrade-guide/**',
     'integrations-guide/**',
-    'backup-guide/**',
     'development/**',
 ]
 
