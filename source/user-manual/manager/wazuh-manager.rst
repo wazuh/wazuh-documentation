@@ -38,7 +38,7 @@ The ``<auth>`` block below shows an expanded agent enrollment service configurat
       </force>
       <purge>yes</purge>
       <use_password>no</use_password>
-      <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH</ciphers>
+      <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:!kRSA:@STRENGTH</ciphers>
       <!-- <ssl_agent_ca></ssl_agent_ca> -->
       <ssl_verify_host>no</ssl_verify_host>
       <ssl_manager_cert>etc/sslmanager.cert</ssl_manager_cert>
@@ -62,7 +62,7 @@ Where:
 
 -  ``<purge>`` specifies whether the client keys will be deleted when Wazuh agents are removed. When the value is ``no``, removed Wazuh agents will remain in the client keys file marked as removed. When the value is set to ``yes``, the client keys file will be purged. The default value is ``yes``. The possible values are ``yes`` and ``no``.
 -  ``<use_password>`` determines the use of shared password authentication. When the value is ``no``, this option is disabled. When the value is set to ``yes``, a shared password will be read from the ``/var/ossec/etc/authd.pass`` file. If this file does not exist, a random password will be generated and stored in the ``/var/ossec/logs/ossec.log`` file on the Wazuh server. See the :doc:`using password authentication </user-manual/agent/agent-enrollment/security-options/using-password-authentication>` documentation for more information.
--  ``<ciphers>`` sets the list of ciphers for network communication using SSL. The default value is ``HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH``.
+-  ``<ciphers>`` sets the list of ciphers for network communication using SSL. The default value is ``HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:!kRSA:@STRENGTH``.
 -  ``<ssl_agent_ca>`` specifies the path to the CA certificate used to verify clients. It can be referred to as a relative path under the Wazuh installation directory or a full path. The possible value is any valid path.
 -  ``<ssl_verify_host>`` toggles source host verification on and off when a CA certificate is specified. The client source IP address will be validated using the Common Name field. The default value is ``no``. The allowed values are ``yes`` and ``no``.
 -  ``<ssl_manager_cert>`` specifies the path to the server SSL certificate. It can be referred to as a relative path under the Wazuh installation directory or a full path. The default value is ``etc/sslmanager.cert``. The possible value is any valid path.

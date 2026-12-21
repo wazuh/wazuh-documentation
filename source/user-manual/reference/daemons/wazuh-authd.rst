@@ -51,7 +51,7 @@ If any of the parameters related to the certificate generation is missing, an er
 +------------------+-------------------------------------------------------------------------------------------------------+
 | **-c <ciphers>** | SSL cipher list. The format of this parameter is described in `SSL ciphers`_.                         |
 +                  +-------------+-----------------------------------------------------------------------------------------+
-|                  | **Default** | HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH                                      |
+|                  | **Default** | HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:!kRSA:@STRENGTH                                |
 +------------------+-------------+-----------------------------------------------------------------------------------------+
 | **-v <path>**    | Path to CA certificate used to verify clients.                                                        |
 +------------------+-------------------------------------------------------------------------------------------------------+
