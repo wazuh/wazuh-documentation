@@ -18,7 +18,7 @@ Restricted API access
 
 * The Wazuh Server API and Wazuh indexer API are not accessible by default.
 * Access to these APIs can be enabled on request through Wazuh Support.
-* Even when enabled, only read operations are supported; direct write operations to the indexer API are not permitted.
+* Even when access is enabled, write operations through the Wazuh indexer API aren't permitted.
 
 No shell or infrastructure access
 ---------------------------------

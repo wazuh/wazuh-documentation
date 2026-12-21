@@ -17,44 +17,41 @@ Getting your API key and the AWS token
 --------------------------------------
 
 #. Obtain your Wazuh Cloud API key by following the steps outlined in the API :doc:`Authentication </cloud-service/apis/authentication>` section.
-#. Use the :cloud-api-ref:`POST /storage/token <tag/storage>` API endpoint with your key to get a temporary AWS token. For example, the following request generates an AWS token valid for ``3600`` seconds that grants access to the environment archive data with ID ``012345678ab``.
+#. Use the ``POST /platform/environments/<CLOUD_ID>/storage/credentials`` API endpoint with your key to get temporary AWS credentials. For example, the following request generates credentials valid for ``3600`` seconds that grant access to the archive data of the environment with Cloud ID ``012345678ab``.
 
-   .. code-block::
+   .. code-block:: bash
+      :emphasize-lines: 1
 
-      curl -XPOST https://api.cloud.wazuh.com/v2/storage/token -H "x-api-key: <YOUR_API_KEY>" -H "Content-Type: application/json" --data '
+      curl -X POST "https://console.cloud.wazuh.com/api/v1/platform/environments/012345678ab/storage/credentials" -H "Authorization: Bearer <YOUR_API_KEY>" -H "Content-Type: application/json" --data '
       {
-         "environment_cloud_id": "012345678ab",
          "token_expiration": 3600
       }'
 
    .. code-block:: console
       :class: output
-      :emphasize-lines: 7-10
+      :emphasize-lines: 3-6
 
       {
-         "environment_cloud_id": "012345678ab",
-         "aws": {
-            "s3_path": "wazuh-cloud-cold-us-east-1/012345678ab",
-            "region": "us-east-1",
-            "credentials": {
-               "access_key_id": "mUdT2dBjlHd...Gh7Ni1yZKR5If",
-               "secret_access_key": "qEzCk63a224...5aB+e4fC1BR0G",
-               "session_token": "MRg3t7HIuoA...4o4BXSAcPfUD8",
-               "expires_in": 3600
-            }
-         }
+        "data": {
+          "access_key_id": "ASIAXXXXXXXXXXXXXXXX",
+          "secret_access_key": "qEzCk63a224...5aB+e4fC1BR0G",
+          "session_token": "MRg3t7HIuoA...4o4BXSAcPfUD8",
+          "expires_at": "2026-03-05T16:00:00Z",
+          "bucket": "wazuh-cloud-cold-us-east-1/012345678ab",
+          "region": "us-east-1"
+        }
       }
 
 Generating the AWS `wazuh_cloud_storage` profile
 ------------------------------------------------
 
-Add the token to the AWS credentials file ``~/.aws/credentials``.
+Add the credentials to the AWS credentials file ``~/.aws/credentials``.
 
    .. code-block:: console
       :emphasize-lines: 4
 
       [wazuh_cloud_storage]
-      aws_access_key_id = mUdT2dBjlHd...Gh7Ni1yZKR5If
+      aws_access_key_id = ASIAXXXXXXXXXXXXXXXX
       aws_secret_access_key = qEzCk63a224...5aB+e4fC1BR0G
       aws_session_token = MRg3t7HIuoA...4o4BXSAcPfUD8
 

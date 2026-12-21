@@ -6,7 +6,7 @@
 Limits
 ======
 
-Wazuh Cloud defines limits for key metrics that affect performance and capacity. You cannot change these limits. If an environment reaches a limit, the service might restrict activity. Contact Wazuh Support for help.
+Wazuh Cloud defines limits for key metrics that affect performance and capacity. You cannot change these limits. If an environment reaches a limit, the service might restrict activity. Contact Wazuh Support for help, or to learn the limit values for your environment.
 
 Limit definitions
 -----------------

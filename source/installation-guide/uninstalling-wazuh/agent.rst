@@ -150,6 +150,12 @@ Follow the steps below to uninstall the Wazuh agent from the AIX endpoint.
 
       # rm -rf /var/ossec
 
+#. Remove the run level links of the Wazuh agent. The package manager doesn't remove them, and they point to an init script that no longer exists.
+
+   .. code-block:: console
+
+      # rm -f /etc/rc.d/rc2.d/S97wazuh-agent /etc/rc.d/rc3.d/S97wazuh-agent
+
 The Wazuh agent is now completely removed from your AIX endpoint.
 
 .. _uninstalling_hpux_agent:

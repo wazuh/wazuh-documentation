@@ -14,4 +14,4 @@ The Wazuh server processes events from Wazuh agents, external APIs, and network 
 -  The custom decoders, rules, SCA policies, and CDB lists allow the Wazuh server nodes to correctly process events from the Wazuh agents.
 -  The Wazuh agents' last keep-alive and OS information, received when the Wazuh agent connects to a Wazuh server node, is necessary to determine whether an agent is reporting.
 
-Synchronizing this information enables any Wazuh server cluster node to properly process events and generate alerts from Wazuh agents. It also allows a Wazuh environment to scale horizontally as new Wazuh agents are added.
+Synchronizing this information enables any Wazuh server cluster node to properly process events and generate alerts from Wazuh agents. It also allows a Wazuh environment to scale horizontally as new Wazuh agents are added. However, the worker nodes don't load synchronized custom decoders, rules, and CDB lists on their own. After you change them on the master node, restart every node of the cluster, or reload the ruleset on every node with the ``PUT /cluster/analysisd/reload`` endpoint of the :doc:`Wazuh server API </user-manual/api/index>`.
