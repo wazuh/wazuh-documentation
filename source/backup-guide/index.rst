@@ -1,27 +1,24 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to keep a backup of key files of your Wazuh installation.
+   :description: Learn how to back up a Wazuh deployment and restore it on the same system or on a new one, keeping the identity, passwords, and registered agents of each component.
 
-Backup guide
-============
+Wazuh backup guide
+==================
 
-In this section, you can find instructions on how to create and restore a backup of your Wazuh installation.
+Use this guide to back up a Wazuh |WAZUH_CURRENT| deployment and restore it on the same system or on a new one. For example, restore it when you move Wazuh to a new server or recover from a failed host.
 
-The backup copies the key files to a designated folder and keeps their permissions, ownership, and directory structure. You can then restore your Wazuh data, certificates, and configurations by copying the files back to their original locations.
+A complete backup includes the following from each part of your deployment:
 
-The backup and restore cover the following:
+-  Wazuh indexer: configuration files, certificates, and the security configuration, which holds the users, roles, and role mappings.
+-  Wazuh manager: configuration files, certificates, agent keys, the agent registry and groups, Wazuh manager API users, and detection content.
+-  Wazuh dashboard: configuration files, certificates, keystore, and saved objects, such as dashboards and index patterns.
+-  Wazuh agent: configuration files, certificates, the agent key, and the re-enrollment secret.
+-  Indexed data: snapshots of the events, findings, and custom detection content stored in the Wazuh indexer.
 
--  Wazuh server configuration, rules, decoders, and CDB lists
--  Agent keys, agent groups, and agent databases
--  Alert and archive logs
--  Certificates and keystores
--  Wazuh server API configuration, users, and RBAC database
--  Wazuh indexer settings and security configuration, including users, roles, and role mappings
--  Indexed alerts, archives, and dashboard saved objects, from a Wazuh indexer snapshot
--  Wazuh dashboard settings, reports, and custom images
--  Wazuh agent configuration, keys, certificates, and logs
--  Custom active response scripts, integrations, modules, and SCA policies
+With this backup, each restored component keeps its identity, passwords, and registered agents. Each file keeps its permissions, ownership, and folder structure. To restore, you install the same Wazuh version and copy the files back to their original locations.
+
+The backup holds private keys, agent keys, and passwords. Store it and transfer it with the same care as the credentials themselves.
 
 .. toctree::
    :maxdepth: 2
