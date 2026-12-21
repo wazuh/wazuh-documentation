@@ -3,7 +3,9 @@ All notable changes to this project will be documented in this file.
 
 ## [v4.14.12]
 
-- Support for Wazuh 4.14.12
+### Fixed
+
+- **Post-release**: Updated the default `ciphers` and `ssl_cipher` value to include `!kRSA` in the *Reference* and *Wazuh manager* documentation, and added the *Updating the enrollment cipher list* section to the *Upgrade guide* documentation. ([#11433](https://github.com/wazuh/wazuh-documentation/pull/11433))
 
 ## [v4.14.11]
 
