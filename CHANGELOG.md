@@ -1,6 +1,10 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## [v4.10.7]
+
+- Support for Wazuh 4.10.7
+
 ## [v4.10.6]
 
 - Support for Wazuh 4.10.6
