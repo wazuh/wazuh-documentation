@@ -96,12 +96,16 @@ All notable changes to this project will be documented in this file.
 - Updated the *MITRE ATT&CK* pages and examples to the 15 Enterprise tactics of ATT&CK v19, including the renamed *Stealth* tactic. ([#11164](https://github.com/wazuh/wazuh-documentation/pull/11164))
 - **Post-release**: Updated the *Wazuh CTI* documentation with the Open Feed and Professional Feed wording, the Wazuh Console steps to unregister a deployment, and the Wazuh normalization engine name. ([#11379](https://github.com/wazuh/wazuh-documentation/pull/11379))
 - **Post-release**: Updated the *Wazuh indexer* documentation in *User manual* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use, and to state where the Wazuh manager stores the `wazuh-manager` user password. ([#11380](https://github.com/wazuh/wazuh-documentation/pull/11380))
+- **Post-release**: Updated the *Wazuh Common Schema (WCS)* documentation in *Reference* to be the single source for WCS, with the example log types of each event category, renamed the *Wazuh Common Schema (WCS)* page of the *Wazuh indexer* documentation to *Event categories and data streams*, with an *Events data stream* column in its table, and removed the duplicate *Wazuh Common Schema (WCS)* section from the *Wazuh normalization engine* page of the *Wazuh manager* documentation. All WCS links now point to the *Reference* page. ([#11414](https://github.com/wazuh/wazuh-documentation/pull/11414))
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
 - **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 - **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
 - **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
+- **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
+- **Post-release**: Updated the *Amazon Machine Images (AMI)* documentation to link the Wazuh 5.0 AWS Marketplace listings for the x86_64 and aarch64 architectures. ([#11413](https://github.com/wazuh/wazuh-documentation/pull/11413))
+- **Post-release**: Updated the *Backup guide* documentation to Wazuh 5.0, covering how to back up and restore the Wazuh central components, the indexed data, and the Wazuh agents on Linux, Windows, and macOS. ([#11431](https://github.com/wazuh/wazuh-documentation/pull/11431))
 
 ### Fixed
 
@@ -113,6 +117,8 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the heading levels in the *Uninstalling the Wazuh central components* page of the *Installation guide* documentation. ([#11402](https://github.com/wazuh/wazuh-documentation/pull/11402))
 - **Post-release**: Removed the "only works with CloudTrail buckets" qualifier from the `aws_account_id`, `regions` and `aws_organization_id` options in the bucket options table of the *wodle-s3* reference. ([#11403](https://github.com/wazuh/wazuh-documentation/pull/11403))
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
+- **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
+- **Post-release**: Expanded WPK on its first use in the *Connecting and upgrading the Wazuh agents* and *Migration tool reference* pages, and linked space to the *Space* page in the *Post-migration tasks* page of the *Migration guide* documentation. ([#11422](https://github.com/wazuh/wazuh-documentation/pull/11422))
 
 ### Removed
 
@@ -130,6 +136,10 @@ All notable changes to this project will be documented in this file.
 - Removed Osquery references as this capability is now deprecated. ([#8958](https://github.com/wazuh/wazuh-documentation/pull/8958))
 - Removed the *Migrating a Wazuh Docker deployment from Wazuh 4.x to 5.x* page from the *Deployment on Docker* documentation. Its URL now redirects to the *Docker deployments* section of the *Migration guide* documentation. ([#10839](https://github.com/wazuh/wazuh-documentation/pull/10839))
 
+## [v4.14.12]
+
+- Support for Wazuh 4.14.12
+
 ## [v4.14.11]
 
 ### Added
@@ -141,6 +151,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Post-release**: Updated the *Backup guide* documentation to back up and restore the Wazuh indexer data, using a snapshot, and the Wazuh indexer security configuration, and updated its restore steps. ([#11211](https://github.com/wazuh/wazuh-documentation/pull/11211))
+- **Post-release**: Updated the *Settings*, *Limits* and *Limitations* pages of the *Wazuh Cloud service* documentation to label the Support plan as a basic setting, to say that Wazuh Support gives the limit values of an environment, and to remove the statement that only read operations are supported from the Restricted API access limitation, so it names just write operations through the Wazuh indexer API. ([#11417](https://github.com/wazuh/wazuh-documentation/pull/11417))
 
 ### Fixed
 
@@ -151,8 +162,11 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
 - **Post-release**: Fixed broken links in the *localfile* reference, *Monitoring Office 365 audit logs*, *Sign up for a trial*, *Wazuh indexer API use cases* and *External API integration* documentation. ([#11203](https://github.com/wazuh/wazuh-documentation/pull/11203))
 - **Post-release**: Fixed the descriptions of the agent name rules in the *client* reference and the *agent-auth* tool, the PowerShell execution policy in the *Command module* reference, the wildcard characters in the *syscheck* reference, and the `path` prefix and examples in the *AWS S3 module* reference. ([#11253](https://github.com/wazuh/wazuh-documentation/pull/11253))
-- **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, added the stop step and made removing `/var/ossec` a numbered step in the AIX section of *Uninstalling the Wazuh agent*, and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254))
+- **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, and, in the AIX section of *Uninstalling the Wazuh agent*, added the stop step, made removing `/var/ossec` a numbered step and added a step that removes the run level links; and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254)) ([#11416](https://github.com/wazuh/wazuh-documentation/pull/11416))
 - **Post-release**: Updated the *Upgrading the Wazuh agent* documentation with a paragraph on importing the Wazuh GPG key into the RPM keyring before a remote upgrade of Wazuh agents on RPM endpoints that enforce signatures. ([#11343](https://github.com/wazuh/wazuh-documentation/pull/11343))
+- **Post-release**: Marked the first row of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11400](https://github.com/wazuh/wazuh-documentation/pull/11400))
+- **Post-release**: Fixed the *Access* page of the *Archive data* documentation in the *Wazuh Cloud service* section, which used the `POST /storage/token` endpoint that no longer works, to use `POST /platform/environments/<CLOUD_ID>/storage/credentials` with its new request, response and AWS profile examples. ([#11401](https://github.com/wazuh/wazuh-documentation/pull/11401))
+- **Post-release**: Added a note on named pipes and devices to the `location` option, and reworded the `syslog-pipe` value of `log_format`, in the *localfile* reference documentation. ([#11418](https://github.com/wazuh/wazuh-documentation/pull/11418))
 
 ## [v4.14.10]
 

@@ -1,227 +1,184 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to restore a backup of key files of your Wazuh agent installation.
+   :description: Learn how to restore a Wazuh agent from a backup on Linux, Windows, and macOS endpoints, keeping its agent ID and identity.
 
 Wazuh agent
 ===========
 
-Restore your Wazuh agent installation by following these steps. If the old endpoint is still running, stop and disable its Wazuh agent first. Two endpoints must never use the same agent key.
+Follow these steps on the endpoint of each Wazuh agent you restore. Run the Windows commands in PowerShell as an administrator.
 
-.. note::
+First, install the same Wazuh agent version on the endpoint, without enrolling it. The restored files give the agent its old identity, and the Wazuh manager still has its key.
 
-   You need root user privileges to execute the commands below.
+Restore the trust anchor ``certs/root-ca.pem`` and the ``certs/.anchor-committed`` marker together. An agent that finds the marker without the anchor refuses to start, with error ``(4125)``.
+
+If the old endpoint still runs, stop and disable its Wazuh agent first. Two endpoints must never use the same agent key.
 
 Linux
 -----
 
-You need to have a new installation of the Wazuh agent on a Linux endpoint. Follow the :doc:`deploying Wazuh agents on Linux endpoints </installation-guide/wazuh-agent/wazuh-agent-package-linux>` guide to perform a fresh Wazuh agent installation. Install it without the ``WAZUH_MANAGER`` variable, and don't start it before the restore. Otherwise, the new installation enrolls as a second agent. If that happened, remove the extra agent on the Wazuh server with ``/var/ossec/bin/manage_agents`` ``-r`` ``<NEW_AGENT_ID>`` after the restore.
-
 Preparing the data restoration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Compress the files generated after performing the steps in the :doc:`../creating/index` section and transfer them to the new endpoint. Run the next steps on the new endpoint.
+#. Copy the ``wazuh_agent.tar.gz`` file to the ``/root`` directory of the endpoint.
 
-   .. code-block:: console
-
-      # (umask 077 && tar -cvzf wazuh_agent.tar.gz ~/wazuh_files_backup/)
-
-#. Move the compressed file to the root ``/`` directory of your node:
-
-   .. code-block:: console
-
-      # mv wazuh_agent.tar.gz /
-      # cd /
-
-#. Decompress the backup files and change to the backup directory. Replace ``<DATE_TIME>`` with its name, which is the date and time of the backup.
+#. Decompress the backup and set the backup folder. Replace ``<DATE_TIME>`` with the date and time in the name of the backup folder.
 
    .. code-block:: console
       :emphasize-lines: 2
 
-      # tar -xzvf wazuh_agent.tar.gz
-      # cd ~/wazuh_files_backup/<DATE_TIME>
+      # tar -xzvpf /root/wazuh_agent.tar.gz -C /
+      # bkp_folder=/root/wazuh_files_backup/<DATE_TIME>
+      # ls $bkp_folder
 
-Restoring Wazuh agent files on Linux endpoints
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Restoring Wazuh agent files
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Perform the steps below to restore Wazuh agent files on a Linux endpoint.
-
-#. Stop the Wazuh agent to prevent any modification to the Wazuh agent files during the restore process:
+#. Stop the Wazuh agent.
 
    .. code-block:: console
 
       # systemctl stop wazuh-agent
 
-#. Restore Wazuh agent data, certificates, and configuration files, and change the file permissions and ownerships accordingly:
+#. Move the configuration directory of the fresh installation aside, and copy the backed-up one in its place.
 
    .. code-block:: console
 
-      # cp var/ossec/etc/client.keys /var/ossec/etc/
-      # chown wazuh:wazuh /var/ossec/etc/client.keys
-      # cp var/ossec/etc/ossec.conf /var/ossec/etc/
-      # chown root:wazuh /var/ossec/etc/ossec.conf
-      # cp var/ossec/etc/internal_options.conf /var/ossec/etc/
-      # chown root:wazuh /var/ossec/etc/internal_options.conf
-      # cp var/ossec/etc/local_internal_options.conf /var/ossec/etc/
-      # chown root:wazuh /var/ossec/etc/local_internal_options.conf
-      # cp -r var/ossec/etc/*.pem /var/ossec/etc/
-      # chown -R root:wazuh /var/ossec/etc/*.pem
-      # cp -r var/ossec/logs/* /var/ossec/logs/
-      # chown -R wazuh:wazuh /var/ossec/logs/
-      # cp -r var/ossec/queue/rids/* /var/ossec/queue/rids/
-      # chown -R wazuh:wazuh /var/ossec/queue/rids/
+      # mv /var/ossec/etc /var/ossec/etc.old.$(date +%F_%H%M%S)
+      # cp -a $bkp_folder/var/ossec/etc /var/ossec/etc
 
-#. Restore your custom files, such as local SCA policies, active response scripts, and wodle commands if there are any, and change the file permissions:
+#. Set the owner and mode of the agent key and the configuration file.
 
    .. code-block:: console
 
-      # mkdir -p /var/ossec/etc/<SCA_DIRECTORY>
-      # chown root:wazuh /var/ossec/etc/<SCA_DIRECTORY>
-      # chmod 750 /var/ossec/etc/<SCA_DIRECTORY>
-      # cp var/ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> /var/ossec/etc/<SCA_DIRECTORY>/
-      # chown root:wazuh /var/ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE>
-      # cp var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> /var/ossec/active-response/bin/
-      # chown root:wazuh /var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT>
-      # cp var/ossec/wodles/<CUSTOM_WODLE_SCRIPT> /var/ossec/wodles/
-      # chown root:wazuh /var/ossec/wodles/<CUSTOM_WODLE_SCRIPT>
+      # chown root:wazuh /var/ossec/etc/client.keys /var/ossec/etc/ossec.conf
+      # chmod 640 /var/ossec/etc/client.keys /var/ossec/etc/ossec.conf
 
-#. Start the Wazuh agent service:
+   Keep the other owners as the copy restores them. The ``wazuh`` user owns ``certs/root-ca.pem``, so the agent can update it when the Wazuh manager CA changes.
+
+#. Optionally, restore the local databases.
+
+   .. code-block:: bash
+
+      for d in fim/db syscollector/db sca/db; do
+          if [ -d "$bkp_folder/var/ossec/queue/$d" ]; then
+            rm -f /var/ossec/queue/$d/*
+            cp -a "$bkp_folder/var/ossec/queue/$d/." /var/ossec/queue/$d/
+          fi
+        done
+
+#. Restore your custom active response scripts and wodles, if you backed up any. Adapt the command to your file names.
 
    .. code-block:: console
 
-      # systemctl start wazuh-agent
+      # cp -a $bkp_folder/var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> /var/ossec/active-response/bin/
+      # cp -a $bkp_folder/var/ossec/wodles/<CUSTOM_WODLE_SCRIPT> /var/ossec/wodles/
+
+#. Check the identity files. The output shows these owners and modes:
+
+   .. code-block:: console
+
+      # ls -la /var/ossec/etc/certs/ /var/ossec/etc/reenroll.secret
+
+   -  ``/var/ossec/etc/certs/``: ``root:wazuh``, mode ``1770`` (``drwxrwx--T``)
+
+      -  ``root-ca.pem``: ``wazuh:wazuh``, mode ``640``
+      -  ``.anchor-committed``: ``root:wazuh``, mode ``600`` or ``640``
+      -  ``reenroll.secret``: mode ``640``
+
+#. Enable and start the Wazuh agent.
+
+   .. code-block:: console
+
+      # systemctl daemon-reload && systemctl enable --now wazuh-agent
 
 Windows
 -------
 
-You need to have a new installation of the Wazuh agent on a Windows endpoint. Follow the :doc:`Installing Wazuh agents on Windows endpoints </installation-guide/wazuh-agent/wazuh-agent-package-windows>` guide to perform a fresh Wazuh agent installation. Install it without the ``WAZUH_MANAGER`` variable, and don't start it before the restore. Otherwise, the new installation enrolls as a second agent. If that happened, remove the extra agent on the Wazuh server with ``/var/ossec/bin/manage_agents`` ``-r`` ``<NEW_AGENT_ID>`` after the restore.
+#. Copy the backup folder to the endpoint.
 
-Preparing the data restoration
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-#. Compress the files generated after performing the steps in the :doc:`../creating/index` section and transfer them to the ``Downloads`` directory of the respective agent endpoints.
-
-#. Decompress the file using `7-Zip <https://www.7-zip.org/>`__ or any of your preferred tools.
-
-Restoring Wazuh agent files on Windows endpoints
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Perform the steps below to restore Wazuh agent files on a Windows endpoint.
-
-#. Stop the Wazuh agent to prevent changes to its files during the restore. Run the following command in PowerShell as an administrator:
+#. Stop the Wazuh agent.
 
    .. code-block:: ps1con
 
-      > NET STOP WazuhSvc
+      > Stop-Service -Name WazuhSvc
 
-#. Launch PowerShell as an administrator and go to the ``wazuh_files_backup\<DATE_TIME>`` folder that contains the backup files. ``<DATE_TIME>`` is the date and time of the backup.
+#. Copy the configuration, the agent key, and the identity files to the installation folder. Replace ``<BACKUP_FOLDER>`` with the full path of the backup folder.
 
-#. Run the following commands to copy the Wazuh agent data, certificates, and configurations. Replace ``<BACKUP_FOLDER_PATH>`` with the full path of that folder:
-
-   .. code-block:: ps1con
+   .. code-block:: powershell
       :emphasize-lines: 1
 
-      > $bkp_folder = "<BACKUP_FOLDER_PATH>"
-      > Copy-Item "$bkp_folder\client.keys" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\ossec.conf" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\internal_options.conf" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\local_internal_options.conf" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\*.pem" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\ossec.log" "C:\Program Files (x86)\ossec-agent" -Recurse -Force
-      > Copy-Item "$bkp_folder\logs\*" "C:\Program Files (x86)\ossec-agent\logs" -Recurse -Force
-      > Copy-Item "$bkp_folder\rids\*" "C:\Program Files (x86)\ossec-agent\rids" -Recurse -Force
+      $bkp_folder = "<BACKUP_FOLDER>"
+      $install_dir = "C:\Program Files (x86)\ossec-agent"
+      foreach ($f in "ossec.conf", "client.keys", "local_internal_options.conf", "reenroll.secret") {
+          if (Test-Path "$bkp_folder\$f") { Copy-Item "$bkp_folder\$f" "$install_dir\$f" -Force }
+      }
+      if (Test-Path "$bkp_folder\certs") {
+          New-Item -Path "$install_dir\certs" -ItemType Directory -Force | Out-Null
+          Copy-Item "$bkp_folder\certs\*" "$install_dir\certs\" -Force
+      }
 
-   You can also copy these files using the *drag and drop* method.
-
-#. Restore your custom files, such as local SCA policies, active response scripts, and wodle commands, if there are any.
+#. Start the Wazuh agent.
 
    .. code-block:: ps1con
 
-      > New-Item -Path "C:\Program Files (x86)\ossec-agent\<SCA_DIRECTORY>" -ItemType Directory -Force | Out-Null
-      > Copy-Item "$bkp_folder\<SCA_DIRECTORY>\<CUSTOM_SCA_FILE>" "C:\Program Files (x86)\ossec-agent\<SCA_DIRECTORY>" -Force
-      > Copy-Item "$bkp_folder\active-response\bin\<CUSTOM_ACTIVE_RESPONSE_SCRIPT>" "C:\Program Files (x86)\ossec-agent\active-response\bin" -Force
-      > Copy-Item "$bkp_folder\wodles\<CUSTOM_WODLE_SCRIPT>" "C:\Program Files (x86)\ossec-agent\wodles" -Force
-
-#. Start the Wazuh agent service by running the following command in PowerShell as an administrator:
-
-   .. code-block:: ps1con
-
-      > NET START WazuhSvc
+      > Start-Service -Name WazuhSvc
+      > Get-Service -Name WazuhSvc
 
 macOS
 -----
 
-You need to have a new installation of the Wazuh agent on a macOS endpoint. Follow the :doc:`Installing Wazuh agents on macOS endpoints </installation-guide/wazuh-agent/wazuh-agent-package-macos>` guide to perform a fresh Wazuh agent installation. Install it without the ``WAZUH_MANAGER`` variable, and don't start it before the restore. Otherwise, the new installation enrolls as a second agent. If that happened, remove the extra agent on the Wazuh server with ``/var/ossec/bin/manage_agents`` ``-r`` ``<NEW_AGENT_ID>`` after the restore.
+#. Copy the ``wazuh_agent.tar.gz`` file to the ``/var/root`` directory of the endpoint.
 
-Preparing the data restoration
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-#. Compress the files generated after performing the steps in the :doc:`../creating/index` section and transfer them to the endpoint with the Wazuh agent installed.
-
-   .. code-block:: console
-
-      # (umask 077 && tar -cvzf wazuh_agent.tar.gz ~/wazuh_files_backup/)
-
-#. Move the compressed file to the root ``/`` directory of your node:
-
-   .. code-block:: console
-
-      # mv wazuh_agent.tar.gz /
-      # cd /
-
-#. Decompress the backup files and change to the backup directory. Replace ``<DATE_TIME>`` with its name, which is the date and time of the backup.
+#. Decompress the backup and set the backup folder. Replace ``<DATE_TIME>`` with the date and time in the name of the backup folder. On macOS, ``/var`` is a link to ``/private/var``, so the archive extracts into ``/private``.
 
    .. code-block:: console
       :emphasize-lines: 2
 
-      # tar -xzvf wazuh_agent.tar.gz
-      # cd ~/wazuh_files_backup/<DATE_TIME>
+      # tar -xzpf /var/root/wazuh_agent.tar.gz -C /private
+      # bkp_folder=/var/root/wazuh_files_backup/<DATE_TIME>
 
-Restoring Wazuh agent files on macOS endpoints
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Perform the steps below to restore Wazuh agent files on a macOS endpoint.
-
-#. Stop the Wazuh agent to prevent any modification to the Wazuh agent files during the restore process:
+#. Stop the Wazuh agent.
 
    .. code-block:: console
 
       # /Library/Ossec/bin/wazuh-control stop
 
-#. Restore Wazuh agent data, certificates, and configuration files:
+#. Move the configuration directory of the fresh installation aside, and extract the backed-up one. As root, ``tar`` restores the recorded owners and modes.
 
    .. code-block:: console
 
-      # cp Library/Ossec/etc/client.keys /Library/Ossec/etc/
-      # cp Library/Ossec/etc/ossec.conf /Library/Ossec/etc/
-      # cp Library/Ossec/etc/internal_options.conf /Library/Ossec/etc/
-      # cp Library/Ossec/etc/local_internal_options.conf /Library/Ossec/etc/
-      # cp -R Library/Ossec/etc/*.pem /Library/Ossec/etc/
-      # cp -R Library/Ossec/logs/* /Library/Ossec/logs/
-      # cp -R Library/Ossec/queue/rids/* /Library/Ossec/queue/rids/
+      # mv /Library/Ossec/etc /Library/Ossec/etc.old.$(date +%F_%H%M%S)
+      # tar -xzpf $bkp_folder/wazuh-agent-etc.tar.gz -C /Library/Ossec
 
-#. Restore custom files, such as local SCA policies, active response, and wodle scripts, if there are any.
+#. Optionally, restore the local databases.
 
    .. code-block:: console
 
-      # mkdir -p /Library/Ossec/etc/<SCA_DIRECTORY>
-      # cp Library/Ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> /Library/Ossec/etc/<SCA_DIRECTORY>/
-      # cp Library/Ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> /Library/Ossec/active-response/bin/
-      # cp Library/Ossec/wodles/<CUSTOM_WODLE_SCRIPT> /Library/Ossec/wodles/
+      # [ -f $bkp_folder/wazuh-agent-db.tar.gz ] && tar -xzpf $bkp_folder/wazuh-agent-db.tar.gz -C /Library/Ossec
 
-#. Start the Wazuh agent service:
+#. Restore your custom active response scripts and wodles, if you backed up any.
+
+   .. code-block:: console
+
+      # tar -xzpf $bkp_folder/wazuh-agent-custom.tar.gz -C /Library/Ossec
+
+#. Start the Wazuh agent and check its status.
 
    .. code-block:: console
 
       # /Library/Ossec/bin/wazuh-control start
+      # /Library/Ossec/bin/wazuh-control status
 
-Verifying data restoration
---------------------------
+Verifying the data restoration
+------------------------------
 
-#. Run the command below on your Wazuh server to check that the Wazuh agent is connected and active. It keeps its original ID and name:
+#. On the endpoint, check the agent log for connection errors. The log is ``/var/ossec/logs/ossec.log`` on Linux, ``/Library/Ossec/logs/ossec.log`` on macOS, and ``C:\Program Files (x86)\ossec-agent\ossec.log`` on Windows. On Windows, run ``Get-Content "C:\Program Files (x86)\ossec-agent\ossec.log" -Tail 50``. On Linux, run the following command.
 
    .. code-block:: console
 
-      # /var/ossec/bin/agent_control -l
+      # tail -n 50 /var/ossec/logs/ossec.log
 
-#. Using the Wazuh dashboard, navigate to **Active agents**. Select your Wazuh agent to see the data from the backup, such as **Threat Hunting**, **Vulnerability Detection**, **Configuration Assessment**, and others.
+#. Open the Wazuh dashboard and confirm that the agent is active, with its original ID and name and a recent last keep-alive time.
+
+#. After you verify the restore, delete the backup folder and the archive from the endpoint, because they hold the agent key. On Linux, run ``rm -rf $bkp_folder /root/wazuh_agent.tar.gz``. On macOS, run ``rm -rf $bkp_folder /var/root/wazuh_agent.tar.gz``. On Windows, delete the backup folder you copied to the endpoint.
