@@ -280,7 +280,7 @@ Windows
 +--------------+-----------------+--------------+-----------------+
 | Distribution | Version         | Architecture | WPK Package     |
 +==============+=================+==============+=================+
-| Windows      | |WAZUH_CUR_WIN| | 32/64bit     | |WPK_Windows|   |
+| Windows      | |WAZUH_CUR_WIN| | 64bit        | |WPK_Windows|   |
 +--------------+-----------------+--------------+-----------------+
 
 macOS
