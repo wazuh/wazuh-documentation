@@ -121,7 +121,7 @@ The following ports are exposed when the Wazuh central components are deployed.
 
 +-----------+-----------------------------+
 | **Port**  | **Component**               |
-+-----------+-----------------------------+
++===========+=============================+
 | 1514      | Wazuh TCP                   |
 +-----------+-----------------------------+
 | 1515      | Wazuh TCP                   |
