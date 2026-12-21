@@ -1,14 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to create a backup of your Wazuh central components and Wazuh agent files before migrating your installation.
+   :description: Learn how to create a backup of your Wazuh central components and Wazuh agents, including the files, certificates, credentials, and indexed data.
 
 Creating a backup
 =================
 
-This guide explains how to back up your Wazuh files, including logs and configurations. Backing up Wazuh files is useful when migrating your Wazuh installation to a different system.
-
-The :doc:`../restoring/index` documentation provides a guide to restore a backup of your Wazuh central components and Wazuh agent files.
+Back up the :doc:`wazuh-central-components` on each node and each :doc:`wazuh-agent` on its endpoint. To restore these backups, see :doc:`../restoring/index`.
 
 .. toctree::
    :maxdepth: 1

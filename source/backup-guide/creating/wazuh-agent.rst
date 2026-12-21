@@ -1,149 +1,135 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to keep a backup of key files of your Wazuh agent installation.
+   :description: Learn how to back up the configuration, agent key, and identity files of a Wazuh agent on Linux, Windows, and macOS endpoints.
 
 Wazuh agent
 ===========
 
-Follow these steps to create a backup of your Wazuh agent installation.
+Follow these steps on the endpoint of each Wazuh agent you want to back up. Run the Windows commands in PowerShell as an administrator.
 
-.. note::
+Every backup keeps the agent identity: the agent key in ``client.keys``, the trust anchor ``certs/root-ca.pem`` with its ``certs/.anchor-committed`` marker, and ``reenroll.secret``. With them, the restored agent keeps its ID and trusts the same Wazuh manager.
 
-   You need elevated privileges to execute the commands below.
+Linux
+-----
 
-Preparing the backup
---------------------
+#. Create the destination folder for the files.
 
-#. On the agent endpoint, run the following commands to create the destination folder for the files. The folder name includes the date and time, which keeps each backup separate from older ones.
+   .. code-block:: console
 
-   .. tabs::
+      # bkp_folder=/root/wazuh_files_backup/$(date +%F_%H-%M-%S)
+      # mkdir -p -m 700 $bkp_folder && echo $bkp_folder
 
-      .. group-tab:: Linux
+#. Back up the configuration directory of the agent.
 
-         .. code-block:: console
+   .. code-block:: console
 
-            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H-%M-%S)
-            # mkdir -p $bkp_folder && echo $bkp_folder
+      # rsync -aREz /var/ossec/etc/ $bkp_folder
 
-      .. group-tab:: Windows
+#. Optionally, back up the local databases of the agent: File integrity monitoring, System inventory, and Security Configuration Assessment. The agent rebuilds them after a restore, but the backup keeps their history. Stop the agent while you copy them.
 
-         .. note::
+   .. code-block:: console
 
-            Run the Windows commands in PowerShell as an administrator.
+      # systemctl stop wazuh-agent
+      # rsync -aREz \
+      /var/ossec/queue/fim/db/ \
+      /var/ossec/queue/syscollector/db/ \
+      /var/ossec/queue/sca/db/ $bkp_folder
+      # systemctl start wazuh-agent
 
-         .. code-block:: ps1con
+#. Optionally, back up the logs of the agent.
 
-            > $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
-            > $bkp_folder = Join-Path -Path $env:USERPROFILE -ChildPath "wazuh_files_backup\$timestamp"
-            > New-Item -Path $bkp_folder -ItemType Directory -Force | Out-Null ; Write-Output $bkp_folder
+   .. code-block:: console
 
-      .. group-tab:: macOS
+      # rsync -aREz /var/ossec/logs/ $bkp_folder
 
-         .. code-block:: console
+#. Back up your custom active response scripts and wodles, if you have any. Adapt the command to your file names.
 
-            # bkp_folder=~/wazuh_files_backup/$(date +%F_%H-%M-%S)
-            # mkdir -p $bkp_folder && echo $bkp_folder
+   .. code-block:: console
+      :emphasize-lines: 2,3
 
-Backing up a Wazuh agent
-------------------------
+      # rsync -aREz \
+      /var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> \
+      /var/ossec/wodles/<CUSTOM_WODLE_SCRIPT> $bkp_folder
 
-#. Back up Wazuh agent data, certificates, and configuration files.
+#. Check the backup, then compress it and copy it off the endpoint. After the copy is safe, delete the backup folder and the archive with ``rm -rf $bkp_folder /root/wazuh_agent.tar.gz``. Both hold the agent key.
 
-   .. tabs::
+   .. code-block:: console
 
-      .. group-tab:: Linux
+      # find $bkp_folder -type f | sed "s|$bkp_folder/||" | less
+      # tar -czvf /root/wazuh_agent.tar.gz $bkp_folder
+      # chmod 600 /root/wazuh_agent.tar.gz
 
-         .. code-block:: console
+Windows
+-------
 
-            # rsync -aREz \
-            /var/ossec/etc/client.keys \
-            /var/ossec/etc/ossec.conf \
-            /var/ossec/etc/internal_options.conf \
-            /var/ossec/etc/local_internal_options.conf \
-            /var/ossec/etc/*.pem \
-            /var/ossec/logs/ \
-            /var/ossec/queue/rids/ $bkp_folder
+#. Create the destination folder in your user profile.
 
-      .. group-tab:: Windows
+   .. code-block:: ps1con
 
-         .. code-block:: ps1con
+      > $bkp_folder = Join-Path $env:USERPROFILE "wazuh_files_backup\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')"
+      > New-Item -Path $bkp_folder -ItemType Directory -Force | Out-Null
+      > Write-Output $bkp_folder
 
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\client.keys" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\ossec.conf" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\internal_options.conf" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\local_internal_options.conf" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\*.pem" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\ossec.log" $bkp_folder -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\logs" "$bkp_folder\logs" -Recurse -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\rids" "$bkp_folder\rids" -Recurse -Force
+#. Back up the configuration, the agent key, and the identity files of the agent.
 
-      .. group-tab:: macOS
+   .. code-block:: powershell
 
-         .. code-block:: console
+      $install_dir = "C:\Program Files (x86)\ossec-agent"
+      foreach ($f in "ossec.conf", "client.keys", "local_internal_options.conf", "reenroll.secret") {
+          if (Test-Path "$install_dir\$f") { Copy-Item "$install_dir\$f" "$bkp_folder\$f" -Force }
+      }
+      if (Test-Path "$install_dir\certs") {
+          New-Item -Path "$bkp_folder\certs" -ItemType Directory -Force | Out-Null
+          Copy-Item "$install_dir\certs\*" "$bkp_folder\certs\" -Force
+      }
 
-            # rsync -aREz \
-            /Library/Ossec/etc/client.keys \
-            /Library/Ossec/etc/ossec.conf \
-            /Library/Ossec/etc/internal_options.conf \
-            /Library/Ossec/etc/local_internal_options.conf \
-            /Library/Ossec/etc/*.pem \
-            /Library/Ossec/logs/ \
-            /Library/Ossec/queue/rids/ $bkp_folder
+#. Check the backup, then copy the folder off the endpoint. After the copy is safe, delete the backup folder with ``Remove-Item -Recurse -Force $bkp_folder``. It holds the agent key.
 
-#. Back up your custom files, such as local SCA policies, active response scripts, and wodles. Replace:
+   .. code-block:: ps1con
 
-   -  ``<SCA_DIRECTORY>`` with the folder that holds your local SCA policy and ``<CUSTOM_SCA_FILE>`` with its file name.
-   -  ``<CUSTOM_ACTIVE_RESPONSE_SCRIPT>`` and ``<CUSTOM_WODLE_SCRIPT>`` with your script names.
+      > Get-ChildItem $bkp_folder -Recurse -Force | Select-Object FullName
 
-   .. tabs::
+macOS
+-----
 
-      .. group-tab:: Linux
+#. Create the destination folder for the files.
 
-         .. code-block:: console
+   .. code-block:: console
 
-            # rsync -aREz /var/ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> $bkp_folder
-            # rsync -aREz /var/ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> $bkp_folder
-            # rsync -aREz /var/ossec/wodles/<CUSTOM_WODLE_SCRIPT> $bkp_folder
+      # bkp_folder=/var/root/wazuh_files_backup/$(date +%F_%H-%M-%S)
+      # mkdir -p -m 700 $bkp_folder && echo $bkp_folder
 
-      .. group-tab:: Windows
+#. Back up the configuration directory of the agent. As root, ``tar`` records the owners and modes of the files.
 
-         .. code-block:: ps1con
+   .. code-block:: console
 
-            > New-Item -Path "$bkp_folder\<SCA_DIRECTORY>", "$bkp_folder\active-response\bin", "$bkp_folder\wodles" -ItemType Directory -Force | Out-Null
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\<SCA_DIRECTORY>\<CUSTOM_SCA_FILE>" "$bkp_folder\<SCA_DIRECTORY>" -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\active-response\bin\<CUSTOM_ACTIVE_RESPONSE_SCRIPT>" "$bkp_folder\active-response\bin" -Force
-            > Copy-Item "C:\Program Files (x86)\ossec-agent\wodles\<CUSTOM_WODLE_SCRIPT>" "$bkp_folder\wodles" -Force
+      # tar -czf $bkp_folder/wazuh-agent-etc.tar.gz -C /Library/Ossec etc
 
-      .. group-tab:: macOS
+#. Optionally, back up the local databases of the agent. Stop the agent while you copy them.
 
-         .. code-block:: console
+   .. code-block:: console
 
-            # rsync -aREz /Library/Ossec/etc/<SCA_DIRECTORY>/<CUSTOM_SCA_FILE> $bkp_folder
-            # rsync -aREz /Library/Ossec/active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> $bkp_folder
-            # rsync -aREz /Library/Ossec/wodles/<CUSTOM_WODLE_SCRIPT> $bkp_folder
+      # /Library/Ossec/bin/wazuh-control stop
+      # tar -czf $bkp_folder/wazuh-agent-db.tar.gz -C /Library/Ossec queue/fim/db queue/syscollector/db queue/sca/db
+      # /Library/Ossec/bin/wazuh-control start
 
-Checking the backup
--------------------
+#. Optionally, back up the logs of the agent.
 
-#. Check that the list includes every file you backed up, including your custom files.
+   .. code-block:: console
 
-   .. tabs::
+      # tar -czf $bkp_folder/wazuh-agent-logs.tar.gz -C /Library/Ossec logs
 
-      .. group-tab:: Linux
+#. Back up your custom active response scripts and wodles, if you have any. Adapt the command to your file names.
 
-         .. code-block:: console
+   .. code-block:: console
 
-            # find $bkp_folder -type f | sed "s|$bkp_folder/||" | less
+      # tar -czf $bkp_folder/wazuh-agent-custom.tar.gz -C /Library/Ossec active-response/bin/<CUSTOM_ACTIVE_RESPONSE_SCRIPT> wodles/<CUSTOM_WODLE_SCRIPT>
 
-      .. group-tab:: Windows
+#. Check the backup, then compress it and copy it off the endpoint. After the copy is safe, delete the backup folder and the archive with ``rm -rf $bkp_folder /var/root/wazuh_agent.tar.gz``. Both hold the agent key.
 
-         .. code-block:: ps1con
+   .. code-block:: console
 
-            > tree (Get-ChildItem "$env:USERPROFILE\wazuh_files_backup" -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName) /f
-
-      .. group-tab:: macOS
-
-         .. code-block:: console
-
-            # find $bkp_folder -type f | sed "s|$bkp_folder/||" | less
+      # tar -tzf $bkp_folder/wazuh-agent-etc.tar.gz | less
+      # tar -czf /var/root/wazuh_agent.tar.gz -C / ${bkp_folder#/}
+      # chmod 600 /var/root/wazuh_agent.tar.gz

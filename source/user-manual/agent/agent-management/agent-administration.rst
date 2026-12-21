@@ -1,12 +1,12 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Manage your enrolled Wazuh agents from the Wazuh manager: check their configuration, group them, list and remove them, protect them from removal, and upgrade them.
+   :description: Manage your enrolled Wazuh agents from the Wazuh manager: check their configuration, group them, list and remove them, and protect them from removal.
 
 Wazuh agent administration
 ==========================
 
-Manage your enrolled Wazuh agents from the Wazuh manager: check their configuration, group them, list and remove them, protect them from removal, and upgrade them.
+Manage your enrolled Wazuh agents from the Wazuh manager: check their configuration, group them, list and remove them, and protect them from removal.
 
 .. toctree::
    :maxdepth: 1
@@ -16,7 +16,6 @@ Manage your enrolled Wazuh agents from the Wazuh manager: check their configurat
    list-agents
    anti-tampering
    remove-agents
-   upgrade-agents-remotely
 ..
    antiflooding
    labels

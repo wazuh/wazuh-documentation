@@ -1,37 +1,37 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: The Wazuh Common Schema standardizes how the Wazuh indexer organizes and categorizes security event data. Find more information in this section of the documentation.
+   :description: Learn how the Wazuh indexer stores the events and findings of each event category in its own data stream, and find the category keys and events data streams.
 
-Wazuh Common Schema (WCS)
-=========================
+Event categories and data streams
+=================================
 
-The Wazuh Common Schema (WCS) is the set of field names and types that every Wazuh event uses, whatever its source. Each event belongs to one category. The category key names its data stream, and you use the same key in integrations, decoders, and rules.
+Every Wazuh event belongs to one category. The Wazuh indexer stores the events of each category in the ``wazuh-events-v5-<CATEGORY>`` data stream, and detectors write the findings for those events to ``wazuh-findings-v5-<CATEGORY>``. To learn what the Wazuh Common Schema (WCS) is, which fields it defines, and what each category covers, see :doc:`Wazuh Common Schema (WCS) </user-manual/reference/wazuh-common-schema>` in the reference documentation.
 
-Categories
-----------
+Category keys
+-------------
 
 The Key column on the table below is the canonical identifier used everywhere: in data stream names, integrations, rules, decoders, and the Security Analytics module. Use it exactly as shown when creating or referencing any of these resources.
 
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Name              | Key                   | Example log types                                                  |
-+===================+=======================+====================================================================+
-| Access Management | ``access-management`` | ``okta``, ``keycloak``, ``jumpcloud``                              |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Applications      | ``applications``      | ``apache-http``, ``nginx``, ``google-workspace``                   |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Cloud Services    | ``cloud-services``    | ``aws``, ``azure``, ``gcp``, ``github``                            |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Network Activity  | ``network-activity``  | ``cisco-asa``, ``fortinet``, ``pfsense``, ``netflow``              |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Security          | ``security``          | ``crowdstrike``, ``suricata``, ``m365-defender``, ``sentinel-one`` |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| System Activity   | ``system-activity``   | ``linux``, ``windows``, ``macos``, ``auditd``                      |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Other             | ``other``             | ``mysql``, ``postgresql``, ``mongodb``                             |
-+-------------------+-----------------------+--------------------------------------------------------------------+
-| Unclassified      | ``unclassified``      | Events that couldn't be categorized                                |
-+-------------------+-----------------------+--------------------------------------------------------------------+
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Name              | Key                   | Events data stream                                                                            |
++===================+=======================+===============================================================================================+
+| Access Management | ``access-management`` | ``wazuh-events-v5-access-management``                                                         |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Applications      | ``applications``      | ``wazuh-events-v5-applications``                                                              |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Cloud Services    | ``cloud-services``    | ``wazuh-events-v5-cloud-services``                                                            |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Network Activity  | ``network-activity``  | ``wazuh-events-v5-network-activity``                                                          |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Security          | ``security``          | ``wazuh-events-v5-security``                                                                  |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| System Activity   | ``system-activity``   | ``wazuh-events-v5-system-activity``                                                           |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Other             | ``other``             | ``wazuh-events-v5-other``                                                                     |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
+| Unclassified      | ``unclassified``      | ``wazuh-events-v5-unclassified``, only when **Index unclassified events** is on for the space |
++-------------------+-----------------------+-----------------------------------------------------------------------------------------------+
 
 .. note::
 
