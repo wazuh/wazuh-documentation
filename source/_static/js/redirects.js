@@ -313,6 +313,13 @@ newUrls['5.0'] = [
   '/cloud-service/account-billing/payment-methods.html',
   '/cloud-service/account-billing/subscriptions.html',
   '/cloud-service/account-billing/invoices.html',
+  '/backup-guide/index.html',
+  '/backup-guide/creating/index.html',
+  '/backup-guide/creating/wazuh-central-components.html',
+  '/backup-guide/creating/wazuh-agent.html',
+  '/backup-guide/restoring/index.html',
+  '/backup-guide/restoring/wazuh-central-components.html',
+  '/backup-guide/restoring/wazuh-agent.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -956,7 +963,7 @@ redirections.push(
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/index.html',
   },
   {
     'target': ['4.14=>5.0'],
@@ -1129,34 +1136,34 @@ redirections.push(
     '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+    '5.0': '/backup-guide/creating/index.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/wazuh-agent.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/creating/wazuh-agent.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/wazuh-central-components.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+    '5.0': '/backup-guide/creating/wazuh-central-components.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+    '5.0': '/backup-guide/restoring/index.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/wazuh-agent.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/restoring/wazuh-agent.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/wazuh-central-components.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+    '5.0': '/backup-guide/restoring/wazuh-central-components.html',
   },
   {
     'target': ['4.14=>5.0'],
