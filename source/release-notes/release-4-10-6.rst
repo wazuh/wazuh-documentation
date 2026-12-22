@@ -82,8 +82,11 @@ Wazuh manager
 -  `#42159 <https://github.com/wazuh/wazuh/pull/42159>`__ Fixed the pre-decoder reading past the end of a syslog line that ends at the closing bracket of its ``[ID n facility.severity]`` tag, and dropping the first character of the log when no space follows the tag.
 -  `#42159 <https://github.com/wazuh/wazuh/pull/42159>`__ Fixed the pre-decoder reading past the end of a line made of a Suricata timestamp and a single space.
 -  `#42341 <https://github.com/wazuh/wazuh/pull/42341>`__ Fixed the manager start sometimes succeeding with ``use_password`` enabled and an empty ``authd.pass``, which left every daemon running except ``wazuh-authd``. ``wazuh-authd`` now checks the file before going to the background, so the start fails at once instead of after 60 seconds or not at all.
--  `#42406 <https://github.com/wazuh/wazuh/pull/42406>`__ Fixed a spurious ``StarletteDeprecationWarning`` printed by ``cluster_control``, ``agent_groups``, ``agent_upgrade`` and other framework CLI tools at startup.
--  `#42519 <https://github.com/wazuh/wazuh/issues/42519>`__ Fixed the API answering 500 to a request body over ``max_upload_size``, and 417 before reading the body when the request carried ``Expect: 100-continue``, which left the client without an answer. Both are now refused with 413 and a message that names the limit, which the API log also records.
+-  `#42519 <https://github.com/wazuh/wazuh/issues/42519>`__ Fixed the API answering 417 to a request body over ``max_upload_size`` when the request carried ``Expect: 100-continue``. It is now refused with 413 and a message that names the limit, which the API log also records.
+
+   .. Corrected from the upstream changelog: the 500 answer and the 417 sent before reading the body came from #39743 in 4.10.6-rc1 and never shipped. 4.10.5 answered 413, or 417 after reading the body when the request carried Expect.
+
+.. Dropped from the upstream changelog: https://github.com/wazuh/wazuh/pull/42406 hid a StarletteDeprecationWarning that only 4.10.6-rc1 printed, after #41054 updated starlette to 1.3.1. 4.10.5 shipped starlette 0.49.1, which did not print it.
 
 Wazuh agent
 ^^^^^^^^^^^
