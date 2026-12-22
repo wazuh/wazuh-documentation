@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 
 - Support for Wazuh 4.10.5
 
+### Fixed
+
+- Post-release: Corrected MITRE ATT&CK dashboard navigation instructions and alert image captions. ([#11446](https://github.com/wazuh/wazuh-documentation/pull/11446))
+
 ## [v4.10.4]
 
 - Support for Wazuh 4.10.4
