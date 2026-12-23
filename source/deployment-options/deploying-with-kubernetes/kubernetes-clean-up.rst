@@ -105,12 +105,13 @@ This section deletes the Wazuh workloads, Services, Secrets, network policies, a
 
    Repeat the ``kubectl delete`` command to delete all Wazuh-related persistent volumes.
 
-   On Amazon EKS, deleting a persistent volume with the Retain policy doesn't delete its EBS volume. The EBS volume stays in AWS with the Wazuh data on it, and AWS keeps billing it. If you no longer need the data, change the reclaim policy of each persistent volume to ``Delete`` before you delete it. Kubernetes then deletes the EBS volume too:
+   On Amazon EKS, deleting a persistent volume with the Retain policy doesn't delete its EBS volume. The EBS volume stays in AWS with the Wazuh data on it, and AWS keeps billing it. If you no longer need the data, change the reclaim policy of each persistent volume to ``Delete``. Kubernetes then deletes the persistent volume and its EBS volume. Check that the persistent volume is gone. If it's still listed, delete it with ``kubectl delete persistentvolume <PV_NAME>``:
 
    .. code-block:: console
+      :emphasize-lines: 1
 
       $ kubectl patch pv <PV_NAME> -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'
-      $ kubectl delete persistentvolume <PV_NAME>
+      $ kubectl get persistentvolume
 
    If you already deleted the persistent volumes, delete their EBS volumes in AWS. To find the EBS volume IDs, run the following command before you delete the persistent volumes:
 
