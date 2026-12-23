@@ -112,6 +112,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 - **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
 - **Post-release**: Expanded WPK on its first use in the *Connecting and upgrading the Wazuh agents* and *Migration tool reference* pages, and linked space to the *Space* page in the *Post-migration tasks* page of the *Migration guide* documentation. ([#11422](https://github.com/wazuh/wazuh-documentation/pull/11422))
+- **Post-release**: Updated the *Migration guide* documentation with the custom rules the import migrates, when to point the Wazuh agents to Wazuh 5.0, how to migrate again after a rollback, commands that download the agent package before installing it, the `--rules-on` option to switch on migrated rules, the `--version` description, and the Kubernetes resource figures, ConfigMap command and DaemonSet step. ([#11450](https://github.com/wazuh/wazuh-documentation/pull/11450))
 
 ### Removed
 
