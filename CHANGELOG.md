@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - **Post-release**: Updated the default `ciphers` and `ssl_cipher` value to include `!kRSA` in the *Reference* and *Wazuh manager* documentation, and added the *Updating the enrollment cipher list* section to the *Upgrade guide* documentation. ([#11433](https://github.com/wazuh/wazuh-documentation/pull/11433))
+- **Post-release**: Fixed the snapshot creation workflow diagram in *Snapshot management API* of the *Wazuh indexer API reference*. ([#11452](https://github.com/wazuh/wazuh-documentation/pull/11452))
 
 ## [v4.14.11]
 
