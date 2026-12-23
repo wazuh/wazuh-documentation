@@ -99,6 +99,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
 - **Post-release**: Updated the *Amazon Machine Images (AMI)* documentation to link the Wazuh 5.0 AWS Marketplace listings for the x86_64 and aarch64 architectures. ([#11413](https://github.com/wazuh/wazuh-documentation/pull/11413))
 - **Post-release**: Updated the *Backup guide* documentation to Wazuh 5.0, covering how to back up and restore the Wazuh central components, the indexed data, and the Wazuh agents on Linux, Windows, and macOS. ([#11431](https://github.com/wazuh/wazuh-documentation/pull/11431))
+- **Post-release**: Updated the Amazon EKS persistent volume step in the *Deployment on Kubernetes* clean-up to check that Kubernetes deletes the volume after the reclaim policy changes to `Delete`. ([#11449](https://github.com/wazuh/wazuh-documentation/pull/11449))
 
 ### Fixed
 
