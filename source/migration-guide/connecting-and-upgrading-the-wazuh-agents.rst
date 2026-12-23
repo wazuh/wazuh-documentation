@@ -13,7 +13,7 @@ After the import, point the Wazuh agents to Wazuh 5.0 and upgrade them with the 
 Pointing the Wazuh agents to Wazuh 5.0
 --------------------------------------
 
-Point the Wazuh agents to Wazuh 5.0 as soon as the import output says that your Wazuh agents are registered. On a cluster, ``/root/wazuh-migrate/import/report.md`` lists the Wazuh 5.0 manager node for each Wazuh agent. Use one of the following methods:
+Point the Wazuh agents to Wazuh 5.0 as soon as the import output shows ``Agents done``. On a cluster, point each Wazuh agent to the Wazuh 5.0 manager node that took the settings of its Wazuh 4.14 node. ``/root/wazuh-migrate/import/report.md`` lists these node pairs. Use one of the following methods:
 
 -  **Redirect Wazuh agent connections to Wazuh 5.0 (recommended):** If the Wazuh agents connect to a DNS name or a hosts file entry, update it to resolve to the Wazuh 5.0 host. If they already connect to an IP address, reassign that IP address to the Wazuh 5.0 host. The Wazuh agents reconnect without a restart. To upgrade them, see :ref:`After redirecting Wazuh agent connections <migration_guide_after_redirecting_wazuh_agent_connections>`.
 -  **Update the Wazuh agent configuration:** Change the ``<address>`` value in the ``<client><server>`` section of ``ossec.conf`` on each Wazuh agent, and restart the Wazuh agent. The restart drops the events that the Wazuh agent buffered during the downtime. Note the IDs of these Wazuh agents. You need them for the upgrade. To upgrade them, see :ref:`After updating the Wazuh agent configuration <migration_guide_after_updating_the_wazuh_agent_configuration>`.
@@ -265,13 +265,13 @@ The Wazuh 5.0 agent package installs over a Wazuh 4.14 agent. Upgrade an earlier
 
       .. code-block:: console
 
-         # dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
+         # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm && dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
 
    -  Linux (DEB-based)
 
       .. code-block:: console
 
-         # apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
+         # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/apt/pool/main/w/wazuh-agent/wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb && apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
 
    -  macOS.
 
