@@ -98,6 +98,8 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Added the Wazuh indexer `setup.yml` file to the list of configuration files in the *Virtual machine (VM)* documentation, and a link to the *Customizing index templates and ISM policies* section. ([#11405](https://github.com/wazuh/wazuh-documentation/pull/11405))
 - **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
 - **Post-release**: Updated the *Amazon Machine Images (AMI)* documentation to link the Wazuh 5.0 AWS Marketplace listings for the x86_64 and aarch64 architectures. ([#11413](https://github.com/wazuh/wazuh-documentation/pull/11413))
+- **Post-release**: Updated the *Backup guide* documentation to Wazuh 5.0, covering how to back up and restore the Wazuh central components, the indexed data, and the Wazuh agents on Linux, Windows, and macOS. ([#11431](https://github.com/wazuh/wazuh-documentation/pull/11431))
+- **Post-release**: Updated the Amazon EKS persistent volume step in the *Deployment on Kubernetes* clean-up to check that Kubernetes deletes the volume after the reclaim policy changes to `Delete`. ([#11449](https://github.com/wazuh/wazuh-documentation/pull/11449))
 
 ### Fixed
 
@@ -111,6 +113,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 - **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
 - **Post-release**: Expanded WPK on its first use in the *Connecting and upgrading the Wazuh agents* and *Migration tool reference* pages, and linked space to the *Space* page in the *Post-migration tasks* page of the *Migration guide* documentation. ([#11422](https://github.com/wazuh/wazuh-documentation/pull/11422))
+- **Post-release**: Updated the *Migration guide* documentation with the custom rules the import migrates, when to point the Wazuh agents to Wazuh 5.0, how to migrate again after a rollback, commands that download the agent package before installing it, the `--rules-on` option to switch on migrated rules, the `--version` description, and the Kubernetes resource figures, ConfigMap command and DaemonSet step. ([#11450](https://github.com/wazuh/wazuh-documentation/pull/11450))
 - **Post-release**: Added a redirect from the *Upgrade guide* address to the *Migration guide*, so that the link in the update notification of the Wazuh dashboard of 4.14 no longer leads to a missing page. ([#11385](https://github.com/wazuh/wazuh-documentation/pull/11385))
 
 ### Removed
@@ -128,6 +131,10 @@ All notable changes to this project will be documented in this file.
 - Removed deprecated configuration variables in the *Deployment with Puppet* documentation. ([#9378](https://github.com/wazuh/wazuh-documentation/pull/9378))
 - Removed Osquery references as this capability is now deprecated. ([#8958](https://github.com/wazuh/wazuh-documentation/pull/8958))
 - Removed the *Migrating a Wazuh Docker deployment from Wazuh 4.x to 5.x* page from the *Deployment on Docker* documentation. Its URL now redirects to the *Docker deployments* section of the *Migration guide* documentation. ([#10839](https://github.com/wazuh/wazuh-documentation/pull/10839))
+
+## [v4.14.12]
+
+- Support for Wazuh 4.14.12
 
 ## [v4.14.11]
 
@@ -720,6 +727,10 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Increased note and code block indentation. ([8213](https://github.com/wazuh/wazuh-documentation/pull/8213))
 - **Post-release**: Fixed script argument in dashboard package generation command. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
 - **Post-release**: Fixed OpenSearch Dashboards version reference. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
+
+## [v4.10.6]
+
+- Support for Wazuh 4.10.6
 
 ## [v4.10.5]
 

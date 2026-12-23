@@ -1,16 +1,14 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to restore a backup of your Wazuh central components and Wazuh agent files after migrating your installation.
+   :description: Learn how to restore a backup of your Wazuh central components and Wazuh agents on the same system or on a new one.
 
-Restoring Wazuh from backup
-===========================
+Restoring from a backup
+=======================
 
-This guide explains how to restore a backup of your Wazuh files, such as logs and configurations. Restoring Wazuh files can be useful when migrating your Wazuh installation to a different system. To carry out this restoration, you first need to back up the necessary files. The :doc:`../creating/index` documentation provides a guide that you can follow in creating a backup of the Wazuh central components and Wazuh agent data.
+A restore copies the backed-up files to a fresh installation. Each node gets back the identity, passwords, and state it had when you backed it up.
 
-.. note::
-
-   This guide is designed specifically for restoration from a backup of the same version.
+Restore a backup only on a fresh installation of the same Wazuh version, Wazuh |WAZUH_CURRENT|. To create a backup, see :doc:`../creating/index`.
 
 .. toctree::
    :maxdepth: 2

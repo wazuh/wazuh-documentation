@@ -313,6 +313,13 @@ newUrls['5.0'] = [
   '/cloud-service/account-billing/payment-methods.html',
   '/cloud-service/account-billing/subscriptions.html',
   '/cloud-service/account-billing/invoices.html',
+  '/backup-guide/index.html',
+  '/backup-guide/creating/index.html',
+  '/backup-guide/creating/wazuh-central-components.html',
+  '/backup-guide/creating/wazuh-agent.html',
+  '/backup-guide/restoring/index.html',
+  '/backup-guide/restoring/wazuh-central-components.html',
+  '/backup-guide/restoring/wazuh-agent.html',
 ];
 
 /* Redirections 4.14—5.0  */
@@ -956,7 +963,7 @@ redirections.push(
   {
     'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/index.html',
   },
   {
     'target': ['4.14=>5.0'],
@@ -1129,34 +1136,34 @@ redirections.push(
     '5.0': '/user-manual/manager/wazuh-normalization-engine.html#output-process',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+    '5.0': '/backup-guide/creating/index.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/wazuh-agent.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/creating/wazuh-agent.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/creating/wazuh-central-components.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#creating-a-backup',
+    '5.0': '/backup-guide/creating/wazuh-central-components.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/index.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+    '5.0': '/backup-guide/restoring/index.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/wazuh-agent.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html',
+    '5.0': '/backup-guide/restoring/wazuh-agent.html',
   },
   {
-    'target': ['4.14=>5.0'],
+    'target': ['4.14=>5.0', '5.0=>4.14'],
     '4.14': '/migration-guide/restoring/wazuh-central-components.html',
-    '5.0': '/user-manual/wazuh-indexer/backup-and-restore.html#restoring-wazuh-from-backup',
+    '5.0': '/backup-guide/restoring/wazuh-central-components.html',
   },
   {
     'target': ['4.14=>5.0'],
@@ -1700,6 +1707,7 @@ removedUrls['5.0'] = [
 /* Pages added in 4.14 */
 
 newUrls['4.14'] = [
+  '/release-notes/release-4-14-12.html',
   '/release-notes/release-4-14-11.html',
   '/release-notes/release-4-14-10.html',
   '/release-notes/release-4-14-9.html',
@@ -2279,6 +2287,7 @@ newUrls['4.10'] = [
   '/release-notes/release-4-10-3.html',
   '/release-notes/release-4-10-4.html',
   '/release-notes/release-4-10-5.html',
+  '/release-notes/release-4-10-6.html',
   '/user-manual/reference/ossec-conf/anti-tampering.html',
   '/user-manual/capabilities/vulnerability-detection/troubleshooting.html',
   '/user-manual/capabilities/vulnerability-detection/FAQ.html',

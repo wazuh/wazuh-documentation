@@ -34,10 +34,10 @@ Index
    proof-of-concept-guide/index
    cloud-service/index
    migration-guide/index
+   backup-guide/index
    release-notes/index
 
 ..
    upgrade-guide/index
    Integrations guide <integrations-guide/index>
-   backup-guide/index
    development/index
