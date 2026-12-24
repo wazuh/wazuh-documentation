@@ -18,11 +18,13 @@ import time
 import json
 import atexit
 from urllib.request import urlretrieve
+from urllib.parse import urljoin
 try:
     from jsmin import jsmin
 except ImportError:
     atexit.register(print,"\nThe module jsmin is not available. Please, make sure you install all the required modules listed in requirements.txt.")
     sys.exit()
+from markupsafe import Markup
 from requests.utils import requote_uri
 sys.path.append(os.path.abspath("_variables"))
 from settings import version, is_latest_release, release, api_tag, apiURL, apiURL_indexer, apiURL_server
@@ -581,6 +583,42 @@ def setup(app):
     app.connect('build-finished', fix_markdown_links) # Connect the markdown link fixer to post-process generated markdown files
 
     app.connect('html-page-context', pagefind_custom_weights)
+
+    app.connect('html-page-context', absolutize_breadcrumb_parents)
+
+def absolutize_breadcrumb_parents(app, pagename, templatename, context, doctree):
+    ''' Runs once per page, computing an absolute-URL version of each BreadcrumbList
+        item (the parents and the page itself) for the JSON-LD
+        structured data emitted in layout.html and
+        redoc-master.html. Sphinx's `parents` context entries carry a `link` that is
+        a scheme-less, relative URI computed relative to the *current* page (via
+        `sphinx.util.osutil.relative_uri()`), which is not valid as-is inside a
+        `BreadcrumbList.itemListElement[].item` value. Stored under a new context
+        key (`breadcrumb_items_absolute`) so the original `parents` list -- consumed
+        as-is by the visible breadcrumb nav in template-parts/breadcrumbs.html -- is
+        left untouched. Runs for the ReDoc API reference pages too: they emit their
+        own JSON-LD (layout.html skips them as they're in its special_pages list),
+        but still need this absolute-URL breadcrumb data. '''
+    if pagename in ['index', 'not_found', 'search'] or pagename == 'moved-content':
+        return
+
+    sitemap_version = version
+    if is_latest_release == True:
+        sitemap_version = 'current'
+
+    base_url = html_theme_options.get('wazuh_doc_url') + '/' + sitemap_version + '/' + pagename + '.html'
+
+    breadcrumb_items_absolute = []
+    for item in context.get('parents', []):
+        breadcrumb_items_absolute.append({
+            'title': item['title'],
+            'item': urljoin(base_url, item['link'])
+        })
+    breadcrumb_items_absolute.append({
+        'title': Markup(context.get('title', '')).striptags(),
+        'item': base_url
+    })
+    context['breadcrumb_items_absolute'] = breadcrumb_items_absolute
 
 def pagefind_custom_weights(app, pagename, templatename, context, doctree):
     ''' Runs once per page, inserting the attribute to customize the weights of certain elements in the Pagefind search index '''
