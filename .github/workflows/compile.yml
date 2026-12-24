@@ -49,8 +49,7 @@ jobs:
     # read. The Markdown builder leaves out markup it can't render and only warns
     # about it ("unknown node type"), so that warning means a page's .md copy lost
     # content. Link warnings the HTML build reports, such as an undefined label,
-    # repeat here. It reuses the HTML build's cache, so it runs only when that
-    # build finished.
+    # repeat here. It runs only when the HTML build finished.
     - name: Build the Markdown version
       id: markdown
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
