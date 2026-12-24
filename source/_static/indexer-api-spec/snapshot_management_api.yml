@@ -135,7 +135,7 @@ paths:
       description: |
         The SM explain API returns the enabled or disabled status and metadata for all specified policies. Multiple policy names can be separated by commas (`,`), and wildcard patterns are also supported to select policies.
 
-        ![Snapshot management API state machine – Creation workflow](SM-API-state-machine-creation-workflow.png)
+        ![Snapshot management API state machine – Creation workflow](../../_static/indexer-api-spec/SM-API-state-machine-creation-workflow.png)
 
         Snapshot Management (SM) operates using a state machine for both snapshot creation and deletion processes. The diagram above illustrates a single execution cycle of the creation workflow, transitioning from the `CREATION_START` state to the `CREATION_FINISHED` state. The deletion workflow mirrors the same process as the creation workflow.
 

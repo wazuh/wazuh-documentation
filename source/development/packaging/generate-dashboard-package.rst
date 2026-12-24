@@ -1,299 +1,127 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh provides an automated way of building the Wazuh dashboard package locally and using a Docker image. Learn more in this section of the documentation.
+   :description: Build the Wazuh dashboard components and assemble the Wazuh dashboard package.
 
 Wazuh dashboard
 ===============
 
-Wazuh provides an automated way of building the Wazuh dashboard package locally and using a Docker image. The ``build-packages.sh`` script, located in the ``dev-tools/build-packages/`` folder in the `wazuh-dashboard <https://github.com/wazuh/wazuh-dashboard.git>`__ repository, orchestrates the Wazuh dashboard package generation process. This script bundles plugins into a single application and supports ``tar``, ``rpm``, and ``deb`` distributions. It accepts the following parameters:
-
--  ``version``
--  ``revision``
--  ``distribution``
--  ``wazuh-dashboard``, ``wazuh-dashboard-plugins``, ``wazuh-security-dashboards-plugin``, and ``wazuh-dashboard-reporting`` package paths.
-
-.. note::
-
-   Official packages are built through a GitHub Actions pipeline, but the process is designed to be flexible, adaptable, and not strictly tied to GitHub Actions. Additionally, `act <https://github.com/nektos/act>`__ enables local testing and debugging of GitHub Actions workflows. The packages can also be built directly in a local Linux environment.
-
-Building locally
-----------------
-
-This section shows how to build the DEB or RPM Wazuh dashboard package locally using NVM and Yarn.
+The Wazuh dashboard package is assembled from seven repositories. Build each one, zip the results, then run ``build-packages.sh`` from the wazuh-dashboard repository.
 
 Requirements
-^^^^^^^^^^^^
+------------
 
-Ensure that these dependencies are installed on the system.
+-  Docker.
+-  nvm and Yarn |WAZUH_DASHBOARD_YARN_VERSION|. After ``nvm install``, install Yarn with ``npm install -g yarn@|WAZUH_DASHBOARD_YARN_VERSION|``.
+-  ``zip``, ``unzip``, ``gzip``, ``brotli``, ``curl``, and ``jq``.
 
--  **Docker**: Refer to the `Docker installation guide <https://docs.docker.com/engine/install/>`__.
--  **NVM (Node Version Manager)**: Refer to the `NVM installation guide <https://github.com/nvm-sh/nvm#installing-and-updating>`__.
--  **Yarn v1.22.22 (Node Package Manager)**: Refer to the `Yarn installation guide <https://classic.yarnpkg.com/en/docs/install/>`__.
--  **Utilities**. Ensure that the following are installed:
+Build the components
+--------------------
 
-   -  ``zip``
-   -  ``unzip``
-   -  ``gzip``
-   -  ``brotli``
-   -  ``curl``
+Set ``GIT_REF`` to the release tag of each repository, such as ``v|WAZUH_CURRENT_TAG|``. The ``main`` plugin also uses ``GIT_REF`` to download resources from the wazuh-indexer-plugins repository, so that ref must exist there.
 
-Generating zip packages
-^^^^^^^^^^^^^^^^^^^^^^^
+#. Build the Wazuh dashboard core. For ``arm64``, use ``--linux-arm`` instead of ``--linux``.
 
-To use the ``build-packages.sh`` script, you first need to generate the packages from these repositories:
+   .. code-block:: console
+      :emphasize-lines: 1, 2
 
--  ``wazuh-dashboard``
--  ``wazuh-security-dashboards-plugin``
--  ``wazuh-dashboard-plugins``
--  ``wazuh-dashboard-reporting``
-
-Follow the steps below to build the packages:
-
-#. Clone the `wazuh-dashboard <https://github.com/wazuh/wazuh-dashboard>`__ repository, navigate to the ``wazuh-dashboard/`` directory, and build the application:
-
-   .. code:: console
-
-      $ git clone -b v|WAZUH_CURRENT| https://github.com/wazuh/wazuh-dashboard.git && cd wazuh-dashboard/
-      $ nvm install $(cat .nvmrc)
-      $ nvm use $(cat .nvmrc)
+      $ GIT_REF=<GIT_REF>
+      $ WZD=<WORK_DIR>/wazuh-dashboard
+      $ git clone -b $GIT_REF https://github.com/wazuh/wazuh-dashboard.git $WZD
+      $ cd $WZD
+      $ nvm install $(cat $WZD/.nvmrc)
+      $ nvm use $(cat $WZD/.nvmrc)
       $ yarn osd bootstrap
       $ yarn build-platform --linux --skip-os-packages --release
 
-#. Clone the `wazuh-security-dashboards-plugin <https://github.com/wazuh/wazuh-security-dashboards-plugin.git>`__ repository in the ``wazuh-dashboard/plugins`` folder and build the plugin:
-
-   .. note::
-
-      Run the following commands while in the ``wazuh-dashboard/`` directory.
-
-   .. code:: console
-
-      $ cd plugins/
-      $ git clone -b v|WAZUH_CURRENT| https://github.com/wazuh/wazuh-security-dashboards-plugin.git
-      $ cd wazuh-security-dashboards-plugin/
-      $ yarn
-      $ yarn build
-
-#. Clone the `wazuh-dashboard-plugins <https://github.com/wazuh/wazuh-dashboard-plugins.git>`__ repository in the ``wazuh-dashboard/plugins`` folder, move into the ``wazuh-dashboard-plugins/`` folder, and build the plugins:
-
-   .. note::
-
-      The yarn build command requires an entry specifying the OpenSearch Dashboard version. This version can be obtained from the ``wazuh-dashboard-plugins/package.json`` file.
-
-   .. code:: console
-
-      $ cd ../
-      $ git clone -b v|WAZUH_CURRENT| https://github.com/wazuh/wazuh-dashboard-plugins.git
-      $ cd wazuh-dashboard-plugins/
-      $ nvm install $(cat .nvmrc)
-      $ nvm use $(cat .nvmrc)
-      $ cp -r plugins/* ../
-      $ cd ../main
-      $ yarn
-      $ yarn build
-      $ cd ../wazuh-core/
-      $ yarn
-      $ yarn build
-      $ cd ../wazuh-check-updates/
-      $ yarn
-      $ yarn build
-
-#. Clone the `wazuh-dashboard-reporting <https://github.com/wazuh/wazuh-dashboard-reporting.git>`__ repository in the ``wazuh-dashboard/plugins`` folder and build the plugin:
-
-   .. note::
-
-      Run the following commands while in the ``wazuh-dashboard/`` directory.
-
-   .. code:: console
-
-      $ cd plugins/
-      $ git clone -b v|WAZUH_CURRENT| https://github.com/wazuh/wazuh-dashboard-reporting.git
-      $ cd wazuh-dashboard-reporting/
-      $ yarn
-      $ yarn build
-
-#. Zip the packages and move them to the packages folder
-
-   .. code:: console
-
-      $ cd ../../../
-      $ mkdir packages
-      $ cd packages
-      $ zip -r -j ./dashboard-package.zip ../wazuh-dashboard/target/opensearch-dashboards-2.*.*-linux-x64.tar.gz
-      $ zip -r -j ./security-package.zip ../wazuh-dashboard/plugins/wazuh-security-dashboards-plugin/build/security-dashboards-2.*.*.0.zip
-      $ zip -r -j ./wazuh-package.zip ../wazuh-dashboard/plugins/wazuh-check-updates/build/wazuhCheckUpdates-2.*.*.zip ../wazuh-dashboard/plugins/main/build/wazuh-2.*.*.zip ../wazuh-dashboard/plugins/wazuh-core/build/wazuhCore-2.*.*.zip
-      $ zip -j ./reporting-package.zip ../wazuh-dashboard/plugins/wazuh-dashboard-reporting/build/reportsDashboards-*.*.*.zip
-      $ ls
-
-After completing the previous steps, you will have four packages in the packages folder:
-
--  ``dashboard-package.zip``
--  ``security-package.zip``
--  ``wazuh-package.zip``
--  ``reporting-package.zip``
-
-Using the script
-^^^^^^^^^^^^^^^^
-
-Run the ``build-packages.sh`` script in the ``dev-tools/build-packages/`` folder of the repository. The script requires the following parameters:
-
--  ``-c``, ``--commit-sha``: Commit SHA identifier for the build (see :ref:`generating_commit_sha` below).
--  ``-r``: Revision of the package.
--  ``--deb`` or ``--rpm``: Distribution of the package.
--  ``-a``: Path to the ``wazuh-package.zip``.
--  ``-s``: Path to the ``security-package.zip``.
--  ``-b``: Path to the ``dashboard-package.zip``.
--  ``-rp``: Path to the ``reporting-package.zip``.
-
-.. code:: console
-
-   $ cd ../wazuh-dashboard/dev-tools/build-packages/
-   $ ./build-packages.sh --commit-sha <COMMIT_SHA> -r <REVISION> --<DISTRIBUTION> -a file:///<PATH_TO_wazuh-package.zip> -s file:///<PATH_TO_security-package.zip> -b file:///<PATH_TO_dashboard-package.zip> -rp file:///<PATH_TO_reporting-package.zip>
-
-Where ``--<DISTRIBUTION>`` is either ``--deb`` or ``--rpm``.
-
-Replace the placeholders as shown in the example below.
-
-Example:
-
-.. code:: console
-
-   $ cd ../wazuh-dashboard/dev-tools/build-packages/
-   $ ./build-packages.sh --commit-sha c68286b87-b917f56ac-970c46953-a68286b87 -r 1 --deb -a file:///packages/wazuh-package.zip -s file:///packages/security-package.zip -b file:///packages/dashboard-package.zip -rp file:///packages/reporting-package.zip
-
-The script generates the package in the ``output`` folder of the same directory where it is located. To see the generated package, run the command: ``ls output/deb``.
-
-.. _generating_commit_sha:
-
-Generating the commit SHA
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-#. Run the following command in each relevant repository to obtain individual SHAs. Ensure you are on the correct branch in each repository.
-
-   .. code:: console
-
-      $ git rev-parse --short HEAD
-
-   ===================================== =============================
-   Repository                            SHA Variable
-   ===================================== =============================
-   wazuh-dashboard                       ``<DASHBOARD_COMMIT_SHA>``
-   wazuh-dashboard-plugins               ``<PLUGINS_COMMIT_SHA>``
-   wazuh-security-dashboards-plugin      ``<SECURITY_COMMIT_SHA>``
-   wazuh-dashboard-reporting             ``<REPORTING_COMMIT_SHA>``
-   ===================================== =============================
-
-#. Concatenate individual SHAs in the following format. The resulting commit SHA is used for package versioning and build tracking.
-
-   .. code-block:: none
-
-      <DASHBOARD_COMMIT_SHA>-<PLUGINS_COMMIT_SHA>-<SECURITY_COMMIT_SHA>-<REPORTING_COMMIT_SHA>
-
-   Example:
-
-   .. code-block:: none
-
-      c68286b87-b917f56ac-970c46953-a68286b87
-
-Build with Docker image
------------------------
-
-With this option, you can create an image that has the package in ``tar.gz`` format, and then, if desired you can use the created package to generate the ``deb`` or ``rpm`` file.
-
-Requirements
-^^^^^^^^^^^^
-
-Ensure that these dependencies are installed on the system.
-
--  **Docker**: Refer to `Docker installation guide <https://docs.docker.com/engine/install/>`__.
--  **Internet connection** to download the Docker images for the first time.
--  **Utilities**: Ensure the following are available:
-
-   -  ``jq``
-   -  ``curl``
-
-Building the Wazuh dashboard package using Docker
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-#. Clone the `wazuh-dashboard <https://github.com/wazuh/wazuh-dashboard>`__ repository, navigate to the ``wazuh-dashboard/dev-tools/build-packages/`` directory, and build the application.
-
-   .. code:: console
-
-      $ git clone -b v|WAZUH_CURRENT| https://github.com/wazuh/wazuh-dashboard.git
-      $ cd wazuh-dashboard/dev-tools/build-packages/
-
-#. Build the Docker image with the following parameters:
-
-   -  ``NODE_VERSION``: Node version to use in the ``.nvmrc`` file.
-   -  ``WAZUH_DASHBOARDS_BRANCH``: Branch of the Wazuh dashboards repository.
-   -  ``WAZUH_DASHBOARDS_PLUGINS``: Branch of the Wazuh dashboards Plugins repository.
-   -  ``WAZUH_SECURITY_DASHBOARDS_PLUGIN_BRANCH``: Branch of the Wazuh Security Dashboards Plugin repository.
-   -  ``WAZUH_DASHBOARD_REPORTING_BRANCH``: Branch of the Wazuh dashboard reporting repository.
-   -  ``OPENSEARCH_DASHBOARDS_VERSION``: Version of the OpenSearch Dashboards. You can find the version in the ``package.json`` file of the Wazuh dashboards repository.
-   -  ``-t``: Tag of the image.
-
-   .. code:: console
-
-      $ docker build \
-      --build-arg NODE_VERSION=<NODE_VERSION> \
-      --build-arg WAZUH_DASHBOARDS_BRANCH=<BRANCH_OF_wazuh-dashboard> \
-      --build-arg WAZUH_DASHBOARDS_PLUGINS=<BRANCH_OF_wazuh-dashboard-plugins> \
-      --build-arg WAZUH_SECURITY_DASHBOARDS_PLUGIN_BRANCH=<BRANCH_OF_wazuh-security-dashboards-plugin> \
-      --build-arg WAZUH_DASHBOARD_REPORTING_BRANCH=<BRANCH_OF_wazuh-dashboard-reporting> \
-      --build-arg OPENSEARCH_DASHBOARDS_VERSION=<OPENSEARCH_DASHBOARDS_VERSION> \
-      -t <TAG_OF_IMAGE> \
-      -f wazuh-dashboard.Dockerfile .
-
-   Replace the placeholders as shown in the example below.
-
-   .. code:: console
-
-      $ docker build \
-      --build-arg NODE_VERSION=$(cat ../../.nvmrc) \
-      --build-arg WAZUH_DASHBOARDS_BRANCH=v|WAZUH_CURRENT| \
-      --build-arg WAZUH_DASHBOARDS_PLUGINS=v|WAZUH_CURRENT| \
-      --build-arg WAZUH_SECURITY_DASHBOARDS_PLUGIN_BRANCH=v|WAZUH_CURRENT| \
-      --build-arg WAZUH_DASHBOARD_REPORTING_BRANCH=v|WAZUH_CURRENT| \
-      --build-arg OPENSEARCH_DASHBOARDS_VERSION=|OPENSEARCH_DASHBOARDS_VERSION| \
-      -t wzd:v|WAZUH_CURRENT| \
-      -f wazuh-dashboard.Dockerfile .
-
-#. Run the Docker image:
+#. Build the security plugin.
 
    .. code-block:: console
 
-      $ docker run -d --rm --name wazuh-dashboard-package wzd:v|WAZUH_CURRENT| tail -f /dev/null
+      $ git clone -b $GIT_REF https://github.com/wazuh/wazuh-security-dashboards-plugin.git $WZD/plugins/wazuh-security-dashboards-plugin
+      $ cd $WZD/plugins/wazuh-security-dashboards-plugin
+      $ yarn
+      $ yarn build
 
-#. Copy the package to the host and replace ``<PATH_TO_SAVE_THE_PACKAGE>`` with the path where you want to save the package:
-
-   .. code-block:: console
-
-      $ docker cp wazuh-dashboard-package:/home/node/packages/. <PATH_TO_SAVE_THE_PACKAGE>
-
-   Example:
+#. Build the four Wazuh plugins of the wazuh-dashboard-plugins repository: ``main``, ``wazuh-core``, ``wazuh-check-updates``, and ``wazuh-ai-assistant``.
 
    .. code-block:: console
 
-      $ docker cp wazuh-dashboard-package:/home/node/packages/. /
+      $ git clone -b $GIT_REF https://github.com/wazuh/wazuh-dashboard-plugins.git $WZD/plugins/wazuh-dashboard-plugins
+      $ cd $WZD/plugins/wazuh-dashboard-plugins
+      $ nvm install $(cat $WZD/plugins/wazuh-dashboard-plugins/.nvmrc)
+      $ nvm use $(cat $WZD/plugins/wazuh-dashboard-plugins/.nvmrc)
+      $ cp -r $WZD/plugins/wazuh-dashboard-plugins/plugins/* $WZD/plugins/
+      $ for p in main wazuh-core wazuh-check-updates wazuh-ai-assistant; do cd $WZD/plugins/$p && GIT_REF=$GIT_REF yarn && OPENSEARCH_DASHBOARDS_VERSION=$(jq -r .pluginPlatform.version package.json) yarn build; done
 
-   This copies the final package and the packages that were used to generate the final package.
-
-#. **Optional**. If you want to generate the ``.deb`` or ``.rpm`` file, you can use the script ``launcher.sh`` in the ``dev-tools/build-packages/rpm/`` or ``dev-tools/build-packages/deb/`` folder of the repository with the following parameters:
-
-   -  ``-v``: Version of the package.
-   -  ``-r``: Revision of the package.
-   -  ``-p``: Path to the package in tar.gz format generated in the previous step
-
-   .. code-block:: console
-
-      $ ./launcher.sh -v <VERSION> -r <REVISION> -p <PATH_TO_PACKAGE>
-
-   Replace the placeholders as shown in the example below.
-
-   Example:
+#. Build the reporting, alerting, and notifications plugins.
 
    .. code-block:: console
 
-      $ ./launcher.sh -v |WAZUH_CURRENT| -r |WAZUH_DASHBOARD_CURRENT_REV_DEB| -p file:///wazuh-dashboard-|WAZUH_CURRENT|-|WAZUH_DASHBOARD_CURRENT_REV_DEB|-linux-x64.tar.gz
+      $ for r in wazuh-dashboard-reporting wazuh-dashboard-alerting wazuh-dashboard-notifications; do git clone -b $GIT_REF https://github.com/wazuh/$r.git $WZD/plugins/$r && cd $WZD/plugins/$r && yarn && yarn build; done
 
-   The package will be generated in the ``output`` folder of the ``rpm`` or ``deb`` folder.
+#. Build the security analytics plugin. It takes ``GIT_REF`` for both the install and the build.
+
+   .. code-block:: console
+
+      $ git clone -b $GIT_REF https://github.com/wazuh/wazuh-dashboard-security-analytics.git $WZD/plugins/wazuh-dashboard-security-analytics
+      $ cd $WZD/plugins/wazuh-dashboard-security-analytics
+      $ GIT_REF=$GIT_REF yarn
+      $ GIT_REF=$GIT_REF yarn build
+
+#. Zip the outputs.
+
+   .. code-block:: console
+      :emphasize-lines: 1
+
+      $ PKG=<WORK_DIR>/packages
+      $ mkdir -p $PKG
+      $ zip -r -j $PKG/dashboard-package.zip $WZD/target/opensearch-dashboards-3.*.*-linux-*.tar.gz
+      $ zip -r -j $PKG/security-package.zip $WZD/plugins/wazuh-security-dashboards-plugin/build/security-dashboards-3.*.*.0.zip
+      $ zip -r -j $PKG/reporting-package.zip $WZD/plugins/wazuh-dashboard-reporting/build/reportsDashboards-3.*.*.zip
+      $ zip -r -j $PKG/security-analytics-package.zip $WZD/plugins/wazuh-dashboard-security-analytics/build/security-analytics-dashboards-3.*.*.0.zip
+      $ zip -r -j $PKG/alerting-package.zip $WZD/plugins/wazuh-dashboard-alerting/build/alertingDashboards-3.*.*.0.zip
+      $ zip -r -j $PKG/notifications-package.zip $WZD/plugins/wazuh-dashboard-notifications/build/notifications-dashboards-3.*.*.0.zip
+      $ zip -r -j $PKG/wazuh-package.zip $WZD/plugins/wazuh-check-updates/build/wazuhCheckUpdates-3.*.*.zip $WZD/plugins/main/build/wazuh-3.*.*.zip $WZD/plugins/wazuh-core/build/wazuhCore-3.*.*.zip $WZD/plugins/wazuh-ai-assistant/build/wazuhAiAssistant-3.*.*.zip
+
+Build the package
+-----------------
+
+Build the commit identifier from the short SHA of each repository, in this order:
+
+.. code-block:: console
+
+   $ SHA=$(git -C $WZD rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-dashboard-plugins rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-security-dashboards-plugin rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-dashboard-reporting rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-dashboard-security-analytics rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-dashboard-alerting rev-parse --short HEAD)-$(git -C $WZD/plugins/wazuh-dashboard-notifications rev-parse --short HEAD)
+
+Then run ``build-packages.sh``. The package options take a URL, so pass local files as ``file://`` followed by the absolute path.
+
+.. code-block:: console
+
+   $ cd $WZD/dev-tools/build-packages
+   $ bash build-packages.sh --commit-sha $SHA -r 1 --deb -b file://$PKG/dashboard-package.zip -a file://$PKG/wazuh-package.zip -rp file://$PKG/reporting-package.zip -s file://$PKG/security-package.zip -sa file://$PKG/security-analytics-package.zip -al file://$PKG/alerting-package.zip -no file://$PKG/notifications-package.zip
+
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| Option                                    | Description                                   | Default                                     |
++===========================================+===============================================+=============================================+
+| ``-c``, ``--commit-sha``                  | Commit identifier in the package name         | The short SHA of the wazuh-dashboard commit |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``-r``, ``--revision``                    | Package revision                              | ``1``                                       |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--deb``, ``--rpm``, ``--tar``           | Package format                                | None                                        |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--all-platforms``                       | Build every format                            | Off                                         |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--arm``                                 | Build for ``arm64`` instead of ``x64``        | Off                                         |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--production``                          | Use the production package name               | Off                                         |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``-b``, ``-a``, ``-s``, ``-rp``, ``-sa``, | URLs of the seven zip files: dashboard, Wazuh | Required                                    |
+| ``-al``, ``-no``                          | plugins, security, reporting, security        |                                             |
+|                                           | analytics, alerting, and notifications        |                                             |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--debug``, ``--silent``                 | Output mode                                   | Off                                         |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+| ``--retry-attempts``, ``--retry-delay``   | Retries of transient steps                    | ``3``, ``15`` seconds                       |
++-------------------------------------------+-----------------------------------------------+---------------------------------------------+
+
+The package lands in ``$WZD/dev-tools/build-packages/output``. It includes the credential resolver from ``dev-tools/build-packages/credentials/``, which runs on the Node.js runtime the package bundles.

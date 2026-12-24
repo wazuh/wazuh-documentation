@@ -1,201 +1,105 @@
-.. Copyright (C) 2024, Wazuh, Inc.
+.. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: This section contains instructions to configure and collect core dumps for analysis.
+   :description: Configure core dump generation for Wazuh daemons on Linux and for the Wazuh agent on Windows.
 
-Configuring core dump generation
-================================
+Core dump generation
+====================
 
-A core dump or crash dump is a snapshot of the memory of a process taken when a program terminates abnormally, such as due to a crash or unhandled error. The operating system on a monitored endpoint can automatically generate core dumps. These dumps are valuable for diagnosing frozen processes. Alongside environment information, such as the operating system version, they offer insights into the cause of a crash.
+A core dump saves the memory of a process when it crashes, so you can inspect the crash with GDB. Wazuh doesn't turn core dumps on:
 
-Red Hat based OSs
------------------
+-  The ``wazuh-manager`` and ``wazuh-agent`` systemd units set no ``LimitCORE``, so the Wazuh daemons start with the systemd default soft limit of ``0``.
+-  The Wazuh manager daemons run as the ``wazuh-manager`` user, and ``wazuh-agentd`` runs as the ``wazuh`` user. The kernel dumps a process that changed its user only when ``fs.suid_dumpable`` is ``2``.
 
-Follow the steps below to enable core dump on RedHat based systems:
+No Wazuh option or internal option controls core dumps. Configure them on the host with one of the methods below.
 
-#. Edit the ``/etc/systemd/system.conf`` file and add the following lines.
+Linux with systemd-coredump
+---------------------------
 
-   .. code-block:: console
+systemd-coredump receives each core dump through a pipe, so it stores the dumps of the Wazuh daemons without any change to the Wazuh systemd units. Its ``/usr/lib/sysctl.d/50-coredump.conf`` file also sets ``fs.suid_dumpable`` to ``2``.
 
-      DumpCore=yes
-      DefaultLimitCORE=infinity
-
-#. Edit the ``/etc/sysctl.d/core.conf`` file and add the following lines:
-
-   .. code-block:: console
-
-      kernel.core_pattern = /var/lib/coredumps/core-%e-pid%p-time%t
-      kernel.core_uses_pid = 1
-      fs.suid_dumpable = 2
-
-#. Create the ``/var/lib/coredumps`` directory and grant it permissions ``773``:
-
-   .. code-block:: console
-
-      # mkdir /var/lib/coredumps
-      # chmod 773 /var/lib/coredumps
-
-#. Reboot the system.
-
-#. After system reboot, set the core ``ulimit`` to ``unlimited`` in your terminal:
-
-   .. code-block:: console
-
-      # ulimit -c unlimited
-      # sysctl -p
-
-#. Restart the Wazuh agent:
-
-   .. code-block:: console
-
-      # /var/ossec/bin/wazuh-control restart
-      
-
-Debian based OSs
-----------------
-
-In Linux version 2.41 and later, a template defines the location and name of the generated `core dump files <https://man7.org/linux/man-pages/man5/core.5.html>`__. Earlier versions generate the core dump files next to the location of the file that caused the error.
-
-Using systemd
-^^^^^^^^^^^^^
-
-Systemd allows centralized management and configuration of core dumps across your system. To set up core dump generation with systemd, use the built-in features as follows:
-
-#. Install the Systemd core dump package:
+#. Install systemd-coredump. On Ubuntu, it replaces the apport core dump handler.
 
    .. code-block:: console
 
       # apt install systemd-coredump
 
-#. Check that the Systemd core dump unit socket is active:
-
-   .. code-block:: console
-
-      # systemctl status systemd-coredump.socket
-
-   .. code-block:: none
-      :class: output
-
-      systemd-coredump.socket - Process Core Dump Socket
-           Loaded: loaded (/lib/systemd/system/systemd-coredump.socket; static)
-          Active: active (listening)...
-
-#. Edit the ``/etc/systemd/coredump.conf`` file, and add the following lines to enable core dump collection and set external core dump storage. To disable core dump generation you must set ``Storage=none``.
-
-   .. code-block:: console
-
-      [Coredump]
-      Storage=external
-
-#. **Recommended** – Add this configuration to the ``/etc/systemd/coredump.conf`` file to set a size limit for core dump files. For example, 2 GB.
-
-   .. code-block:: console
-
-      ProcessSizeMax=2G
-
-#. Restart the ``systemd-coredump`` service to apply the changes.
-
-   .. code-block:: console
-
-      # systemctl restart systemd-coredump.socket
-
-#. Check the status of the systemd-coredump service to ensure it is running without errors:
-
-   .. code-block:: console
-
-      # systemctl status systemd-coredump.socket
-
-#. To check the generated core dump files, take a look at the default ``/var/lib/systemd/coredump/`` directory. To find out the filename pattern for these files, run the following command.
+#. Check that the kernel sends core dumps to systemd-coredump. The output starts with ``|/usr/lib/systemd/systemd-coredump``.
 
    .. code-block:: console
 
       # cat /proc/sys/kernel/core_pattern
 
-   .. code-block:: none
-      :class: output
-
-      |/lib/systemd/systemd-coredump %P %u %g %s %t 9223372036854775808 %h %d
-
-Manual configuration
-^^^^^^^^^^^^^^^^^^^^
-
-Setting up core dump generation without using systemd involves configuring the operating system core dump settings manually. Follow these steps to set up core dump generation manually.
-
-#. Set the core dump size limit to ``unlimited`` to enable core dump generation with complete debugging information. To disable it, set it to zero by running ``ulimit -c 0``. To check the current core dump size limit, run ``ulimit -c``.
+#. After a crash, list the stored dumps:
 
    .. code-block:: console
 
-      # ulimit -c unlimited
+      # coredumpctl list
 
-#. Set the core dump file location and pattern. For example, to set the ``/var/core/`` directory and the filename pattern ``core.%e.%p``, where ``%e`` represents the executable name and ``%p`` represents the process ID, run the following command.
-
-   .. code-block:: console
-
-      # echo "/var/core/core.%e.%p" > /proc/sys/kernel/core_pattern
-
-   To discard core dumps, you can run ``echo "/dev/null" > /proc/sys/kernel/core_pattern``.
-
-   .. note::
-
-      Consider restarting relevant processes to ensure that the changes take effect.
-
-#. We recommend preserving these changes across reboots. Add the ``ulimit`` and ``echo`` commands above to a startup or system initialization script such as ``/etc/rc.local``.
-
-macOS endpoints
----------------
-
-On macOS, most applications have core dump generation disabled by default. However, you can enable it using the ``ulimit`` command. To enable core dump generation on macOS follow these steps:
-
-#. Set the core dump size limit to ``unlimited`` to enable core dump generation with complete debugging information. To disable it, set it to zero by running ``ulimit -c 0``. To check the current core dump size limit, run ``ulimit -c``.
+#. Show the details of a dump, or open it in GDB. ``coredumpctl debug`` needs the ``gdb`` package. Without the debug symbols package that matches the build, described in :ref:`Debugging <development_debugging>`, the Wazuh frames show as ``??``.
 
    .. code-block:: console
 
-      # ulimit -c unlimited
+      # coredumpctl info /var/wazuh-manager/bin/wazuh-manager-remoted
+      # coredumpctl debug /var/wazuh-manager/bin/wazuh-manager-remoted
 
-#. Set the core dump generation path and filename pattern. For example, to set the ``/cores/`` directory and the filename pattern ``core.%P``. Where ``%P`` is the process ID, run the following command.
+systemd-coredump stores the dumps compressed in ``/var/lib/systemd/coredump/``. Its storage settings and size limits are in ``/etc/systemd/coredump.conf``.
+
+Linux with a core file pattern
+------------------------------
+
+Without systemd-coredump, the kernel can write each core dump to a file. The kernel then applies the core size limit of the crashed process, so the Wazuh systemd unit needs a higher ``LimitCORE``.
+
+#. Create the directory for the core files:
 
    .. code-block:: console
 
-      # sysctl -w kern.corefile=/cores/core.%P
+      # mkdir -p /var/lib/coredumps
 
-Enabling core dump generation might consume significant disk space, so use it judiciously. Moreover, not all processes on macOS support or behave consistently with core dump generation.
+#. Create ``/etc/sysctl.d/60-wazuh-coredump.conf`` with this content:
 
-Windows endpoints
------------------
+   .. code-block:: ini
 
-To collect user-mode crash dumps on Windows, you can use the Windows Error Reporting (WER) feature. You can set it to save crash dump files locally by editing the Windows Registry as follows.
+      kernel.core_pattern = /var/lib/coredumps/core-%e-pid%p-time%t
+      fs.suid_dumpable = 2
 
-Accessing the Windows Registry
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#. Apply the kernel settings:
 
-#. Press **Windows** + **R** keys on your keyboard to open the Run dialog box.
+   .. code-block:: console
 
-#. Type ``regedit`` in the search box and click **OK** to open the Registry editor.
+      # sysctl --system
 
-#. `Backup the Windows Registry <https://support.microsoft.com/en-us/topic/how-to-back-up-and-restore-the-registry-in-windows-855140ad-e318-2a13-2829-d428a2ab0692>`__ or `create a system restore point <https://support.microsoft.com/en-us/windows/create-a-system-restore-point-77e02e2a-3298-c869-9974-ef5658ea3be9>`__ to safeguard your system.
+#. Raise the core size limit of the Wazuh manager service, then restart it. For the Wazuh agent, replace ``wazuh-manager`` with ``wazuh-agent``.
 
-Configuring Windows Error Reporting
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   .. code-block:: console
 
-#. Navigate to the ``LocalDumps`` registry key or create it, as it might not exist by default.
+      # mkdir -p /etc/systemd/system/wazuh-manager.service.d
+      # printf '[Service]\nLimitCORE=infinity\n' > /etc/systemd/system/wazuh-manager.service.d/coredump.conf
+      # systemctl daemon-reload
+      # systemctl restart wazuh-manager
 
-   .. code-block:: none
+The kernel truncates the process name in ``%e`` to 15 characters, so a crash of ``wazuh-manager-remoted`` writes ``core-wazuh-manager-r-pid<PID>-time<EPOCH>``. The files are owned by root with mode ``0600`` and aren't compressed: a core of ``wazuh-manager-remoted`` can take hundreds of megabytes.
 
-      HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps
+To stop the core dumps, delete ``/etc/sysctl.d/60-wazuh-coredump.conf`` and the ``coredump.conf`` drop-in, run ``systemctl daemon-reload``, and restart the service. The kernel settings return to the distribution defaults at the next boot.
 
-#. Right-click on the ``LocalDumps`` key and choose **New > Key**. Name the new key ``wazuh-agent.exe``.
+Windows agent
+-------------
 
-#. Right-click inside the ``wazuh-agent.exe`` key and choose **New > Expandable String Value**. Name the new value ``DumpFolder``.
+The Wazuh agent MSI configures Windows Error Reporting (WER) to save a full dump when ``wazuh-agent.exe`` crashes. The **Enable debug information generation** checkbox of the installation wizard controls it, and it's selected by default. The installer then creates the ``HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\wazuh-agent.exe`` key with these values:
 
-#. Right-click the ``DumpFolder`` value and select **Modify**. Change it to ``%LOCALAPPDATA%\WazuhCrashDumps``.
++----------------+-------------------+------------------------------------+
+| Value          | Type              | Data                               |
++================+===================+====================================+
+| ``DumpFolder`` | ``REG_EXPAND_SZ`` | ``%LOCALAPPDATA%\WazuhCrashDumps`` |
++----------------+-------------------+------------------------------------+
+| ``DumpType``   | ``REG_DWORD``     | ``2``, a full dump                 |
++----------------+-------------------+------------------------------------+
 
-#. Right-click inside the ``wazuh-agent.exe`` key again and choose **New > DWORD (32-bit) Value**. Name the new value as ``DumpType``.
+The ``WazuhSvc`` service runs as LocalSystem, and ``wazuh-agent.exe`` is a 32-bit process, so WER writes the dumps under the 32-bit LocalSystem profile, in ``C:\Windows\SysWOW64\config\systemprofile\AppData\Local\WazuhCrashDumps``. Each dump is named ``wazuh-agent.exe.<PID>.dmp``. The service has no recovery actions, so the agent stays stopped after a crash until you restart it.
 
-#. Right-click the ``DumpType`` value and select **Modify**. Change it to ``2``.
+For an unattended installation, add ``GENERATE_DUMP=0`` to the ``msiexec`` command to skip the registry key. Uninstalling the agent leaves the key in place, and re-creates it if you deleted it. To stop the dumps on an installed agent, delete the key and restart the agent in an elevated PowerShell:
 
-#. Close the regedit tool and restart the Wazuh agent using PowerShell with administrator privileges.
+.. code-block:: ps1con
 
-   .. code-block:: PowerShell
-
-      > Restart-Service -Name wazuh
-
+   > Remove-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\wazuh-agent.exe'
+   > Restart-Service -Name WazuhSvc

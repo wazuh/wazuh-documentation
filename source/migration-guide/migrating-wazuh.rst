@@ -34,7 +34,7 @@ Perform the following steps:
 
       Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The certificate always includes the IP addresses of the host network interfaces, and the ``-as`` option adds the address that you give it. If your Wazuh agents use one of those host IP addresses, you can remove ``-as <WAZUH_MANAGER_ADDRESS>`` from the command.
 
-      Don't enroll new Wazuh agents on the new host until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
+      Don't enroll new Wazuh agents on the new host until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 once the import output shows ``Agents done``.
 
 #. Run the export on the Wazuh 4.14 host. When prompted, enter the passphrase that you chose in :ref:`Preparing the hosts <migration_guide_preparing_the_hosts>` twice. The export stops the Wazuh 4.14 manager and Filebeat before it copies your data.
 
@@ -151,7 +151,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 
    .. note::
 
-      Events that Wazuh 5.0 received after the import stay in Wazuh 5.0. Wazuh 4.14 doesn't receive them.
+      Events that Wazuh 5.0 received after the import stay in Wazuh 5.0. Wazuh 4.14 doesn't receive them. To migrate again later, run the export again on Wazuh 4.14 and import the new export file into the same Wazuh 5.0 deployment. The import loads only the agents, alerts, and archives that aren't there yet. Then point the Wazuh agents to Wazuh 5.0 again.
 
 .. _migration_guide_migrating_on_the_existing_host:
 
@@ -313,7 +313,7 @@ Perform the following steps:
    .. note::
 
       -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. On a distributed deployment, the certificate includes only the node ``ip`` or ``dns`` values of ``config.yml``, the node name, the loopback addresses, and the addresses that you give with ``-as``. Pass every address that your Wazuh agents use to reach the Wazuh manager nodes with ``-as``.
-      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
+      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 once the import output shows ``Agents done``.
 
 #. Prepare the SSH access for the ``wazuh-migrate.sh`` tool. The migration tool connects only to nodes whose SSH host key is recorded for ``root`` on the master node. On the Wazuh 4.14 manager master node, record the key of every other Wazuh 4.14 node, including the Wazuh indexer and Wazuh dashboard nodes. If the Wazuh dashboard runs on the master node, also record the master node's own key. On the Wazuh 5.0 manager master node, record the key of every other Wazuh 5.0 node, including the Wazuh indexer nodes. If the master node has no SSH key for root, create one with ``ssh-keygen -t ed25519 -N "" -f /root/.ssh/id_ed25519``. Add its public key, ``/root/.ssh/id_ed25519.pub``, to ``~/.ssh/authorized_keys`` of ``<SSH_USER>`` on every other node, and on the master node itself if the Wazuh dashboard runs there. Use the same user, key, and port for every node. On each node, ``<SSH_USER>`` must own ``~/.ssh`` and ``~/.ssh/authorized_keys``, and only ``<SSH_USER>`` can write to them, for example with modes 700 and 600. Replace ``<SSH_PORT>``, ``<SSH_KEY>``, ``<SSH_USER>``, and ``<NODE_ADDRESS>`` with your values:
 
@@ -358,7 +358,7 @@ You can roll back to Wazuh 4.14 while the Wazuh agents still run Wazuh 4.14. Waz
 
    .. note::
 
-      Events that Wazuh 5.0 received after the import stay in Wazuh 5.0. Wazuh 4.14 doesn't receive them.
+      Events that Wazuh 5.0 received after the import stay in Wazuh 5.0. Wazuh 4.14 doesn't receive them. To migrate again later, run the export again on Wazuh 4.14 and import the new export file into the same Wazuh 5.0 deployment. The import loads only the agents, alerts, and archives that aren't there yet. Then point the Wazuh agents to Wazuh 5.0 again.
 
 Migrating on the existing hosts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -463,7 +463,7 @@ A Wazuh 4.14 deployment from the wazuh-ansible playbooks follows the :ref:`distr
    .. note::
 
       -  Wazuh 5.0 agents connect only to an address in the Wazuh manager certificate. The wazuh-ansible role adds the node name, hostname, ``private_ip``, ``extra_ips``, and ``ansible_host`` values. ``agent_san`` adds the addresses that you give it. Add any other address that your Wazuh agents use to ``agent_san``.
-      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 when the output says that they're registered.
+      -  Don't enroll new Wazuh agents on the new hosts until the import output shows ``Import finished.`` A Wazuh agent that enrolls before then can take an agent ID that a migrated Wazuh agent needs. You can point the migrated Wazuh agents to Wazuh 5.0 once the import output shows ``Agents done``.
 
 #. Set up SSH access from each master node to the other nodes. On an all-in-one deployment, skip this step. The Ansible key is on the control node, not on the master nodes. On the Wazuh 4.14 manager master node and on the Wazuh 5.0 manager master node, create an SSH key for root:
 
@@ -504,7 +504,7 @@ Keep the following in mind:
 -  **Later playbook runs:** You can run the 5.0.0 playbooks again after the import. They don't change the migrated configuration, users, Wazuh agents, enrollment password, or certificates. Skip the ``rbac_control change-password`` commands of the ``wazuh-ansible`` migration page, which belong to the ``wazuh-migrate-identity.py`` procedure.
 -  **Wazuh agent disconnection time:** The Wazuh 4.14 role sets ``agents_disconnection_time`` to ``20s``. The import changes a value below 3 minutes to the Wazuh 5.0 default, ``15m``.
 -  **Archives:** The Wazuh 4.14 Filebeat role doesn't index archives, and the migration tool migrates only indexed archives. The archive files stay in ``/var/ossec/logs/archives`` on the Wazuh 4.14 manager.
--  **Sample rules:** The Wazuh 4.14 manager role installs ``sample_custom_rules.xml`` and ``sample_custom_decoders.xml``. Rule ``200001`` of that file builds on rule ``5716``, so the import lists it under ``To do later``. Set it up again only if you use it.
+-  **Sample rules:** The Wazuh 4.14 manager role installs ``sample_custom_rules.xml`` and ``sample_custom_decoders.xml``. Rule ``200001`` of that file builds on rule ``5716``, which Wazuh 5.0 also has, so the import migrates it. Check the ruleset report for differences in its findings.
 
 Migrating to a different deployment layout
 ------------------------------------------
