@@ -249,7 +249,7 @@ main {
       margin-bottom: 0;
       .toctree-l1 {
         position: relative;
-        min-height: 237px;
+        min-height: 265px;
         margin-bottom: 20px;
         border-radius: 14px;
         border: 1px solid;
@@ -388,17 +388,6 @@ main {
             @include media-min(xxl) {
               text-decoration: underline;
             }
-          }
-        }
-      }
-      .toctree-l2 {
-        & > a.reference {
-          @include media-min(md) {
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
-            text-overflow: ellipsis;
           }
         }
       }
