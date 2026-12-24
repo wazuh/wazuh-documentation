@@ -35,9 +35,9 @@ Index
    cloud-service/index
    migration-guide/index
    backup-guide/index
+   development/index
    release-notes/index
 
 ..
    upgrade-guide/index
    Integrations guide <integrations-guide/index>
-   development/index

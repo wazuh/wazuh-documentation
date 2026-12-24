@@ -136,7 +136,7 @@ Simulate the attack
 View the findings on the Wazuh dashboard
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab. Wazuh generates the high-level SQL injection strings in URI finding a few minutes after the attack. The ``apache-http`` integration decodes the container log, so this finding is in Threat Hunting. The Docker dashboard shows docker integration data only.
+On the Wazuh dashboard, go to **Threat intelligence** > **Threat Hunting** and click the **Findings** tab. Wazuh generates the high-level SQL injection strings in URI finding a few minutes after the attack. The ``apache-http`` integration decodes the container log, so this finding is in Threat Hunting. The Docker dashboard shows Docker integration data only.
 
 .. thumbnail:: /images/manual/container-security/docker-sql-injection-finding.png
    :title: SQL injection finding

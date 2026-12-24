@@ -98,7 +98,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Wazuh indexer* documentation in *User manual* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use, and to state where the Wazuh manager stores the `wazuh-manager` user password. ([#11380](https://github.com/wazuh/wazuh-documentation/pull/11380))
 - **Post-release**: Updated the *Wazuh Common Schema (WCS)* documentation in *Reference* to be the single source for WCS, with the example log types of each event category, renamed the *Wazuh Common Schema (WCS)* page of the *Wazuh indexer* documentation to *Event categories and data streams*, with an *Events data stream* column in its table, and removed the duplicate *Wazuh Common Schema (WCS)* section from the *Wazuh normalization engine* page of the *Wazuh manager* documentation. All WCS links now point to the *Reference* page. ([#11414](https://github.com/wazuh/wazuh-documentation/pull/11414))
 - **Post-release**: Updated the *Regulatory compliance*, *Wazuh Console*, and *Wazuh CTI* documentation with task-naming headings in the *FedRAMP* and *TSC* guides, a list of covered families in the *NIST 800-171* security requirements page, and Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) spelled out on first use. ([#11381](https://github.com/wazuh/wazuh-documentation/pull/11381))
-- **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390))
+- **Post-release**: Updated the *Content Manager* specification in the *Wazuh indexer API reference* with the endpoints, parameters, status codes and schemas of Wazuh 5.0.0, and fixed the snapshot creation workflow diagram in *Snapshot management API*. ([#11390](https://github.com/wazuh/wazuh-documentation/pull/11390)) ([#11451](https://github.com/wazuh/wazuh-documentation/pull/11451))
 - **Post-release**: Updated the *Architecture* and *IT hygiene* pages of the *Getting started* documentation to spell out WPK as Wazuh signed package and to state that detection rules generate the findings for service changes. ([#11391](https://github.com/wazuh/wazuh-documentation/pull/11391))
 - **Post-release**: Updated the *Malware detection* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) and key-value databases (KVDBs) on first use. ([#11394](https://github.com/wazuh/wazuh-documentation/pull/11394))
 - **Post-release**: Updated the *System inventory* documentation in *Capabilities* to spell out Wazuh Cyber Threat Intelligence (CTI) on first use in the *IT Hygiene findings* page. ([#11404](https://github.com/wazuh/wazuh-documentation/pull/11404))
@@ -106,6 +106,8 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Moved the *Upgrade agents* page out of *Wazuh agent administration* into its own *Upgrade* entry in the *Wazuh agent* documentation, and changed the architecture of the Windows WPK to 64bit. ([#11411](https://github.com/wazuh/wazuh-documentation/pull/11411))
 - **Post-release**: Updated the *Amazon Machine Images (AMI)* documentation to link the Wazuh 5.0 AWS Marketplace listings for the x86_64 and aarch64 architectures. ([#11413](https://github.com/wazuh/wazuh-documentation/pull/11413))
 - **Post-release**: Updated the *Backup guide* documentation to Wazuh 5.0, covering how to back up and restore the Wazuh central components, the indexed data, and the Wazuh agents on Linux, Windows, and macOS. ([#11431](https://github.com/wazuh/wazuh-documentation/pull/11431))
+- **Post-release**: Updated the Amazon EKS persistent volume step in the *Deployment on Kubernetes* clean-up to check that Kubernetes deletes the volume after the reclaim policy changes to `Delete`. ([#11449](https://github.com/wazuh/wazuh-documentation/pull/11449))
+- **Post-release**: Updated the *Development* documentation to Wazuh 5.0 and made the section visible again, covering the client keys file, message formats, building from sources, the Wazuh manager cluster, package generation, logtest, RBAC database integrity, and core dump generation. ([#11457](https://github.com/wazuh/wazuh-documentation/pull/11457))
 
 ### Fixed
 
@@ -119,6 +121,8 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *How it works* diagrams, replaced the arrows in the menu paths with `>`, and spelled out Wazuh Cyber Threat Intelligence (CTI) in the *File integrity monitoring* documentation. ([#11406](https://github.com/wazuh/wazuh-documentation/pull/11406))
 - **Post-release**: Updated the *Wazuh 5.0.0* release notes to say Wazuh manager instead of Wazuh server. ([#11412](https://github.com/wazuh/wazuh-documentation/pull/11412))
 - **Post-release**: Expanded WPK on its first use in the *Connecting and upgrading the Wazuh agents* and *Migration tool reference* pages, and linked space to the *Space* page in the *Post-migration tasks* page of the *Migration guide* documentation. ([#11422](https://github.com/wazuh/wazuh-documentation/pull/11422))
+- **Post-release**: Updated the *Migration guide* documentation with the custom rules the import migrates, when to point the Wazuh agents to Wazuh 5.0, how to migrate again after a rollback, commands that download the agent package before installing it, the `--rules-on` option to switch on migrated rules, the `--version` description, and the Kubernetes resource figures, ConfigMap command and DaemonSet step. ([#11450](https://github.com/wazuh/wazuh-documentation/pull/11450))
+- **Post-release**: Capitalized "Docker" in the use cases page of the *Container security* documentation in *Capabilities*. ([#11454](https://github.com/wazuh/wazuh-documentation/pull/11454))
 
 ### Removed
 
@@ -731,6 +735,10 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Increased note and code block indentation. ([8213](https://github.com/wazuh/wazuh-documentation/pull/8213))
 - **Post-release**: Fixed script argument in dashboard package generation command. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
 - **Post-release**: Fixed OpenSearch Dashboards version reference. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
+
+## [v4.10.6]
+
+- Support for Wazuh 4.10.6
 
 ## [v4.10.5]
 
