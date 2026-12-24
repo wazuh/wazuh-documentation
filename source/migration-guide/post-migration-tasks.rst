@@ -29,13 +29,13 @@ Perform the following steps on the Wazuh manager host. On a worker node of a clu
 
       .. code-block:: console
 
-         # dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
+         # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/yum/wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm && dnf install -y ./wazuh-agent-|WAZUH_AGENT_FILE_VERSION|.x86_64.rpm
 
    -  Linux (DEB-based)
 
       .. code-block:: console
 
-         # apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
+         # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/apt/pool/main/w/wazuh-agent/wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb && apt-get install -y ./wazuh-agent_|WAZUH_AGENT_FILE_VERSION|_amd64.deb
 
 #. Enroll the Wazuh agent with an enrollment token and start it. Replace ``<MANAGER_IP>`` with the Wazuh 5.0 manager IP address:
 
@@ -60,7 +60,7 @@ The Wazuh agent appears on the Wazuh dashboard with a new agent ID. The Wazuh 4.
 Differences in rule behavior
 ----------------------------
 
-The migration tool converts your rules to keep their Wazuh 4.14 results: one finding per event, and none below the Wazuh 4.14 alert level. A few differences remain on Wazuh 5.0. If the import output shows your rules as not switched on, switch them on first, as described in :ref:`Common issues <migration_guide_common_issues>`. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, lists the affected rules and fields:
+The migration tool converts your rules to keep their Wazuh 4.14 results: one finding per event, and none below the Wazuh 4.14 alert level. A few differences remain on Wazuh 5.0. If the import output shows your rules as not switched on, review the ruleset report and run ``./wazuh-migrate.sh import --rules-on`` first. The ruleset report, ``/root/wazuh-migrate/import/reports/ruleset-report.md``, lists the affected rules and fields:
 
 -  **Rules to set up by hand:** The import doesn't migrate some rules by itself and lists them under **To do later**. For each one, it writes the steps in ``/root/wazuh-migrate/import/reports/recipes/rule-<RULE_ID>.md``. A frequency rule raises nothing until you create its Alerting monitor. In **Dev Tools** on the Wazuh dashboard, run ``POST _plugins/_alerting/monitors`` with the monitor definition that the rule's recipe names. To see your migrated rules, go to **Ruleset management** > **Detection** > **Rules**, in the **Custom** :ref:`space <data_analysis_space>`.
 -  **Rules that generate a finding together:** Your migrated rules keep the Wazuh 4.14 behavior, where an event generates one finding from the deepest matching rule. An event also generates a finding from another matching rule when that rule is a Wazuh 5.0 rule, or when its conditions can't be excluded. Search these events in the ``wazuh-findings-v5-other*`` index pattern with ``wazuh.rule.tags:"wazuh4.rule.<RULE_ID>"``. Replace ``<RULE_ID>`` with the ID of the rule that alerted on Wazuh 4.14.

@@ -29,6 +29,7 @@ try:
 except ImportError:
     atexit.register(print,"\nThe module PyYAML is not available. Please, make sure you install all the required modules listed in requirements.txt.")
     sys.exit()
+from markupsafe import Markup
 from requests.utils import requote_uri
 sys.path.append(os.path.abspath("_variables"))
 from settings import version, is_latest_release, is_prerelease, release, api_tag, apiURL, apiURL_indexer, apiURL_server
@@ -138,7 +139,6 @@ exclude_patterns = [
     'proof-of-concept-guide/detect-web-attack-shellshock.rst',
     'upgrade-guide/**',
     'integrations-guide/**',
-    'development/**',
 ]
 
 # The reST default role (used for this markup: `text`) to use for all
@@ -435,6 +435,8 @@ def fix_markdown_links(app, exception):
     - Handles both single and double quotes
     - Handles markdown-style links [text](file.html)
     - Preserves absolute URLs (http://, https://, //, etc.)
+    - Moves the link anchors that come before a page's title to just after it,
+      so the title is the first line of the file and links to them still work
 
     Args:
         app: Sphinx application object
@@ -483,6 +485,13 @@ def fix_markdown_links(app, exception):
                 content = re.sub(
                     r'\[([^\]]+)\]\((?!(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//)([^\)]*?)\.html((?:#[^\)]+)?)\)',
                     r'[\1](\2.md\3)',
+                    content
+                )
+
+                # Page title first, then the anchors that came before it
+                content = re.sub(
+                    r'\A((?:<a id="[^"]*"></a>\s+)+)(# .*\n)\n*',
+                    r'\2\n\1',
                     content
                 )
 
@@ -550,6 +559,46 @@ def patch_markdown_translator_unhandled_nodes():
 
     MarkdownTranslator.visit_caption = visit_caption
     MarkdownTranslator.depart_caption = depart_caption
+
+def patch_markdown_translator_hidden_content():
+    """
+    sphinx-markdown-builder writes every RST comment to the .md file as an
+    HTML comment, so each Markdown copy opens with the copyright comment, which
+    a search tool can show as the page's title, and includes the maintainers'
+    notes. The HTML output leaves comments out, so skip them here too, along
+    with the `<style>` blocks of `.. raw:: html`, which only style the HTML page.
+    """
+    from docutils import nodes
+    from sphinx_markdown_builder.translator import MarkdownTranslator
+
+    def visit_comment(self, node):
+        raise nodes.SkipNode
+
+    def visit_raw(self, node):
+        if node.astext().lstrip().startswith('<style'):
+            raise nodes.SkipNode
+
+    MarkdownTranslator.visit_comment = visit_comment
+    MarkdownTranslator.visit_raw = visit_raw
+    MarkdownTranslator.depart_raw = lambda self, node: None
+
+def place_markdown_tab_labels(app, doctree, docname):
+    """
+    sphinx-tabs puts all the labels of a tab set before all its panels, which
+    works for the HTML tabs. In a Markdown copy it separates each label from its
+    content, so move each label to just before its own panel.
+    """
+    if app.builder.name != 'markdown':
+        return
+
+    from sphinx_tabs.tabs import SphinxTabsPanel, SphinxTabsTablist
+
+    for tablist in list(doctree.findall(SphinxTabsTablist)):
+        tab_set = tablist.parent
+        panels = [node for node in tab_set.children if isinstance(node, SphinxTabsPanel)]
+        for label, panel in zip(list(tablist.children), panels, strict=True):
+            tab_set.insert(tab_set.index(panel), label)
+        tab_set.remove(tablist)
 
 # -- Extension configuration -------------------------------------------------
 
@@ -766,6 +815,8 @@ def setup(app):
 
     patch_markdown_translator_meta_nodes()
     patch_markdown_translator_unhandled_nodes()
+    patch_markdown_translator_hidden_content()
+    app.connect('doctree-resolved', place_markdown_tab_labels)
 
     app.connect('html-page-context', pagefind_custom_weights)
 
@@ -773,7 +824,8 @@ def setup(app):
 
 def absolutize_breadcrumb_parents(app, pagename, templatename, context, doctree):
     ''' Runs once per page, computing an absolute-URL version of each BreadcrumbList
-        parent for the JSON-LD structured data emitted in layout.html and
+        item (the parents and the page itself) for the JSON-LD
+        structured data emitted in layout.html and
         redoc-master.html. Sphinx's `parents` context entries carry a `link` that is
         a scheme-less, relative URI computed relative to the *current* page (via
         `sphinx.util.osutil.relative_uri()`), which is not valid as-is inside a
@@ -798,6 +850,10 @@ def absolutize_breadcrumb_parents(app, pagename, templatename, context, doctree)
             'title': item['title'],
             'item': urljoin(base_url, item['link'])
         })
+    breadcrumb_items_absolute.append({
+        'title': Markup(context.get('title', '')).striptags(),
+        'item': base_url
+    })
     context['breadcrumb_items_absolute'] = breadcrumb_items_absolute
 
 def pagefind_custom_weights(app, pagename, templatename, context, doctree):
@@ -1029,3 +1085,6 @@ html_context = {
     "is_prerelease": is_prerelease
 }
 sphinx_tabs_nowarn = True
+# Without this, sphinx-tabs reads each tab twice for the Markdown build, which
+# repeats the content of tabs that use `.. include::`
+sphinx_tabs_valid_builders = ['markdown']
