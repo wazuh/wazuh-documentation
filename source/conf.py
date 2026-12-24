@@ -435,6 +435,8 @@ def fix_markdown_links(app, exception):
     - Handles both single and double quotes
     - Handles markdown-style links [text](file.html)
     - Preserves absolute URLs (http://, https://, //, etc.)
+    - Moves the link anchors that come before a page's title to just after it,
+      so the title is the first line of the file and links to them still work
 
     Args:
         app: Sphinx application object
@@ -483,6 +485,13 @@ def fix_markdown_links(app, exception):
                 content = re.sub(
                     r'\[([^\]]+)\]\((?!(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//)([^\)]*?)\.html((?:#[^\)]+)?)\)',
                     r'[\1](\2.md\3)',
+                    content
+                )
+
+                # Page title first, then the anchors that came before it
+                content = re.sub(
+                    r'\A((?:<a id="[^"]*"></a>\s+)+)(# .*\n)\n*',
+                    r'\2\n\1',
                     content
                 )
 
@@ -551,12 +560,13 @@ def patch_markdown_translator_unhandled_nodes():
     MarkdownTranslator.visit_caption = visit_caption
     MarkdownTranslator.depart_caption = depart_caption
 
-def patch_markdown_translator_comments():
+def patch_markdown_translator_hidden_content():
     """
     sphinx-markdown-builder writes every RST comment to the .md file as an
     HTML comment, so each Markdown copy opens with the copyright comment, which
     a search tool can show as the page's title, and includes the maintainers'
-    notes. The HTML output leaves comments out, so skip them here too.
+    notes. The HTML output leaves comments out, so skip them here too, along
+    with the `<style>` blocks of `.. raw:: html`, which only style the HTML page.
     """
     from docutils import nodes
     from sphinx_markdown_builder.translator import MarkdownTranslator
@@ -564,7 +574,13 @@ def patch_markdown_translator_comments():
     def visit_comment(self, node):
         raise nodes.SkipNode
 
+    def visit_raw(self, node):
+        if node.astext().lstrip().startswith('<style'):
+            raise nodes.SkipNode
+
     MarkdownTranslator.visit_comment = visit_comment
+    MarkdownTranslator.visit_raw = visit_raw
+    MarkdownTranslator.depart_raw = lambda self, node: None
 
 # -- Extension configuration -------------------------------------------------
 
@@ -781,7 +797,7 @@ def setup(app):
 
     patch_markdown_translator_meta_nodes()
     patch_markdown_translator_unhandled_nodes()
-    patch_markdown_translator_comments()
+    patch_markdown_translator_hidden_content()
 
     app.connect('html-page-context', pagefind_custom_weights)
 
