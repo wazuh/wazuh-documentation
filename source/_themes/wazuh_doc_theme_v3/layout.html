@@ -248,6 +248,7 @@
         "publisher": {"@type": "Organization", "name": "Wazuh", "url": {{ theme_wazuh_doc_url|tojson }}}
       }
       </script>
+      {%- if breadcrumb_items_absolute|length > 1 %}
       <script type="application/ld+json">
       {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -258,6 +259,7 @@
         ]
       }
       </script>
+      {%- endif %}
     {%- endif -%}
   
     {%- block htmltitle -%}
