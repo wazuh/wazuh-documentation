@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 
 - **Post-release**: Updated the default `ciphers` and `ssl_cipher` value to include `!kRSA` in the *Reference* and *Wazuh manager* documentation, and added the *Updating the enrollment cipher list* section to the *Upgrade guide* documentation. ([#11433](https://github.com/wazuh/wazuh-documentation/pull/11433))
 - **Post-release**: Fixed the snapshot creation workflow diagram in *Snapshot management API* of the *Wazuh indexer API reference*. ([#11452](https://github.com/wazuh/wazuh-documentation/pull/11452))
+- **Post-release**: Fixed the dashboard menu path in the *Detecting creation and deletion of user accounts in Microsoft Azure AD* use case of the *Monitoring Office 365 audit logs* documentation, which sent readers to a **Modules** menu that the 4.14 dashboard does not have instead of **Cloud security** > **Office 365**. ([#11183](https://github.com/wazuh/wazuh-documentation/pull/11183))
 
 ## [v4.14.11]
 

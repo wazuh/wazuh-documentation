@@ -755,7 +755,7 @@ Perform the following actions to create and delete a test user account.
 Wazuh dashboard
 ~~~~~~~~~~~~~~~
 
-Navigate to **Modules** > **Office 365** and click on the **Events** tab to view the generated alerts.
+Navigate to **Cloud security** > **Office 365** and click on the **Events** tab to view the generated alerts.
 
    .. thumbnail:: /images/cloud-security/office365/azure-create-delete-account-alerts.png
       :title: Azure account creation/deletion alerts
