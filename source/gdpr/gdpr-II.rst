@@ -2,8 +2,8 @@
 
 .. _gdpr_II:
 
-GDPR II, Principles <gdpr_II>
-=============================
+GDPR II, Principles
+===================
 
 This chapter describes requirements concerning GDPR basic principles, mainly for personal data and how to process it, but also regarding shared data.
 
