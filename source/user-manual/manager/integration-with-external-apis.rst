@@ -8,6 +8,8 @@ External API integration
 
 The Wazuh Integrator module allows Wazuh to connect to external APIs and alerting tools such as `Slack`_, `PagerDuty`_, `VirusTotal`_, `Shuffle`_, and `Maltiverse`_. You can also configure the Integrator module to connect to other software. These integrations empower security administrators to enhance orchestration, automate responses, and fortify their defenses against cyber threats.
 
+In a Wazuh server cluster, each node runs its own integrations from its own ``/var/ossec/etc/ossec.conf`` file and forwards only the alerts that node generates. To forward the alerts of the whole cluster, configure the integration on every node.
+
 Configuration
 -------------
 

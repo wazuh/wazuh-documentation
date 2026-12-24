@@ -79,6 +79,7 @@ removedUrls['x.y'] = [
 /* Pages added in 4.14 */
 
 newUrls['4.14'] = [
+  '/release-notes/release-4-14-12.html',
   '/release-notes/release-4-14-11.html',
   '/release-notes/release-4-14-10.html',
   '/release-notes/release-4-14-9.html',
@@ -658,6 +659,7 @@ newUrls['4.10'] = [
   '/release-notes/release-4-10-3.html',
   '/release-notes/release-4-10-4.html',
   '/release-notes/release-4-10-5.html',
+  '/release-notes/release-4-10-6.html',
   '/user-manual/reference/ossec-conf/anti-tampering.html',
   '/user-manual/capabilities/vulnerability-detection/troubleshooting.html',
   '/user-manual/capabilities/vulnerability-detection/FAQ.html',

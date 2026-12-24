@@ -1,6 +1,14 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## [v4.14.12]
+
+### Fixed
+
+- **Post-release**: Updated the default `ciphers` and `ssl_cipher` value to include `!kRSA` in the *Reference* and *Wazuh manager* documentation, and added the *Updating the enrollment cipher list* section to the *Upgrade guide* documentation. ([#11433](https://github.com/wazuh/wazuh-documentation/pull/11433))
+- **Post-release**: Fixed the snapshot creation workflow diagram in *Snapshot management API* of the *Wazuh indexer API reference*. ([#11452](https://github.com/wazuh/wazuh-documentation/pull/11452))
+- **Post-release**: Fixed the dashboard menu path in the *Detecting creation and deletion of user accounts in Microsoft Azure AD* use case of the *Monitoring Office 365 audit logs* documentation, which sent readers to a **Modules** menu that the 4.14 dashboard does not have instead of **Cloud security** > **Office 365**. ([#11183](https://github.com/wazuh/wazuh-documentation/pull/11183))
+
 ## [v4.14.11]
 
 ### Added
@@ -12,6 +20,8 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Post-release**: Updated the *Backup guide* documentation to back up and restore the Wazuh indexer data, using a snapshot, and the Wazuh indexer security configuration, and updated its restore steps. ([#11211](https://github.com/wazuh/wazuh-documentation/pull/11211))
+- **Post-release**: Updated the *Settings*, *Limits* and *Limitations* pages of the *Wazuh Cloud service* documentation to label the Support plan as a basic setting, to say that Wazuh Support gives the limit values of an environment, and to remove the statement that only read operations are supported from the Restricted API access limitation, so it names just write operations through the Wazuh indexer API. ([#11417](https://github.com/wazuh/wazuh-documentation/pull/11417))
+- **Post-release**: Updated the *Wazuh server*, *Wazuh server API* and *Wazuh server cluster* documentation to say that each node of a cluster runs its own integrations and forwards only its own alerts, that worker nodes don't load synchronized decoders, rules and CDB lists on their own, that `max_login_attempts` counts failed logins, and that `PUT /security/config` resets the settings left out of the request, and to run `apt-get update` before the first APT install when adding a Wazuh server node. ([#11423](https://github.com/wazuh/wazuh-documentation/pull/11423))
 
 ### Fixed
 
@@ -22,8 +32,11 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Fixed the description of the *About* section in the *Navigating the Wazuh dashboard* documentation, which listed a revision and an installation date that the Wazuh dashboard *About* page no longer shows. ([#11171](https://github.com/wazuh/wazuh-documentation/pull/11171))
 - **Post-release**: Fixed broken links in the *localfile* reference, *Monitoring Office 365 audit logs*, *Sign up for a trial*, *Wazuh indexer API use cases* and *External API integration* documentation. ([#11203](https://github.com/wazuh/wazuh-documentation/pull/11203))
 - **Post-release**: Fixed the descriptions of the agent name rules in the *client* reference and the *agent-auth* tool, the PowerShell execution policy in the *Command module* reference, the wildcard characters in the *syscheck* reference, and the `path` prefix and examples in the *AWS S3 module* reference. ([#11253](https://github.com/wazuh/wazuh-documentation/pull/11253))
-- **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, added the stop step and made removing `/var/ossec` a numbered step in the AIX section of *Uninstalling the Wazuh agent*, and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254))
-- **Post-release**: Fixed the dashboard menu path in the *Detecting creation and deletion of user accounts in Microsoft Azure AD* use case of the *Monitoring Office 365 audit logs* documentation, which sent readers to a **Modules** menu that the 4.14 dashboard does not have instead of **Cloud security** > **Office 365**. ([#11183](https://github.com/wazuh/wazuh-documentation/pull/11183))
+- **Post-release**: Fixed the precedence explanation in the *Centralized configuration* reference documentation, added the `<directories>` lines to the `whodata` example in the *Syscheck* reference, and, in the AIX section of *Uninstalling the Wazuh agent*, added the stop step, made removing `/var/ossec` a numbered step and added a step that removes the run level links; and added alt text to the images on the *Installation guide* component pages. ([#11254](https://github.com/wazuh/wazuh-documentation/pull/11254)) ([#11416](https://github.com/wazuh/wazuh-documentation/pull/11416))
+- **Post-release**: Updated the *Upgrading the Wazuh agent* documentation with a paragraph on importing the Wazuh GPG key into the RPM keyring before a remote upgrade of Wazuh agents on RPM endpoints that enforce signatures. ([#11343](https://github.com/wazuh/wazuh-documentation/pull/11343))
+- **Post-release**: Marked the first row of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11400](https://github.com/wazuh/wazuh-documentation/pull/11400))
+- **Post-release**: Fixed the *Access* page of the *Archive data* documentation in the *Wazuh Cloud service* section, which used the `POST /storage/token` endpoint that no longer works, to use `POST /platform/environments/<CLOUD_ID>/storage/credentials` with its new request, response and AWS profile examples. ([#11401](https://github.com/wazuh/wazuh-documentation/pull/11401))
+- **Post-release**: Added a note on named pipes and devices to the `location` option, and reworded the `syslog-pipe` value of `log_format`, in the *localfile* reference documentation. ([#11418](https://github.com/wazuh/wazuh-documentation/pull/11418))
 
 ## [v4.14.10]
 
@@ -588,6 +601,10 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Increased note and code block indentation. ([8213](https://github.com/wazuh/wazuh-documentation/pull/8213))
 - **Post-release**: Fixed script argument in dashboard package generation command. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
 - **Post-release**: Fixed OpenSearch Dashboards version reference. ([8265](https://github.com/wazuh/wazuh-documentation/pull/8265))
+
+## [v4.10.6]
+
+- Support for Wazuh 4.10.6
 
 ## [v4.10.5]
 

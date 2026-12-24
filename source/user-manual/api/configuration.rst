@@ -246,7 +246,7 @@ access
 +------------------------+----------------------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Sub-fields             | Allowed values       | Default value | Description                                                                                                                                                                                                                                                                                                                                                                                   |
 +========================+======================+===============+===============================================================================================================================================================================================================================================================================================================================================================================================+
-| max_login_attempts     | Any positive integer | 50            | Set a maximum number of login attempts during a specified ``block_time`` number of seconds.                                                                                                                                                                                                                                                                                                   |
+| max_login_attempts     | Any positive integer | 50            | Set a maximum number of failed login attempts during a specified ``block_time`` number of seconds.                                                                                                                                                                                                                                                                                            |
 +------------------------+----------------------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | block_time             | Any positive integer | 300           | Established period of time (in seconds) to attempt login requests. If the established number of requests (``max_login_attempts``) is exceeded within this time limit, the IP address is blocked until the end of the block time period.                                                                                                                                                       |
 +------------------------+----------------------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -357,6 +357,8 @@ All examples assume you have ``$TOKEN`` set from :ref:`authentication steps <api
 -  For ``auth_token_exp_timeout``: Set the token expiration time in seconds (for example, 1800 for 30 minutes).
 -  For ``rbac_mode``: Choose ``white`` (allow only permitted resources – more secure) or ``black`` (deny only restricted resources).
 
+The ``PUT /security/config`` request replaces the whole security configuration. Any setting left out of the request body goes back to its default value, so include both settings in every request.
+
 **Example: Update token expiration to 30 minutes**
 
 .. code-block:: console
@@ -364,7 +366,7 @@ All examples assume you have ``$TOKEN`` set from :ref:`authentication steps <api
    # curl -k -X PUT "https://<WAZUH_MANAGER_IP>:55000/security/config" \
         -H "Authorization: Bearer $TOKEN" \
         -H "Content-Type: application/json" \
-        -d '{"auth_token_exp_timeout": 1800}'
+        -d '{"auth_token_exp_timeout": 1800, "rbac_mode": "white"}'
 
 **Example: Change RBAC mode to black**
 
@@ -373,7 +375,7 @@ All examples assume you have ``$TOKEN`` set from :ref:`authentication steps <api
    # curl -k -X PUT "https://<WAZUH_MANAGER_IP>:55000/security/config" \
         -H "Authorization: Bearer $TOKEN" \
         -H "Content-Type: application/json" \
-        -d '{"rbac_mode": "black"}'
+        -d '{"auth_token_exp_timeout": 900, "rbac_mode": "black"}'
 
 **Reset to defaults (DELETE /security/config)**
 

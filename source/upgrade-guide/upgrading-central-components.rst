@@ -385,6 +385,7 @@ When upgrading a multi-node Wazuh manager cluster, run the upgrade in every node
 
 #. :ref:`Upgrade the Wazuh manager <upgrading_wazuh_manager>`.
 #. :ref:`Configure the vulnerability detection <configuring_vulnerability_detection>`. (if required based on the version you are upgrading from).
+#. :ref:`Update the enrollment cipher list <updating_enrollment_ciphers>` (if upgrading from 4.14.11 or earlier).
 #. :ref:`Configure Filebeat <configuring_filebeat>`.
 
 .. note::
@@ -461,6 +462,30 @@ When upgrading from Wazuh 4.12.x or earlier, follow these steps to configure the
       </ruleset>
 
 #. Restart the Wazuh manager to apply the configuration changes
+
+   .. include:: /_templates/common/restart_manager.rst
+
+.. _updating_enrollment_ciphers:
+
+Updating the enrollment cipher list
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Wazuh 4.14.12 removes static-RSA key exchange from the default cipher list of the Wazuh agent enrollment service, so enrollment over TLS 1.2 always uses an ephemeral key exchange. The upgrade keeps your ``/var/ossec/etc/ossec.conf`` file, so when upgrading from Wazuh 4.14.11 or earlier, follow these steps on each Wazuh manager node.
+
+#. Edit the ``/var/ossec/etc/ossec.conf`` file and add ``!kRSA`` before ``@STRENGTH`` in the ``<ciphers>`` setting of the ``<auth>`` block:
+
+   .. code-block:: xml
+      :emphasize-lines: 3
+
+      <auth>
+        ...
+        <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:!kRSA:@STRENGTH</ciphers>
+        ...
+      </auth>
+
+   If you set a custom cipher list, add ``!kRSA`` to it instead.
+
+#. Restart the Wazuh manager to apply the configuration changes:
 
    .. include:: /_templates/common/restart_manager.rst
 

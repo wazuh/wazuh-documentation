@@ -315,7 +315,7 @@ This step ensures that the new Wazuh server node can download and install the re
 
          .. code-block:: console
 
-            # apt-get install gnupg apt-transport-https
+            # apt-get update && apt-get install gnupg apt-transport-https
 
       #. Install the GPG key:
 
