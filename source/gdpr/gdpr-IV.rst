@@ -2,8 +2,8 @@
 
 .. _gdpr_IV:
 
-GDPR IV, Controller and processor <gdpr_IV>
-===========================================
+GDPR IV, Controller and processor
+=================================
 
 In this chapter we can find requirements related to management, control and processing of personal data.
 
