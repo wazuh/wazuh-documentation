@@ -357,7 +357,7 @@ When you no longer need the Wazuh 4.14 data, remove the Wazuh 4.14 volumes and i
 Kubernetes deployments
 ----------------------
 
-Use the following procedure to move the Wazuh agent registrations of a Wazuh 4.14 Kubernetes deployment to a new Wazuh 5.0 deployment. The new deployment runs in another namespace of the same cluster. The cluster needs enough resources for both deployments at once. On ``local-env``, the Wazuh 5.0 deployment and the Wazuh 4.14 indexer and dashboard request about 4 CPUs and 8 GiB of memory. Wazuh 5.0 needs a new deployment, because its manifest differs from Wazuh 4.14 in credentials, storage paths, and StatefulSet settings.
+Use the following procedure to move the Wazuh agent registrations of a Wazuh 4.14 Kubernetes deployment to a new Wazuh 5.0 deployment. The new deployment runs in another namespace of the same cluster. The cluster needs enough resources for both deployments at once. On ``local-env``, the Wazuh 5.0 deployment and the Wazuh 4.14 indexer and dashboard request about 4 CPUs and 8 GiB of memory. On ``eks``, the Wazuh 5.0 deployment requests about 4.7 CPUs and 9.5 GiB. The Wazuh 4.14 indexer and dashboard keep about 1.7 CPUs and 3.5 GiB more, besides the cluster's own pods. Two nodes of 4 vCPUs aren't enough: use at least three before you start. Wazuh 5.0 needs a new deployment, because its manifest differs from Wazuh 4.14 in credentials, storage paths, and StatefulSet settings.
 
 The Wazuh 5.0 manifests use the ``wazuh`` namespace and the same workload names as Wazuh 4.14. Deploy Wazuh 5.0 in a different namespace from your running Wazuh 4.14 deployment. In the same namespace, the Wazuh 4.14 deployment stops, and the Wazuh 5.0 components don't start. The following steps deploy Wazuh 5.0 in the ``wazuh-5`` namespace. To keep the ``wazuh`` namespace, see :ref:`Reusing the wazuh namespace <migration_guide_reusing_the_wazuh_namespace>`.
 
@@ -547,7 +547,7 @@ Make the Wazuh 5.0 deployment available to the Wazuh agents. The Wazuh agents re
 
       $ kubectl -n traefik get svc traefik
 
-#. Point the Wazuh 4.14 agents to that address. Change the DNS record that the Wazuh agents resolve, or the ``<address>`` setting in their configuration. The Wazuh agents connect with their existing keys, without enrolling again.
+#. Point the Wazuh 4.14 agents to that address. Change the DNS record that the Wazuh agents resolve, or the ``<address>`` setting in their configuration. If the Wazuh agents run as the Wazuh 4.14 DaemonSet, set ``WAZUH_MANAGER`` and ``WAZUH_REGISTRATION_SERVER`` in ``wazuh-agent-daemonset.yaml`` to that address and run ``kubectl apply -f wazuh-agent-daemonset.yaml``. The Wazuh agents connect with their existing keys, without enrolling again.
 
 .. _migration_guide_verifying_the_migration:
 
@@ -763,7 +763,7 @@ Use this path on Amazon EKS to keep the ``wazuh`` namespace for Wazuh 5.0. On ``
       $ kubectl -n wazuh apply -f wazuh-4x-export.yaml
       $ kubectl -n wazuh wait --for=condition=Ready pod/wazuh-4x-export --timeout=300s
       $ kubectl -n wazuh exec wazuh-4x-export -- tar -C /var/ossec -cf - etc/rules etc/decoders etc/lists etc/shared api/configuration/api.yaml > wazuh-4x-config.tar
-      $ kubectl -n wazuh get configmap wazuh-conf -o yaml > wazuh-4x-conf.yaml
+      $ kubectl -n wazuh get configmap -o name | grep '^configmap/wazuh-conf-' | xargs kubectl -n wazuh get -o yaml > wazuh-4x-conf.yaml
       $ chmod 600 wazuh-4x-config.tar wazuh-4x-conf.yaml
       $ kubectl -n wazuh delete pod wazuh-4x-export
 
