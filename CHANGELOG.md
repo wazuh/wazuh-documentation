@@ -115,6 +115,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Expanded WPK on its first use in the *Connecting and upgrading the Wazuh agents* and *Migration tool reference* pages, and linked space to the *Space* page in the *Post-migration tasks* page of the *Migration guide* documentation. ([#11422](https://github.com/wazuh/wazuh-documentation/pull/11422))
 - **Post-release**: Updated the *Migration guide* documentation with the custom rules the import migrates, when to point the Wazuh agents to Wazuh 5.0, how to migrate again after a rollback, commands that download the agent package before installing it, the `--rules-on` option to switch on migrated rules, the `--version` description, and the Kubernetes resource figures, ConfigMap command and DaemonSet step. ([#11450](https://github.com/wazuh/wazuh-documentation/pull/11450))
 - **Post-release**: Capitalized "Docker" in the use cases page of the *Container security* documentation in *Capabilities*. ([#11454](https://github.com/wazuh/wazuh-documentation/pull/11454))
+- **Post-release**: Added a redirect from the *Upgrade guide* address to the *Migration guide*, so that the link in the update notification of the Wazuh dashboard of 4.14 no longer leads to a missing page. ([#11385](https://github.com/wazuh/wazuh-documentation/pull/11385))
 
 ### Removed
 
