@@ -161,6 +161,11 @@ Map Wazuh detections and capabilities to regulatory compliance frameworks.
 ## Development & Support
 Resources for getting help for Wazuh.
 
+### Development
+Technical reference for developers who extend or build Wazuh.
+
+- **[Wazuh Development Guide](https://documentation.wazuh.com/current/development/index.md)** Understand Wazuh at the development level and build it from sources. Covers the client keys file, message formats, building and testing the Wazuh manager and agent, the Wazuh manager cluster, generating the virtual machine and the central component and agent packages, logtest, RBAC database integrity, and core dump generation.
+
 ### Release Notes
 Review what changed in each Wazuh release.
 

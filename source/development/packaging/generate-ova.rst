@@ -1,120 +1,92 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Learn how to create a virtual machine in Open Virtual Appliance (OVA) format with the Wazuh central components pre-installed.
+   :description: Build the Wazuh OVA virtual machine with the CI workflow or locally with VirtualBox and Vagrant.
 
 Virtual machine
 ===============
 
-In this section, we describe how to create a virtual machine (VM) in Open Virtual Appliance (OVA) format with the Wazuh server, dashboard, and indexer components pre-installed. The ``wazuh-virtual-machines/ova/generate_ova.sh`` script automates the creation of the VM. The VM works with any hypervisor, allowing quick setup of a single-node Wazuh deployment.
+The Wazuh OVA is an all-in-one virtual machine with the Wazuh manager, Wazuh indexer, and Wazuh dashboard installed.
 
-Requirements
-------------
+Build with the CI workflow
+--------------------------
 
-You need a system with a minimum of 4 CPU cores and 8 GB of RAM to build the virtual machine. Ensure that these dependencies are installed on the system:
+The **(5.x) OVA Builder** workflow, ``5_OVA_builder.yaml`` in the wazuh-virtual-machines repository, builds the OVA on AWS and stores it in an S3 bucket.
 
--  `Virtual Box <https://www.virtualbox.org/manual/UserManual.html#installation>`__
--  `Vagrant <https://www.vagrantup.com/docs/installation/>`__
--  `Git <https://git-scm.com/book/en/v2/Getting-Started-Installing-Git>`__
--  `Python <https://www.python.org/download/releases/2.7/>`__
+.. list-table::
+   :header-rows: 1
 
-Creating the Wazuh VM
----------------------
+   * - Input
+     - Description
+     - Default
+   * - ``id``
+     - Identifier of the run
+     - None
+   * - ``checksum``
+     - Generate a ``.sha512`` file
+     - ``false``
+   * - ``wazuh_virtual_machines_reference``
+     - Branch or tag of wazuh-virtual-machines
+     - Required
+   * - ``wazuh_automation_reference``
+     - Branch or tag of wazuh-automation
+     - ``|WAZUH_CURRENT|``
+   * - ``is_stage``
+     - Use the release file name
+     - ``false``
+   * - ``ova_revision``
+     - Revision of the OVA. Use ``0`` for development builds.
+     - ``0``
+   * - ``wazuh_package_type``
+     - ``prod``, ``pre-prod``, or ``dev``
+     - ``dev``
+   * - ``commit_list``
+     - Five component revisions for ``dev``: indexer, manager, dashboard, agent, and installation assistant. Each is ``latest`` or a commit hash.
+     - ``latest`` for each
+   * - ``skip_signature_check``
+     - Install unsigned development packages
+     - ``false``
+   * - ``destroy``
+     - Destroy the build instance at the end
+     - ``true``
 
-Follow the steps below to create the Wazuh virtual machine:
+The file name depends on ``is_stage``. ``<VERSION>`` is the ``version`` field of ``VERSION.json``.
 
-#. Clone the `wazuh-virtual-machines <https://github.com/wazuh/wazuh-virtual-machines>`__ repository and navigate to the ``ova/`` directory. Select the version, for example, ``v|WAZUH_CURRENT_OVA|``.
++--------------+-------------------------------------------------------------+
+| ``is_stage`` | Files produced                                              |
++==============+=============================================================+
+| ``true``     | ``wazuh-<VERSION>-<OVA_REVISION>.ova``                      |
++--------------+-------------------------------------------------------------+
+| ``false``    | ``wazuh-<VERSION>-<OVA_REVISION>_<SHORT_SHA>.ova``, where   |
+|              | ``<SHORT_SHA>`` is the wazuh-virtual-machines commit, and a |
+|              | copy named ``wazuh-<VERSION>-latest.ova``                   |
++--------------+-------------------------------------------------------------+
 
-   .. code-block:: console
+Build locally
+-------------
 
-      $ git clone https://github.com/wazuh/wazuh-virtual-machines && cd wazuh-virtual-machines/ova/ && git checkout v|WAZUH_CURRENT_OVA|
-
-#. Execute the ``generate_ova.sh`` script  to create the VM.
-
-   .. code-block:: console
-
-      $ ./generate_ova.sh
-
-   The command returns output similar to the following example:
-
-   .. code-block:: none
-      :class: output
-      :emphasize-lines: 22, 24
-
-      . . .
-      Exporting ova
-      0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
-      Successfully exported 1 machine(s).
-      ==> default: Destroying VM and associated drives...
-      wazuh-4.11.1.ovf
-      wazuh-4.11.1-disk001.vmdk
-      Setting up ova for VMware ESXi
-      Standardizing OVA
-      Setting OVA to default
-      wazuh-4.11.1.ovf
-      wazuh-4.11.1-disk001.vmdk
-      OVF extracted
-      mv: '/home/ubuntu/wazuh-virtual-machines/ova/new-ova/wazuh-4.11.1.ovf' and '/home/ubuntu/wazuh-virtual-machines/ova/new-ova/wazuh-4.11.1.ovf' are the same file
-      Files renamed
-      OVF Version changed
-      OVF Size changed
-      Manifest changed
-      wazuh-4.11.1.ovf
-      wazuh-4.11.1-disk-1.vmdk
-      wazuh-4.11.1.mf
-      New OVA created
-      Cleaned temporary directory
-      Process finished
-      . . .
-
-The above command builds a VM with Wazuh central components. It uses production packages by default. If you are building a pre-release version, you must select the development package ``dev`` instead.
-
-   .. code-block:: console
-
-      $ ./generate_ova.sh -r dev
-
-The ``-r`` or ``--repository`` option selects the stage to use for the packages. For example:
-
--  ``prod``: Packages released for production environments.
--  ``dev``: Pre-release packages for testing and development purposes.
-
-The generated virtual machine can be found in the ``/wazuh-virtual-machines/ova/output`` directory in ``.ova`` format.
-
-Run the following command to check all available options:
+The ``wazuh_local_ova`` module builds the OVA on your workstation with VirtualBox and Vagrant. The host needs at least 8 CPU cores, more than 16 GB of RAM, hardware virtualization (VT-x or AMD-V) available to VirtualBox, Git, Python 3.12 or later, ``pip``, and ``hatch``. The build VM uses 8 vCPUs and 16 GB of RAM. On a cloud instance, hardware virtualization needs an instance type with nested virtualization enabled, or a bare-metal instance.
 
 .. code-block:: console
 
-   $ ./generate_ova.sh -h
+   $ git clone -b v|WAZUH_CURRENT_TAG| https://github.com/wazuh/wazuh-virtual-machines.git <WORK_DIR>/wazuh-virtual-machines
+   $ cd <WORK_DIR>/wazuh-virtual-machines
+   $ hatch run local-ova:create -e release -o <WORK_DIR>
 
-.. code-block:: none
-   :class: output
-
-   NAME
-   generate_ova.sh - Build Wazuh OVA.
-
-   SYNOPSIS
-           generate_ova.sh -r | -s | -c | -f | -h
-
-   DESCRIPTION
-           -a,  --installation-assistant
-                   Set the installation assistant branch for building the OVA.
-                   By default the same branch name as wazuh-virtual-machines will be used.
-
-           -r,  --repository
-                   Use development or production repository.
-                   Values: [prod|dev|staging]. By default: prod.
-
-           -s,  --store
-                   Set the destination absolute path where the OVA file will be stored.
-                   By default, a output folder will be created in /wazuh-virtual-machines/ova/output.
-
-           -c,  --checksum
-                   Generate OVA checksum.
-                   Values: [yes|no]. By default: no.
-
-           -g,  --debug
-                   Set debug mode.
-                   Values: [yes|no]. By default: no.
-
-           -h,  --help
-                   Show this help.
++---------------------------------+------------------------------------------------+---------------------------------------+
+| Option                          | Description                                    | Default                               |
++=================================+================================================+=======================================+
+| ``-n``, ``--name``              | Name of the OVA file                           | ``wazuh-local-ova``                   |
++---------------------------------+------------------------------------------------+---------------------------------------+
+| ``-o``, ``--output``            | Output directory                               | The current directory                 |
++---------------------------------+------------------------------------------------+---------------------------------------+
+| ``-e``, ``--environment``       | Where the package URLs come from: ``release``, | ``release``                           |
+|                                 | ``pre-release``, or ``dev``                    |                                       |
++---------------------------------+------------------------------------------------+---------------------------------------+
+| ``-p``, ``--packages-url-path`` | Local artifact URLs file, for ``dev`` only     | ``artifact_urls.yaml`` in the current |
+|                                 |                                                | directory                             |
++---------------------------------+------------------------------------------------+---------------------------------------+
+| ``-c``, ``--checksum``          | Generate a ``.sha512`` file                    | Off                                   |
++---------------------------------+------------------------------------------------+---------------------------------------+
+| ``--skip-signature-check``      | Install unsigned development packages          | Off                                   |
++---------------------------------+------------------------------------------------+---------------------------------------+

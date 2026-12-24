@@ -1,312 +1,261 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: This section contains instructions to describe the Standard OSSEC message format Wazuh accepts and sends between its components.
+   :description: The event payload, agent channel, and internal batch formats that Wazuh uses to move events from agents to the engine.
 
 .. _message-format:
 
-.. highlight:: none
+Message formats
+===============
 
-Standard Wazuh message format
-==============================
+Wazuh moves events in three formats:
 
-This section describes the message format that Wazuh accepts and sends between its components:
+-  **Event payload**: the ``<QUEUE>:<LOCATION>:<MESSAGE>`` string that every event carries, from the agent module that produced it to the engine.
+-  **Agent channel**: how a Wazuh agent reaches the Wazuh manager. Wazuh agent 5.x uses an HTTPS API on port 1517. Wazuh agent 4.x uses the legacy encrypted channel on port 1514.
+-  **Internal batch**: how ``wazuh-manager-remoted`` hands events to the engine, ``wazuh-manager-analysisd``, over a local Unix socket.
 
-- **Input logs:** These are *strings* ingested by the Wazuh Logcollector module from log files, Windows events, program outputs, etc.
+Input logs are the raw strings that the Wazuh agent collects: log file lines, Windows events, and command output. Logcollector sends each one as an event payload on queue ``1``. The engine decoders parse and normalize it to the Wazuh Common Schema on the manager.
 
-- **Standard Wazuh events:** These are data sent locally between Wazuh components, usually to the Wazuh agent daemon or the Analysis daemon in the Wazuh manager.
+Event payload
+-------------
 
-- **Secure messages:** These are data delivered remotely between the Agent daemon and the Remote daemon.
-
-Input logs
-----------
-
-Input logs are the raw messages that the Wazuh Logcollector module gathers from different sources, such as log files, Windows events, or program outputs. These logs follow the standard Syslog format or a custom format defined by the application or system generating them. In a case where the log is in a custom format, the message header is parsed by a pre-decoder.
-
-Below is an example of a Syslog message:
-
-::
-
-    Sep  9 16:06:26 localhost salute: Hello world.
-
-When logs are in Syslog format, the pre-decoder processes and interprets the message header, extracting essential information like timestamps, hostnames, and severity levels before further analysis. In the case of the message above, the following fields are extracted:
-
-- Date: ``Sep  9 16:06:26``
-
-- Host name: ``localhost``
-
-- Program name: ``salute``
-
-- Log: ``Hello world.``
-
-If the message is not in Syslog format, the entire log entry is treated as plain text. The strings contained in the log can then be further processed by decoders, which can be either XML-based decoders or plugin decoders. This is to extract and structure relevant information from the log for analysis.
-
-Standard Wazuh event
---------------------
-
-Wazuh events are messages exchanged between Wazuh components on the same endpoint. One of such is the sending of events from the Remote daemon to the Analysis daemon. This communication uses the local datagram socket located at ``/var/ossec/queue/sockets/queue``. Examples include:
-
-- Log events sent from the Wazuh Logcollector module to the Wazuh agent daemon.
-
-- File integrity monitoring events sent from the Wazuh File Integrity Monitoring (FIM) module to the Wazuh Agent daemon.
-
-- Configuration  assessment events sent from the Wazuh Security Configuration Assessment (SCA) module to the Wazuh Agent daemon.
-
-The format of these events is as follows:
-
-::
-
-    <Queue>:<Location>:<Message>
-
-Where:
-
-- **Queue** - is a 1-byte character and represents the event type. It defines the decoding mode for the Analysis daemon. The most common queue types are:
-
-  - ``1`` - Local file log, including Syslog messages, Windows event logs, outputs from commands, custom logs, and integrations.
-
-  - ``2`` - Remote Syslog messages, received by the Syslog server at the Remote daemon.
-
-  - ``4`` - Secure messages. They are events from the Remote daemon to the Analysis daemon that contain a standard Wazuh message plus the source agent ID.
-
-  - ``5`` - Dbsync events. Internal communication of the rsync library, messages for database synchronization between the Wazuh manager and Wazuh agents.
-
-  - ``8`` - Syscheck events. The Wazuh Analysis daemon parses it using the Syscheck decoder.
-
-  - ``9`` - Rootcheck events. The Wazuh Analysis daemon parses it using the Rootcheck decoder.
-
-  - ``f`` - Windows events. Events from Windows endpoints collected through the Wazuh agent.
-
-  - ``p`` - Security Configuration Assessment (SCA) events. SCA events collected by the SCA module from the Wazuh agents.
-
-  - ``d`` - System inventory events. System inventory events collected by the Syscollector module from the Wazuh agents.
-
-  - ``u`` - Upgraded forwarder notification.  When an agent is updated via WPK, it notifies the Wazuh manager via this special queue so that the manager knows when the Wazuh agent has finished updating.
-
-- **Location** - is the log source, typically the path to the file where the log was collected.
-
-- **Message** - is the content of the log.
-
-Example:
+Every event is one string in this format:
 
 .. code-block:: none
-    :class: output
 
-    1:/var/log/syslog:Sep  9 16:06:26 localhost salute: Hello world.
-
-Secure message format
----------------------
-
-Secure messages are messages sent through a network between a Wazuh agent (Agent daemon) and the Wazuh manager (Analysis daemon). These messages are:
-
-- Encrypted.
-- Compressed.
-- Randomized.
-- Numerated.
-
-Step by step procedure for the secure message format
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-This sub-section outlines the step-by-step procedure for securing messages sent from the Wazuh agent to the Wazuh manager over a network. We show the use of block, hash, compressed data, padding, encrypted data, and payload to secure messages.
-
-Block
-+++++
-
-The *block* is the result of joining a header and the input event:
-
-::
-
-    <Block> = <Random> <Global counter> ":" <Local counter> ":" <Event>
-
-Where:
-
--  **Random** - 5-byte 0-padded random unsigned integer.
-
-   +---------+----------+
-   | Size    | 5 digits |
-   +---------+----------+
-   | Padding | 0-padded |
-   +---------+----------+
-
--  **Global counter** - Most significant part of the message counter.
-
-   +---------+-----------+
-   | Size    | 10 digits |
-   +---------+-----------+
-   | Padding | 0-padded  |
-   +---------+-----------+
-
--  **Local counter** - Least significant part of the message counter.
-
-   +---------+----------+
-   | Size    | 4 digits |
-   +---------+----------+
-   | Padding | 0-padded |
-   +---------+----------+
-
--  **Event** - Is the input message.
-
-Hash
-++++
-
-The hash is the 32-byte MD5 digest:
-
-::
-
-    <Hash> = MD5(<Block>)
-
-Compressed data
-+++++++++++++++
-
-This object is the result of compressing the *hash* and the *block* (appended) through the *DEFLATE* algorithm, using ``zlib``:
-
-::
-
-    <CData> = Compress(<Hash> <Block>)
-
-Padding
-+++++++
-
-The compressed data is a byte array that must:
-
-#. Have a size multiple of 8.
-#. Start with one or more ``!``.
-
-So the ``<Padding>`` object is a string of 1 to 8 ``!`` symbols, so that the array resulting from appending both ``<Padding>`` and ``<CData>`` has a size multiple of 8.
-
-::
-
-    <Padding> = 1..8 "!"
-    Length(<Padding> <CData>) = 0 (mod 8)
-
-Encrypted data
-++++++++++++++
-
-The padded data is encrypted using AES:
-
-::
-
-    <Encrypted> = AES(<Padding> <CData>)
-
-The initialization vector and the encryption key are described in the `Encryption system`_.
-
-.. note::
-
-   The default encryption method is AES, although Blowfish is available as an alternative encryption method.
-
-Payload
-+++++++
-
-The payload is the final message that will be sent to the peer (secure manager or agent). It starts with ``:`` if and only if the agent entry allows more than one host (address ``any`` or netmask different from 32), the agent ID between two ``!`` symbols:
-
-::
-
-    <Payload> =
-        ":" <Encrypted>,                    if <Netmask> = 32
-        "!" <Agent ID> "!:" <Encrypted>,    otherwise
-
-Complete encryption formula
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Below, we show the encryption formula used in the secure message format, using blowfish and AES encryption.
-
-For agents with restricted address:
-
--  Blowfish encryption
-
-   .. code-block:: console
-
-      ":" Blowfish(<!-padding> Gzip(MD5(<Random> <Global> ":" <Local> ":" <Event>) <Random> <Global> ":" <Local> ":" <Event>))
-
--  AES encryption
-
-   .. code-block:: console
-
-      "#AES:" Aes(<!-padding> Gzip(MD5(<Random> <Global> ":" <Local> ":" <Event>) <Random> <Global> ":" <Local> ":" <Event>))
-
-For agents with unrestricted address (address ``any`` or netmask different from 32):
-
--  Blowfish encryption
-
-   .. code-block:: console
-
-      "!" <ID> "!:" Blowfish(<!-padding> Gzip(MD5(<Random> <Global> ":" <Local> ":" <Event>) <Random> <Global> ":" <Local> ":" <Event>))
-
--  AES encryption
-
-   .. code-block:: console
-
-      "!" <ID> "!#AES:" Aes(<!-padding> Gzip(MD5(<Random> <Global> ":" <Local> ":" <Event>) <Random> <Global> ":" <Local> ":" <Event>))
-
-This is the encryption flow chart:
-
-.. thumbnail:: ../images/development/encryption-flow.png
-   :title: OSSEC message encryption flow chart
-   :alt: Flow chart of agent message encryption: the random number, global counter, local counter and event are hashed with MD5 and the hash is prepended, the block is compressed with zlib and padded to a multiple of 8 bytes, then encrypted with AES and prefixed with the agent ID for agents with a dynamic IP address
-   :align: center
-   :width: 60%
-
-Network protocol
-~~~~~~~~~~~~~~~~
-
-The procedure to send a payload via network depends on the connection protocol. Below, we show the network protocols:
-
-**UDP protocol**
-
-    The datagram is the payload itself::
-
-        Send(<Payload>)
-
-**TCP protocol**
-
-    Messages are not delimited by the network, so the payload size must be prefixed to the payload::
-
-        Send(<Size> <Payload>)
-
-    The ``Size`` has the following format:
-
-    +------------+---------------+
-    | Size       | 4 bytes       |
-    +------------+---------------+
-    | Sign       | Unsigned      |
-    +------------+---------------+
-    | Endianness | Little-endian |
-    +------------+---------------+
-
-Encryption system
-~~~~~~~~~~~~~~~~~
-
-The encryption system uses a constant initialization vector and an encryption key, as shown below:
-
-**Initialization vector**
-
-    8-byte hexadecimal array for Blowfish method::
-
-        <IV> = FE DC BA 98 76 54 32 10
-
-    8-byte hexadecimal array for AES method::
-
-        <IV> = FE DC BA 09 87 65 43 21
-
-**Encryption key**
-
-    The key is built by appending and cutting hexadecimal strings depending on some agent attributes (see :ref:`client-keys`)::
-
-        <Key> = MD5(<Pass>) MD5(MD5(<Name>) MD5(<ID>))[0:15]
-
-.. note::
-
-   The second MD5 hash is cut to its first 15 bytes (from 0 to 14th).
-
-Example:
-
-::
-
-    <ID> = 003
-    <Name> = myagent
-    <Pass> = 2801fb64625a4ca5523395d8ab7370dbed275a227688542493c6577c3d9fdf2c
-
-    MD5(<Pass>) = 7c07f68ea8494b2f8b9fea297119350d
-    MD5(<Name>) = 370ca80d72402c8a4dbafa5b6888e2c5
-    MD5(<ID>) = e88a49bccde359f0cabb40db83ba6080
-    MD5(MD5(<Name>) MD5(<ID>))[0:15] = 78708afa69c1c76
-    <Key> = 7c07f68ea8494b2f8b9fea297119350d78708afa69c1c76
+   <QUEUE>:<LOCATION>:<MESSAGE>
+
++----------------+--------------------------------------------------------------+
+| Part           | Rule                                                         |
++================+==============================================================+
+| ``<QUEUE>``    | Exactly one byte, from ``0x01`` to ``0x7F``, identifying the |
+|                | source. The engine stores its numeric value, so ``1`` is     |
+|                | stored as ``49``.                                            |
++----------------+--------------------------------------------------------------+
+| ``:``          | The second byte of the payload.                              |
++----------------+--------------------------------------------------------------+
+| ``<LOCATION>`` | Where the event came from, never empty. A ``:`` inside it is |
+|                | escaped as ``|:``, so ``C:\app\service.log`` travels as      |
+|                | ``C|:\app\service.log``.                                     |
++----------------+--------------------------------------------------------------+
+| ``:``          | The first ``:`` not preceded by ``|`` ends the location.     |
++----------------+--------------------------------------------------------------+
+| ``<MESSAGE>``  | The event itself, raw text or JSON. It can contain ``:``.    |
++----------------+--------------------------------------------------------------+
+
+The queue identifiers are defined in ``src/shared/include/mq_op.h``:
+
++-------+------------------------------------------------------------+
+| Queue | Source                                                     |
++=======+============================================================+
+| ``1`` | Log collector: log files, command output, and integrations |
++-------+------------------------------------------------------------+
+| ``3`` | Host information                                           |
++-------+------------------------------------------------------------+
+| ``4`` | Secure messages                                            |
++-------+------------------------------------------------------------+
+| ``8`` | File integrity monitoring                                  |
++-------+------------------------------------------------------------+
+| ``9`` | Rootcheck                                                  |
++-------+------------------------------------------------------------+
+| ``d`` | Syscollector                                               |
++-------+------------------------------------------------------------+
+| ``f`` | Windows event channel                                      |
++-------+------------------------------------------------------------+
+| ``p`` | Security configuration assessment                          |
++-------+------------------------------------------------------------+
+| ``u`` | Agent upgrade                                              |
++-------+------------------------------------------------------------+
+
+Example of an event payload:
+
+.. code-block:: none
+
+   1:/var/log/auth.log:Jan  5 10:00:01 web-server-01 sshd[1234]: Accepted publickey for admin from 192.168.1.100 port 54321 ssh2
+
+The engine accepts a batch after checking its framing, and parses each payload afterwards. It drops a payload that breaks one of the rules above, counts it in the ``router.events.malformed`` metric, and logs ``Dropped a malformed event: <REASON>``. The log message is throttled, and the metric counts every drop.
+
+Agent channel
+-------------
+
++--------------+-------------------------------------------+-----------------------------------------------+
+| Port         | Listener                                  | Serves                                        |
++==============+===========================================+===============================================+
+| ``1517/tcp`` | ``wazuh-manager-remoted`` HTTPS agent API | Wazuh agent 5.x, enrollment included. Always  |
+|              |                                           | enabled.                                      |
++--------------+-------------------------------------------+-----------------------------------------------+
+| ``1514``     | ``wazuh-manager-remoted`` legacy listener | Wazuh agent 4.x, when ``<remote><legacy>`` is |
+|              |                                           | enabled. The installer enables it.            |
++--------------+-------------------------------------------+-----------------------------------------------+
+| ``1515/tcp`` | ``wazuh-manager-authd`` TLS enrollment    | Wazuh agent 4.x. Follows ``<remote><legacy>`` |
+|              |                                           | unless ``<auth><legacy_enrollment>`` is set.  |
++--------------+-------------------------------------------+-----------------------------------------------+
+
+HTTPS channel
+^^^^^^^^^^^^^
+
+Wazuh agent 5.x sends one HTTPS request per operation. Every route is served under ``<remote><https><global_prefix>``, which is ``/wazuh-manager/`` by default. For example, the agent sends events to ``POST /wazuh-manager/stateless``.
+
++---------------------+------------------------------------------------+-----------------------+
+| Route               | Purpose                                        | Authentication        |
++=====================+================================================+=======================+
+| ``GET /``           | Liveness probe. Answers                        | None                  |
+|                     | ``{"status":"ok","module":"remoted"}``.        |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``GET /cacerts``    | Distributes the CA that signs the listener     | None                  |
+|                     | certificate.                                   |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /enroll``    | Enrollment. ``wazuh-manager-remoted`` forwards | Enrollment credential |
+|                     | it to ``wazuh-manager-authd`` over its local   |                       |
+|                     | socket.                                        |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /control``   | Agent lifecycle: ``startup``, ``notify`` every | Agent JWT             |
+|                     | 10 seconds, and ``shutdown``. The ``notify``   |                       |
+|                     | answer carries pending tasks, such as active   |                       |
+|                     | response.                                      |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /stateless`` | Event ingestion, as a batch of event payloads. | Agent JWT             |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /stateful``  | Inventory synchronization, one whole session   | Agent JWT             |
+|                     | per request.                                   |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /download``  | Centralized configuration (``merged.mg``) or a | Agent JWT             |
+|                     | WPK upgrade package, streamed.                 |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /scan/vd``   | Vulnerability rescan, requested when a         | Agent JWT             |
+|                     | ``notify`` answer reports a newer feed.        |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /stats``     | Agent statistics, indexed into                 | Agent JWT             |
+|                     | ``wazuh-agent-stats``. Off by default.         |                       |
++---------------------+------------------------------------------------+-----------------------+
+| ``POST /config``    | Agent configuration report, indexed into       | Agent JWT             |
+|                     | ``wazuh-agent-config``.                        |                       |
++---------------------+------------------------------------------------+-----------------------+
+
+Every authenticated request carries two headers:
+
+.. code-block:: none
+
+   protocol-version: 1
+   Authorization: Bearer <HEADER>.<CLAIMS>.<SIGNATURE>
+
+The bearer is a JWT of the closed profile ``wazuh-agent+jwt``:
+
++-----------+-----------------------------------------------------------------+
+| Part      | Value                                                           |
++===========+=================================================================+
+| Header    | Exactly                                                         |
+|           | ``{"alg":"HS256","kid":"<AGENT_ID>","typ":"wazuh-agent+jwt"}``, |
+|           | with ``kid`` zero-padded                                        |
++-----------+-----------------------------------------------------------------+
+| Claims    | Exactly ``exp``, ``iat``, ``iss``                               |
+|           | (``wazuh-agent/<AGENT_ID>``), ``jti``, ``nbf`` (equal to        |
+|           | ``iat``), and ``sub`` (``<AGENT_ID>``)                          |
++-----------+-----------------------------------------------------------------+
+| Lifetime  | 60 seconds, accepted with 30 seconds of clock skew              |
+|           | (``remoted.jwt_max_age`` and ``remoted.jwt_clock_skew``)        |
++-----------+-----------------------------------------------------------------+
+| ``jti``   | 16 random bytes, base64url, fresh for each request              |
++-----------+-----------------------------------------------------------------+
+| Signature | HMAC-SHA256 with the 32 bytes decoded from the agent's          |
+|           | ``client.keys`` key                                             |
++-----------+-----------------------------------------------------------------+
+| Size      | At most 4096 bytes                                              |
++-----------+-----------------------------------------------------------------+
+
+The key itself never travels. Keep the clocks of the agents and the manager synchronized: a skewed agent clock gets ``401 Invalid client authentication``. The token covers identity and freshness, and TLS protects the method, the path, and the body.
+
+``POST /stateless`` carries a batch: one header line, then one line per event.
+
+.. code-block:: none
+
+   H {"wazuh":{"agent":{"id":"001","name":"web-server-01","version":"v5.0.0","groups":["default"],"host":{"architecture":"x86_64","hostname":"web-server-01","os":{"name":"Ubuntu","version":"24.04","platform":"ubuntu","type":"linux"}}}}}
+   E 1:/var/log/auth.log:Jan  5 10:00:00 web-server-01 sshd[1234]: Connection from 192.168.1.100 port 54321 on 10.0.0.5 port 22
+   E 1:/var/log/auth.log:Jan  5 10:00:01 web-server-01 sshd[1234]: Accepted publickey for admin from 192.168.1.100 port 54321 ssh2
+
+Rules for the batch on this route:
+
+-  The agent writes the ``H`` line. ``wazuh.agent.id`` must be a JSON string equal to the authenticated agent ID, as in ``"001"``. Any other value gets ``400 Invalid event batch``.
+-  The ``H`` line JSON is at most 8 KiB.
+-  An event that spans several lines indents each continuation line with one space. The receiver strips exactly one leading space.
+-  The agent sends no ``Content-Type`` on this route. The body can be compressed with ``Content-Encoding: zstd``. ``wazuh-manager-remoted`` decompresses it only after authentication, up to ``remoted.auth_max_decoded_body_size``, 32 MiB by default. Any other encoding gets ``415``, and so does zstd when ``remoted.http_content_encoding_enabled`` is ``0``. A body that is not a valid zstd frame gets ``400 Malformed compressed body``.
+-  The whole body is bounded by ``<remote><https><max_body_size>`` in ``/etc/wazuh-manager/wazuh-manager.conf``, 10 MiB by default, and by ``remoted.auth_max_body_size``, 5 MiB by default. A body over ``remoted.auth_max_body_size`` gets 413 Payload Too Large. If ``<max_body_size>`` is lower than ``remoted.auth_max_body_size``, a request between the two is closed with no answer. Set ``remoted.*`` options in ``/etc/wazuh-manager/wazuh-manager-internal-options.conf``.
+
+``wazuh-manager-remoted`` answers ``202 Accepted`` once the engine has queued the batch.
+
+Legacy channel
+^^^^^^^^^^^^^^
+
+The legacy listener keeps the 4.x secure message format for Wazuh agent 4.x. The implementation is in ``src/shared/os_crypto/shared/msgs.c``.
+
++---------------+----------------------------------------------------------------+
+| Element       | Format                                                         |
++===============+================================================================+
+| Agent prefix  | ``!<AGENT_ID>!`` in front of the message when the agent's      |
+|               | ``client.keys`` address is not a single host                   |
++---------------+----------------------------------------------------------------+
+| Cipher marker | ``#AES:`` for AES, or ``:`` for Blowfish. The manager answers  |
+|               | with the cipher the agent used.                                |
++---------------+----------------------------------------------------------------+
+| Plain block   | MD5 checksum, a random number, the global and local counters,  |
+|               | then the event                                                 |
++---------------+----------------------------------------------------------------+
+| Encoding      | zlib compression, padding with ``!`` to a multiple of 8 bytes, |
+|               | then encryption with the agent's key                           |
++---------------+----------------------------------------------------------------+
+| TCP framing   | A 4-byte length prefix before each message. UDP sends the      |
+|               | message as one datagram.                                       |
++---------------+----------------------------------------------------------------+
+
+The legacy channel carries events, keep-alives, centralized configuration, and remote upgrades of 4.x agents. Retire it once the fleet runs Wazuh agent 5.x: remove the ``<remote><legacy>`` block from ``/etc/wazuh-manager/wazuh-manager.conf``, then close ports 1514 and 1515.
+
+Internal batch from remoted to the engine
+-----------------------------------------
+
+The batch from ``wazuh-manager-remoted`` to the engine is internal to the Wazuh manager. The vulnerability scanner of ``wazuh-manager-modulesd`` posts to the same socket.
+
++--------------+---------------------------------------------------------------+
+| Property     | Value                                                         |
++==============+===============================================================+
+| Socket       | ``/var/wazuh-manager/queue/sockets/engine-ingest-http.sock``, |
+|              | mode ``0660``                                                 |
++--------------+---------------------------------------------------------------+
+| Request      | ``POST /events/enriched``                                     |
++--------------+---------------------------------------------------------------+
+| Content type | ``application/x-ndjson`` from the HTTPS channel,              |
+|              | ``application/x-wev1`` from the legacy dispatcher             |
++--------------+---------------------------------------------------------------+
+| User agent   | ``wazuh-manager-remoted/1.0``                                 |
++--------------+---------------------------------------------------------------+
+
+Both content types carry the same ``H`` and ``E`` format. On the HTTPS channel, ``wazuh-manager-remoted`` forwards the agent's body byte for byte. On the legacy channel, it writes the ``H`` line from the agent metadata and adds one ``E`` line per decrypted 4.x message.
+
+The ``H`` line is compact JSON with every field under ``wazuh``. Only ``wazuh.agent.id`` is required.
+
++------------------------------------------------------------+------------------------------------------------------+
+| Field                                                      | Example                                              |
++============================================================+======================================================+
+| ``wazuh.agent.id``                                         | ``"001"``                                            |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.name``                                       | ``"web-server-01"``                                  |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.version``                                    | ``"v5.0.0"``, or the 4.x keep-alive text such as     |
+|                                                            | ``"Wazuh v4.14.3"`` on the legacy channel            |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.groups``                                     | ``["default"]``                                      |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.host.architecture``                          | ``"x86_64"``                                         |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.host.hostname``                              | ``"web-server-01"``                                  |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.agent.host.os.name``, ``.version``, ``.platform``, | ``"Ubuntu"``, ``"24.04"``, ``"ubuntu"``, ``"linux"`` |
+| ``.type``                                                  |                                                      |
++------------------------------------------------------------+------------------------------------------------------+
+| ``wazuh.cluster.name``, ``wazuh.cluster.node``             | ``"wazuh"``, ``"master-node"``                       |
++------------------------------------------------------------+------------------------------------------------------+
+
+The engine answers:
+
+-  ``200``: the header and the framing parsed, and the events are queued.
+-  ``400``: the batch did not parse, and nothing of it is ingested. The engine logs ``[API::Event] Failed to parse request: '<MESSAGE>'``.
+-  ``500``: an internal engine error.
