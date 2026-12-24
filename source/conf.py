@@ -520,6 +520,24 @@ def patch_markdown_translator_unhandled_nodes():
     MarkdownTranslator.visit_caption = visit_caption
     MarkdownTranslator.depart_caption = depart_caption
 
+def place_markdown_tab_labels(app, doctree, docname):
+    """
+    sphinx-tabs puts all the labels of a tab set before all its panels, which
+    works for the HTML tabs. In a Markdown copy it separates each label from its
+    content, so move each label to just before its own panel.
+    """
+    if app.builder.name != 'markdown':
+        return
+
+    from sphinx_tabs.tabs import SphinxTabsPanel, SphinxTabsTablist
+
+    for tablist in list(doctree.findall(SphinxTabsTablist)):
+        tab_set = tablist.parent
+        panels = [node for node in tab_set.children if isinstance(node, SphinxTabsPanel)]
+        for label, panel in zip(list(tablist.children), panels, strict=True):
+            tab_set.insert(tab_set.index(panel), label)
+        tab_set.remove(tablist)
+
 # -- Extension configuration -------------------------------------------------
 
 # -- Images extension -----------------------------------------------------
@@ -730,6 +748,7 @@ def setup(app):
 
     patch_markdown_translator_meta_nodes()
     patch_markdown_translator_unhandled_nodes()
+    app.connect('doctree-resolved', place_markdown_tab_labels)
 
     app.connect('html-page-context', pagefind_custom_weights)
 
@@ -993,3 +1012,6 @@ html_context = {
     "is_prerelease": is_prerelease
 }
 sphinx_tabs_nowarn = True
+# Without this, sphinx-tabs reads each tab twice for the Markdown build, which
+# repeats the content of tabs that use `.. include::`
+sphinx_tabs_valid_builders = ['markdown']
