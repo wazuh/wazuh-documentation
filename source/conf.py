@@ -551,6 +551,21 @@ def patch_markdown_translator_unhandled_nodes():
     MarkdownTranslator.visit_caption = visit_caption
     MarkdownTranslator.depart_caption = depart_caption
 
+def patch_markdown_translator_comments():
+    """
+    sphinx-markdown-builder writes every RST comment to the .md file as an
+    HTML comment, so each Markdown copy opens with the copyright comment, which
+    a search tool can show as the page's title, and includes the maintainers'
+    notes. The HTML output leaves comments out, so skip them here too.
+    """
+    from docutils import nodes
+    from sphinx_markdown_builder.translator import MarkdownTranslator
+
+    def visit_comment(self, node):
+        raise nodes.SkipNode
+
+    MarkdownTranslator.visit_comment = visit_comment
+
 # -- Extension configuration -------------------------------------------------
 
 # -- Images extension -----------------------------------------------------
@@ -766,6 +781,7 @@ def setup(app):
 
     patch_markdown_translator_meta_nodes()
     patch_markdown_translator_unhandled_nodes()
+    patch_markdown_translator_comments()
 
     app.connect('html-page-context', pagefind_custom_weights)
 
