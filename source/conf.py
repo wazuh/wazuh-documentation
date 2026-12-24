@@ -138,7 +138,6 @@ exclude_patterns = [
     'proof-of-concept-guide/detect-web-attack-shellshock.rst',
     'upgrade-guide/**',
     'integrations-guide/**',
-    'development/**',
 ]
 
 # The reST default role (used for this markup: `text`) to use for all

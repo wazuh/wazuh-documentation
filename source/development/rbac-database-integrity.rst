@@ -1,125 +1,117 @@
-.. Copyright (C) 2022 Wazuh, Inc.
+.. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: This section explains how Wazuh checks and upgrades the RBAC database integrity when the Wazuh server API starts.
+   :description: How the Wazuh manager RBAC database is created, checked, and upgraded, and how to manage it with rbac_control.
 
 RBAC database integrity
 =======================
 
-The integrity of the role based access control (RBAC) database is checked when the Wazuh server API starts. The result of this check determines whether the database needs an update or not. The integrity check allows the following:
+The Wazuh manager API stores its role-based access control (RBAC) resources in ``/var/wazuh-manager/api/configuration/security/rbac.db``, a SQLite database. The integrity check keeps that database current across upgrades:
 
--  Upgrade to a Wazuh version where this version includes breaking changes in the RBAC database structure or new default resources.
--  Restore the RBAC database with its default RBAC resources if it was manually deleted. This allows restoring the RBAC database to a fresh install state if needed.
+-  An upgrade that changes the RBAC database structure or the default resources migrates the existing database.
+-  A missing database is created with the default resources.
 
-   .. warning::
+The check is ``check_database_integrity()`` in ``<WAZUH_REPO>/framework/wazuh/rbac/orm.py``. It runs in three places:
 
-      User-created resources are lost when the database is restored with default resources. 
+-  When ``wazuh-manager-apid`` starts, on the master node.
+-  On a factory reset.
+-  From ``rbac_control seed``.
 
-How the database upgrade process works
---------------------------------------
+Who creates the database
+------------------------
 
-During the RBAC database integrity check, Wazuh compares its RBAC database version with the installed one. If they don't match, the database upgrade process is triggered.
+The credential resolver creates ``rbac.db``. The package maintainer scripts and ``install.sh`` run ``wazuh-manager-resolve-credentials``, which seeds the database through ``rbac_control seed``. It publishes the passwords of the default users to ``/etc/wazuh-manager/export/credentials.env``.
 
-Here is an abridged list of steps performed during the database upgrade process:
+``wazuh-manager-apid`` refuses to start when ``rbac.db`` is missing or empty, with error ``2012``, Error while attempting to check RBAC database integrity. The details name the fix: start the manager with ``wazuh-manager-control start``, or run the resolver before the start:
 
-#. A new RBAC database file is created and the default Wazuh RBAC resources for the installed version are added to it.
+.. code-block:: console
 
-#. Every user created RBAC resource is migrated from the old database to the new one, maintaining its ID, name and other details.
+   # /var/wazuh-manager/bin/wazuh-manager-resolve-credentials --prestart
 
-#. In case a user-created RBAC resource coincides with one of the new default Wazuh RBAC resources, the following actions are carried out:
+An integrity check that fails raises the same error ``2012``.
 
-   #. If the user-created *user* has the same *name* as a default user, the user-created user is renamed appending ``'_user'`` to its name.
+How the check works
+-------------------
 
-   #. If the user-created *role* has the same *name* as a default role, the first one is renamed appending ``'_user'`` to its name.
+The database version is the SQLite ``pragma user_version``. The expected version is ``CURRENT_ORM_VERSION`` in ``orm.py``, which is ``1``.
 
-   #. If the user-created *rule* has the same *name* or *body* as a default rule, the relationships of the first one are migrated to the new default rule.
+When ``rbac.db`` exists:
 
-   #. If the user-created *policy* has the same *name* or *body* as a default policy, the relationships of the first one are migrated to the new default policy.
+#. The check sets its owner to ``wazuh-manager`` and its mode to ``640``.
+#. It creates any table added since the database was created. Existing tables and data stay as they are.
+#. It compares the stored version with ``CURRENT_ORM_VERSION``. A lower stored version starts the upgrade.
 
-#. Relationships between RBAC user-created resources are added to the new database.
+When ``rbac.db`` is absent, the check creates it, inserts the default resources, and sets the version.
 
-#. Relationships between RBAC user created resources and default ones are updated:
+How the upgrade works
+---------------------
 
-   #. If the default resource does not exist in the new version, the relationships between user created resources and the deleted resources are removed.
+#. The check removes any leftover ``rbac.db.tmp``.
+#. It creates ``rbac.db.tmp`` with the default resources of the installed version.
+#. It migrates three ID ranges from the old database:
 
-   #. If the default resource has a different ID in the new version, the relationships between user created resources and the default resource are updated to match the new ID and keep the old functionality.
+   #. Users ``1`` and ``2``, the reserved ``wazuh`` and ``wazuh-internal-client`` users. Only their password hashes carry over.
+   #. IDs ``89`` to ``99``, the reserved range.
+   #. IDs ``100`` and above: every user-created resource.
 
-   #. In any other case, the relationships between user created resources and the default resources are kept.
+#. For each user-created resource that collides with a new default resource:
 
-#. The old RBAC database file is replaced by the new one.
+   #. A user or role with a default name is renamed with ``_user`` appended.
+   #. A rule or policy with the body of a default one is not inserted. Its relationships move to the default rule or policy.
 
-Migration examples
-------------------
+#. It migrates the relationships between resources. A relationship to a resource that no longer exists is removed, with a warning.
+#. It sets the new version and moves ``rbac.db.tmp`` over ``rbac.db``, owned by ``wazuh-manager`` with mode ``640``.
 
-After upgrading from a Wazuh version with RBAC database version 0 to 1, ``WAZUH_PATH/logs/api.log``:
+Passwords carry over as hashes, so an upgrade changes no credential. When the migration fails, the check logs the error, removes ``rbac.db.tmp``, and leaves the previous ``rbac.db`` in place.
+
+Log messages
+------------
+
+The check writes to ``/var/wazuh-manager/logs/api.log``. An upgrade from version ``0`` logs this sequence:
 
 .. code-block:: none
-    :class: output
+   :class: output
 
-    2022/06/17 09:44:04 INFO: Checking RBAC database integrity...
-    2022/06/17 09:44:04 INFO: /var/ossec/api/configuration/security/rbac.db file was detected
-    2022/06/17 09:44:04 INFO: RBAC database migration required. Current version is 0 but it should be 1. Upgrading RBAC database to version 1
-    2022/06/17 09:44:09 INFO: /var/ossec/api/configuration/security/rbac.db database upgraded successfully
-    2022/06/17 09:44:09 INFO: RBAC database integrity check finished successfully
-    2022/06/17 09:44:12 INFO: Listening on ['0.0.0.0', '::']:55000..
+   INFO: Checking RBAC database integrity...
+   INFO: /var/wazuh-manager/api/configuration/security/rbac.db file was detected
+   INFO: RBAC database migration required. Current version is 0 but it should be 1. Upgrading RBAC database to version 1
+   WARNING: User 100 (example) is part of the new default users. Renaming it to 'example_user'
+   INFO: /var/wazuh-manager/api/configuration/security/rbac.db database upgraded successfully
+   INFO: RBAC database integrity check finished successfully
 
-After upgrading from a Wazuh version with RBAC database version 0 to 1, with the old DB having a user that is a default user in the new version:
+The ``WARNING`` line appears only when a user-created user collides with a default one. A fresh database logs resolve-credentials: seeded ``/var/wazuh-manager/api/configuration/security/rbac.db``; the passwords are in ``/etc/wazuh-manager/export/credentials.env`` in the wazuh-manager journal. A failure logs Error during the database migration. Restoring the previous database file, followed by the error details.
 
-``WAZUH_PATH/logs/api.log``:
+Manage the database with rbac_control
+-------------------------------------
 
-.. code-block:: none
-    :class: output
+``/var/wazuh-manager/bin/rbac_control`` manages the database. Run it on the master node.
 
-    2022/06/17 10:00:21 INFO: /var/ossec/api/configuration/security/rbac.db file was detected
-    2022/06/17 10:00:21 INFO: RBAC database migration required. Current version is 0 but it should be 1. Upgrading RBAC database to version 1
-    2022/06/17 10:00:25 WARNING: User 100 (example) is part of the new default users. Renaming it to 'example_user'
-    2022/06/17 10:00:26 INFO: /var/ossec/api/configuration/security/rbac.db database upgraded successfully
-    2022/06/17 10:00:26 INFO: RBAC database integrity check finished successfully
-    2022/06/17 10:00:29 INFO: Listening on ['0.0.0.0', '::']:55000..
++---------------------+----------------------------------------------------------------+
+| Subcommand          | Effect                                                         |
++=====================+================================================================+
+| ``seed``            | Creates ``rbac.db`` with the default resources. With           |
+|                     | ``--passwords-file``, reads a JSON object that maps default    |
+|                     | usernames to passwords, from a file or from standard input     |
+|                     | (``-``). Leaves an existing, non-empty database untouched.     |
++---------------------+----------------------------------------------------------------+
+| ``change-password`` | Changes the password of the default users. ``-u`` selects one  |
+|                     | user. ``-p`` reads the password from a file or standard input  |
+|                     | and needs ``-u``. ``--passwords-file`` changes several at      |
+|                     | once.                                                          |
++---------------------+----------------------------------------------------------------+
+| ``factory-reset``   | Wipes the RBAC configuration and restores the default          |
+|                     | resources. Asks you to type ``RESET``, unless you pass ``-f``. |
+|                     | Each default user gets a new random password. The new          |
+|                     | passwords take effect after                                    |
+|                     | ``systemctl restart wazuh-manager``.                           |
++---------------------+----------------------------------------------------------------+
 
-``GET /security/users`` response:
+After a factory reset, set a known password for the ``wazuh`` user:
 
-.. code-block:: json
-    :class: output
+.. code-block:: console
 
-    {
-      "data": {
-        "affected_items": [
-          {
-            "id": 1,
-            "username": "wazuh",
-            "allow_run_as": true,
-            "roles": [
-              1
-            ]
-          },
-          {
-            "id": 2,
-            "username": "wazuh-wui",
-            "allow_run_as": true,
-            "roles": [
-              1
-            ]
-          },
-          {
-            "id": 3,
-            "username": "example",
-            "allow_run_as": true,
-            "roles": []
-          },
-          {
-            "id": 100,
-            "username": "example_user",
-            "allow_run_as": false,
-            "roles": [
-              100
-            ]
-          }
-        ],
-        "total_affected_items": 4,
-        "total_failed_items": 0,
-        "failed_items": []
-      },
-      "message": "All specified users were returned",
-      "error": 0
-    }
+   # /var/wazuh-manager/bin/rbac_control factory-reset
+   # /var/wazuh-manager/bin/rbac_control change-password -u wazuh
+   # systemctl restart wazuh-manager
+
+The factory reset also revokes every issued token. The default users ``wazuh`` (ID ``1``) and ``wazuh-internal-client`` (ID ``2``) both hold the ``administrator`` role. The Wazuh dashboard connects to the Wazuh manager API as ``wazuh-internal-client``.

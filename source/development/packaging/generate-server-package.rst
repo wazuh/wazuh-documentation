@@ -1,61 +1,67 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-   :description: Wazuh provides an automated way of building DEB and RPM Wazuh server packages using Docker. Follow the steps below.
+   :description: Build Wazuh manager DEB and RPM packages with the generate_package.sh script or in CI.
 
-Wazuh server
-============
+Wazuh manager
+=============
 
-Wazuh provides an automated way of building DEB and RPM Wazuh server packages using Docker. Follow the steps below to create a Debian or RPM Wazuh server package:
-
-Requirements
-^^^^^^^^^^^^
-
-Ensure that these dependencies are installed on the system:
-
--  `Docker <https://www.docker.com/>`__
--  `Git <https://git-scm.com/book/en/v2/Getting-Started-Installing-Git>`__
-
-Creating the Wazuh server package
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Follow the steps below to create the Wazuh server package:
-
-#. Clone the `wazuh <https://github.com/wazuh/wazuh>`__ repository from GitHub and navigate to the ``packages/`` directory. Select a version, for example, ``v|WAZUH_CURRENT|``.
-
-   .. code-block:: console
-
-      $ git clone https://github.com/wazuh/wazuh && cd wazuh/packages && git checkout v|WAZUH_CURRENT|
-
-#. Run the below command to build a DEB or an RPM Wazuh server package:
-
-   .. note::
-
-      The script accepts only the ``amd64`` and ``arm64`` architectures. They are equivalent to:
-
-      -  amd64 -> x86_64
-      -  arm64 -> aarch64
-
-   .. tabs::
-
-      .. group-tab:: DEB
-
-         .. code-block:: console
-
-            # ./generate_package.sh -s /tmp -t manager -a amd64 -r my_rev --system deb
-
-         This command generates a Wazuh manager ``v|WAZUH_CURRENT|`` DEB package with revision ``my_rev`` for x86_64 systems.
-
-      .. group-tab:: RPM
-
-         .. code-block:: console
-
-            # ./generate_package.sh -s /tmp -t manager -a amd64 -r my_rev --system rpm
-
-         This command generates a Wazuh manager ``v|WAZUH_CURRENT|`` RPM package with revision ``my_rev`` for x86_64 systems.
-
-You can run the ``generate_package.sh`` script with the ``-h`` flag to explore your desired options:
+``<WAZUH_REPO>/packages/generate_package.sh`` builds a manager or agent DEB or RPM package inside a builder image.
 
 .. code-block:: console
 
-   $ ./generate_package.sh -h
+   $ <WAZUH_REPO>/packages/generate_package.sh -t manager -a amd64 --system deb -s <WORK_DIR>
+   $ <WAZUH_REPO>/packages/generate_package.sh -t manager -a arm64 --system rpm -s <WORK_DIR> -c
+
++----------------------------+------------------------------------------------+-----------------------------------------+
+| Option                     | Description                                    | Default                                 |
++============================+================================================+=========================================+
+| ``-t``, ``--target``       | ``manager`` or ``agent``                       | ``agent``                               |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-a``, ``--architecture`` | ``amd64`` or ``arm64``                         | ``amd64``                               |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--system``               | ``deb`` or ``rpm``                             | ``deb``                                 |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-b``, ``--branch``       | Branch to download from GitHub and build       | The local checkout                      |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--sources``              | Absolute path of a source tree to build        | The checkout the script belongs to      |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-j``, ``--jobs``         | Parallel jobs                                  | ``2``                                   |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-r``, ``--revision``     | Package revision                               | ``0``                                   |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-s``, ``--store``        | Destination of the package                     | ``<WAZUH_REPO>/packages/output``        |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-p``, ``--path``         | Installation path                              | ``/var/wazuh-manager`` for the manager, |
+|                            |                                                | ``/var/ossec`` for the agent            |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-d``, ``--debug``        | Build without optimization                     | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``-c``, ``--checksum``     | Generate a checksum file                       | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--is_stage``             | Use the release name, without the commit hash  | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--src``                  | Also generate the source package               | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--dont-build-docker``    | Use a builder image already built locally      | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--tag``                  | Tag of the builder image                       | ``latest``                              |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--future``               | Build a test package versioned x.30.0          | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--force``                | Allow a manager package with ``-p /var/ossec`` | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+| ``--verbose``              | Print each command as it runs                  | Off                                     |
++----------------------------+------------------------------------------------+-----------------------------------------+
+
+Without ``--is_stage``, the 7-character commit hash of the built sources is appended to the package name. With both ``-b`` and ``--sources``, the script builds the mounted sources. RPM packages use ``x86_64`` for ``amd64`` and ``aarch64`` for ``arm64``. An arm64 build on an x86_64 host needs QEMU user emulation, from the ``qemu-user-static`` package.
+
+The manager recipe runs ``install.sh`` inside the container with ``USER_RESOLVE_CREDENTIALS="n"``. The package maintainer scripts then create the CA, certificates, and passwords on the host that installs the package.
+
+The same packages build in CI. ``5_builderpackage_manager.yml`` builds the manager and ``5_builderpackage_agent-linux.yml`` builds the Linux agent:
+
+.. code-block:: console
+
+   $ gh workflow run 5_builderpackage_manager.yml --ref <BRANCH> -f architecture=amd64 -f system=deb -f revision=0 -f docker_image_tag=auto
+
+On pull requests, the manager build compares the installed files of the package with ``<WAZUH_REPO>/.github/actions/check_files/manager_base.csv``. A new, moved, or re-moded installed file needs its row in that file.
