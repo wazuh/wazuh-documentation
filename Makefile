@@ -104,8 +104,9 @@ html:
 	@echo "Build finished. The HTML pages are in $(BUILDDIR)/html."
 	@echo
 
+# Own doctrees: sphinx-tabs builds different nodes for HTML and Markdown, so reusing the HTML cache scrambles the tabs.
 markdown:
-	$(SPHINXBUILD) -b markdown $(ALLSPHINXOPTS) $(BUILDDIR)/markdown
+	$(SPHINXBUILD) -b markdown $(ALLSPHINXOPTS) -d $(BUILDDIR)/doctrees-markdown $(BUILDDIR)/markdown
 	@echo
 	@echo "Build finished. The Markdown files are in $(BUILDDIR)/markdown."
 	@echo
