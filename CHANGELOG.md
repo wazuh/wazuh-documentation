@@ -36,6 +36,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Marked the first row of the exposed ports table in the *Wazuh Docker deployment* page of the *Deployment on Docker* documentation as a table header. ([#11400](https://github.com/wazuh/wazuh-documentation/pull/11400))
 - **Post-release**: Fixed the *Access* page of the *Archive data* documentation in the *Wazuh Cloud service* section, which used the `POST /storage/token` endpoint that no longer works, to use `POST /platform/environments/<CLOUD_ID>/storage/credentials` with its new request, response and AWS profile examples. ([#11401](https://github.com/wazuh/wazuh-documentation/pull/11401))
 - **Post-release**: Added a note on named pipes and devices to the `location` option, and reworded the `syslog-pipe` value of `log_format`, in the *localfile* reference documentation. ([#11418](https://github.com/wazuh/wazuh-documentation/pull/11418))
+- **Post-release**: Added a note on the `dpkg` prompt about the deleted `wazuh-agent.service` configuration file, and on how to answer it in unattended upgrades, to the APT section of the *Upgrading the Wazuh agent* documentation for Linux endpoints. ([#11425](https://github.com/wazuh/wazuh-documentation/pull/11425))
 
 ## [v4.14.10]
 
