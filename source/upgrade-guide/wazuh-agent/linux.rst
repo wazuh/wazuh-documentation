@@ -34,6 +34,22 @@ Select your package manager and follow the instructions to upgrade the Wazuh age
             # apt-get update
             # apt-get install wazuh-agent|WAZUH_AGENT_DEB_PKG_INSTALL|
 
+         .. note::
+
+            During the upgrade, ``dpkg`` can ask what to do with the ``/etc/systemd/system/wazuh-agent.service`` configuration file, which is reported as ``Deleted (by you or by a script) since installation``. Keep the default answer, ``N``. The Wazuh agent runs from the unit file in ``/usr/lib/systemd/system/``, not from the deleted copy. The ``-y`` option and ``DEBIAN_FRONTEND=noninteractive`` don't answer this question.
+
+            For unattended upgrades, pass the default answer to ``dpkg`` with the ``--force-confdef`` option:
+
+            .. code-block:: console
+
+               # apt-get install -o Dpkg::Options::=--force-confdef wazuh-agent|WAZUH_AGENT_DEB_PKG_INSTALL|
+
+            If the upgrade stopped at this question, finish it with the following command:
+
+            .. code-block:: console
+
+               # dpkg --configure -a --force-confdef
+
 
       #. It is recommended to disable the Wazuh repository in order to avoid undesired upgrades and compatibility issues as the Wazuh agent should always be in the same or an older version than the Wazuh manager. Skip this step if the package is set to a ``hold`` state.
 
