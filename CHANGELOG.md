@@ -1,6 +1,12 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## [v5.0.4]
+
+### Changed
+
+- Updated the *Task manager* reference and the *Upgrade agents* page to document the WPK file download window, the download errors, and how to relaunch a failed upgrade. ([#11148](https://github.com/wazuh/wazuh-documentation/pull/11148)) ([#11495](https://github.com/wazuh/wazuh-documentation/pull/11495))
+
 ## [v5.0.1]
 
 ### Changed
