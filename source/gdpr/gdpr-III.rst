@@ -2,8 +2,8 @@
 
 .. _gdpr_III:
 
-GDPR III, Rights of the data subject <gdpr_III>
-===============================================
+GDPR III, Rights of the data subject
+====================================
 
 In this chapter GDPR describes the rights of individuals regarding personal data management by third party entities.
 
