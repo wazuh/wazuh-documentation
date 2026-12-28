@@ -137,6 +137,7 @@ newUrls['5.0'] = [
   '/user-manual/data-analysis/helper-functions.html',
   '/user-manual/reference/helper-functions.html',
   '/user-manual/reference/helper-functions/helper-function-details.html',
+  '/release-notes/release-5-0-4.html',
   '/release-notes/release-5-0-0.html',
   '/release-notes/index-5x.html',
   '/user-manual/agent/agent-management/remove-agents.html',
