@@ -287,20 +287,20 @@ def generate_redirects_map():
   # Paths re-added after being removed or redirected must not redirect in current
   readded_paths = get_readded_paths(newUrls, removedUrls, forward_redirections)
 
+  # Paths with no page in current. The ones with a redirect of their own are left to that redirect
+  redirected_paths = {redir[1] for redir in redirections if redir[1] != redir[3]}
+  last_releases = get_last_releases(newUrls, removedUrls)
+
   # Create redirect map from chains
   for chain in chains:
     transition_final_destiny = chain[-1][1] # target of the last element in the chain
     newPath = transition_final_destiny[1]
     if "strip_fragment" in normalizeOptions and normalizeOptions["strip_fragment"] == True:
       newPath = newPath.split('#')[0]
-    if [transition_final_destiny[0],newPath] in removedUrls:
-      redirect = has_redirect([transition_final_destiny[0],newPath], redirections)
-      if redirect == False:
-        transition_final_destiny = transition_final_destiny[0] + transition_final_destiny[1]
-      else:
-        transition_final_destiny = 'current' + transition_final_destiny[1]
-    else: 
-      transition_final_destiny = 'current' + transition_final_destiny[1]
+    folder = 'current'
+    if newPath not in redirected_paths:
+      folder = last_releases.get(newPath, 'current')
+    transition_final_destiny = folder + transition_final_destiny[1]
     for element in chain:
       transition_origin = element[0]
       old = 'current' + transition_origin[1]
@@ -354,11 +354,29 @@ def get_readded_paths(newUrls, removedUrls, forward_redirections):
       readded.add(path)
   return readded
 
-def has_redirect(path, redirections):
-  for redir in redirections:
-    if path[0] == redir[0] and path[1] == redir[1]:
-      return [redir[2],redir[3]]
-  return False
+def get_last_releases(newUrls, removedUrls):
+  """
+  Return the last release that has each path removed from the documentation. A path added again in
+  the same release as the one where it was last removed, or in a newer one, isn't included.
+  """
+  added = {}
+  for release, path in newUrls:
+    added.setdefault(path, []).append(release)
+
+  gone = {}
+  for release, path in removedUrls:
+    gone.setdefault(path, []).append(release)
+
+  oldest_first = list(reversed(rd_versions))
+  last_releases = {}
+  for path in gone:
+    removed_in = newest_version(gone[path])
+    if path in added and compareVersions(removed_in, newest_version(added[path])) >= 0:
+      continue
+    position = oldest_first.index(removed_in)
+    if position > 0:
+      last_releases[path] = oldest_first[position - 1]
+  return last_releases
 
 def redirects_map_to_json_format(redirects_map):
   """
@@ -452,5 +470,7 @@ print("Success! '" + json_file_name + "' has been created.")
 #     compareVersions(newest_version, target[0]) [AUX]
 #   get_redirect_chain(f_redir[2],f_redir[3],temp_redirect, single_chain,starting_path_checked):
 #     [Recursive]
-#   has_redirect(transition_final_destiny, redirections) [AUX]
+#   get_last_releases(newUrls, removedUrls):
+#     newest_version(releases) [AUX]
+#     compareVersions(removed_in, added) [AUX]
 #   compareVersions(transition_origin[0],unique[0]) [AUX]

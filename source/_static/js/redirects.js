@@ -1391,6 +1391,11 @@ redirections.push(
     '5.0': '/user-manual/wazuh-indexer/wazuh-indexer-indices.html#managing-data-retention',
   },
   {
+    'target': ['5.0=>4.14'],
+    '4.14': '/user-manual/capabilities/active-response/index.html',
+    '5.0': '/user-manual/capabilities/active-response/how-it-works.html',
+  },
+  {
     'target': ['4.14=>5.0'],
     '4.14': '/user-manual/wazuh-indexer/re-indexing.html',
     '5.0': '/user-manual/wazuh-indexer/index-templates-reference.html',
@@ -1963,6 +1968,7 @@ newUrls['4.13'] = [
   '/user-manual/capabilities/system-inventory/global-queries.html',
   '/user-manual/capabilities/file-integrity/global-queries.html',
   '/user-manual/capabilities/system-inventory/use-cases.html',
+  '/user-manual/wazuh-indexer/wazuh-indexer-on-hardened-endpoints.html',
 ]
 
 /* Pages no longer available in x.y (this is not required if there is a redirection for this url) */
@@ -1979,7 +1985,6 @@ removedUrls['4.13'] = [
 
 newUrls['4.12'] = [
   '/release-notes/release-4-12-0.html',
-  '/user-manual/wazuh-indexer/wazuh-indexer-on-hardened-endpoints.html',
   '/development/packaging/generate-server-package.html',
   '/development/packaging/generate-agent-package.html',
   '/cloud-service/ai-analyst.html',
@@ -2637,6 +2642,7 @@ removedUrls['4.8'] = [
   '/migration-guide/migrating-from-ossec/ossec-agent.html',
   '/user-manual/api/equivalence.html',
   '/user-manual/api/rbac/configuration.html',
+  '/user-manual/manager/configuring-cluster/cluster-management.html',
 ];
 
 /* Redirections from 4.7 to 4.8  */
@@ -2718,6 +2724,11 @@ redirections.push(
     'target': ['4.7=>4.8', '4.8=>4.7'],
     '4.7': '/user-manual/manager/configuring-cluster/advanced-settings.html',
     '4.8': '/user-manual/manager/wazuh-server-cluster.html#agent-connections',
+  },
+  {
+    'target': ['4.7=>4.8'],
+    '4.7': '/user-manual/manager/configuring-cluster/cluster-management.html',
+    '4.8': '/user-manual/reference/tools/cluster-control.html',
   },
   {
     'target': ['4.7=>4.8', '4.8=>4.7'],
@@ -3411,11 +3422,6 @@ removedUrls['4.6'] = [
   '/upgrade-guide/legacy/upgrading-wazuh-server/from-2.x-to-3.x.html',
   '/upgrade-guide/legacy/upgrading-wazuh-server/index.html',
   '/upgrade-guide/legacy/upgrading-wazuh-server/restore-alerts-from-2.x-to-3.x.html',
-  '/user-manual/elasticsearch/configure-indices.html',
-  '/user-manual/elasticsearch/elasticsearch.html',
-  '/user-manual/elasticsearch/index.html',
-  '/user-manual/elasticsearch/troubleshooting.html',
-  '/user-manual/elasticsearch/elastic-tuning.html',
   '/user-manual/uninstall/central-components.html',
   '/user-manual/uninstall/elastic-stack.html',
   '/user-manual/uninstall/open-distro.html',
@@ -3424,7 +3430,8 @@ removedUrls['4.6'] = [
   '/cloud-security/azure/activity-services/active-directory/index.html',
   '/cloud-security/azure/activity-services/active-directory/graph.html',
   '/user-manual/user-administration/single-sign-on/administrator/azure-active-directory.html',
-  '/user-manual/user-administration/single-sign-on/read-only/azure-active-directory.html'
+  '/user-manual/user-administration/single-sign-on/read-only/azure-active-directory.html',
+  '/upgrade-guide/legacy/index.html',
 ];
 
 /* *** RELEASE 4.5 ****/
@@ -3470,7 +3477,7 @@ redirections.push(
   {
     'target': ['4.4=>4.5', '4.5=>4.4'],
     '4.4': '/getting-started/use-cases/system-inventory.html',
-    '4.5': '/getting-started/use-cases/it-hygiene#system-inventory.html',
+    '4.5': '/getting-started/use-cases/it-hygiene.html#system-inventory',
   },
   {
     'target': ['4.4=>4.5', '4.5=>4.4'],
@@ -3537,7 +3544,6 @@ newUrls['4.5'] = [
   '/user-manual/wazuh-indexer/wazuh-indexer-tuning.html',
   '/user-manual/wazuh-indexer/migrating-wazuh-indices.html',
   '/user-manual/user-administration/ldap.html',
-  '/cloud-security/amazon/services/supported-services/security-lake.html',
   '/cloud-security/amazon/services/supported-services/elastic-load-balancing/index.html',
 ];
 
@@ -3794,7 +3800,7 @@ redirections.push(
     '4.4': '/cloud-security/amazon/services/supported-services/vpc.html',
   },
   {
-    'target': ['4.4=>4.5', '4.5=>4.4'],
+    'target': ['4.4=>4.5'],
     '4.4': '/amazon/services/supported-services/security-lake.html',
     '4.5': '/cloud-security/amazon/services/supported-services/security-lake.html',
   },
@@ -4273,6 +4279,7 @@ newUrls['4.4'] = [
   '/compliance/pci-dss/file-integrity-monitoring.html',
   '/compliance/pci-dss/log-analysis.html',
   '/amazon/services/supported-services/security-lake.html',
+  '/cloud-security/amazon/services/supported-services/security-lake.html',
   '/amazon/services/supported-services/elastic-load-balancing/index.html',
 ];
 
@@ -4358,6 +4365,8 @@ removedUrls['4.4'] = [
   '/container-security/docker-monitor/monitoring-docker-server.html',
   '/user-manual/files-backup/wazuh-central-components.html',
   '/user-manual/files-backup/wazuh-agent.html',
+  '/proof-of-concept-guide/integrate-osquery.html',
+  '/proof-of-concept-guide/poc-integrate-slack.html',
 ];
 
 /* *** RELEASE 4.3 ****/
@@ -4741,6 +4750,7 @@ removedUrls['4.3'] = [
   '/user-manual/capabilities/active-response/remediation-faq.html',
   '/user-manual/capabilities/sec-config-assessment/what-is-it.html',
   '/user-manual/capabilities/sec-config-assessment/use-case.html',
+  '/containers.html',
 ];
 
 
