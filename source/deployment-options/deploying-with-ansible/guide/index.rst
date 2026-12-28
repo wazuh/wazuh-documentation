@@ -72,44 +72,47 @@ Access the wazuh-ansible directory
       :class: output
 
       roles
-      ├── ansible-galaxy
-      │   └── meta
-      └── wazuh
-          ├── ansible-filebeat-oss
-          │   ├── defaults
-          │   ├── handlers
-          │   ├── meta
-          │   ├── tasks
-          │   └── templates
-          ├── ansible-wazuh-agent
-          │   ├── defaults
-          │   ├── handlers
-          │   ├── meta
-          │   ├── tasks
-          │   └── templates
-          ├── ansible-wazuh-manager
-          │   ├── defaults
-          │   ├── files
-          │   │   └── custom_ruleset
-          │   │       ├── decoders
-          │   │       └── rules
-          │   ├── handlers
-          │   ├── meta
-          │   ├── tasks
-          │   ├── templates
-          │   └── vars
-          ├── wazuh-dashboard
-          │   ├── defaults
-          │   ├── handlers
-          │   ├── tasks
-          │   ├── templates
-          │   └── vars
-          └── wazuh-indexer
-              ├── defaults
-              ├── handlers
-              ├── meta
-              ├── tasks
-              └── templates
+      ??? wazuh
+          ??? ansible-filebeat
+          ?   ??? defaults
+          ??? ansible-filebeat-oss
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ??? ansible-wazuh-agent
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? ansible-wazuh-manager
+          ?   ??? defaults
+          ?   ??? files
+          ?   ?   ??? custom_ruleset
+          ?   ?       ??? decoders
+          ?   ?       ??? rules
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? check-packages
+          ?   ??? defaults
+          ?   ??? files
+          ?   ??? scripts
+          ?   ??? tasks
+          ??? vars
+          ??? wazuh-dashboard
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? wazuh-indexer
+              ??? defaults
+              ??? handlers
+              ??? tasks
+              ??? templates
 
 #. Run the command below to see the preconfigured playbooks:
 
@@ -120,14 +123,48 @@ Access the wazuh-ansible directory
    .. code-block:: none
       :class: output
 
-      playbooks
-      ├── ansible.cfg
-      ├── wazuh-agent.yml
-      ├── wazuh-dashboard.yml
-      ├── wazuh-indexer.yml
-      ├── wazuh-manager-oss.yml
-      ├── wazuh-production-ready.yml
-      └── wazuh-single.yml
+      roles
+      ??? wazuh
+          ??? ansible-filebeat
+          ?   ??? defaults
+          ??? ansible-filebeat-oss
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ??? ansible-wazuh-agent
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? ansible-wazuh-manager
+          ?   ??? defaults
+          ?   ??? files
+          ?   ?   ??? custom_ruleset
+          ?   ?       ??? decoders
+          ?   ?       ??? rules
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? check-packages
+          ?   ??? defaults
+          ?   ??? files
+          ?   ??? scripts
+          ?   ??? tasks
+          ??? vars
+          ??? wazuh-dashboard
+          ?   ??? defaults
+          ?   ??? handlers
+          ?   ??? tasks
+          ?   ??? templates
+          ?   ??? vars
+          ??? wazuh-indexer
+              ??? defaults
+              ??? handlers
+              ??? tasks
+              ??? templates
 
 The Wazuh dashboard and indexer roles are used to install and configure the Wazuh dashboard and indexer components. See below the content of the playbook ``/etc/ansible/roles/wazuh-ansible/playbooks/wazuh-indexer.yml``:
 
@@ -301,44 +338,47 @@ Change to the directory where the repository was cloned and list the available r
    :class: output
 
    roles
-   ├── ansible-galaxy
-   │   └── meta
-   └── wazuh
-       ├── ansible-filebeat-oss
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-agent
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-manager
-       │   ├── defaults
-       │   ├── files
-       │   │   └── custom_ruleset
-       │   │       ├── decoders
-       │   │       └── rules
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       ├── wazuh-dashboard
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       └── wazuh-indexer
-           ├── defaults
-           ├── handlers
-           ├── meta
-           ├── tasks
-           └── templates
+   ??? wazuh
+       ??? ansible-filebeat
+       ?   ??? defaults
+       ??? ansible-filebeat-oss
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ??? ansible-wazuh-agent
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? ansible-wazuh-manager
+       ?   ??? defaults
+       ?   ??? files
+       ?   ?   ??? custom_ruleset
+       ?   ?       ??? decoders
+       ?   ?       ??? rules
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? check-packages
+       ?   ??? defaults
+       ?   ??? files
+       ?   ??? scripts
+       ?   ??? tasks
+       ??? vars
+       ??? wazuh-dashboard
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? wazuh-indexer
+           ??? defaults
+           ??? handlers
+           ??? tasks
+           ??? templates
 
 You can see the preconfigured playbooks by running the command below.:
 
@@ -350,13 +390,14 @@ You can see the preconfigured playbooks by running the command below.:
    :class: output
 
    playbooks
-   ├── ansible.cfg
-   ├── wazuh-agent.yml
-   ├── wazuh-dashboard.yml
-   ├── wazuh-indexer.yml
-   ├── wazuh-manager-oss.yml
-   ├── wazuh-production-ready.yml
-   └── wazuh-single.yml
+   ??? ansible.cfg
+   ??? wazuh-agent.yml
+   ??? wazuh-dashboard.yml
+   ??? wazuh-indexer.yml
+   ??? wazuh-manager-oss-cluster.yml
+   ??? wazuh-manager-oss.yml
+   ??? wazuh-production-ready.yml
+   ??? wazuh-single.yml
 
 The ``ansible-wazuh-manager`` and ``ansible-filebeat-oss`` roles are used in the installation and configuration of the Wazuh manager and filebeat components. Below is the content of the ``/etc/ansible/roles/wazuh-ansible/playbooks/wazuh-manager-oss.yml`` file that deploy the Wazuh server.
 
@@ -474,44 +515,47 @@ Change to the directory where you cloned the Wazuh Ansible repository and list a
    :class: output
 
    roles
-   ├── ansible-galaxy
-   │   └── meta
-   └── wazuh
-       ├── ansible-filebeat-oss
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-agent
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-manager
-       │   ├── defaults
-       │   ├── files
-       │   │   └── custom_ruleset
-       │   │       ├── decoders
-       │   │       └── rules
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       ├── wazuh-dashboard
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       └── wazuh-indexer
-           ├── defaults
-           ├── handlers
-           ├── meta
-           ├── tasks
-           └── templates
+   ??? wazuh
+       ??? ansible-filebeat
+       ?   ??? defaults
+       ??? ansible-filebeat-oss
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ??? ansible-wazuh-agent
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? ansible-wazuh-manager
+       ?   ??? defaults
+       ?   ??? files
+       ?   ?   ??? custom_ruleset
+       ?   ?       ??? decoders
+       ?   ?       ??? rules
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? check-packages
+       ?   ??? defaults
+       ?   ??? files
+       ?   ??? scripts
+       ?   ??? tasks
+       ??? vars
+       ??? wazuh-dashboard
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? wazuh-indexer
+           ??? defaults
+           ??? handlers
+           ??? tasks
+           ??? templates
 
 You can see the preconfigured playbooks by running the command below:
 
@@ -523,13 +567,14 @@ You can see the preconfigured playbooks by running the command below:
    :class: output
 
    playbooks
-   ├── ansible.cfg
-   ├── wazuh-agent.yml
-   ├── wazuh-dashboard.yml
-   ├── wazuh-indexer.yml
-   ├── wazuh-manager-oss.yml
-   ├── wazuh-production-ready.yml
-   └── wazuh-single.yml
+   ??? ansible.cfg
+   ??? wazuh-agent.yml
+   ??? wazuh-dashboard.yml
+   ??? wazuh-indexer.yml
+   ??? wazuh-manager-oss-cluster.yml
+   ??? wazuh-manager-oss.yml
+   ??? wazuh-production-ready.yml
+   ??? wazuh-single.yml
 
 Using the wazuh-production-ready playbook, we deploy a Wazuh manager and indexer cluster using Ansible. Below is the content of the ``/etc/ansible/roles/wazuh-ansible/playbooks/wazuh-production-ready.yml`` file:
 
@@ -869,44 +914,47 @@ Change to the directory where you cloned the Wazuh Ansible repository:
    :class: output
 
    roles
-   ├── ansible-galaxy
-   │   └── meta
-   └── wazuh
-       ├── ansible-filebeat-oss
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-agent
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   └── templates
-       ├── ansible-wazuh-manager
-       │   ├── defaults
-       │   ├── files
-       │   │   └── custom_ruleset
-       │   │       ├── decoders
-       │   │       └── rules
-       │   ├── handlers
-       │   ├── meta
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       ├── wazuh-dashboard
-       │   ├── defaults
-       │   ├── handlers
-       │   ├── tasks
-       │   ├── templates
-       │   └── vars
-       └── wazuh-indexer
-           ├── defaults
-           ├── handlers
-           ├── meta
-           ├── tasks
-           └── templates
+   ??? wazuh
+       ??? ansible-filebeat
+       ?   ??? defaults
+       ??? ansible-filebeat-oss
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ??? ansible-wazuh-agent
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? ansible-wazuh-manager
+       ?   ??? defaults
+       ?   ??? files
+       ?   ?   ??? custom_ruleset
+       ?   ?       ??? decoders
+       ?   ?       ??? rules
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? check-packages
+       ?   ??? defaults
+       ?   ??? files
+       ?   ??? scripts
+       ?   ??? tasks
+       ??? vars
+       ??? wazuh-dashboard
+       ?   ??? defaults
+       ?   ??? handlers
+       ?   ??? tasks
+       ?   ??? templates
+       ?   ??? vars
+       ??? wazuh-indexer
+           ??? defaults
+           ??? handlers
+           ??? tasks
+           ??? templates
 
 You can see the preconfigured playbooks by running the command below:
 
@@ -918,13 +966,14 @@ You can see the preconfigured playbooks by running the command below:
    :class: output
 
    playbooks
-   ├── ansible.cfg
-   ├── wazuh-agent.yml
-   ├── wazuh-dashboard.yml
-   ├── wazuh-indexer.yml
-   ├── wazuh-manager-oss.yml
-   ├── wazuh-production-ready.yml
-   └── wazuh-single.yml
+   ??? ansible.cfg
+   ??? wazuh-agent.yml
+   ??? wazuh-dashboard.yml
+   ??? wazuh-indexer.yml
+   ??? wazuh-manager-oss-cluster.yml
+   ??? wazuh-manager-oss.yml
+   ??? wazuh-production-ready.yml
+   ??? wazuh-single.yml
 
 The ``/etc/ansible/roles/wazuh-ansible/playbooks/wazuh-agent.yml`` file contains the necessary commands to install a Wazuh agent and register it to the Wazuh manager. Below is the content of the ``/etc/ansible/roles/wazuh-ansible/playbooks/wazuh-agent.yml`` file:
 
