@@ -67,8 +67,11 @@ Select your Solaris version and follow the steps to upgrade the Wazuh agent on S
 
            .. code-block:: console
 
-             # cp /var/ossec/etc/ossec.conf ~/ossec.conf.bk
-             # cp /var/ossec/etc/client.keys ~/client.keys.bk
+             # cp /var/ossec/etc/ossec.conf $HOME/ossec.conf.bk
+             # cp /var/ossec/etc/client.keys $HOME/client.keys.bk
+             # ls -l $HOME/ossec.conf.bk $HOME/client.keys.bk
+
+         The default shell of the root user on Solaris 10 is ``/sbin/sh``, which doesn't expand ``~``. Verify that both backup files exist before continuing, because the next steps delete ``/var/ossec``.
 
 
       #. Remove the Wazuh agent.
@@ -102,9 +105,9 @@ Select your Solaris version and follow the steps to upgrade the Wazuh agent on S
 
          .. code-block:: console
 
-            # mv ~/ossec.conf.bk /var/ossec/etc/ossec.conf
+            # mv $HOME/ossec.conf.bk /var/ossec/etc/ossec.conf
             # chown root:wazuh /var/ossec/etc/ossec.conf
-            # mv ~/client.keys.bk /var/ossec/etc/client.keys
+            # mv $HOME/client.keys.bk /var/ossec/etc/client.keys
             # chown root:wazuh /var/ossec/etc/client.keys
 
 
