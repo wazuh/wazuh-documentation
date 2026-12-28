@@ -1,7 +1,7 @@
 .. Copyright (C) 2015, Wazuh, Inc.
 
 .. meta::
-  :description: Wazuh 5.0.4 has been released. Check out our release notes to discover the changes and additions of this release.
+   :description: Wazuh 5.0.4 has been released. Check out our release notes to discover the changes and additions of this release.
 
 5.0.4 Release notes - TBD
 =========================
