@@ -53,7 +53,7 @@ Perform the following steps to configure the Wazuh agent to monitor filesystem c
 
    .. note::
 
-      Wait until the Wazuh agent finishes its initial scan before you test the configuration. The agent logs ``(6012): Real-time file integrity monitoring started.`` in the ``/var/ossec/logs/ossec.log`` file. Changes made before that aren't reported. See :ref:`Real-time monitoring <real_time_monitoring>`. To confirm that who-data is active, check that the same file also contains ``(6019): File integrity monitoring real-time Whodata engine started.`` If it contains ``(6913): Who-data engine could not start. Switching who-data to real-time.`` instead, the alerts don't include user or process data.
+      Wait until the Wazuh agent finishes its initial scan before you test the configuration. The agent logs ``(6019): File integrity monitoring real-time Whodata engine started.`` in the ``/var/ossec/logs/ossec.log`` file. Changes made before that aren't reported. If the agent logs ``(6913): Who-data engine could not start. Switching who-data to real-time.`` instead, the alerts don't include user or process data.
 
 
 Windows endpoint
