@@ -538,7 +538,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: The name of the index or a comma-separated list of index names to which the policy change should be applied. You can also use wildcard expressions (e.g., `sample-index*`) to target multiple indexes.
+          description: The name of the index or a comma-separated list of index names to which the policy change should be applied. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
           example: "sample-index"
@@ -634,7 +634,7 @@ paths:
           required: true
           description: |
             The name of the index or a comma-separated list of index names for which to retry failed actions.
-            You can also use wildcard expressions (e.g., `sample-index*`) to target multiple indexes.
+            You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
           example: "sample-index"
@@ -686,7 +686,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-index*`) to target multiple indexes.
+          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
         - name: show_policy
@@ -767,7 +767,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-index*`) to target multiple indexes.
+          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
         - name: show_policy
@@ -1058,7 +1058,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: The name of the index you want to retrieve the ISM explanation details. You can also use index patterns (`sample-index*`) to retrieve information for multiple indexes.
+          description: The name of the index you want to retrieve the ISM explanation details. You can also use index patterns (`sample-*`) to retrieve information for multiple indexes.
           schema:
             type: string
           example: "sample-index"

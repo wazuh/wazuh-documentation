@@ -1967,7 +1967,7 @@ components:
             status: "open"
             index: "wazuh-states-vulnerabilities-a"
             uuid: "BptQhS5GTMiMokuutBL00g"
-            pri: 3
+            pri: 1
             rep: 0
             docs:
               count: 4
@@ -2704,16 +2704,17 @@ components:
                 description: The order in which this template should be applied, relative to other templates that might match the same index. Lower numbers have higher priority.
               version:
                 type: integer
+                nullable: true
                 description: The version of the template.
               composed_of:
                 type: string
                 description: A list of component templates that this template is composed of.
           example:
-            name: "wazuh"
-            index_patterns: "[wazuh-events-v5-*, wazuh-findings-v5-*]"
-            order: "0"
-            version: "1"
-            composed_of: ""
+            name: "wazuh-events-v5-system-activity-template"
+            index_patterns: "[wazuh-events-v5-system-activity*]"
+            order: "1"
+            version: null
+            composed_of: "[]"
 
     CatThreadPoolSuccess:
       description: OK
