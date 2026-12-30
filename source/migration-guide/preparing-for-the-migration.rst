@@ -75,4 +75,4 @@ Perform the following steps:
 
    .. note::
 
-      The Wazuh 5.0.0 AMI and OVA enroll a Wazuh agent on their own Wazuh manager as ID 001 at first boot. If a migrated Wazuh agent needs that ID, the import removes the local Wazuh agent and registers your Wazuh agents. It then enrolls a new local Wazuh agent with the next free ID.
+      The Wazuh |WAZUH_CURRENT| AMI and OVA enroll a Wazuh agent on their own Wazuh manager as ID 001 at first boot. If a migrated Wazuh agent needs that ID, the import removes the local Wazuh agent and registers your Wazuh agents. It then enrolls a new local Wazuh agent with the next free ID.
