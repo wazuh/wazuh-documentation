@@ -1075,7 +1075,7 @@ components:
           schema:
             $ref: 'cluster_api.yml#/components/schemas/ClusterAllocationExplainRequest'
           example:
-            index: "wazuh-statistics-2025.8w"
+            index: "sample-index"
             shard: 0
             primary: true
 
@@ -1108,7 +1108,7 @@ components:
           schema:
             $ref: '#/components/schemas/ClusterAllocationExplainResponse'
           example:
-            index: "wazuh-statistics-2025.8w"
+            index: "sample-index"
             shard: 0
             primary: true
             current_state: "started"
