@@ -448,7 +448,7 @@ Specifies the extension of the blobs like ``.json``. Enter ``*`` to access all t
    Every matching blob must have the format set in ``content_type``, or the module can't read it correctly. Take care when you set blobs to ``*``.
 
 +----------------------+-----------------+
-| **Default value**    | *               |
+| **Default value**    | \*              |
 +----------------------+-----------------+
 | **Allowed values**   | Extension/"*"   |
 +----------------------+-----------------+
