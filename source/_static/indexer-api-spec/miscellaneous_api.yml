@@ -270,7 +270,7 @@ components:
       required: true
       schema:
         type: string
-      example: "wazuh-alerts-4.x-2025.02.15"
+      example: "sample-index"
 
     document_id:
       name: id
@@ -287,7 +287,7 @@ components:
       description: The name of the index.
       schema:
         type: string
-      example: "wazuh-alerts-4.x-2025.02.15"
+      example: "sample-index"
 
     index_or_alias_or_wildcard:
       name: index_or_alias_or_wildcard
@@ -296,7 +296,7 @@ components:
       description: Specifies the target index, index alias, or a wildcard pattern to indicate multiple indexes.
       schema:
         type: string
-      example: "wazuh-alerts-4.x-2025.03.22"
+      example: "sample-index"
 
     # Count API parameters
     count_allow_no_indices:
@@ -827,7 +827,7 @@ components:
           schema:
             $ref: '#/components/schemas/ExplainResponse'
           example:
-            _index: "wazuh-alerts-4.x-2025.02.15"
+            _index: "sample-index"
             _id: "1"
             matched: true
             explanation:
@@ -875,7 +875,7 @@ components:
           schema:
             $ref: '#/components/schemas/ExplainNotFoundResponse'
           example:
-            _index: "wazuh-alerts-4.x-2025.02.15"
+            _index: "sample-index"
             _id: "0"
             matched: false
 
@@ -891,7 +891,7 @@ components:
               successful: 3
               failed: 0
             successful_refresh_details:
-              - index: "wazuh-alerts-4.x-2025.03.22"
+              - index: "sample-index"
                 refreshed_analyzers: []
 
     RemoteClusterInfoSuccess:
@@ -920,12 +920,12 @@ components:
             error:
               root_cause:
                 - type: "invalid_index_name_exception"
-                  reason: "Invalid index name [_wazuh-alerts-4.x-2025.02.15], must not start with '_'."
-                  index: "_wazuh-alerts-4.x-2025.02.15"
+                  reason: "Invalid index name [_sample-index], must not start with '_'."
+                  index: "_sample-index"
                   index_uuid: "_na_"
               type: "invalid_index_name_exception"
-              reason: "Invalid index name [_wazuh-alerts-4.x-2025.02.15], must not start with '_'."
-              index: "_wazuh-alerts-4.x-2025.02.15"
+              reason: "Invalid index name [_sample-index], must not start with '_'."
+              index: "_sample-index"
               index_uuid: "_na_"
             status: 400
 
@@ -939,15 +939,15 @@ components:
             error:
               root_cause:
                 - type: "index_not_found_exception"
-                  reason: "no such index [wazuh-alerts-4.x-2025.02.152]"
-                  index: "wazuh-alerts-4.x-2025.02.152"
-                  resource.id: "wazuh-alerts-4.x-2025.02.152"
+                  reason: "no such index [missing-index]"
+                  index: "missing-index"
+                  resource.id: "missing-index"
                   resource.type: "index_or_alias"
                   index_uuid: "_na_"
               type: "index_not_found_exception"
-              reason: "no such index [wazuh-alerts-4.x-2025.02.152]"
-              index: "wazuh-alerts-4.x-2025.02.152"
-              resource.id: "wazuh-alerts-4.x-2025.02.152"
+              reason: "no such index [missing-index]"
+              index: "missing-index"
+              resource.id: "missing-index"
               resource.type: "index_or_alias"
               index_uuid: "_na_"
             status: 404
@@ -977,12 +977,12 @@ components:
             error:
               root_cause:
                 - type: "invalid_index_name_exception"
-                  reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.22], must not start with '_'."
-                  index: "_wazuh-alerts-4.x-2025.03.22"
+                  reason: "Invalid index name [_sample-index], must not start with '_'."
+                  index: "_sample-index"
                   index_uuid: "_na_"
               type: "invalid_index_name_exception"
-              reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.22], must not start with '_'."
-              index: "_wazuh-alerts-4.x-2025.03.22"
+              reason: "Invalid index name [_sample-index], must not start with '_'."
+              index: "_sample-index"
               index_uuid: "_na_"
             status: 400
 
@@ -996,15 +996,15 @@ components:
             error:
               root_cause:
                 - type: "index_not_found_exception"
-                  reason: "no such index [wazuh-alerts-4.x-2025.03.38]"
-                  index: "wazuh-alerts-4.x-2025.03.38"
-                  resource.id: "wazuh-alerts-4.x-2025.03.38"
+                  reason: "no such index [missing-index]"
+                  index: "missing-index"
+                  resource.id: "missing-index"
                   resource.type: "index_or_alias"
                   index_uuid: "_na_"
               type: "index_not_found_exception"
-              reason: "no such index [wazuh-alerts-4.x-2025.03.38]"
-              index: "wazuh-alerts-4.x-2025.03.38"
-              resource.id: "wazuh-alerts-4.x-2025.03.38"
+              reason: "no such index [missing-index]"
+              index: "missing-index"
+              resource.id: "missing-index"
               resource.type: "index_or_alias"
               index_uuid: "_na_"
             status: 404
