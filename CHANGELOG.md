@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Updated the *agent_upgrade* reference to document the default WPK repository of the `-r` option for 5.x and 4.x targets. ([#11389](https://github.com/wazuh/wazuh-documentation/pull/11389))
+- Updated the *Migration guide* documentation to download the migration tool of the documented Wazuh version, and to use that version in the name of the fields report and for the `wazuh-ansible` playbooks. ([#11506](https://github.com/wazuh/wazuh-documentation/pull/11506))
 
 ## [v5.0.0]
 
