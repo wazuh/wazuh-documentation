@@ -69,7 +69,7 @@ The migration tool converts your rules to keep their Wazuh 4.14 results: one fin
 
 .. note::
 
-   After you edit ``/root/wazuh-migrate/import/decisions.json``, apply the change by running the import again for the ruleset only, with ``./wazuh-migrate.sh import <EXPORT_FILE> --only ruleset``. The ``/root/wazuh-migrate/import/reports/wazuh-5.0.0-fields.csv`` file lists the Wazuh 5.0 fields.
+   After you edit ``/root/wazuh-migrate/import/decisions.json``, apply the change by running the import again for the ruleset only, with ``./wazuh-migrate.sh import <EXPORT_FILE> --only ruleset``. The ``/root/wazuh-migrate/import/reports/wazuh-|WAZUH_CURRENT|-fields.csv`` file lists the Wazuh 5.0 fields.
 
 .. _migration_guide_viewing_the_wazuh_4_14_alerts_and_archives:
 
