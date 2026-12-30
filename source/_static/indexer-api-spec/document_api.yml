@@ -721,7 +721,7 @@ components:
       required: true
       schema:
         type: string
-      example: "wazuh-alerts-4.x-2025.03.12"
+      example: "sample-index"
 
     document_index_1:
       name: index1
@@ -1424,12 +1424,12 @@ components:
                 type: object
                 additionalProperties: true
           example: |
-            { "delete": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "3" } }
-            { "index": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "4" } }
+            { "delete": { "_index": "sample-index", "_id": "3" } }
+            { "index": { "_index": "sample-index", "_id": "4" } }
             { "agent.id": "001", "agent.ip": "Windows PC" }
-            { "create": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "5" } }
+            { "create": { "_index": "sample-index", "_id": "5" } }
             { "agent.id": "001", "agent.ip": "Windows PC" }
-            { "update": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "5" } }
+            { "update": { "_index": "sample-index", "_id": "5" } }
             { "doc" : { "agent.id": "002" } }
 
     MultiGetRequest:
@@ -1661,7 +1661,7 @@ components:
           schema:
             $ref: '#/components/schemas/DocumentSuccess'
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "1"
             _version: 1
             result: "created"
@@ -1724,7 +1724,7 @@ components:
                 additionalProperties: true
                 description: Holds stored fields of the document (instead of `_source`). This is returned only if both `stored_fields` and `found` are `true`.
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "1"
             _version: 1
             _seq_no: 262
@@ -1742,7 +1742,7 @@ components:
           schema:
             $ref: '#/components/schemas/DocumentNotFoundSimple'
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "0"
             found: false
 
@@ -1756,12 +1756,12 @@ components:
             error:
               root_cause:
                 - type: "invalid_index_name_exception"
-                  reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.12], must not start with '_'."
-                  index: "_wazuh-alerts-4.x-2025.03.12"
+                  reason: "Invalid index name [_sample-index], must not start with '_'."
+                  index: "_sample-index"
                   index_uuid: "_na_"
               type: "invalid_index_name_exception"
-              reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.12], must not start with '_'."
-              index: "_wazuh-alerts-4.x-2025.03.12"
+              reason: "Invalid index name [_sample-index], must not start with '_'."
+              index: "_sample-index"
               index_uuid: "_na_"
             status: 400
 
@@ -1772,7 +1772,7 @@ components:
           schema:
             $ref: '#/components/schemas/DocumentSuccess'
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "1"
             _version: 5
             result: "updated"
@@ -1809,12 +1809,12 @@ components:
               root_cause:
                 - type: "document_missing_exception"
                   reason: "[1]: document missing"
-                  index: "wazuh-alerts-4.x-2025.03.22"
+                  index: "sample-index"
                   shard: "2"
                   index_uuid: "GbPjnHpgTiivnQRY_wCJ1g"
               type: "document_missing_exception"
               reason: "[1]: document missing"
-              index: "wazuh-alerts-4.x-2025.03.22"
+              index: "sample-index"
               shard: "2"
               index_uuid: "GbPjnHpgTiivnQRY_wCJ1g"
             status: 404
@@ -1826,7 +1826,7 @@ components:
           schema:
             $ref: '#/components/schemas/DocumentSuccess'
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "2"
             _version: 2
             result: "deleted"
@@ -1847,12 +1847,12 @@ components:
             error:
               root_cause:
                 - type: "invalid_index_name_exception"
-                  reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.12], must not start with '_'."
-                  index: "_wazuh-alerts-4.x-2025.03.12"
+                  reason: "Invalid index name [_sample-index], must not start with '_'."
+                  index: "_sample-index"
                   index_uuid: "_na_"
               type: "invalid_index_name_exception"
-              reason: "Invalid index name [_wazuh-alerts-4.x-2025.03.12], must not start with '_'."
-              index: "_wazuh-alerts-4.x-2025.03.12"
+              reason: "Invalid index name [_sample-index], must not start with '_'."
+              index: "_sample-index"
               index_uuid: "_na_"
             status: 400
 
@@ -1863,7 +1863,7 @@ components:
           schema:
             $ref: '#/components/schemas/DocumentNotFound'
           example:
-            _index: "wazuh-alerts-4.x-2025.03.12"
+            _index: "sample-index"
             _id: "5"
             _version: 1
             result: "not_found"
@@ -1884,15 +1884,15 @@ components:
             error:
               root_cause:
                 - type: "index_not_found_exception"
-                  reason: "no such index [wazuh-alerts-4.x-2025.03.90]"
-                  index: "wazuh-alerts-4.x-2025.03.90"
-                  resource.id: "wazuh-alerts-4.x-2025.03.90"
+                  reason: "no such index [missing-index]"
+                  index: "missing-index"
+                  resource.id: "missing-index"
                   resource.type: "index_or_alias"
                   index_uuid: "_na_"
               type: "index_not_found_exception"
-              reason: "no such index [wazuh-alerts-4.x-2025.03.90]"
-              index: "wazuh-alerts-4.x-2025.03.90"
-              resource.id: "wazuh-alerts-4.x-2025.03.90"
+              reason: "no such index [missing-index]"
+              index: "missing-index"
+              resource.id: "missing-index"
               resource.type: "index_or_alias"
               index_uuid: "_na_"
             status: 404
@@ -1957,7 +1957,7 @@ components:
             errors: false
             items:
               - delete:
-                  _index: "wazuh-alerts-4.x-2025.03.12"
+                  _index: "sample-index"
                   _id: "3"
                   _version: 2
                   result: "deleted"
@@ -1969,7 +1969,7 @@ components:
                   _primary_term: 3
                   status: 200
               - index:
-                  _index: "wazuh-alerts-4.x-2025.03.12"
+                  _index: "sample-index"
                   _id: "4"
                   _version: 1
                   result: "created"
@@ -1981,7 +1981,7 @@ components:
                   _primary_term: 3
                   status: 201
               - create:
-                  _index: "wazuh-alerts-4.x-2025.03.12"
+                  _index: "sample-index"
                   _id: "5"
                   _version: 1
                   result: "created"
@@ -1993,7 +1993,7 @@ components:
                   _primary_term: 3
                   status: 201
               - update:
-                  _index: "wazuh-alerts-4.x-2025.03.12"
+                  _index: "sample-index"
                   _id: "5"
                   _version: 2
                   result: "updated"
@@ -2028,12 +2028,12 @@ components:
           schema:
             type: string
           example: |
-            { "delete": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "3" } }
-            { "index": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "4" } }
+            { "delete": { "_index": "sample-index", "_id": "3" } }
+            { "index": { "_index": "sample-index", "_id": "4" } }
             { "agent.id": "001", "agent.ip": "Windows PC" }
-            { "create": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "5" } }
+            { "create": { "_index": "sample-index", "_id": "5" } }
             { "agent.id": "001", "agent.ip": "Windows PC" }
-            { "update": { "_index": "wazuh-alerts-4.x-2025.03.12", "_id": "5" } }
+            { "update": { "_index": "sample-index", "_id": "5" } }
             { "doc" : { "agent.id": "002" } }
 
     MultiGetRequest:
@@ -2118,13 +2118,13 @@ components:
                       description: Holds stored fields of the document (instead of `_source`). This is returned only if both `stored_fields`  and `found` are `true`.
           example:
             docs:
-              - _index: "wazuh-alerts-4.x-2025.03.12"
+              - _index: "sample-index"
                 _id: "1"
                 _version: 5
                 _seq_no: 266
                 _primary_term: 3
                 found: true
-              - _index: "wazuh-alerts-4.x-2025.03.12"
+              - _index: "sample-index"
                 _id: "5"
                 _version: 2
                 _seq_no: 243
@@ -2385,9 +2385,9 @@ components:
                 description: Specifies the scripting language used in the reindexing operation.
           example:
             source:
-              index: "wazuh-alerts-4.x-2025.03.12"
+              index: "sample-index"
             dest:
-              index: "wazuh-alerts-4.x-2025.03.13"
+              index: "sample-index-reindexed"
 
     ReindexSuccess:
       description: Success
