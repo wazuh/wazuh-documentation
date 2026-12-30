@@ -2704,7 +2704,6 @@ components:
                 description: The order in which this template should be applied, relative to other templates that might match the same index. Lower numbers have higher priority.
               version:
                 type: integer
-                nullable: true
                 description: The version of the template.
               composed_of:
                 type: string
@@ -2713,7 +2712,7 @@ components:
             name: "wazuh-events-v5-system-activity-template"
             index_patterns: "[wazuh-events-v5-system-activity*]"
             order: "1"
-            version: null
+            version: "50000"
             composed_of: "[]"
 
     CatThreadPoolSuccess:
