@@ -228,7 +228,7 @@ Pass the token to the Wazuh agent installer in the ``WAZUH_ENROLLMENT_TOKEN`` va
 
 .. note::
 
-   The Wazuh manager and Wazuh dashboard certificates include only the addresses that the instance has at first boot. A stop and start without an Elastic IP address gives the instance a new public IP address. Wazuh agents that connect to a new address fail certificate verification. Creating an enrollment token for it fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In that case, `reissue the Wazuh manager and Wazuh dashboard certificates <https://github.com/wazuh/wazuh-virtual-machines/blob/5.0.0/docs/ref/modules/configurer/post/ami/post-ami.md#certificate-lifecycle-after-first-boot>`__ for the new address.
+   The Wazuh manager and Wazuh dashboard certificates include only the addresses that the instance has at first boot. A stop and start without an Elastic IP address gives the instance a new public IP address. Wazuh agents that connect to a new address fail certificate verification. Creating an enrollment token for it fails with ``ERROR 9025: Enrollment token refused: address not in certificate SAN``. In that case, `reissue the Wazuh manager and Wazuh dashboard certificates <https://github.com/wazuh/wazuh-virtual-machines/blob/v|WAZUH_CURRENT_TAG|/docs/ref/modules/configurer/post/ami/post-ami.md#certificate-lifecycle-after-first-boot>`__ for the new address.
 
 Migrating from a Wazuh 4.x AMI
 ------------------------------

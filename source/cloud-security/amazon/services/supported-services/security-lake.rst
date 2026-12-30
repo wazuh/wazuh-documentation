@@ -8,7 +8,7 @@ Amazon Security Lake
 
 .. note::
 
-   This section sets up Wazuh as a subscriber that reads Amazon Security Lake data. To send Wazuh data to Amazon Security Lake as a source, see `Amazon Security Lake integration <https://documentation.wazuh.com/5.0-rc/integrations-guide/amazon-security-lake/index.html>`__.
+   This section sets up Wazuh as a subscriber that reads Amazon Security Lake data.
 
 `Amazon Security Lake <https://aws.amazon.com/security-lake/>`__ collects security data from your AWS services and other sources in one data lake. Use the Wazuh module for AWS as a Security Lake subscriber to bring these events into Wazuh.
 
