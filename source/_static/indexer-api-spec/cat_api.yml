@@ -1965,7 +1965,7 @@ components:
           example:
             health: "green"
             status: "open"
-            index: "wazuh-states-vulnerabilities"
+            index: "wazuh-states-vulnerabilities-a"
             uuid: "BptQhS5GTMiMokuutBL00g"
             pri: 3
             rep: 0
@@ -2591,7 +2591,7 @@ components:
                 type: string
                 description: The name of the node hosting the shard.
           example:
-            index: "wazuh-states-vulnerabilities"
+            index: "wazuh-states-vulnerabilities-a"
             shard: "0"
             prirep: "p"
             state: "STARTED"
