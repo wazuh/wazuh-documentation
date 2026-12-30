@@ -205,7 +205,7 @@ To prepare the environment, add a label in the ``Team_A`` centralized configurat
 
 #. Log into the Wazuh dashboard as administrator.
 
-#. Select **Agents management** > **Endpoint Groups** to open the page.
+#. Select **Agents management** > **Groups** to open the page.
 
 #. Select your group, for example, ``Team_A``.
 
