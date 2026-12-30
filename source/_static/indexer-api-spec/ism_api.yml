@@ -337,7 +337,7 @@ paths:
           description: The name of the index (or a comma-separated list of indexes) to which the ISM policy should be applied.
           schema:
             type: string
-          example: "wazuh-alerts-4.x-2025.03.12"
+          example: "sample-index"
       requestBody:
         required: true
         content:
@@ -498,7 +498,7 @@ paths:
           description: The name of the index from which to remove the ISM policy.
           schema:
             type: string
-          example: "wazuh-alerts-4.x-2025.03.12"
+          example: "sample-index"
       responses:
         '200':
           description: Success
@@ -529,7 +529,7 @@ paths:
 
         Policy changes are handled as asynchronous background processes and are not executed immediately. This delay prevents disruptions to currently running managed indexes. If the new policy introduces minor configuration adjustments such as changing the `min_index_age` in a rollover condition from `1000d` to `100d`, the change is applied during the index's next execution. However, if the update alters the current state, its actions, or the order of actions, the changes are applied only after the current state completes and before transitioning to a new one.
 
-        For example, changing the policy on `wazuh-alerts-4.x-2025.03.11` to `policy_1` (either a new or updated version) will only take place if `wazuh-alerts-4.x-2025.03.11` is in the `searches` state. Once the policy is updated, the index will transition to the `delete` state.
+        For example, changing the policy on `sample-index` to `policy_1` (either a new or updated version) will only take place if `sample-index` is in the `searches` state. Once the policy is updated, the index will transition to the `delete` state.
       operationId: updateManagedIndexPolicy
       security:
         - basicAuth: []
@@ -538,10 +538,10 @@ paths:
         - name: index
           in: path
           required: true
-          description: The name of the index or a comma-separated list of index names to which the policy change should be applied. You can also use wildcard expressions (e.g., `wazuh-alerts-4.x-*`) to target multiple indexes.
+          description: The name of the index or a comma-separated list of index names to which the policy change should be applied. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
-          example: "wazuh-alerts-4.x-2025.03.12"
+          example: "sample-index"
         - name: if_seq_no
           in: query
           description: The sequence number for optimistic concurrency control. This field is required to update an existing policy.
@@ -603,15 +603,15 @@ paths:
                 error:
                   root_cause:
                     - type: "index_not_found_exception"
-                      reason: "no such index [wazuh-alerts-4.x-2025.03.40]"
-                      index: "wazuh-alerts-4.x-2025.03.40"
-                      resource.id: "wazuh-alerts-4.x-2025.03.40"
+                      reason: "no such index [missing-index]"
+                      index: "missing-index"
+                      resource.id: "missing-index"
                       resource.type: "index_or_alias"
                       index_uuid: "_na_"
                   type: "index_not_found_exception"
-                  reason: "no such index [wazuh-alerts-4.x-2025.03.40]"
-                  index: "wazuh-alerts-4.x-2025.03.40"
-                  resource.id: "wazuh-alerts-4.x-2025.03.40"
+                  reason: "no such index [missing-index]"
+                  index: "missing-index"
+                  resource.id: "missing-index"
                   resource.type: "index_or_alias"
                   index_uuid: "_na_"
                 status: 404
@@ -634,10 +634,10 @@ paths:
           required: true
           description: |
             The name of the index or a comma-separated list of index names for which to retry failed actions.
-            You can also use wildcard expressions (e.g., `wazuh-alerts-4.x-*`) to target multiple indexes.
+            You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
-          example: "wazuh-alerts-4.x-2025.03.12"
+          example: "sample-index"
       requestBody:
         required: false
         content:
@@ -686,7 +686,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `wazuh-alerts-4.x-*`) to target multiple indexes.
+          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
         - name: show_policy
@@ -716,10 +716,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExplainIndexResponse'
               example:
-                "wazuh-alerts-4.x-2025.03.36":
+                "sample-index":
                   "index.plugins.index_state_management.policy_id": "policy_1"
                   "index.opendistro.index_state_management.policy_id": "policy_1"
-                  index: "wazuh-alerts-4.x-2025.03.36"
+                  index: "sample-index"
                   index_uuid: "1GkrhBwOQA-2I-Giq0ul9A"
                   policy_id: "policy_1"
                   policy_seq_no: 144943
@@ -744,7 +744,7 @@ paths:
                     failed: false
                     consumed_retries: 0
                   info:
-                    message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.36]"
+                    message: "Missing rollover_alias index setting [index=sample-index]"
                   enabled: false
                 total_managed_indices: 1
         '400':
@@ -767,7 +767,7 @@ paths:
         - name: index
           in: path
           required: true
-          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `wazuh-alerts-4.x-*`) to target multiple indexes.
+          description: Specifies the name of the index or index pattern whose ISM (Index State Management) status should be retrieved. You can also use wildcard expressions (e.g., `sample-*`) to target multiple indexes.
           schema:
             type: string
         - name: show_policy
@@ -811,10 +811,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExplainIndexResponse'
               example:
-                "wazuh-alerts-4.x-2025.03.36":
+                "sample-index":
                   "index.plugins.index_state_management.policy_id": "policy_1"
                   "index.opendistro.index_state_management.policy_id": "policy_1"
-                  index: "wazuh-alerts-4.x-2025.03.36"
+                  index: "sample-index"
                   index_uuid: "1GkrhBwOQA-2I-Giq0ul9A"
                   policy_id: "policy_1"
                   policy_seq_no: 144943
@@ -839,7 +839,7 @@ paths:
                     failed: false
                     consumed_retries: 0
                   info:
-                    message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.36]"
+                    message: "Missing rollover_alias index setting [index=sample-index]"
                   enabled: false
                 total_managed_indices: 1
         '400':
@@ -887,10 +887,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExplainIndexResponse'
               example:
-                "wazuh-alerts-4.x-2025.03.36":
+                "sample-index":
                   "index.plugins.index_state_management.policy_id": "policy_1"
                   "index.opendistro.index_state_management.policy_id": "policy_1"
-                  index: "wazuh-alerts-4.x-2025.03.36"
+                  index: "sample-index"
                   index_uuid: "1GkrhBwOQA-2I-Giq0ul9A"
                   policy_id: "policy_1"
                   policy_seq_no: 144943
@@ -915,7 +915,7 @@ paths:
                     failed: false
                     consumed_retries: 0
                   info:
-                    message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.36]"
+                    message: "Missing rollover_alias index setting [index=sample-index]"
                   enabled: false
                 total_managed_indices: 1
         '400':
@@ -976,10 +976,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExplainIndexResponse'
               example:
-                "wazuh-alerts-4.x-2025.03.36":
+                "sample-index":
                   "index.plugins.index_state_management.policy_id": "policy_1"
                   "index.opendistro.index_state_management.policy_id": "policy_1"
-                  index: "wazuh-alerts-4.x-2025.03.36"
+                  index: "sample-index"
                   index_uuid: "1GkrhBwOQA-2I-Giq0ul9A"
                   policy_id: "policy_1"
                   policy_seq_no: 144943
@@ -1004,7 +1004,7 @@ paths:
                     failed: false
                     consumed_retries: 0
                   info:
-                    message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.36]"
+                    message: "Missing rollover_alias index setting [index=sample-index]"
                   enabled: false
                 total_managed_indices: 1
         '400':
@@ -1058,10 +1058,10 @@ paths:
         - name: index
           in: path
           required: true
-          description: The name of the index you want to retrieve the ISM explanation details. You can also use index patterns (`wazuh-alerts-4.x-*`) to retrieve information for multiple indexes.
+          description: The name of the index you want to retrieve the ISM explanation details. You can also use index patterns (`sample-*`) to retrieve information for multiple indexes.
           schema:
             type: string
-          example: "wazuh-alerts-4.x-2025.03.16"
+          example: "sample-index"
         - name: validate_action
           in: query
           description: When set to true, this parameter checks whether the current action in the ISM policy for the specified index is valid and free of configuration issues.
@@ -1076,10 +1076,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExplainIndexResponse'
               example:
-                "wazuh-alerts-4.x-2025.03.22":
+                "sample-index":
                   "index.plugins.index_state_management.policy_id": "policy_15"
                   "index.opendistro.index_state_management.policy_id": "policy_15"
-                  index: "wazuh-alerts-4.x-2025.03.22"
+                  index: "sample-index"
                   index_uuid: "GbPjnHpgTiivnQRY_wCJ1g"
                   policy_id: "policy_15"
                   policy_seq_no: 161427
@@ -1104,10 +1104,10 @@ paths:
                     failed: false
                     consumed_retries: 0
                   info:
-                    message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.22]"
+                    message: "Missing rollover_alias index setting [index=sample-index]"
                   enabled: false
                   validate:
-                    validation_message: "Missing rollover_alias index setting [index=wazuh-alerts-4.x-2025.03.22]"
+                    validation_message: "Missing rollover_alias index setting [index=sample-index]"
                     validation_status: "re_validating"
                 total_managed_indices: 1
         '400':
@@ -1707,15 +1707,15 @@ components:
             error:
               root_cause:
                 - type: "index_not_found_exception"
-                  reason: "no such index [wazuh-alerts-4.x-2025.03.40]"
-                  index: "wazuh-alerts-4.x-2025.03.40"
-                  resource.id: "wazuh-alerts-4.x-2025.03.40"
+                  reason: "no such index [missing-index]"
+                  index: "missing-index"
+                  resource.id: "missing-index"
                   resource.type: "index_or_alias"
                   index_uuid: "_na_"
               type: "index_not_found_exception"
-              reason: "no such index [wazuh-alerts-4.x-2025.03.40]"
-              index: "wazuh-alerts-4.x-2025.03.40"
-              resource.id: "wazuh-alerts-4.x-2025.03.40"
+              reason: "no such index [missing-index]"
+              index: "missing-index"
+              resource.id: "missing-index"
               resource.type: "index_or_alias"
               index_uuid: "_na_"
             status: 404

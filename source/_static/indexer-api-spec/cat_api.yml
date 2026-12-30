@@ -1965,9 +1965,9 @@ components:
           example:
             health: "green"
             status: "open"
-            index: "wazuh-alerts-4.x-2025.01.19"
+            index: "wazuh-states-vulnerabilities-a"
             uuid: "BptQhS5GTMiMokuutBL00g"
-            pri: 3
+            pri: 1
             rep: 0
             docs:
               count: 4
@@ -2399,7 +2399,7 @@ components:
                 type: string
                 description: Percentage of transaction log operations successfully replayed.
           example:
-            index: "wazuh-alerts-4.x-2025.01.29"
+            index: ".ds-wazuh-events-v5-system-activity-000001"
             shard: "0"
             time: "49ms"
             type: "existing_store"
@@ -2544,7 +2544,7 @@ components:
                 type: string
                 description: Indicates whether the shard is stored in a compound file format for improved performance.
           example:
-            index: "wazuh-monitoring-2025.6w"
+            index: "sample-index"
             shard: "0"
             prirep: "p"
             ip: "127.0.0.1"
@@ -2591,7 +2591,7 @@ components:
                 type: string
                 description: The name of the node hosting the shard.
           example:
-            index: "wazuh-states-vulnerabilities-wazuh-virtualbox"
+            index: "wazuh-states-vulnerabilities-a"
             shard: "0"
             prirep: "p"
             state: "STARTED"
@@ -2709,11 +2709,11 @@ components:
                 type: string
                 description: A list of component templates that this template is composed of.
           example:
-            name: "wazuh"
-            index_patterns: "[wazuh-alerts-4.x-*, wazuh-archives-4.x-*]"
-            order: "0"
-            version: "1"
-            composed_of: ""
+            name: "wazuh-events-v5-system-activity-template"
+            index_patterns: "[wazuh-events-v5-system-activity*]"
+            order: "1"
+            version: "50000"
+            composed_of: "[]"
 
     CatThreadPoolSuccess:
       description: OK

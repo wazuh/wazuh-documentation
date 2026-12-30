@@ -19,7 +19,7 @@ Write a custom rule when you need your own finding, such as one for deletions in
 Mapping FIM fields to Wazuh findings
 --------------------------------------
 
-The following table shows a subset of Wazuh Common Schema (WCS) fields as they appear in a finding. Refer to `WCS fields <https://github.com/wazuh/wazuh-indexer-plugins/blob/5.0.0/wcs/stateless/events/main/docs/fields.csv>`__ for the complete list.
+The following table shows a subset of Wazuh Common Schema (WCS) fields as they appear in a finding. Refer to `WCS fields <https://github.com/wazuh/wazuh-indexer-plugins/blob/v|WAZUH_CURRENT_TAG|/wcs/stateless/events/main/docs/fields.csv>`__ for the complete list.
 
 +-----------------------------------+------------------------------------------------------------------------------------------------------+
 | WCS field                         | Field description                                                                                    |
