@@ -117,6 +117,7 @@ All notable changes to this project will be documented in this file.
 - **Post-release**: Updated the *Migration guide* documentation with the custom rules the import migrates, when to point the Wazuh agents to Wazuh 5.0, how to migrate again after a rollback, commands that download the agent package before installing it, the `--rules-on` option to switch on migrated rules, the `--version` description, and the Kubernetes resource figures, ConfigMap command and DaemonSet step. ([#11450](https://github.com/wazuh/wazuh-documentation/pull/11450))
 - **Post-release**: Capitalized "Docker" in the use cases page of the *Container security* documentation in *Capabilities*. ([#11454](https://github.com/wazuh/wazuh-documentation/pull/11454))
 - **Post-release**: Restored the asterisk and dashes in the sample node list of the *Cluster management* page of the *Wazuh indexer cluster* documentation, and the default value of the `blobs` option in the *azure-logs* reference. ([#11503](https://github.com/wazuh/wazuh-documentation/pull/11503))
+- **Post-release**: Fixed broken links in the *Wazuh indexer* installation, *Amazon Machine Images (AMI)*, *Using Wazuh for PCI DSS compliance* and *File integrity monitoring* documentation, and removed the link to a page that isn't published from the *Amazon Security Lake* page of the *Monitoring AWS* documentation. ([#11505](https://github.com/wazuh/wazuh-documentation/pull/11505))
 
 ### Removed
 
