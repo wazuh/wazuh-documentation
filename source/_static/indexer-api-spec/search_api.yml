@@ -1097,7 +1097,7 @@ components:
                 relation: "eq"
               max_score: 4.9881625
               hits:
-                - _index: "wazuh-alerts-4.x-2025.01.27"
+                - _index: "sample-index"
                   _id: "0xcOqJQBa_IChuOFCcY7"
                   _score: 4.9881625
                   _source:
