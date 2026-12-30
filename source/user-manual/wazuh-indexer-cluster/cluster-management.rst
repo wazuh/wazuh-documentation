@@ -80,11 +80,11 @@ Listing the nodes with ``GET _cat/nodes?v`` in a healthy three-node cluster prod
 +-----------+--------------+-------------+-----+---------+---------+----------+-----------+---------------------------------------------------+-----------------+-----------+
 | ip        | heap.percent | ram.percent | cpu | load_1m | load_5m | load_15m | node.role | node.roles                                        | cluster_manager | name      |
 +===========+==============+=============+=====+=========+=========+==========+===========+===================================================+=================+===========+
-| 10.0.0.10 | 34           | 68          | 12  | 0.42    | 0.38    | 0.35     | dimr      | cluster_manager,data,ingest,remote_cluster_client | *               | indexer-1 |
+| 10.0.0.10 | 34           | 68          | 12  | 0.42    | 0.38    | 0.35     | dimr      | cluster_manager,data,ingest,remote_cluster_client | \*              | indexer-1 |
 +-----------+--------------+-------------+-----+---------+---------+----------+-----------+---------------------------------------------------+-----------------+-----------+
-| 10.0.0.11 | 29           | 64          | 9   | 0.31    | 0.29    | 0.27     | dimr      | cluster_manager,data,ingest,remote_cluster_client | -               | indexer-2 |
+| 10.0.0.11 | 29           | 64          | 9   | 0.31    | 0.29    | 0.27     | dimr      | cluster_manager,data,ingest,remote_cluster_client | \-              | indexer-2 |
 +-----------+--------------+-------------+-----+---------+---------+----------+-----------+---------------------------------------------------+-----------------+-----------+
-| 10.0.0.12 | 31           | 66          | 10  | 0.36    | 0.33    | 0.30     | dimr      | cluster_manager,data,ingest,remote_cluster_client | -               | indexer-3 |
+| 10.0.0.12 | 31           | 66          | 10  | 0.36    | 0.33    | 0.30     | dimr      | cluster_manager,data,ingest,remote_cluster_client | \-              | indexer-3 |
 +-----------+--------------+-------------+-----+---------+---------+----------+-----------+---------------------------------------------------+-----------------+-----------+
 
 Checking the cluster health with ``GET _cluster/health?pretty`` returns the overall state of the cluster:

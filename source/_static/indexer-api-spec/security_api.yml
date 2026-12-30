@@ -137,11 +137,11 @@ paths:
             schema:
               $ref: '#/components/schemas/Role'
             example:
-              description: "Read-only access to wazuh-alerts indices"
+              description: "Read-only access to Wazuh findings"
               cluster_permissions:
                 - "cluster_composite_ops_ro"
               index_permissions:
-                - index_patterns: ["wazuh-alerts-*"]
+                - index_patterns: ["wazuh-findings-v5-*"]
                   allowed_actions: ["read"]
       responses:
         '200':
