@@ -36,7 +36,7 @@ paths:
               inputs:
                 - search:
                     indices:
-                      - "wazuh-alerts-*"
+                      - "wazuh-findings-v5-*"
                     query:
                       query:
                         match_all: {}
@@ -72,7 +72,7 @@ paths:
                   inputs:
                     - search:
                         indices:
-                          - "wazuh-alerts-*"
+                          - "wazuh-findings-v5-*"
                         query:
                           query:
                             match_all: {}

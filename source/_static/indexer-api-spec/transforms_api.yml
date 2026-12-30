@@ -547,7 +547,7 @@ components:
                   unit: "Minutes"
                   start_time: 1602100553
               description: "Sample transform job"
-              source_index: "wazuh-alerts-4.x-2025.02.15"
+              source_index: "sample-index"
               target_index: "sample_target"
               data_selection_query:
                 match_all: {}
@@ -579,7 +579,7 @@ components:
                   unit: "Minutes"
                   start_time: 1602100553
               description: "Sample transform job"
-              source_index: "wazuh-alerts-4.x-2025.02.15"
+              source_index: "sample-index"
               target_index: "sample_target"
               data_selection_query:
                 match_all: {}
@@ -840,7 +840,7 @@ components:
               enabled: true
               enabled_at: 1739871974541
               description: "Sample transform job"
-              source_index: "wazuh-alerts-4.x-2025.02.15"
+              source_index: "sample-index"
               data_selection_query:
                 match_all:
                   boost: 1
@@ -1151,7 +1151,7 @@ components:
                   enabled: true
                   enabled_at: 1739871974541
                   description: "Sample transform job"
-                  source_index: "wazuh-alerts-4.x-2025.02.15"
+                  source_index: "sample-index"
                   data_selection_query:
                     match_all:
                       boost: 1
@@ -1185,7 +1185,7 @@ components:
                   enabled: false
                   enabled_at: null
                   description: "Sample transform job"
-                  source_index: "wazuh-alerts-4.x-2025.02.15"
+                  source_index: "sample-index"
                   data_selection_query:
                     match_all:
                       boost: 1
@@ -1332,7 +1332,7 @@ components:
               enabled: true
               enabled_at: 1739931377622
               description: "Sample transform job"
-              source_index: "wazuh-alerts-4.x-2025.02.15"
+              source_index: "sample-index"
               data_selection_query:
                 match_all:
                   boost: 1
@@ -1425,7 +1425,7 @@ components:
                 continuous_stats:
                   last_timestamp: 1740043420567
                   documents_behind:
-                    "wazuh-alerts-4.x-2025.02.15": 0
+                    "sample-index": 0
             sample_data:
               metadata_id: "dedBF7JCqsGaztkmAWuhIw"
               transform_metadata:
