@@ -50,8 +50,8 @@ Perform the following steps:
 
    .. code-block:: console
 
-      # curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-migrate-|WAZUH_INSTALLER_VERSION|.sh
-      # curl -sO https://packages.wazuh.com/production/5.x/checksums/wazuh/|WAZUH_CURRENT|/wazuh-migrate-|WAZUH_INSTALLER_VERSION|.sh.sha512
+      # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/installation-assistant/wazuh-migrate-|WAZUH_INSTALLER_VERSION|.sh
+      # curl -sO |WAZUH_PACKAGES_URL|/|WAZUH_CURRENT_MAJOR|/checksums/wazuh/|WAZUH_CURRENT|/wazuh-migrate-|WAZUH_INSTALLER_VERSION|.sh.sha512
 
 #. Check the migration tool against its checksum file before you run it in any way, including with ``--version``. If the output isn't ``wazuh-migrate-|WAZUH_INSTALLER_VERSION|.sh: OK``, don't run the file, and download both files again. A ``no properly formatted`` message means that the download saved an error page instead of the file:
 
